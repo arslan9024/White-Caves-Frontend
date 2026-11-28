@@ -122,7 +122,7 @@ export const featuresPart1: readonly PlatformFeature[] = [
       'Google Drive storage integration',
     ],
     implementedDate: '2024-02-20',
-    files: ['src/pages/SignContractPage.tsx', 'server/routes/contracts.routes.js'],
+    files: ['src/pages/SignContractPage.tsx', 'server/routes/contracts.ts'],
   },
   {
     id: 'transaction_timelines',
@@ -277,4 +277,3 @@ export const featuresPart1: readonly PlatformFeature[] = [
     files: ['src/components/maps/'],
   },
 ];
-
