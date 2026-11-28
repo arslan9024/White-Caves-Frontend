@@ -4,6 +4,8 @@
  * Keeps file strictly <350 lines per AEGIS Single-Purpose File Law (AEG-042).
  */
 
+import { safeStorage } from '../../../utils/safeStorage';
+
 export type AgentExecutionStatus = 'PENDING' | 'IN_PROGRESS' | 'COMPLETED' | 'FAILED';
 
 export interface SupervisorChain {
@@ -193,4 +195,130 @@ export function dispatchZoeAgentTask(payload: AgentTaskPayload): AgentTaskResult
     };
   }
   return actor.execute(payload);
+}
+
+export interface RemoteAgentTelemetry {
+  tasksExecuted: number;
+  tasksFailed: number;
+  avgLatencyMs: number;
+  lastExecutedAt: string | null;
+  activeSlots: number;
+  maxConcurrentSlots: number;
+}
+
+export interface RemoteDispatchResponse {
+  ok: boolean;
+  result?: {
+    success: boolean;
+    data?: unknown;
+    error?: string;
+    latencyMs: number;
+    attempts: number;
+    taskType: string;
+    executedAt: string;
+    agentId: string;
+  };
+  telemetry?: RemoteAgentTelemetry;
+  allTelemetry?: Record<string, RemoteAgentTelemetry>;
+  error?: string;
+}
+
+export interface RemoteTelemetryResponse {
+  ok: boolean;
+  telemetry?: Record<string, RemoteAgentTelemetry>;
+  timestamp?: string;
+  error?: string;
+}
+
+/**
+ * Builds request headers for `/api/ai/agents/*` calls, attaching the stored
+ * Bearer token when available in `safeStorage`.
+ */
+export function buildAgentAuthHeaders(includeJson = false): Record<string, string> {
+  const headers: Record<string, string> = {};
+  if (includeJson) {
+    headers['Content-Type'] = 'application/json';
+  }
+  const token = safeStorage.get('token')?.trim();
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+  return headers;
+}
+
+async function parseAgentJson<T>(
+  response: Response
+): Promise<{ parsed: T | null; rawText: string }> {
+  const rawText = await response.text().catch(() => '');
+  if (!rawText) {
+    return { parsed: null, rawText: '' };
+  }
+  try {
+    return { parsed: JSON.parse(rawText) as T, rawText };
+  } catch {
+    return { parsed: null, rawText };
+  }
+}
+
+/**
+ * Pure async client helper to dispatch a department task to the live
+ * White-Caves-Server `/api/ai/agents/dispatch` endpoint.
+ */
+export async function dispatchRemoteAgentTask(
+  deptCode: string,
+  taskType: string,
+  payload: Record<string, unknown> = {},
+  baseUrl = ''
+): Promise<RemoteDispatchResponse> {
+  const response = await fetch(`${baseUrl}/api/ai/agents/dispatch`, {
+    method: 'POST',
+    headers: buildAgentAuthHeaders(true),
+    credentials: 'include',
+    body: JSON.stringify({ deptCode, taskType, payload }),
+  });
+  const { parsed, rawText } = await parseAgentJson<RemoteDispatchResponse>(response);
+  if (!response.ok) {
+    return {
+      ok: false,
+      error:
+        parsed?.error ??
+        (rawText.trim() || `HTTP ${response.status} ${response.statusText}`.trim()),
+      telemetry: parsed?.telemetry,
+      allTelemetry: parsed?.allTelemetry,
+    };
+  }
+  if (!parsed) {
+    return { ok: false, error: 'Invalid JSON response from /api/ai/agents/dispatch' };
+  }
+  return parsed;
+}
+
+/**
+ * Pure async client helper to fetch live getTelemetry() metrics from
+ * White-Caves-Server `/api/ai/agents/telemetry`.
+ */
+export async function fetchAgentTelemetry(baseUrl = ''): Promise<RemoteTelemetryResponse> {
+  const response = await fetch(`${baseUrl}/api/ai/agents/telemetry`, {
+    method: 'GET',
+    headers: buildAgentAuthHeaders(false),
+    credentials: 'include',
+  });
+  const { parsed, rawText } = await parseAgentJson<RemoteTelemetryResponse>(response);
+  if (!response.ok) {
+    return {
+      ok: false,
+      error:
+        parsed?.error ??
+        (rawText.trim() || `HTTP ${response.status} ${response.statusText}`.trim()),
+    };
+  }
+  if (!parsed) {
+    return { ok: false, error: 'Invalid JSON response from /api/ai/agents/telemetry' };
+  }
+  return {
+    ok: parsed.ok ?? true,
+    telemetry: parsed.telemetry ?? {},
+    timestamp: parsed.timestamp,
+    error: parsed.error,
+  };
 }
