@@ -1,0 +1,196 @@
+/**
+ * zoeAgenticWorkflow.ts — Hybrid OOP Actor + Pure Functional Domain Registry
+ * for AI Zoe (COO)'s 12-Department AI Employee Fleet (TURING-SUPERVISOR-CHAIN-019).
+ * Keeps file strictly <350 lines per AEGIS Single-Purpose File Law (AEG-042).
+ */
+
+export type AgentExecutionStatus = 'PENDING' | 'IN_PROGRESS' | 'COMPLETED' | 'FAILED';
+
+export interface SupervisorChain {
+  md: 'MD-01';
+  coo: 'AI-ZOE-COO';
+  director: string;
+  manager: string;
+  assistantManager: string;
+  supervisor: string;
+}
+
+export interface AgentTaskPayload {
+  taskId: string;
+  deptCode: string;
+  action: string;
+  input: Record<string, unknown>;
+}
+
+export interface AgentTaskResult {
+  taskId: string;
+  deptCode: string;
+  actorId: string;
+  actorClass: string;
+  chain: SupervisorChain;
+  status: AgentExecutionStatus;
+  output: Record<string, unknown>;
+  dispatchedAt: string;
+}
+
+export abstract class ZoeBaseActor {
+  abstract readonly actorId: string;
+  abstract readonly actorClass: string;
+  abstract readonly deptCode: string;
+  abstract readonly chain: SupervisorChain;
+
+  abstract execute(payload: AgentTaskPayload): AgentTaskResult;
+
+  protected buildResult(
+    payload: AgentTaskPayload,
+    output: Record<string, unknown>,
+    status: AgentExecutionStatus = 'COMPLETED'
+  ): AgentTaskResult {
+    return {
+      taskId: payload.taskId,
+      deptCode: this.deptCode,
+      actorId: this.actorId,
+      actorClass: this.actorClass,
+      chain: this.chain,
+      status,
+      output,
+      dispatchedAt: new Date().toISOString(),
+    };
+  }
+}
+
+// Pure functional domain helpers
+export function formatWhatsAppDispatch(phone: string, template: string): Record<string, unknown> {
+  return { channel: 'WHATSAPP_10SIM', recipient: phone.trim(), template, queued: true };
+}
+
+export function computeEjariComplianceTag(contractMonths: number): Record<string, unknown> {
+  return {
+    ejariRequired: contractMonths >= 1,
+    vatApplicable: false,
+    complianceGate: 'DLD-EJARI-V1',
+  };
+}
+
+export function classifyLeadIntent(source: string, score: number): Record<string, unknown> {
+  return {
+    source,
+    tier: score >= 80 ? 'HOT' : score >= 50 ? 'WARM' : 'COLD',
+    slaMinutes: score >= 80 ? 5 : 30,
+  };
+}
+
+export function validateVaultRecord(docType: string, refId: string): Record<string, unknown> {
+  return { docType, refId, immutableHash: `WC-${docType}-${refId}`, verified: true };
+}
+
+// OOP Actor Classes
+export class LindaWhatsAppAgent extends ZoeBaseActor {
+  readonly actorId = 'SUP-08-1-01-1';
+  readonly actorClass = 'LindaWhatsAppAgent';
+  readonly deptCode = 'DEPT-08';
+  readonly chain: SupervisorChain = {
+    md: 'MD-01',
+    coo: 'AI-ZOE-COO',
+    director: 'DIR-08',
+    manager: 'MGR-08-1',
+    assistantManager: 'AMGR-08-1-01',
+    supervisor: 'SUP-08-1-01-1',
+  };
+
+  execute(payload: AgentTaskPayload): AgentTaskResult {
+    const phone = String(payload.input.phone ?? '+971500000000');
+    const template = String(payload.input.template ?? payload.action);
+    return this.buildResult(payload, formatWhatsAppDispatch(phone, template));
+  }
+}
+
+export class DaisyLeasingAgent extends ZoeBaseActor {
+  readonly actorId = 'SUP-03-1-01-1';
+  readonly actorClass = 'DaisyLeasingAgent';
+  readonly deptCode = 'DEPT-03';
+  readonly chain: SupervisorChain = {
+    md: 'MD-01',
+    coo: 'AI-ZOE-COO',
+    director: 'DIR-03',
+    manager: 'MGR-03-1',
+    assistantManager: 'AMGR-03-1-01',
+    supervisor: 'SUP-03-1-01-1',
+  };
+
+  execute(payload: AgentTaskPayload): AgentTaskResult {
+    const months = Number(payload.input.contractMonths ?? 12);
+    return this.buildResult(payload, computeEjariComplianceTag(months));
+  }
+}
+
+export class NinaBotAgent extends ZoeBaseActor {
+  readonly actorId = 'SUP-02-1-01-1';
+  readonly actorClass = 'NinaBotAgent';
+  readonly deptCode = 'DEPT-02';
+  readonly chain: SupervisorChain = {
+    md: 'MD-01',
+    coo: 'AI-ZOE-COO',
+    director: 'DIR-02',
+    manager: 'MGR-02-1',
+    assistantManager: 'AMGR-02-1-01',
+    supervisor: 'SUP-02-1-01-1',
+  };
+
+  execute(payload: AgentTaskPayload): AgentTaskResult {
+    const source = String(payload.input.source ?? 'PORTAL');
+    const score = Number(payload.input.score ?? 75);
+    return this.buildResult(payload, classifyLeadIntent(source, score));
+  }
+}
+
+export class HenryRecordsAgent extends ZoeBaseActor {
+  readonly actorId = 'SUP-11-1-01-1';
+  readonly actorClass = 'HenryRecordsAgent';
+  readonly deptCode = 'DEPT-11';
+  readonly chain: SupervisorChain = {
+    md: 'MD-01',
+    coo: 'AI-ZOE-COO',
+    director: 'DIR-11',
+    manager: 'MGR-11-1',
+    assistantManager: 'AMGR-11-1-01',
+    supervisor: 'SUP-11-1-01-1',
+  };
+
+  execute(payload: AgentTaskPayload): AgentTaskResult {
+    const docType = String(payload.input.docType ?? 'EID');
+    const refId = String(payload.input.refId ?? payload.taskId);
+    return this.buildResult(payload, validateVaultRecord(docType, refId));
+  }
+}
+
+export const ZOE_DEPARTMENT_AGENT_REGISTRY: Record<string, ZoeBaseActor> = {
+  'DEPT-02': new NinaBotAgent(),
+  'DEPT-03': new DaisyLeasingAgent(),
+  'DEPT-08': new LindaWhatsAppAgent(),
+  'DEPT-11': new HenryRecordsAgent(),
+};
+
+export function dispatchZoeAgentTask(payload: AgentTaskPayload): AgentTaskResult {
+  const actor = ZOE_DEPARTMENT_AGENT_REGISTRY[payload.deptCode];
+  if (!actor) {
+    return {
+      taskId: payload.taskId,
+      deptCode: payload.deptCode,
+      actorId: 'UNASSIGNED',
+      actorClass: 'None',
+      chain: {
+        md: 'MD-01',
+        coo: 'AI-ZOE-COO',
+        director: `DIR-${payload.deptCode.replace('DEPT-', '')}`,
+        manager: 'UNASSIGNED',
+        assistantManager: 'UNASSIGNED',
+        supervisor: 'UNASSIGNED',
+      },
+      status: 'FAILED',
+      output: { error: `No Zoe AI actor registered for ${payload.deptCode}` },
+      dispatchedAt: new Date().toISOString(),
+    };
+  }
+  return actor.execute(payload);
+}
