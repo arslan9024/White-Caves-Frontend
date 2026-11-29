@@ -3,7 +3,9 @@ import socketService from '../../../services/socketService';
 import type { ChatMessage } from './LindaChatThreadPane';
 
 export function useLindaLiveSocket(
-  setChatMessages: React.Dispatch<React.SetStateAction<Record<string, ChatMessage[]>>>
+  setChatMessages: React.Dispatch<React.SetStateAction<Record<string, ChatMessage[]>>>,
+  selectedConvId?: string,
+  onIncrementUnread?: (convId: string) => void
 ) {
   useEffect(() => {
     const unsubMsg = socketService.onLindaMessage?.(payload => {
@@ -31,10 +33,13 @@ export function useLindaLiveSocket(
         if (existing.some(m => m.id === incoming.id)) return prev;
         return { ...prev, [convId]: [...existing, incoming] };
       });
+      if (!isOutbound && convId !== selectedConvId) {
+        onIncrementUnread?.(convId);
+      }
     });
 
     return () => {
       unsubMsg?.();
     };
-  }, [setChatMessages]);
+  }, [setChatMessages, selectedConvId, onIncrementUnread]);
 }

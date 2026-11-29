@@ -71,8 +71,14 @@ export const OperationalSupervisorsChainPanel: FC<OperationalSupervisorsChainPan
                   onClick={() => {
                     if (onOpenWorkspace) {
                       onOpenWorkspace(chain.workspaceRoute);
-                    } else if (typeof window !== 'undefined') {
-                      window.location.assign(chain.workspaceRoute);
+                    } else {
+                      // Safe no-op: onOpenWorkspace must always be bound to SPA navigate().
+                      // window.location.assign removed per TURING-HARDWARE-FAILFAST-020 / AICC nav fix.
+                      console.warn(
+                        '[AEGIS] onOpenWorkspace not bound for',
+                        chain.key,
+                        chain.workspaceRoute
+                      );
                     }
                   }}
                   className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer inline-flex items-center gap-1"
@@ -90,6 +96,10 @@ export const OperationalSupervisorsChainPanel: FC<OperationalSupervisorsChainPan
             </div>
 
             <div className="flex flex-wrap items-center gap-1 text-[10px] font-mono text-slate-300">
+              <span className="px-1.5 py-0.5 rounded bg-amber-900/60 text-amber-200 border border-amber-500/30 font-bold">
+                {chain.managingDirector.code} {chain.managingDirector.name}
+              </span>
+              <ChevronRight size={11} className="text-slate-600" />
               <span className="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300">
                 {chain.coo.code} {chain.coo.name}
               </span>
@@ -107,7 +117,8 @@ export const OperationalSupervisorsChainPanel: FC<OperationalSupervisorsChainPan
               </span>
               <ChevronRight size={11} className="text-slate-600" />
               <span className="px-1.5 py-0.5 rounded bg-red-500/20 text-red-200 border border-red-500/40 font-bold">
-                {chain.supervisor.code} {chain.supervisor.name} ({chain.supervisor.squadCode})
+                {chain.supervisor.code} {chain.supervisor.name}
+                {chain.supervisor.squadCode ? ` (${chain.supervisor.squadCode})` : ''}
               </span>
             </div>
           </div>

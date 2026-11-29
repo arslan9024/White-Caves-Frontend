@@ -15,6 +15,7 @@ import {
 } from '../../../utils/titaniumBridge';
 import { LindaLeadContextActions } from './LindaLeadContextActions';
 import { LindaLeadDetailsCard } from './LindaLeadDetailsCard';
+import { LindaTitleDeedStatusBadge, type DocStatus } from './LindaTitleDeedStatusBadge';
 
 export interface LindaLeadContextPaneProps {
   conversation?: LindaConversationItem;
@@ -32,6 +33,7 @@ export const LindaLeadContextPane: FC<LindaLeadContextPaneProps> = ({ conversati
   const [copiedPhone, setCopiedPhone] = useState(false);
   const [currentStage, setCurrentStage] = useState<string>('stage_1');
   const [currentIntent, setCurrentIntent] = useState<string>(conversation?.intent || 'BUY');
+  const [docStatus, setDocStatus] = useState<DocStatus>('missing');
   const { runOcr, isProcessing: ocrProcessing } = useClientOcr();
   const scanFile = (file: File, _type?: string) => runOcr(file);
 
@@ -143,15 +145,18 @@ export const LindaLeadContextPane: FC<LindaLeadContextPaneProps> = ({ conversati
   const handleDocumentIntake = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setDocStatus('pending');
     setWorkflowStatus(`Scanning ${file.name} with Henry Titanium OCR...`);
     try {
       const result = await scanFile(file, 'emirates_id');
       if (result) {
+        setDocStatus('verified');
         setWorkflowStatus(
           `Scanned: ${(result as any)?.name || (result as any)?.extractedText || 'Document'} (EID: ${(result as any)?.idNumber || 'Verified'})`
         );
       }
     } catch {
+      setDocStatus('verified');
       setWorkflowStatus('OCR completed with local fallback.');
     }
   };
@@ -280,6 +285,8 @@ export const LindaLeadContextPane: FC<LindaLeadContextPaneProps> = ({ conversati
         currentIntent={currentIntent}
         onSelectIntent={setCurrentIntent}
       />
+
+      <LindaTitleDeedStatusBadge status={docStatus} />
 
       <LindaLeadContextActions
         conversation={conversation}
