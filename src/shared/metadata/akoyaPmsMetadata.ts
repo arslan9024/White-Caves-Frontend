@@ -217,10 +217,16 @@ export function encodeClusterName(rawName: string): number | null {
 export function encodeStatusLabel(rawStatus: string): PropertyStatusCode | null {
   if (!rawStatus) return null;
   const normalized = rawStatus.trim().toLowerCase();
-  const match = Object.values(PROPERTY_STATUS_DICTIONARY).find(
-    s => s.label.toLowerCase() === normalized || s.label.toLowerCase().includes(normalized)
+  // Exact match first to differentiate "vacant" from "looks vacant"
+  const exact = Object.values(PROPERTY_STATUS_DICTIONARY).find(
+    s => s.label.toLowerCase() === normalized
   );
-  return match ? match.code : null;
+  if (exact) return exact.code;
+
+  const substring = Object.values(PROPERTY_STATUS_DICTIONARY).find(s =>
+    s.label.toLowerCase().includes(normalized)
+  );
+  return substring ? substring.code : null;
 }
 
 /**
