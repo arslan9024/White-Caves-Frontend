@@ -5,7 +5,13 @@ import type { ChatMessage } from './LindaChatThreadPane';
 export function useLindaLiveSocket(
   setChatMessages: React.Dispatch<React.SetStateAction<Record<string, ChatMessage[]>>>,
   selectedConvId?: string,
-  onIncrementUnread?: (convId: string) => void
+  onIncrementUnread?: (convId: string) => void,
+  onHotLeadReceived?: (hotLead: {
+    phone: string;
+    category: string;
+    inquiry: string;
+    unit?: string;
+  }) => void
 ) {
   useEffect(() => {
     const unsubMsg = socketService.onLindaMessage?.(payload => {
@@ -38,8 +44,20 @@ export function useLindaLiveSocket(
       }
     });
 
+    const unsubHotLead = socketService.onLindaHotLead?.(payload => {
+      if (payload?.phone) {
+        onHotLeadReceived?.({
+          phone: payload.phone,
+          category: payload.category || 'HOT_LEAD',
+          inquiry: payload.inquiry || '',
+          unit: payload.unit,
+        });
+      }
+    });
+
     return () => {
       unsubMsg?.();
+      unsubHotLead?.();
     };
-  }, [setChatMessages, selectedConvId, onIncrementUnread]);
+  }, [setChatMessages, selectedConvId, onIncrementUnread, onHotLeadReceived]);
 }

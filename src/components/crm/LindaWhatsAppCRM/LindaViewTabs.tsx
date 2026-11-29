@@ -10,6 +10,7 @@ export interface LindaViewTabsProps {
 const TABS: { id: LindaViewTab; label: string }[] = [
   { id: 'all', label: '🎛️ All Unified View' },
   { id: 'dh2_campaigns', label: '🚀 DH2 38-Cluster Launch & Fleet' },
+  { id: 'cobroke', label: '🤝 A2A Co-Broking & Agent D2' },
   { id: 'whatsapp_web', label: '💬 WhatsApp Web Live Desk' },
   { id: 'terminal', label: '📟 4-Panel Terminal & Playbooks' },
   { id: 'sessions', label: '📱 Multi-Account Sessions & QR/Code' },
@@ -32,16 +33,8 @@ export const LindaViewTabs: React.FC<LindaViewTabsProps> = ({
             type="button"
             onClick={() => setActiveViewTab(tab.id)}
             style={{
-              background: isActive
-                ? '#25D366'
-                : isDark
-                  ? 'rgba(15, 23, 42, 0.78)'
-                  : '#F1F5F9',
-              color: isActive
-                ? '#022C22'
-                : isDark
-                  ? '#E2E8F0'
-                  : '#334155',
+              background: isActive ? '#25D366' : isDark ? 'rgba(15, 23, 42, 0.78)' : '#F1F5F9',
+              color: isActive ? '#022C22' : isDark ? '#E2E8F0' : '#334155',
               border: isActive
                 ? '1px solid #25D366'
                 : isDark
@@ -61,4 +54,3 @@ export const LindaViewTabs: React.FC<LindaViewTabsProps> = ({
     </div>
   );
 };
-

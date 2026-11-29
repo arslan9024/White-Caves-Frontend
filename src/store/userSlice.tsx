@@ -10,6 +10,8 @@ export interface AppUser {
   name?: string;
   displayName?: string;
   role?: string;
+  roles?: string[];
+  activeRole?: string;
   photoURL?: string;
   phone?: string;
   profileComplete?: boolean;
@@ -76,4 +78,3 @@ export const selectUserLoading = (state: RootState) => state.user.isLoading;
 // NOTE: selectUserError removed — unused. Re-add if needed.
 
 export default userSlice.reducer;
-

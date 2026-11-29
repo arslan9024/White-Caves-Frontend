@@ -89,11 +89,40 @@ export function useLindaLiveOrchestrator({
     });
   }, []);
 
+  const [hotLeadTags, setHotLeadTags] = useState<Record<string, { tag: string; inquiry: string }>>(
+    {}
+  );
+
+  const handleHotLeadReceived = useCallback(
+    (lead: { phone: string; category: string; inquiry: string; unit?: string }) => {
+      const digits = lead.phone.replace(/\D/g, '');
+      const tag = lead.category.replace(/_/g, ' ');
+      setHotLeadTags(prev => ({ ...prev, [digits]: { tag, inquiry: lead.inquiry } }));
+    },
+    []
+  );
+
   useLindaLiveHistory(selectedConv, selectedAccount, setChatMessages);
-  useLindaLiveSocket(setChatMessages, selectedConvId, handleIncrementUnread);
+  useLindaLiveSocket(setChatMessages, selectedConvId, handleIncrementUnread, handleHotLeadReceived);
+
+  const enrichedConversations = useMemo(() => {
+    if (Object.keys(hotLeadTags).length === 0) return activePoolConversations;
+    return activePoolConversations.map(c => {
+      const d = c.phone.replace(/\D/g, '');
+      if (hotLeadTags[d]) {
+        return {
+          ...c,
+          campaignTag: hotLeadTags[d].tag,
+          isCampaignLead: true,
+          sentiment: 'URGENT' as const,
+        };
+      }
+      return c;
+    });
+  }, [activePoolConversations, hotLeadTags]);
 
   const filteredConversations = useMemo(() => {
-    return activePoolConversations.filter(c => {
+    return enrichedConversations.filter(c => {
       if (searchFilter) {
         const q = searchFilter.toLowerCase();
         const matches =

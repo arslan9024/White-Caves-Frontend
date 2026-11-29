@@ -1,6 +1,7 @@
 export type LindaViewTab =
   | 'all'
   | 'dh2_campaigns'
+  | 'cobroke'
   | 'whatsapp_web'
   | 'terminal'
   | 'sessions'
@@ -81,4 +82,3 @@ export interface UseLindaOperationsCenterReturn {
   handleQueueOutreachBatch: (cluster: string) => void;
   handleSendQuickReply: (conv: LindaConversationItem) => void;
 }
-

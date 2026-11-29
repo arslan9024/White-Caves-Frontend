@@ -21,6 +21,7 @@ import {
 } from './LindaWhatsAppCRM/LindaCampaignsAndOutreachPanels';
 import { LindaDh2CampaignOperationsCenter } from './LindaWhatsAppCRM/LindaDh2CampaignOperationsCenter';
 import { LindaLiveWhatsAppWeb } from './LindaWhatsAppCRM/LindaLiveWhatsAppWeb';
+import { CoBrokeView } from '../linda/cobroke/CoBrokeView';
 import { type LindaViewTab } from './LindaWhatsAppCRM/LindaWhatsAppCRM.types';
 import {
   INITIAL_OUTREACH_OWNERS,
@@ -231,6 +232,10 @@ const LindaWhatsAppCRM = memo<LindaWhatsAppCRMProps>(
 
             {(activeViewTab === 'all' || activeViewTab === 'dh2_campaigns') && (
               <LindaDh2CampaignOperationsCenter />
+            )}
+
+            {(activeViewTab === 'all' || activeViewTab === 'cobroke') && (
+              <CoBrokeView isDark={isDark} />
             )}
 
             {(activeViewTab === 'all' || activeViewTab === 'whatsapp_web') && (
