@@ -13,6 +13,9 @@ import { ManagerFractalSubtreePanel } from './ManagerFractalSubtreePanel';
 import { OperationalSupervisorsChainPanel } from './OperationalSupervisorsChainPanel';
 import { SanctumDelegationPanel } from './SanctumDelegationPanel';
 import { SanctumManagerCard } from './SanctumManagerCard';
+import { SupervisorTelemetryCards } from './SupervisorTelemetryCards';
+import { SupervisorSquadDetailModal } from './SupervisorSquadDetailModal';
+import type { OperationalAiSupervisorChain } from './formulas/aiAssistantSupervisorHierarchy.formula';
 
 export const AiccSanctumView: React.FC = () => {
   const navigate = useNavigate();
@@ -36,6 +39,9 @@ export const AiccSanctumView: React.FC = () => {
     createManager,
     demoteToStandby,
   } = useAiccSanctumLogic();
+  const [selectedSquadChain, setSelectedSquadChain] = useState<OperationalAiSupervisorChain | null>(
+    null
+  );
   const [showAdd, setShowAdd] = useState(false);
   const [selectedFractalMgr, setSelectedFractalMgr] = useState<{
     deptSlot: number;
@@ -127,6 +133,10 @@ export const AiccSanctumView: React.FC = () => {
           </div>
         ))}
       </div>
+      <SupervisorTelemetryCards
+        onSelectChain={chain => setSelectedSquadChain(chain)}
+        onOpenWorkspace={route => navigate(route)}
+      />
       <main className={styles.main}>
         <div className={styles.deptList}>
           <div className="flex items-center justify-between mb-2">

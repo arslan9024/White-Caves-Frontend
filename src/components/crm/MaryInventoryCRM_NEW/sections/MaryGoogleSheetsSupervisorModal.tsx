@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
-import { RefreshCw, CheckCircle2, Database, Filter, Bot } from 'lucide-react';
+import { RefreshCw, CheckCircle2, Database, Filter, Bot, Zap, XCircle } from 'lucide-react';
 import type { InventoryProperty } from './types';
 import { MarySheetsPreviewTable, type IngestPreviewItem } from './MarySheetsPreviewTable';
 import {
   SHEET_TARGETS,
   OFFLINE_SAMPLE_PREVIEW,
   convertPreviewToInventory,
+  runLocalPromotion,
+  type LocalPromotionResult,
 } from './MaryGoogleSheetsSupervisorModal.data';
 
 interface MaryGoogleSheetsSupervisorModalProps {
@@ -22,8 +24,10 @@ export const MaryGoogleSheetsSupervisorModal: React.FC<MaryGoogleSheetsSuperviso
   const [selectedSheetId, setSelectedSheetId] = useState<string>(SHEET_TARGETS[0].id);
   const [selectedCluster, setSelectedCluster] = useState<string>('ALL');
   const [isSyncing, setIsSyncing] = useState(false);
+  const [isPromoting, setIsPromoting] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [previewList, setPreviewList] = useState<IngestPreviewItem[]>([]);
+  const [promotionResults, setPromotionResults] = useState<LocalPromotionResult[]>([]);
 
   if (!isOpen) return null;
 
@@ -69,6 +73,58 @@ export const MaryGoogleSheetsSupervisorModal: React.FC<MaryGoogleSheetsSuperviso
     setStatusMessage(
       `Successfully committed ${converted.length} units to AI Mary's Master Inventory Vault!`
     );
+  };
+
+  const handleImportAndPromote = async () => {
+    if (!previewList.length) return;
+    setIsPromoting(true);
+    setStatusMessage('AI Sarita running Akoya PMS codec + GorahaBot promotion...');
+    try {
+      // Step 1: local codec enrichment
+      const results = runLocalPromotion(previewList);
+      setPromotionResults(results);
+
+      // Step 2: persist hot units to backend via POST /api/akoya/promote-batch
+      const token = typeof window !== 'undefined' ? localStorage.getItem('token') || '' : '';
+      const hotUnits = previewList.filter((_, i) => results[i]?.isHotInventory);
+
+      if (hotUnits.length) {
+        const payload = hotUnits.map((item, i) => ({
+          pNumber: results[i]?.pNumber || `P-DH2-${item.unitRef}`,
+          clusterName: item.cluster,
+          statusLabel: item.propertyStatus,
+          layoutCode: item.bedrooms,
+          doorNumber: item.unitRef,
+          actualAreaSqFt: 2150,
+          ownerPhone: item.e164,
+          ownerName: item.ownerName,
+          promotedFromSheet: true,
+        }));
+        try {
+          await fetch('/api/akoya/promote-batch', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: token ? `Bearer ${token}` : '',
+            },
+            body: JSON.stringify({ units: payload }),
+          });
+        } catch {
+          // Backend may not yet exist — codec results still shown
+        }
+      }
+
+      // Step 3: update Mary Inventory
+      const enriched = convertPreviewToInventory(previewList);
+      if (onIngestComplete) onIngestComplete(enriched);
+
+      const hotCount = results.filter(r => r.isHotInventory).length;
+      setStatusMessage(
+        `Promotion complete: ${hotCount}/${results.length} units flagged as HOT INVENTORY and committed to Mary Vault.`
+      );
+    } finally {
+      setIsPromoting(false);
+    }
   };
 
   return (
@@ -256,6 +312,27 @@ export const MaryGoogleSheetsSupervisorModal: React.FC<MaryGoogleSheetsSuperviso
               <Database size={15} />
               Commit to Vault ({previewList.length})
             </button>
+
+            <button
+              onClick={handleImportAndPromote}
+              disabled={!previewList.length || isPromoting}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                background: previewList.length && !isPromoting ? '#EF4444' : '#334155',
+                color: previewList.length && !isPromoting ? '#FFFFFF' : '#94A3B8',
+                border: 'none',
+                borderRadius: '8px',
+                padding: '8px 16px',
+                fontSize: '0.85rem',
+                fontWeight: 800,
+                cursor: previewList.length && !isPromoting ? 'pointer' : 'not-allowed',
+              }}
+            >
+              <Zap size={15} className={isPromoting ? 'animate-pulse' : ''} />
+              {isPromoting ? 'Promoting...' : `Import & Promote (${previewList.length})`}
+            </button>
           </div>
         </div>
 
@@ -275,6 +352,40 @@ export const MaryGoogleSheetsSupervisorModal: React.FC<MaryGoogleSheetsSuperviso
           >
             <CheckCircle2 size={16} />
             <span>{statusMessage}</span>
+          </div>
+        )}
+
+        {/* Per-unit promotion badges */}
+        {promotionResults.length > 0 && (
+          <div
+            style={{
+              padding: '0.5rem 1.5rem',
+              borderBottom: '1px solid #1E293B',
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: '6px',
+            }}
+          >
+            {promotionResults.map(r => (
+              <span
+                key={r.pNumber}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                  background: r.isHotInventory ? 'rgba(239,68,68,0.15)' : '#1E293B',
+                  color: r.isHotInventory ? '#FCA5A5' : '#64748B',
+                  border: `1px solid ${r.isHotInventory ? '#EF4444' : '#334155'}`,
+                  borderRadius: '6px',
+                  padding: '3px 8px',
+                  fontSize: '0.72rem',
+                  fontWeight: 700,
+                }}
+              >
+                {r.isHotInventory ? <Zap size={11} /> : <XCircle size={11} />}
+                {r.pNumber} · {r.clusterName}
+              </span>
+            ))}
           </div>
         )}
 

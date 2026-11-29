@@ -1,5 +1,21 @@
 import type { InventoryProperty } from './types';
 import type { IngestPreviewItem } from './MarySheetsPreviewTable';
+import {
+  encodeClusterName,
+  encodeStatusLabel,
+  type PublicRentalViewDTO,
+} from '../../../../shared/metadata/akoyaPmsMetadata';
+
+/** Lightweight inline promotion result — avoids server round-trip for codec step */
+export interface LocalPromotionResult {
+  success: boolean;
+  pNumber: string;
+  clusterName: string;
+  statusLabel: string;
+  isHotInventory: boolean;
+  publicView: PublicRentalViewDTO | null;
+  message: string;
+}
 
 export const SHEET_TARGETS = [
   { id: '1NRqC1GywTZqKGfzeqM3ZrGb2nh9WOyOQr3xHMP4c1-o', label: 'Akoya-Oxygen-PMS (Live DB)' },
@@ -50,24 +66,81 @@ export const OFFLINE_SAMPLE_PREVIEW: IngestPreviewItem[] = [
   },
 ];
 
+/**
+ * Runs each preview item through the Akoya PMS codec (encodeClusterName + encodeStatusLabel)
+ * and returns enriched InventoryProperty[] with pNumber, projectCode, statusCode, layoutCode.
+ */
 export function convertPreviewToInventory(previewList: IngestPreviewItem[]): InventoryProperty[] {
-  return previewList.map((item, idx) => ({
-    id: `sarita-${Date.now()}-${idx}`,
-    pNumber: `P-DH2-${item.unitRef}`,
-    plotNumber: item.unitRef,
-    cluster: item.cluster.toUpperCase(),
-    area: 'DAMAC Hills 2',
-    propertyType: 'TH',
-    subtype: item.bedrooms,
-    sizeSqft: 2150,
-    bedrooms: parseInt(item.bedrooms, 10) || 3,
-    bathrooms: 4,
-    status: 'AVAILABLE',
-    rentPrice: 95000,
-    salePrice: 1650000,
-    titleDeedNo: `TD-SARITA-${item.unitRef}`,
-    ownerId: `own-${item.e164}`,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  })) as unknown as InventoryProperty[];
+  return previewList.map((item, idx) => {
+    const projectCode = encodeClusterName(item.cluster) ?? 101;
+    const statusCode = encodeStatusLabel(item.propertyStatus) ?? 1;
+    const layoutCode = item.bedrooms.toUpperCase();
+    const pNumber = `P-DH2-${item.unitRef}`;
+
+    return {
+      id: `sarita-${Date.now()}-${idx}`,
+      pNumber,
+      projectCode,
+      statusCode,
+      layoutCode,
+      plotNumber: item.unitRef,
+      cluster: item.cluster.toUpperCase(),
+      area: 'DAMAC Hills 2',
+      propertyType: 'TH',
+      subtype: item.bedrooms,
+      sizeSqft: 2150,
+      bedrooms: parseInt(item.bedrooms, 10) || 3,
+      bathrooms: 4,
+      status: 'AVAILABLE',
+      rentPrice: 95000,
+      salePrice: 1650000,
+      titleDeedNo: `TD-SARITA-${item.unitRef}`,
+      ownerId: `own-${item.e164}`,
+      promotedFromSheet: true,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+  }) as unknown as InventoryProperty[];
+}
+
+/**
+ * Builds a LocalPromotionResult summary for each item using the codec.
+ * Used to show per-unit ✓/✗ status badges in the preview table.
+ */
+export function runLocalPromotion(previewList: IngestPreviewItem[]): LocalPromotionResult[] {
+  const { DAMAC_HILLS_2_CLUSTERS, PROPERTY_STATUS_DICTIONARY, hydratePublicRentalView } =
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    require('../../../../shared/metadata/akoyaPmsMetadata') as typeof import('../../../../shared/metadata/akoyaPmsMetadata');
+
+  return previewList.map(item => {
+    const projectCode = encodeClusterName(item.cluster) ?? 101;
+    const statusCode = (encodeStatusLabel(item.propertyStatus) ?? 1) as 1 | 2 | 3 | 4 | 5 | 6 | 7;
+    const layoutCode = item.bedrooms.toUpperCase();
+    const pNumber = `P-DH2-${item.unitRef}`;
+
+    const cluster = DAMAC_HILLS_2_CLUSTERS[projectCode];
+    const status = PROPERTY_STATUS_DICTIONARY[statusCode];
+    const isHotInventory = statusCode === 1 || statusCode === 5 || statusCode === 7;
+
+    const compactRecord = {
+      pNumber,
+      projectCode,
+      statusCode,
+      layoutCode,
+      doorNumber: item.unitRef,
+      actualAreaSqFt: 2150,
+      ownerPhone: item.e164,
+    };
+    const publicView = hydratePublicRentalView(compactRecord);
+
+    return {
+      success: true,
+      pNumber,
+      clusterName: cluster?.name ?? item.cluster,
+      statusLabel: status?.label ?? item.propertyStatus,
+      isHotInventory,
+      publicView,
+      message: `Unit ${pNumber} in ${cluster?.name ?? item.cluster} — ${status?.label ?? item.propertyStatus}`,
+    };
+  });
 }
