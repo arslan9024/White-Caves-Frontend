@@ -73,6 +73,8 @@ export interface LindaConversationItem {
   isCampaignLead?: boolean;
   isGroup?: boolean;
   unreadCount?: number;
+  lastMessageStatus?: 'sent' | 'delivered' | 'read' | 'pending';
+  lastMessageFromMe?: boolean;
 }
 
 export interface LindaPillarItem {

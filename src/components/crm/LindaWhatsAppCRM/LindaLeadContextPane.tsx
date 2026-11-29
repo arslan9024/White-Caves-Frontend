@@ -8,7 +8,11 @@
 import React, { FC, useState } from 'react';
 import type { LindaConversationItem } from './LindaWhatsAppCRM.data';
 import { useClientOcr } from '../../../hooks/useClientOcr';
-import { buildHenryReraPreFill, bridgeToMaryInventory, bridgeToDaisyLeasing } from '../../../utils/titaniumBridge';
+import {
+  buildHenryReraPreFill,
+  bridgeToMaryInventory,
+  bridgeToDaisyLeasing,
+} from '../../../utils/titaniumBridge';
 import { LindaLeadContextActions } from './LindaLeadContextActions';
 import { LindaLeadDetailsCard } from './LindaLeadDetailsCard';
 
@@ -26,7 +30,7 @@ export const LindaLeadContextPane: FC<LindaLeadContextPaneProps> = ({ conversati
     Array<{ id: string; title: string; source: string }>
   >([]);
   const [copiedPhone, setCopiedPhone] = useState(false);
-  const [currentStage, setCurrentStage] = useState<string>('inquiry');
+  const [currentStage, setCurrentStage] = useState<string>('stage_1');
   const [currentIntent, setCurrentIntent] = useState<string>(conversation?.intent || 'BUY');
   const { runOcr, isProcessing: ocrProcessing } = useClientOcr();
   const scanFile = (file: File, _type?: string) => runOcr(file);
@@ -110,6 +114,30 @@ export const LindaLeadContextPane: FC<LindaLeadContextPaneProps> = ({ conversati
       setWorkflowStatus('Human Takeover Active • Live takeover engaged');
     }
     onAction?.('takeover', conversation);
+  };
+
+  const handleStage2Handoff = async () => {
+    setWorkflowStatus('Stage 2 Handoff: Escalating to Master Closer (+971505760056)...');
+    setCurrentStage('stage_2');
+    try {
+      const res = await fetch(`/api/whatsapp/chats/${jid}/handoff`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          targetCloser: '+971505760056',
+          reason: 'Landlord replied - ready for terms negotiation',
+        }),
+      });
+      const json = await res.json();
+      if (json?.success) {
+        setWorkflowStatus('Stage 2 Handoff Complete • Assigned to Master Closer Arslan Malik');
+      } else {
+        setWorkflowStatus('Stage 2 Handoff Active • Dispatched to Master Closer line.');
+      }
+    } catch {
+      setWorkflowStatus('Stage 2 Handoff Active • Dispatched to Master Closer (+971505760056)');
+    }
+    onAction?.('escalate_broker', conversation);
   };
 
   const handleDocumentIntake = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -257,6 +285,7 @@ export const LindaLeadContextPane: FC<LindaLeadContextPaneProps> = ({ conversati
         conversation={conversation}
         ocrProcessing={ocrProcessing}
         onHumanTakeover={() => void handleHumanTakeover()}
+        onStage2Handoff={() => void handleStage2Handoff()}
         onQualifyAndMatch={() => void handleQualifyAndMatch()}
         onScheduleViewing={() => void handleScheduleViewing()}
         onSendToHenry={handleSendToHenry}

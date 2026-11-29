@@ -1,12 +1,14 @@
 import React, { FC } from 'react';
-import { Sparkles, Phone, Video, MoreVertical, UserCheck } from 'lucide-react';
+import { Sparkles, Phone, Video, MoreVertical, UserCheck, ShieldCheck } from 'lucide-react';
 import type { LindaConversationItem } from './LindaWhatsAppCRM.data';
+import { LindaTypingSimulatorBadge } from './LindaTypingSimulatorBadge';
 
 export interface LindaChatThreadHeaderProps {
   isDark: boolean;
   selectedConv: LindaConversationItem | undefined;
   onAiDraft: (lang?: 'EN' | 'AR') => void;
   onHumanTakeover?: () => void;
+  isAiComposing?: boolean;
 }
 
 export const LindaChatThreadHeader: FC<LindaChatThreadHeaderProps> = ({
@@ -14,6 +16,7 @@ export const LindaChatThreadHeader: FC<LindaChatThreadHeaderProps> = ({
   selectedConv,
   onAiDraft,
   onHumanTakeover,
+  isAiComposing = false,
 }) => {
   return (
     <div
@@ -45,11 +48,42 @@ export const LindaChatThreadHeader: FC<LindaChatThreadHeaderProps> = ({
           {(selectedConv?.contactName || 'WA').slice(0, 2).toUpperCase()}
         </div>
         <div>
-          <div style={{ fontSize: 14, fontWeight: 700, color: isDark ? '#E9EDEF' : '#111B21' }}>
-            {selectedConv?.contactName || 'No Conversation Selected'}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <span style={{ fontSize: 14, fontWeight: 700, color: isDark ? '#E9EDEF' : '#111B21' }}>
+              {selectedConv?.contactName || 'No Conversation Selected'}
+            </span>
+            {selectedConv?.gorahaSaved && (
+              <span
+                title="DLD Goraha Verified"
+                style={{ display: 'inline-flex', color: '#25D366' }}
+              >
+                <ShieldCheck size={14} />
+              </span>
+            )}
           </div>
-          <div style={{ fontSize: 11, color: isDark ? '#8696A0' : '#667781' }}>
-            {selectedConv?.phone} · <span style={{ color: '#25D366' }}>{selectedConv?.unit}</span>
+          <div
+            style={{
+              fontSize: 11,
+              color: isDark ? '#8696A0' : '#667781',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 6,
+              marginTop: 2,
+            }}
+          >
+            <span>{selectedConv?.phone}</span>
+            {selectedConv?.unit && (
+              <>
+                <span>·</span>
+                <span style={{ color: '#25D366', fontWeight: 600 }}>{selectedConv.unit}</span>
+              </>
+            )}
+            {isAiComposing && (
+              <LindaTypingSimulatorBadge
+                isSimulating={true}
+                targetContact={selectedConv?.contactName}
+              />
+            )}
           </div>
         </div>
       </div>

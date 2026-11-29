@@ -5,6 +5,7 @@ export interface LindaLeadContextActionsProps {
   conversation: LindaConversationItem;
   ocrProcessing: boolean;
   onHumanTakeover: () => void;
+  onStage2Handoff?: () => void;
   onQualifyAndMatch: () => void;
   onScheduleViewing: () => void;
   onSendToHenry: (formType: 'FORM_A' | 'FORM_B') => void;
@@ -18,6 +19,7 @@ export interface LindaLeadContextActionsProps {
 export const LindaLeadContextActions: FC<LindaLeadContextActionsProps> = ({
   ocrProcessing,
   onHumanTakeover,
+  onStage2Handoff,
   onQualifyAndMatch,
   onScheduleViewing,
   onSendToHenry,
@@ -130,24 +132,45 @@ export const LindaLeadContextActions: FC<LindaLeadContextActionsProps> = ({
         </div>
       </div>
 
-      {/* Human Takeover & Direct WhatsApp Actions */}
-      <button
-        type="button"
-        data-testid="linda-takeover-action-btn"
-        onClick={onHumanTakeover}
-        style={{
-          padding: '0.45rem 0.75rem',
-          borderRadius: '0.5rem',
-          border: '1px solid rgba(239, 68, 68, 0.45)',
-          backgroundColor: 'rgba(239, 68, 68, 0.18)',
-          color: '#FCA5A5',
-          fontSize: '0.78rem',
-          fontWeight: 700,
-          cursor: 'pointer',
-        }}
-      >
-        👤 1-Click Human Takeover
-      </button>
+      {/* Human Takeover & Stage 2 Closer Handoff */}
+      <div style={{ display: 'flex', gap: 6 }}>
+        <button
+          type="button"
+          data-testid="linda-takeover-action-btn"
+          onClick={onHumanTakeover}
+          style={{
+            flex: 1,
+            padding: '0.45rem 0.5rem',
+            borderRadius: '0.5rem',
+            border: '1px solid rgba(239, 68, 68, 0.45)',
+            backgroundColor: 'rgba(239, 68, 68, 0.18)',
+            color: '#FCA5A5',
+            fontSize: '0.74rem',
+            fontWeight: 700,
+            cursor: 'pointer',
+          }}
+        >
+          👤 Human Takeover
+        </button>
+        <button
+          type="button"
+          data-testid="linda-stage2-handoff-btn"
+          onClick={onStage2Handoff || onHumanTakeover}
+          style={{
+            flex: 1,
+            padding: '0.45rem 0.5rem',
+            borderRadius: '0.5rem',
+            border: '1px solid rgba(245, 158, 11, 0.5)',
+            backgroundColor: 'rgba(245, 158, 11, 0.16)',
+            color: '#FCD34D',
+            fontSize: '0.74rem',
+            fontWeight: 700,
+            cursor: 'pointer',
+          }}
+        >
+          🎯 Stage 2 Handoff
+        </button>
+      </div>
 
       <button
         type="button"

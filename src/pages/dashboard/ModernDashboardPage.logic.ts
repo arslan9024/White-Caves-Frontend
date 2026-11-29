@@ -279,6 +279,7 @@ export function resolveSidebarItemRoute(key: string, activeTab: string): string 
     return `/dashboard/erms/relationships/${key.replace('entity-', '')}`;
   if (key.startsWith('rel-')) return `/dashboard/erms/relationships/${key.replace('rel-', '')}`;
   if (key === 'overview') return '/dashboard';
+  if (key === 'aicc-sanctum' || key === 'sanctum') return '/aicc-sanctum';
   if (key === 'linda') return '/dashboard/linda';
   if (key === 'mary' || key === 'inventory') return '/dashboard/inventory';
   if (key === 'diana' || key === 'diana-email') return '/dashboard/diana';

@@ -18,11 +18,13 @@ export interface LindaLeadDetailsCardProps {
 }
 
 export const DEAL_STAGES = [
-  { id: 'inquiry', label: 'Inquiry / Discovery' },
-  { id: 'qualified', label: 'Landlord Qualified' },
-  { id: 'valuation', label: 'Rental Valuation Sent' },
-  { id: 'viewing', label: 'Tenant Viewing Arranged' },
-  { id: 'ejari', label: 'Ejari / Contract Handover' },
+  { id: 'stage_0', label: 'Stage 0: Cold Sourced (Akoya 44)' },
+  { id: 'stage_1', label: 'Stage 1: Warmup Dispatched' },
+  { id: 'stage_2', label: 'Stage 2: Landlord Replied (Handoff)' },
+  { id: 'stage_3', label: 'Stage 3: Title Deed & KYC Intake' },
+  { id: 'stage_4', label: 'Stage 4: DLD Rental Valuation Pitch' },
+  { id: 'stage_5', label: 'Stage 5: Listing Agreement (Form A/B)' },
+  { id: 'stage_6', label: 'Stage 6: Deal Concluded & Attested' },
 ];
 
 export const INTENT_OPTIONS = [
@@ -128,17 +130,19 @@ export const LindaLeadDetailsCard: FC<LindaLeadDetailsCardProps> = ({
           data-testid="linda-deal-stage-stepper"
           style={{
             display: 'flex',
-            gap: 4,
+            gap: 3,
             marginTop: '0.5rem',
-            fontSize: '0.65rem',
+            fontSize: '0.62rem',
             color: '#94A3B8',
           }}
         >
-          {DEAL_STAGES.map(stage => {
-            const isCurrent = currentStage === stage.id;
+          {DEAL_STAGES.map((stage, idx) => {
+            const isCurrent = currentStage === stage.id || currentStage === `stage_${idx}`;
             return (
               <span
                 key={stage.id}
+                title={stage.label}
+                onClick={() => onSelectStage(stage.id)}
                 style={{
                   flex: 1,
                   textAlign: 'center',
@@ -147,9 +151,11 @@ export const LindaLeadDetailsCard: FC<LindaLeadDetailsCardProps> = ({
                   backgroundColor: isCurrent ? 'rgba(239, 68, 68, 0.35)' : 'rgba(30, 41, 59, 0.8)',
                   color: isCurrent ? '#FCA5A5' : '#94A3B8',
                   fontWeight: isCurrent ? 700 : 500,
+                  cursor: 'pointer',
+                  border: isCurrent ? '1px solid rgba(239, 68, 68, 0.5)' : '1px solid transparent',
                 }}
               >
-                {stage.label}
+                S{idx}
               </span>
             );
           })}

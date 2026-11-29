@@ -20,29 +20,35 @@ export interface AccountOption {
 }
 
 export const BASE_ACCOUNT_FILTERS: Omit<AccountOption, 'status'>[] = [
-  { id: 'ALL', label: 'All Linked Lines (10-SIM Fleet)', role: 'all' },
+  { id: 'ALL', label: 'All Linked Lines (11-SIM Fleet)', role: 'all' },
   {
     id: '+971505760056',
-    label: 'Primary Master Closer: Arslan Malik (+971505760056)',
+    label: 'Primary Master: Arslan Malik (+971505760056)',
     phone: '+971505760056',
     role: 'master',
+  },
+  {
+    id: '+971563616136',
+    label: 'Master Closer: VIP Deals (+971563616136)',
+    phone: '+971563616136',
+    role: 'master',
+  },
+  {
+    id: '+971589969886',
+    label: 'Hunter SIM 04 — DH2 Campaign (+971589969886)',
+    phone: '+971589969886',
+    role: 'servant',
+  },
+  {
+    id: '+971505110636',
+    label: 'Hunter SIM 03 — DH2 Campaign (+971505110636)',
+    phone: '+971505110636',
+    role: 'servant',
   },
   {
     id: '+971503869886',
     label: 'Hunter SIM 02 — DH2 Discovery (+971503869886)',
     phone: '+971503869886',
-    role: 'servant',
-  },
-  {
-    id: '+971505110636',
-    label: 'Hunter SIM 03 — DH2 Discovery (+971505110636)',
-    phone: '+971505110636',
-    role: 'servant',
-  },
-  {
-    id: '+971589969886',
-    label: 'Hunter SIM 04 — DH2 Discovery (+971589969886)',
-    phone: '+971589969886',
     role: 'servant',
   },
   {

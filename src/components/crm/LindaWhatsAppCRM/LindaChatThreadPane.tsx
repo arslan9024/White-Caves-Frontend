@@ -98,6 +98,7 @@ export const LindaChatThreadPane: FC<LindaChatThreadPaneProps> = ({
         selectedConv={selectedConv}
         onAiDraft={onAiDraft}
         onHumanTakeover={onHumanTakeover}
+        isAiComposing={isAiComposing}
       />
 
       {/* Message Thread Body with WhatsApp Web custom scrollbar */}

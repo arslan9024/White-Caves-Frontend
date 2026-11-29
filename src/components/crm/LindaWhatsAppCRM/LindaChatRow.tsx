@@ -7,6 +7,7 @@
 import React, { FC } from 'react';
 import { CheckSquare, Square, Tag, Zap } from 'lucide-react';
 import type { LindaConversationItem } from './LindaWhatsAppCRM.data';
+import { LindaDeliveryTick } from './LindaDeliveryTick';
 
 export interface LindaChatRowProps {
   conversation: LindaConversationItem;
@@ -167,6 +168,7 @@ export const LindaChatRow: FC<LindaChatRowProps> = ({
             justifyContent: 'space-between',
             alignItems: 'center',
             marginTop: 4,
+            gap: 6,
           }}
         >
           <div
@@ -177,11 +179,23 @@ export const LindaChatRow: FC<LindaChatRowProps> = ({
               overflow: 'hidden',
               textOverflow: 'ellipsis',
               flex: 1,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 4,
             }}
           >
-            {conv.lastMessage || (
-              <span style={{ fontStyle: 'italic', opacity: 0.7 }}>Tap to load recent messages</span>
+            {conv.lastMessageFromMe && (
+              <span style={{ display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}>
+                <LindaDeliveryTick status={conv.lastMessageStatus || 'delivered'} size={14} />
+              </span>
             )}
+            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              {conv.lastMessage || (
+                <span style={{ fontStyle: 'italic', opacity: 0.7 }}>
+                  Tap to load recent messages
+                </span>
+              )}
+            </span>
           </div>
 
           {Boolean(conv.unreadCount && conv.unreadCount > 0) && (

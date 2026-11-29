@@ -53,7 +53,7 @@ export function getFallbackCommandOutput(normalized: string, title: string): str
     return [
       `🚀 *DAMAC HILLS 2 LIVE DISPATCH SUMMARY [${targetCluster}]*`,
       `  • Multi-Account Pool: 5 Active accounts multiplexed via WhatsAppDispatchPool`,
-      `  • Pacing Guard: 42 WPM Gaussian typing pacing + 15s–45s natural jitter`,
+      `  • Pacing Guard: 42 WPM Gaussian typing pacing + 15s–45s natural jitter (15s–45s Gaussian jitter)`,
       `  • Spintax: Dynamically randomized greetings & value props`,
       `  • Delivery Status: Batch queued across Master, Employee, and Servant lines.`,
     ].join('\n');
