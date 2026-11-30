@@ -6,6 +6,7 @@ const log = createLogger('WhatsAppDashboard');
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import type { RootState } from '../../store/store';
+import { OccasionCallQueuePanel } from '../../components/telephony/OccasionCallQueuePanel';
 import './WhatsAppDashboardPage.css';
 
 interface WhatsAppStats {
@@ -22,7 +23,7 @@ const WhatsAppDashboardPage: FC = () => {
     totalContacts: 0,
     activeChats: 0,
     messages24h: 0,
-    responseTime: '0s'
+    responseTime: '0s',
   });
   const [activeTab, setActiveTab] = useState<string>('overview');
   const [loading, setLoading] = useState<boolean>(false);
@@ -78,6 +79,7 @@ const WhatsAppDashboardPage: FC = () => {
     { id: 'messages', label: 'Messages' },
     { id: 'contacts', label: 'Contacts' },
     { id: 'broadcasts', label: 'Broadcasts' },
+    { id: 'occasion-calls', label: 'MD Occasion Calls (WA DNC L1)' },
   ];
 
   return (
@@ -172,6 +174,8 @@ const WhatsAppDashboardPage: FC = () => {
               <p>Create and manage broadcast campaigns</p>
             </div>
           )}
+
+          {activeTab === 'occasion-calls' && <OccasionCallQueuePanel />}
         </div>
       </div>
     </div>
@@ -179,4 +183,3 @@ const WhatsAppDashboardPage: FC = () => {
 };
 
 export default WhatsAppDashboardPage;
-

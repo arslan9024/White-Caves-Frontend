@@ -70,7 +70,7 @@ const renderPage = (userOverrides: Record<string, unknown> = {}) => {
         <MemoryRouter>
           <WhatsAppDashboardPage />
         </MemoryRouter>
-      </Provider>,
+      </Provider>
     ),
   };
 };
@@ -200,11 +200,11 @@ describe('WhatsAppDashboardPage', () => {
   // ── Tab Navigation ───────────────────────────────────────────
 
   describe('Tab Navigation', () => {
-    it('should render 4 tabs', async () => {
+    it('should render 5 tabs including MD Occasion Calls', async () => {
       renderPage();
       await waitFor(() => {
         const tabs = document.querySelectorAll('.whatsapp-tab');
-        expect(tabs.length).toBe(4);
+        expect(tabs.length).toBe(5);
       });
     });
 
@@ -293,7 +293,7 @@ describe('WhatsAppDashboardPage', () => {
       await waitFor(() => {
         expect(mockAuthFetch).toHaveBeenCalledWith(
           expect.stringContaining('/api/whatsapp/stats'),
-          expect.any(Object),
+          expect.any(Object)
         );
       });
     });
@@ -315,4 +315,3 @@ describe('WhatsAppDashboardPage', () => {
     });
   });
 });
-
