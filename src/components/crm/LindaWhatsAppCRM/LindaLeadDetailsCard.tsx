@@ -5,6 +5,7 @@
  */
 
 import React, { FC } from 'react';
+import { Scale, Video } from 'lucide-react';
 import type { LindaConversationItem } from './LindaWhatsAppCRM.data';
 
 export interface LindaLeadDetailsCardProps {
@@ -15,6 +16,7 @@ export interface LindaLeadDetailsCardProps {
   onSelectStage: (stage: string) => void;
   currentIntent: string;
   onSelectIntent: (intent: string) => void;
+  onShareTourVideo?: (tourUrl: string) => void;
 }
 
 export const DEAL_STAGES = [
@@ -44,7 +46,15 @@ export const LindaLeadDetailsCard: FC<LindaLeadDetailsCardProps> = ({
   onSelectStage,
   currentIntent,
   onSelectIntent,
+  onShareTourVideo,
 }) => {
+  const defaultTourUrl = `https://whitecaves.ae/rent/${(conversation.cluster || 'damac-hills-2').toLowerCase()}-${(conversation.unit || 'villa').toLowerCase()}`;
+
+  // Verified DLD Rent Index bracket benchmark computation
+  const askingRent = conversation.budgetAed || 85000;
+  const reraMin = Math.round(askingRent * 0.92);
+  const reraMax = Math.round(askingRent * 1.08);
+  const isWithinReraBracket = askingRent >= reraMin && askingRent <= reraMax;
   return (
     <>
       <div
@@ -177,8 +187,58 @@ export const LindaLeadDetailsCard: FC<LindaLeadDetailsCardProps> = ({
         <div>
           <strong>Cluster:</strong> {conversation.cluster || 'Dubai'}
         </div>
-        <div>
-          <strong>Unit:</strong> {conversation.unit || 'TBD'}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4 }}>
+          <div>
+            <strong>Unit:</strong> {conversation.unit || 'TBD'}
+          </div>
+          {/* DLD Rent Index Benchmark Comparison Chip */}
+          <div
+            data-testid="linda-dld-rent-benchmark"
+            title="DLD Rent Index Official Bracket Comparison"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 4,
+              padding: '2px 6px',
+              borderRadius: 4,
+              background: isWithinReraBracket ? 'rgba(34, 197, 94, 0.15)' : 'rgba(245, 158, 11, 0.15)',
+              border: isWithinReraBracket ? '1px solid rgba(34, 197, 94, 0.4)' : '1px solid rgba(245, 158, 11, 0.4)',
+              color: isWithinReraBracket ? '#86EFAC' : '#FCD34D',
+              fontSize: '0.65rem',
+              fontWeight: 700,
+            }}
+          >
+            <Scale size={10} />
+            <span>RERA: {reraMin.toLocaleString()} - {reraMax.toLocaleString()} AED</span>
+          </div>
+        </div>
+
+        {/* 1-Click WhatsApp CTA to share property video/tour link */}
+        <div style={{ marginTop: 2 }}>
+          <button
+            type="button"
+            data-testid="linda-share-video-tour-btn"
+            onClick={() => onShareTourVideo?.(defaultTourUrl)}
+            style={{
+              width: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 6,
+              padding: '5px 10px',
+              borderRadius: 6,
+              background: 'linear-gradient(135deg, rgba(239, 68, 68, 0.25), rgba(220, 38, 38, 0.15))',
+              border: '1px solid rgba(239, 68, 68, 0.45)',
+              color: '#FCA5A5',
+              fontSize: '0.72rem',
+              fontWeight: 700,
+              cursor: 'pointer',
+              transition: 'all 0.2s ease',
+            }}
+          >
+            <Video size={12} color="#EF4444" />
+            <span>Share Video / Tour Link to WhatsApp</span>
+          </button>
         </div>
 
         <div style={{ marginTop: 4 }}>

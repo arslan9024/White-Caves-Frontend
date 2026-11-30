@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import socketService from '../../../services/socketService';
 import type { ChatMessage } from './LindaChatThreadPane';
+import { lindaAudioToast } from './LindaAudioToastNotificationService';
 
 export function useLindaLiveSocket(
   setChatMessages: React.Dispatch<React.SetStateAction<Record<string, ChatMessage[]>>>,
@@ -39,8 +40,11 @@ export function useLindaLiveSocket(
         if (existing.some(m => m.id === incoming.id)) return prev;
         return { ...prev, [convId]: [...existing, incoming] };
       });
-      if (!isOutbound && convId !== selectedConvId) {
-        onIncrementUnread?.(convId);
+      if (!isOutbound) {
+        lindaAudioToast.playInboundChime();
+        if (convId !== selectedConvId) {
+          onIncrementUnread?.(convId);
+        }
       }
     });
 

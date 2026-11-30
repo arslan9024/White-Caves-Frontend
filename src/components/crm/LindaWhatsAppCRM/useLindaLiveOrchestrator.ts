@@ -11,6 +11,10 @@ import type { ChatMessage } from './LindaChatThreadPane';
 import { useLindaAccountAutoload } from './useLindaAccountAutoload';
 import { useLindaLiveHistory } from './useLindaLiveHistory';
 import { useLindaLiveSocket } from './useLindaLiveSocket';
+import {
+  matchesLindaFilters,
+  type LindaQuickPill,
+} from './lindaChatFilters.formula';
 
 export function autoRouteAccountForStage(stage: number | string): string {
   const numericStage =
@@ -34,9 +38,8 @@ export function useLindaLiveOrchestrator({
   onAutoReplyWithAI,
 }: UseLindaLiveOrchestratorProps) {
   const [selectedConvId, setSelectedConvId] = useState<string>(conversations[0]?.id || 'conv-1');
-  const [chatTypeFilter, setChatTypeFilter] = useState<
-    'all' | 'landlords' | 'campaign' | 'direct' | 'groups'
-  >('all');
+  const [chatTypeFilter, setChatTypeFilter] = useState<LindaQuickPill>('all');
+  const [selectedCluster, setSelectedCluster] = useState<string>('ALL');
   const [unreadOnly, setUnreadOnly] = useState<boolean>(false);
   const [showContextPane, setShowContextPane] = useState<boolean>(true);
   const [searchFilter, setSearchFilter] = useState('');
@@ -122,37 +125,16 @@ export function useLindaLiveOrchestrator({
   }, [activePoolConversations, hotLeadTags]);
 
   const filteredConversations = useMemo(() => {
-    return enrichedConversations.filter(c => {
-      if (searchFilter) {
-        const q = searchFilter.toLowerCase();
-        const matches =
-          c.contactName?.toLowerCase().includes(q) ||
-          c.phone?.toLowerCase().includes(q) ||
-          c.lastMessage?.toLowerCase().includes(q) ||
-          c.unit?.toLowerCase().includes(q);
-        if (!matches) return false;
-      }
-      if (selectedAccount !== 'ALL') {
-        const cAcc = (c as LindaConversationItem & { accountPhone?: string }).accountPhone;
-        if (cAcc && cAcc !== selectedAccount && !selectedAccount.includes(cAcc)) return false;
-      }
-      if (chatTypeFilter === 'landlords') {
-        const isLandlord =
-          c.intent === 'LANDLORD_ACQUISITION' ||
-          c.intent === 'EJARI_RENEWAL' ||
-          c.intent === 'PROPERTY_MGMT' ||
-          c.intent === 'RENT' ||
-          c.contactName?.toLowerCase().includes('owner') ||
-          c.contactName?.toLowerCase().includes('landlord');
-        if (!isLandlord) return false;
-      }
-      if (chatTypeFilter === 'campaign' && !c.isCampaignLead) return false;
-      if (chatTypeFilter === 'direct' && c.isGroup) return false;
-      if (chatTypeFilter === 'groups' && !c.isGroup) return false;
-      if (unreadOnly && (!c.unreadCount || c.unreadCount <= 0)) return false;
-      return true;
-    });
-  }, [activePoolConversations, searchFilter, selectedAccount, chatTypeFilter, unreadOnly]);
+    return enrichedConversations.filter(c =>
+      matchesLindaFilters(c, {
+        searchFilter,
+        selectedAccount,
+        chatTypeFilter,
+        selectedCluster,
+        unreadOnly,
+      })
+    );
+  }, [enrichedConversations, searchFilter, selectedAccount, chatTypeFilter, selectedCluster, unreadOnly]);
 
   const activeMessages = useMemo(() => {
     if (selectedConv && chatMessages[selectedConv.id]) {
@@ -303,6 +285,8 @@ export function useLindaLiveOrchestrator({
     setSelectedConvId: handleSelectConversation,
     chatTypeFilter,
     setChatTypeFilter,
+    selectedCluster,
+    setSelectedCluster,
     unreadOnly,
     setUnreadOnly,
     showContextPane,

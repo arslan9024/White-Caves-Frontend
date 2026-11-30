@@ -1,7 +1,8 @@
 import React, { FC, useState } from 'react';
-import { RefreshCw, CheckCircle2, AlertCircle, QrCode, X } from 'lucide-react';
+import { RefreshCw, CheckCircle2, AlertCircle, QrCode, X, Volume2, VolumeX, Bell } from 'lucide-react';
 import { apiClient } from '../../../utils/apiClient';
 import { WhatsAppPairingModal } from '../../comms/WhatsAppPairingModal/WhatsAppPairingModal';
+import { lindaAudioToast } from './LindaAudioToastNotificationService';
 
 export interface LindaLiveTopBarProps {
   isDark: boolean;
@@ -31,6 +32,21 @@ export const LindaLiveTopBar: FC<LindaLiveTopBarProps> = ({
   const [isReconnecting, setIsReconnecting] = useState(false);
   const [reconnectMsg, setReconnectMsg] = useState<string | null>(null);
   const [showPairingModal, setShowPairingModal] = useState(false);
+  const [soundActive, setSoundActive] = useState<boolean>(lindaAudioToast.isSoundEnabled());
+  const [toastActive, setToastActive] = useState<boolean>(lindaAudioToast.isToastEnabled());
+
+  const toggleSound = () => {
+    const next = !soundActive;
+    setSoundActive(next);
+    lindaAudioToast.setSoundEnabled(next);
+    if (next) lindaAudioToast.playInboundChime();
+  };
+
+  const toggleToast = () => {
+    const next = !toastActive;
+    setToastActive(next);
+    lindaAudioToast.setToastEnabled(next);
+  };
 
   const handleSilentReconnect = async () => {
     setIsReconnecting(true);
@@ -107,6 +123,50 @@ export const LindaLiveTopBar: FC<LindaLiveTopBarProps> = ({
             }}
           >
             Unread ({unreadTotal})
+          </button>
+          <button
+            type="button"
+            title={soundActive ? 'WhatsApp Chime Sound: ON' : 'WhatsApp Chime Sound: OFF'}
+            data-testid="linda-sound-toggle-btn"
+            onClick={toggleSound}
+            style={{
+              padding: '2px 6px',
+              borderRadius: 6,
+              border: '1px solid rgba(148, 163, 184, 0.35)',
+              background: soundActive ? 'rgba(34, 197, 94, 0.15)' : 'transparent',
+              color: soundActive ? '#22C55E' : '#94A3B8',
+              fontSize: 11,
+              fontWeight: 600,
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 4,
+            }}
+          >
+            {soundActive ? <Volume2 size={13} /> : <VolumeX size={13} />}
+            <span>Sound</span>
+          </button>
+          <button
+            type="button"
+            title={toastActive ? 'WhatsApp Toast Alerts: ON' : 'WhatsApp Toast Alerts: OFF'}
+            data-testid="linda-toast-toggle-btn"
+            onClick={toggleToast}
+            style={{
+              padding: '2px 6px',
+              borderRadius: 6,
+              border: '1px solid rgba(148, 163, 184, 0.35)',
+              background: toastActive ? 'rgba(56, 189, 248, 0.15)' : 'transparent',
+              color: toastActive ? '#38BDF8' : '#94A3B8',
+              fontSize: 11,
+              fontWeight: 600,
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 4,
+            }}
+          >
+            <Bell size={13} />
+            <span>Alerts</span>
           </button>
           <button
             type="button"

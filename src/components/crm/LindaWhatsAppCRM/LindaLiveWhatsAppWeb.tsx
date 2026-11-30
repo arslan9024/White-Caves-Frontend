@@ -37,6 +37,8 @@ export const LindaLiveWhatsAppWeb: FC<LindaLiveWhatsAppWebProps> = ({
     setSelectedConvId,
     chatTypeFilter,
     setChatTypeFilter,
+    selectedCluster,
+    setSelectedCluster,
     unreadOnly,
     setUnreadOnly,
     showContextPane,
@@ -108,6 +110,8 @@ export const LindaLiveWhatsAppWeb: FC<LindaLiveWhatsAppWebProps> = ({
           onSelectAccount={setSelectedAccount}
           chatTypeFilter={chatTypeFilter}
           onSelectChatType={setChatTypeFilter}
+          selectedCluster={selectedCluster}
+          onSelectCluster={setSelectedCluster}
           onOpenLinkModal={() => setShowLinkModal(true)}
           isLoading={isLoadingAccount}
         />

@@ -11,6 +11,7 @@ import { LindaChatRow } from './LindaChatRow';
 import { LindaChatFilterBar } from './LindaChatFilterBar';
 import { LindaChatListHeader } from './LindaChatListHeader';
 import { LindaChatRowSkeleton } from './LindaChatRowSkeleton';
+import type { LindaQuickPill } from './lindaChatFilters.formula';
 import styles from './LindaWhatsAppWeb.module.css';
 
 export interface LindaChatListPaneProps {
@@ -27,8 +28,10 @@ export interface LindaChatListPaneProps {
   }>;
   selectedAccount?: string;
   onSelectAccount?: (accountId: string) => void;
-  chatTypeFilter?: 'all' | 'landlords' | 'campaign' | 'direct' | 'groups';
-  onSelectChatType?: (type: 'all' | 'landlords' | 'campaign' | 'direct' | 'groups') => void;
+  chatTypeFilter?: LindaQuickPill;
+  onSelectChatType?: (type: LindaQuickPill) => void;
+  selectedCluster?: string;
+  onSelectCluster?: (cluster: string) => void;
   onOpenLinkModal?: () => void;
   isLoading?: boolean;
 }
@@ -47,6 +50,8 @@ export const LindaChatListPane: FC<LindaChatListPaneProps> = ({
   onSelectAccount,
   chatTypeFilter = 'all',
   onSelectChatType,
+  selectedCluster = 'ALL',
+  onSelectCluster,
   onOpenLinkModal,
   isLoading = false,
 }) => {
@@ -203,6 +208,8 @@ export const LindaChatListPane: FC<LindaChatListPaneProps> = ({
         onSelectAccount={onSelectAccount}
         chatTypeFilter={chatTypeFilter}
         onSelectChatType={onSelectChatType}
+        selectedCluster={selectedCluster}
+        onSelectCluster={onSelectCluster}
       />
 
       {/* Virtualized Infinite Scroll Container */}

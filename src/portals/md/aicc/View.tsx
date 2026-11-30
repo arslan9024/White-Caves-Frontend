@@ -310,6 +310,13 @@ export const AiccSanctumView: React.FC = () => {
           <SanctumDelegationPanel delegations={liveDelegations} />
         </div>
       </main>
+      {selectedSquadChain && (
+        <SupervisorSquadDetailModal
+          chain={selectedSquadChain}
+          onClose={() => setSelectedSquadChain(null)}
+          onOpenWorkspace={route => navigate(route)}
+        />
+      )}
     </div>
   );
 };
