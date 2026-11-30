@@ -80,7 +80,7 @@ function buildCanonicalAiAgentsSeed(): AiAgentRecord[] {
     agentId: 'linda',
     code: 'SUP-08-1-01-1',
     name: 'AI Linda Supervisor',
-    role: 'Supervisor — WhatsApp Automation & 10-SIM Fleet (Reports to AMGR-08-1-01 AI Samira → MGR-08-1 AI Nadia → DIR-08 AI Maya → AI Zoe)',
+    role: 'Supervisor — WhatsApp Automation & 10-SIM Fleet (Reports to AMGR-08-1-01 AI Nina → MGR-08-1 AI Nadia → DIR-08 AI Maya → AI Zoe)',
     departmentId: 'media_public_relations',
     department: 'DEPT-08 · Media, Public Relations & Communications',
     tier: 'SUPERVISOR',
@@ -116,7 +116,8 @@ function buildCanonicalAiAgentsSeed(): AiAgentRecord[] {
     tier: 'SUPERVISOR',
     status: 'OPTIMAL',
     model: 'gemini-1.5-pro',
-    specialty: '9,378+ DAMAC Hills 2 Inventory Ingestion, Title Deed Normalization & Tenant Unit Matching',
+    specialty:
+      '9,378+ DAMAC Hills 2 Inventory Ingestion, Title Deed Normalization & Tenant Unit Matching',
     systemPrompt:
       'Single source of truth Supervisor (SUP-06-1-01-1) for 9,378+ portfolio listings across Dubai. Normalizes property specs, validates square footage from title deeds, and matches live tenants.',
     capabilities: [
@@ -196,7 +197,12 @@ function buildCanonicalAiAgentsSeed(): AiAgentRecord[] {
     specialty: 'Sovereign Google Drive Vault, Form A/Ejari Seals & Passport/EID MRZ OCR',
     systemPrompt:
       'Sole Male AI Officer & Record Keeper Supervisor (SUP-11-1-01-1) enforcing DLD/Ejari statutory compliance and encrypted Google Drive archival.',
-    capabilities: ['Sole Male AI Officer', 'Document Vault Encryption', 'MRZ OCR', 'Form A / Ejari Seals'],
+    capabilities: [
+      'Sole Male AI Officer',
+      'Document Vault Encryption',
+      'MRZ OCR',
+      'Form A / Ejari Seals',
+    ],
     assignedTasks: ['Seal Form A, Tenancy Contracts, Ejari & KYC files in Google Drive'],
     slaResponseTime: '< 3s',
     accuracyRate: 100.0,
@@ -221,7 +227,11 @@ function buildCanonicalAiAgentsSeed(): AiAgentRecord[] {
       model: 'gemini-1.5-pro',
       specialty: `${resolvedName} Directorate & 9-Squad Supervision`,
       systemPrompt: dept.description,
-      capabilities: ['Department Directorate', '9 Division Managers SLA Oversight', 'Statutory Verification'],
+      capabilities: [
+        'Department Directorate',
+        '9 Division Managers SLA Oversight',
+        'Statutory Verification',
+      ],
       assignedTasks: [dept.description],
       slaResponseTime: '< 4s',
       accuracyRate: 99.8,
@@ -243,7 +253,8 @@ function buildCanonicalAiAgentsSeed(): AiAgentRecord[] {
       departmentId: sup.departmentId,
       department: resolvedDeptName,
       tier: 'SUPERVISOR',
-      status: sup.status === 'optimal' ? 'OPTIMAL' : sup.status === 'standby' ? 'STANDBY' : 'ACTIVE',
+      status:
+        sup.status === 'optimal' ? 'OPTIMAL' : sup.status === 'standby' ? 'STANDBY' : 'ACTIVE',
       model: 'gemini-1.5-flash',
       specialty: sup.specialty,
       systemPrompt: sup.description,
@@ -267,28 +278,33 @@ function buildCanonicalAiAgentsSeed(): AiAgentRecord[] {
     ...supervisorAgents.map(s => s.agentId.toLowerCase()),
   ]);
 
-  const specialist35Agents: AiAgentRecord[] = MASTER_35_AI_ASSISTANTS
-    .filter(ast => !coreAgentIds.has(ast.id.toLowerCase()))
-    .map(ast => ({
-      id: `ai-${ast.id}`,
-      agentId: ast.id,
-      code: ast.code,
-      name: ast.name,
-      role: ast.title,
-      departmentId: ast.departmentId,
-      department: ast.departmentName,
-      tier: 'SPECIALIST',
-      status: ast.status === 'optimal' ? 'OPTIMAL' : ast.status === 'standby' ? 'STANDBY' : 'ACTIVE',
-      model: 'gemini-1.5-flash',
-      specialty: ast.specialty,
-      systemPrompt: ast.description,
-      capabilities: ast.capabilities,
-      assignedTasks: ast.dataFlows?.inputs ? [`Process inputs: ${ast.dataFlows.inputs.join(', ')}`, `Publish outputs: ${ast.dataFlows.outputs.join(', ')}`] : [ast.description],
-      slaResponseTime: ast.slaResponseTime,
-      accuracyRate: ast.metrics.accuracyRate,
-      activeWorkload: ast.metrics.tasksCompletedToday,
-      avatar: ast.avatar,
-    }));
+  const specialist35Agents: AiAgentRecord[] = MASTER_35_AI_ASSISTANTS.filter(
+    ast => !coreAgentIds.has(ast.id.toLowerCase())
+  ).map(ast => ({
+    id: `ai-${ast.id}`,
+    agentId: ast.id,
+    code: ast.code,
+    name: ast.name,
+    role: ast.title,
+    departmentId: ast.departmentId,
+    department: ast.departmentName,
+    tier: 'SPECIALIST',
+    status: ast.status === 'optimal' ? 'OPTIMAL' : ast.status === 'standby' ? 'STANDBY' : 'ACTIVE',
+    model: 'gemini-1.5-flash',
+    specialty: ast.specialty,
+    systemPrompt: ast.description,
+    capabilities: ast.capabilities,
+    assignedTasks: ast.dataFlows?.inputs
+      ? [
+          `Process inputs: ${ast.dataFlows.inputs.join(', ')}`,
+          `Publish outputs: ${ast.dataFlows.outputs.join(', ')}`,
+        ]
+      : [ast.description],
+    slaResponseTime: ast.slaResponseTime,
+    accuracyRate: ast.metrics.accuracyRate,
+    activeWorkload: ast.metrics.tasksCompletedToday,
+    avatar: ast.avatar,
+  }));
 
   return [
     zoeAgent,
@@ -330,4 +346,3 @@ export function saveAiAgentsToStorage(agents: AiAgentRecord[]): void {
     // Ignore storage quota errors in test/restricted environments
   }
 }
-

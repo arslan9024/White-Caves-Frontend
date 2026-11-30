@@ -34,7 +34,10 @@ export const SANCTUM_DEPT_08: DepartmentNode = {
       slot: 1,
       departmentCode: 'DEPT-08',
       allowedTools: ['whatsapp_fleet_policy', 'omnichannel_routing'],
-      capabilities: ['AMGR-08-1-01 AI Samira WhatsApp', 'SUP-08-1-01-1 AI Linda Supervisor'],
+      capabilities: [
+        'AMGR-08-1-01 AI Nina Conversational Intelligence',
+        'SUP-08-1-01-1 AI Linda Supervisor',
+      ],
       slaResponseMinutes: 5,
       status: 'ACTIVE',
       kpis: {

@@ -5,6 +5,7 @@ import { LindaChatThreadInputDock } from './LindaChatThreadInputDock';
 import { LindaChatThreadHeader } from './LindaChatThreadHeader';
 import { LindaChatBubble } from './LindaChatBubble';
 import { LindaTypingIndicator } from './LindaTypingIndicator';
+import { NinaSmartAssistBanner } from './NinaSmartAssistBanner';
 import styles from './LindaWhatsAppWeb.module.css';
 
 export interface ChatMessage {
@@ -179,6 +180,13 @@ export const LindaChatThreadPane: FC<LindaChatThreadPaneProps> = ({
           )}
         </button>
       )}
+
+      {/* Nina Assistant Manager Smart Assist Bar */}
+      <NinaSmartAssistBanner
+        isDark={isDark}
+        selectedConv={selectedConv}
+        onApplyAssist={text => onInputChange(text)}
+      />
 
       {/* Quick-Reply Templates Bar */}
       <div

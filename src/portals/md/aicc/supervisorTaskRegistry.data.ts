@@ -84,7 +84,7 @@ export const INITIAL_SUPERVISOR_TASK_ASSIGNMENTS: SupervisorTaskAssignment[] = [
     slaLabel: '15 Mins',
     xpReward: 500,
   },
-  // DEPT-08: Communications & Media (MGR-08-1 AI Nadia -> AMGR-08-1-01 AI Samira -> SUP-08-1-01-1 AI Linda)
+  // DEPT-08: Communications & Media (MGR-08-1 AI Nadia -> AMGR-08-1-01 AI Nina -> SUP-08-1-01-1 AI Linda)
   {
     taskCode: 'TSK-LINDA-01',
     title: '10-SIM WhatsApp Landlord Discovery Outreach & Mission 2 MD Queue Routing',

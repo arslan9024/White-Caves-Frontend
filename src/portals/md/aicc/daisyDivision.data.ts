@@ -202,7 +202,7 @@ export const TMS_LEASING_TASK_GROUPS: TmsLeasingTaskGroupCard[] = [
     aiccActorName: 'AI Linda Supervisor (SUP-08-1-01-1) + 10 AI Leasing Agents',
     aiccActorCode: 'SUP-08-1-01-1 / TL-05-2-01',
     reportingChain:
-      'SUP-08-1-01-1 AI Linda -> AMGR-08-1-01 AI Samira -> MGR-08-1 AI Nadia -> DIR-08 AI Maya -> COO Zoe -> MD Arslan Malik',
+      'SUP-08-1-01-1 AI Linda -> AMGR-08-1-01 AI Nina -> MGR-08-1 AI Nadia -> DIR-08 AI Maya -> COO Zoe -> MD Arslan Malik',
     tasks: [
       'Dispatch anti-ban WhatsApp outreach across 9 Hunter SIMs',
       'Verify villa availability & asking rent in DH2',
