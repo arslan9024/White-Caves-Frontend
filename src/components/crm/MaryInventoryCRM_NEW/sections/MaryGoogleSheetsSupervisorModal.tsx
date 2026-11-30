@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { RefreshCw, CheckCircle2, Database, Filter, Bot, Zap, XCircle } from 'lucide-react';
+import { RefreshCw, CheckCircle2, Database, Filter, Bot, Zap } from 'lucide-react';
 import type { InventoryProperty } from './types';
 import { MarySheetsPreviewTable, type IngestPreviewItem } from './MarySheetsPreviewTable';
 import {
@@ -16,12 +16,67 @@ interface MaryGoogleSheetsSupervisorModalProps {
   onIngestComplete?: (newProperties: InventoryProperty[]) => void;
 }
 
+const STYLES = {
+  overlay: {
+    position: 'fixed' as const,
+    inset: 0,
+    background: 'rgba(15, 23, 42, 0.75)',
+    backdropFilter: 'blur(6px)',
+    zIndex: 9999,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: '1rem',
+  },
+  card: {
+    background: '#0F172A',
+    border: '1px solid #1E293B',
+    borderRadius: '16px',
+    width: '100%',
+    maxWidth: '900px',
+    maxHeight: '90vh',
+    display: 'flex',
+    flexDirection: 'column' as const,
+    boxShadow: '0 20px 40px rgba(0, 0, 0, 0.5)',
+    color: '#F8FAFC',
+    overflow: 'hidden',
+  },
+  header: {
+    padding: '1.25rem 1.5rem',
+    borderBottom: '1px solid #1E293B',
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    background: 'linear-gradient(90deg, #1E293B 0%, #0F172A 100%)',
+  },
+  actionBar: {
+    padding: '1rem 1.5rem',
+    background: '#131D31',
+    borderBottom: '1px solid #1E293B',
+    display: 'flex',
+    flexWrap: 'wrap' as const,
+    gap: '0.75rem',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  btnBase: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '6px',
+    borderRadius: '8px',
+    padding: '8px 14px',
+    fontSize: '0.85rem',
+    fontWeight: 800,
+    border: 'none',
+  },
+};
+
 export const MaryGoogleSheetsSupervisorModal: React.FC<MaryGoogleSheetsSupervisorModalProps> = ({
   isOpen,
   onClose,
   onIngestComplete,
 }) => {
-  const [selectedSheetId, setSelectedSheetId] = useState<string>(SHEET_TARGETS[0].id);
+  const [selectedSheetId] = useState<string>(SHEET_TARGETS[0].id);
   const [selectedCluster, setSelectedCluster] = useState<string>('ALL');
   const [isSyncing, setIsSyncing] = useState(false);
   const [isPromoting, setIsPromoting] = useState(false);
@@ -33,9 +88,8 @@ export const MaryGoogleSheetsSupervisorModal: React.FC<MaryGoogleSheetsSuperviso
 
   const handleFetchSheetData = async () => {
     setIsSyncing(true);
-    setStatusMessage(
-      'AI Sarita connecting to Google Sheets Akoya-Oxygen-2023 via GorahaBot Service Account...'
-    );
+    setPromotionResults([]);
+    setStatusMessage('AI Sarita connecting to Google Sheets Akoya-Oxygen-2023 via GorahaBot...');
     try {
       const clusterParam =
         selectedCluster === 'ALL' ? '' : `?cluster=${encodeURIComponent(selectedCluster)}`;
@@ -43,7 +97,6 @@ export const MaryGoogleSheetsSupervisorModal: React.FC<MaryGoogleSheetsSuperviso
       const res = await fetch(`/api/linda/campaigns/akoya-landlords${clusterParam}`, {
         headers: { Authorization: token ? `Bearer ${token}` : '' },
       });
-
       if (!res.ok) throw new Error(`Server returned status ${res.status}`);
       const json = await res.json();
       if (json.success && json.data) {
@@ -68,7 +121,6 @@ export const MaryGoogleSheetsSupervisorModal: React.FC<MaryGoogleSheetsSuperviso
   const handleSyncToMaryVault = () => {
     if (!previewList.length) return;
     const converted = convertPreviewToInventory(previewList);
-
     if (onIngestComplete) onIngestComplete(converted);
     setStatusMessage(
       `Successfully committed ${converted.length} units to AI Mary's Master Inventory Vault!`
@@ -80,17 +132,15 @@ export const MaryGoogleSheetsSupervisorModal: React.FC<MaryGoogleSheetsSuperviso
     setIsPromoting(true);
     setStatusMessage('AI Sarita running Akoya PMS codec + GorahaBot promotion...');
     try {
-      // Step 1: local codec enrichment
       const results = runLocalPromotion(previewList);
       setPromotionResults(results);
 
-      // Step 2: persist hot units to backend via POST /api/akoya/promote-batch
       const token = typeof window !== 'undefined' ? localStorage.getItem('token') || '' : '';
-      const hotUnits = previewList.filter((_, i) => results[i]?.isHotInventory);
-
-      if (hotUnits.length) {
-        const payload = hotUnits.map((item, i) => ({
-          pNumber: results[i]?.pNumber || `P-DH2-${item.unitRef}`,
+      const hotPayload = previewList
+        .map((item, idx) => ({ item, promo: results[idx] }))
+        .filter(({ promo }) => promo?.isHotInventory)
+        .map(({ item, promo }) => ({
+          pNumber: promo.pNumber,
           clusterName: item.cluster,
           statusLabel: item.propertyStatus,
           layoutCode: item.bedrooms,
@@ -100,27 +150,32 @@ export const MaryGoogleSheetsSupervisorModal: React.FC<MaryGoogleSheetsSuperviso
           ownerName: item.ownerName,
           promotedFromSheet: true,
         }));
+
+      let persistedNote = '';
+      if (hotPayload.length > 0) {
         try {
-          await fetch('/api/akoya/promote-batch', {
+          const res = await fetch('/api/akoya/promote-batch', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
               Authorization: token ? `Bearer ${token}` : '',
             },
-            body: JSON.stringify({ units: payload }),
+            body: JSON.stringify({ units: hotPayload }),
           });
+          if (res.ok) {
+            const json = await res.json();
+            persistedNote = ` (${json.data?.persisted ?? hotPayload.length} synced to backend)`;
+          }
         } catch {
-          // Backend may not yet exist — codec results still shown
+          // Offline/local fallback: codec results still committed to Mary Vault
         }
       }
 
-      // Step 3: update Mary Inventory
       const enriched = convertPreviewToInventory(previewList);
       if (onIngestComplete) onIngestComplete(enriched);
-
       const hotCount = results.filter(r => r.isHotInventory).length;
       setStatusMessage(
-        `Promotion complete: ${hotCount}/${results.length} units flagged as HOT INVENTORY and committed to Mary Vault.`
+        `Promotion complete: ${hotCount}/${results.length} units flagged as HOT INVENTORY and committed to Mary Vault${persistedNote}.`
       );
     } finally {
       setIsPromoting(false);
@@ -128,48 +183,9 @@ export const MaryGoogleSheetsSupervisorModal: React.FC<MaryGoogleSheetsSuperviso
   };
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        background: 'rgba(15, 23, 42, 0.75)',
-        backdropFilter: 'blur(6px)',
-        zIndex: 9999,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '1rem',
-      }}
-    >
-      <div
-        style={{
-          background: '#0F172A',
-          border: '1px solid #1E293B',
-          borderRadius: '16px',
-          width: '100%',
-          maxWidth: '850px',
-          maxHeight: '90vh',
-          display: 'flex',
-          flexDirection: 'column',
-          boxShadow: '0 20px 40px rgba(0, 0, 0, 0.5)',
-          color: '#F8FAFC',
-          overflow: 'hidden',
-        }}
-      >
-        {/* Header */}
-        <div
-          style={{
-            padding: '1.25rem 1.5rem',
-            borderBottom: '1px solid #1E293B',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            background: 'linear-gradient(90deg, #1E293B 0%, #0F172A 100%)',
-          }}
-        >
+    <div style={STYLES.overlay}>
+      <div style={STYLES.card}>
+        <div style={STYLES.header}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <div
               style={{
@@ -205,7 +221,8 @@ export const MaryGoogleSheetsSupervisorModal: React.FC<MaryGoogleSheetsSuperviso
                 </span>
               </div>
               <p style={{ margin: '2px 0 0', fontSize: '0.8rem', color: '#94A3B8' }}>
-                Dedicated to AI Mary (MGR-06-1) · Real-Time Google Sheets Ingestion & Harmonization
+                Dedicated to AI Mary (MGR-06-1) · Real-Time Google Sheets Ingestion & Akoya
+                Promotion
               </p>
             </div>
           </div>
@@ -224,19 +241,7 @@ export const MaryGoogleSheetsSupervisorModal: React.FC<MaryGoogleSheetsSuperviso
           </button>
         </div>
 
-        {/* Action Bar */}
-        <div
-          style={{
-            padding: '1rem 1.5rem',
-            background: '#131D31',
-            borderBottom: '1px solid #1E293B',
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: '1rem',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-          }}
-        >
+        <div style={STYLES.actionBar}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <span
               style={{
@@ -270,20 +275,15 @@ export const MaryGoogleSheetsSupervisorModal: React.FC<MaryGoogleSheetsSuperviso
             </select>
           </div>
 
-          <div style={{ display: 'flex', gap: '0.75rem' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem' }}>
             <button
               onClick={handleFetchSheetData}
               disabled={isSyncing}
               style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
+                ...STYLES.btnBase,
                 background: '#1E293B',
                 color: '#38BDF8',
                 border: '1px solid #0284C7',
-                borderRadius: '8px',
-                padding: '8px 14px',
-                fontSize: '0.85rem',
                 fontWeight: 700,
                 cursor: isSyncing ? 'not-allowed' : 'pointer',
               }}
@@ -296,16 +296,9 @@ export const MaryGoogleSheetsSupervisorModal: React.FC<MaryGoogleSheetsSuperviso
               onClick={handleSyncToMaryVault}
               disabled={!previewList.length}
               style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
+                ...STYLES.btnBase,
                 background: previewList.length ? '#10B981' : '#334155',
                 color: previewList.length ? '#0F172A' : '#94A3B8',
-                border: 'none',
-                borderRadius: '8px',
-                padding: '8px 16px',
-                fontSize: '0.85rem',
-                fontWeight: 800,
                 cursor: previewList.length ? 'pointer' : 'not-allowed',
               }}
             >
@@ -317,16 +310,9 @@ export const MaryGoogleSheetsSupervisorModal: React.FC<MaryGoogleSheetsSuperviso
               onClick={handleImportAndPromote}
               disabled={!previewList.length || isPromoting}
               style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
+                ...STYLES.btnBase,
                 background: previewList.length && !isPromoting ? '#EF4444' : '#334155',
                 color: previewList.length && !isPromoting ? '#FFFFFF' : '#94A3B8',
-                border: 'none',
-                borderRadius: '8px',
-                padding: '8px 16px',
-                fontSize: '0.85rem',
-                fontWeight: 800,
                 cursor: previewList.length && !isPromoting ? 'pointer' : 'not-allowed',
               }}
             >
@@ -336,7 +322,6 @@ export const MaryGoogleSheetsSupervisorModal: React.FC<MaryGoogleSheetsSuperviso
           </div>
         </div>
 
-        {/* Status Notification */}
         {statusMessage && (
           <div
             style={{
@@ -355,46 +340,10 @@ export const MaryGoogleSheetsSupervisorModal: React.FC<MaryGoogleSheetsSuperviso
           </div>
         )}
 
-        {/* Per-unit promotion badges */}
-        {promotionResults.length > 0 && (
-          <div
-            style={{
-              padding: '0.5rem 1.5rem',
-              borderBottom: '1px solid #1E293B',
-              display: 'flex',
-              flexWrap: 'wrap',
-              gap: '6px',
-            }}
-          >
-            {promotionResults.map(r => (
-              <span
-                key={r.pNumber}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                  background: r.isHotInventory ? 'rgba(239,68,68,0.15)' : '#1E293B',
-                  color: r.isHotInventory ? '#FCA5A5' : '#64748B',
-                  border: `1px solid ${r.isHotInventory ? '#EF4444' : '#334155'}`,
-                  borderRadius: '6px',
-                  padding: '3px 8px',
-                  fontSize: '0.72rem',
-                  fontWeight: 700,
-                }}
-              >
-                {r.isHotInventory ? <Zap size={11} /> : <XCircle size={11} />}
-                {r.pNumber} · {r.clusterName}
-              </span>
-            ))}
-          </div>
-        )}
-
-        {/* Content Table Component */}
         <div style={{ flex: 1, overflowY: 'auto', padding: '1rem 1.5rem' }}>
-          <MarySheetsPreviewTable previewList={previewList} />
+          <MarySheetsPreviewTable previewList={previewList} promotionResults={promotionResults} />
         </div>
 
-        {/* Footer */}
         <div
           style={{
             padding: '1rem 1.5rem',

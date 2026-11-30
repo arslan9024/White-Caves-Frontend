@@ -1,5 +1,6 @@
 import React from 'react';
-import { FileSpreadsheet } from 'lucide-react';
+import { FileSpreadsheet, Zap, XCircle } from 'lucide-react';
+import type { LocalPromotionResult } from './MaryGoogleSheetsSupervisorModal.data';
 
 export interface IngestPreviewItem {
   phone: string;
@@ -14,9 +15,13 @@ export interface IngestPreviewItem {
 
 interface MarySheetsPreviewTableProps {
   previewList: IngestPreviewItem[];
+  promotionResults?: LocalPromotionResult[];
 }
 
-export const MarySheetsPreviewTable: React.FC<MarySheetsPreviewTableProps> = ({ previewList }) => {
+export const MarySheetsPreviewTable: React.FC<MarySheetsPreviewTableProps> = ({
+  previewList,
+  promotionResults = [],
+}) => {
   if (!previewList.length) {
     return (
       <div style={{ textAlign: 'center', padding: '3rem 1rem', color: '#64748B' }}>
@@ -44,31 +49,56 @@ export const MarySheetsPreviewTable: React.FC<MarySheetsPreviewTableProps> = ({ 
           </tr>
         </thead>
         <tbody>
-          {previewList.map((row, idx) => (
-            <tr key={idx} style={{ borderBottom: '1px solid #1E293B' }}>
-              <td style={{ padding: '8px', fontWeight: 700, color: '#F8FAFC' }}>{row.cluster}</td>
-              <td style={{ padding: '8px', color: '#38BDF8' }}>{row.unitRef}</td>
-              <td style={{ padding: '8px', color: '#CBD5E1' }}>{row.bedrooms}</td>
-              <td style={{ padding: '8px', color: '#F1F5F9' }}>{row.ownerName}</td>
-              <td style={{ padding: '8px', color: '#10B981', fontFamily: 'monospace' }}>
-                {row.e164}
-              </td>
-              <td style={{ padding: '8px', color: '#94A3B8' }}>{row.sourceTab}</td>
-              <td style={{ padding: '8px' }}>
-                <span
-                  style={{
-                    background: 'rgba(16, 185, 129, 0.15)',
-                    color: '#10B981',
-                    padding: '2px 6px',
-                    borderRadius: '4px',
-                    fontSize: '0.75rem',
-                  }}
-                >
-                  Verified
-                </span>
-              </td>
-            </tr>
-          ))}
+          {previewList.map((row, idx) => {
+            const promo = promotionResults[idx];
+            return (
+              <tr key={idx} style={{ borderBottom: '1px solid #1E293B' }}>
+                <td style={{ padding: '8px', fontWeight: 700, color: '#F8FAFC' }}>{row.cluster}</td>
+                <td style={{ padding: '8px', color: '#38BDF8' }}>{row.unitRef}</td>
+                <td style={{ padding: '8px', color: '#CBD5E1' }}>{row.bedrooms}</td>
+                <td style={{ padding: '8px', color: '#F1F5F9' }}>{row.ownerName}</td>
+                <td style={{ padding: '8px', color: '#10B981', fontFamily: 'monospace' }}>
+                  {row.e164}
+                </td>
+                <td style={{ padding: '8px', color: '#94A3B8' }}>{row.sourceTab}</td>
+                <td style={{ padding: '8px' }}>
+                  {promo ? (
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        background: promo.isHotInventory
+                          ? 'rgba(239, 68, 68, 0.16)'
+                          : 'rgba(100, 116, 139, 0.2)',
+                        color: promo.isHotInventory ? '#FCA5A5' : '#94A3B8',
+                        border: `1px solid ${promo.isHotInventory ? '#EF4444' : '#334155'}`,
+                        padding: '2px 7px',
+                        borderRadius: '4px',
+                        fontSize: '0.73rem',
+                        fontWeight: 700,
+                      }}
+                    >
+                      {promo.isHotInventory ? <Zap size={11} /> : <XCircle size={11} />}
+                      {promo.isHotInventory ? 'Hot Promoted' : promo.statusLabel}
+                    </span>
+                  ) : (
+                    <span
+                      style={{
+                        background: 'rgba(16, 185, 129, 0.15)',
+                        color: '#10B981',
+                        padding: '2px 6px',
+                        borderRadius: '4px',
+                        fontSize: '0.75rem',
+                      }}
+                    >
+                      Verified
+                    </span>
+                  )}
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>

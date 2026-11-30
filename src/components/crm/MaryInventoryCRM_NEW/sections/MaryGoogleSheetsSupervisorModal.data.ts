@@ -1,8 +1,12 @@
 import type { InventoryProperty } from './types';
 import type { IngestPreviewItem } from './MarySheetsPreviewTable';
 import {
+  DAMAC_HILLS_2_CLUSTERS,
+  PROPERTY_STATUS_DICTIONARY,
   encodeClusterName,
   encodeStatusLabel,
+  hydratePublicRentalView,
+  type PropertyStatusCode,
   type PublicRentalViewDTO,
 } from '../../../../shared/metadata/akoyaPmsMetadata';
 
@@ -66,6 +70,14 @@ export const OFFLINE_SAMPLE_PREVIEW: IngestPreviewItem[] = [
   },
 ];
 
+function resolveLayoutCode(rawBedrooms: string): string {
+  const norm = rawBedrooms.trim().toUpperCase();
+  if (norm === '3BR') return 'R2-M';
+  if (norm === '4BR') return 'R2-EE';
+  if (norm === '5BR') return 'V-3';
+  return norm || 'R2-M';
+}
+
 /**
  * Runs each preview item through the Akoya PMS codec (encodeClusterName + encodeStatusLabel)
  * and returns enriched InventoryProperty[] with pNumber, projectCode, statusCode, layoutCode.
@@ -74,7 +86,7 @@ export function convertPreviewToInventory(previewList: IngestPreviewItem[]): Inv
   return previewList.map((item, idx) => {
     const projectCode = encodeClusterName(item.cluster) ?? 101;
     const statusCode = encodeStatusLabel(item.propertyStatus) ?? 1;
-    const layoutCode = item.bedrooms.toUpperCase();
+    const layoutCode = resolveLayoutCode(item.bedrooms);
     const pNumber = `P-DH2-${item.unitRef}`;
 
     return {
@@ -104,25 +116,21 @@ export function convertPreviewToInventory(previewList: IngestPreviewItem[]): Inv
 }
 
 /**
- * Builds a LocalPromotionResult summary for each item using the codec.
- * Used to show per-unit ✓/✗ status badges in the preview table.
+ * Builds a LocalPromotionResult summary for each item using the Akoya PMS codec.
+ * Used to show per-unit ✓ Hot / ✗ Cold status badges in the preview table.
  */
 export function runLocalPromotion(previewList: IngestPreviewItem[]): LocalPromotionResult[] {
-  const { DAMAC_HILLS_2_CLUSTERS, PROPERTY_STATUS_DICTIONARY, hydratePublicRentalView } =
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    require('../../../../shared/metadata/akoyaPmsMetadata') as typeof import('../../../../shared/metadata/akoyaPmsMetadata');
-
   return previewList.map(item => {
     const projectCode = encodeClusterName(item.cluster) ?? 101;
-    const statusCode = (encodeStatusLabel(item.propertyStatus) ?? 1) as 1 | 2 | 3 | 4 | 5 | 6 | 7;
-    const layoutCode = item.bedrooms.toUpperCase();
+    const statusCode = (encodeStatusLabel(item.propertyStatus) ?? 1) as PropertyStatusCode;
+    const layoutCode = resolveLayoutCode(item.bedrooms);
     const pNumber = `P-DH2-${item.unitRef}`;
 
     const cluster = DAMAC_HILLS_2_CLUSTERS[projectCode];
     const status = PROPERTY_STATUS_DICTIONARY[statusCode];
     const isHotInventory = statusCode === 1 || statusCode === 5 || statusCode === 7;
 
-    const compactRecord = {
+    const publicView = hydratePublicRentalView({
       pNumber,
       projectCode,
       statusCode,
@@ -130,8 +138,7 @@ export function runLocalPromotion(previewList: IngestPreviewItem[]): LocalPromot
       doorNumber: item.unitRef,
       actualAreaSqFt: 2150,
       ownerPhone: item.e164,
-    };
-    const publicView = hydratePublicRentalView(compactRecord);
+    });
 
     return {
       success: true,
