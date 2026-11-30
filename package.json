@@ -22,7 +22,7 @@
     "aegis": "node ../Aegis-Sterling/engines/orchestrator/aegis-engine.ts cycle",
     "aegis:engine": "node ../Aegis-Sterling/engines/orchestrator/aegis-engine.ts",
     "aegis:health": "node ../Aegis-Sterling/engines/orchestrator/aegis-engine.ts health",
-    "aegis:compliance": "node ../.agents/orchestrator/compliance-export.js",
+    "aegis:compliance": "node ../Aegis-Sterling/engines/orchestrator/compliance-export.js",
     "aegis:scan": "node ../Aegis-Sterling/engines/orchestrator/aegis-engine.ts scan",
     "aegis:dedup": "node ../Aegis-Sterling/engines/orchestrator/aegis-engine.ts dedup",
     "aegis:squads": "node ../Aegis-Sterling/engines/orchestrator/aegis-engine.ts squads",
@@ -40,7 +40,7 @@
     "aegis:compile:book": "node .agents/orchestrator/sync-and-hyperlink-book.cjs",
     "aegis:check:book": "node .agents/orchestrator/check-book-links.cjs",
     "dev:precheck": "node -e \"const fs=require('fs');const p=fs.existsSync('.agents/orchestrator/check-node-version.js')?'.agents/orchestrator/check-node-version.js':'../.agents/orchestrator/check-node-version.js';if(fs.existsSync(p))require(require('path').resolve(p));\"",
-    "check:limits": "node ../Aegis-Sterling/engines/orchestrator/check-12-way-and-file-limits.ts",
+    "check:limits": "node ../Aegis-Sterling/engines/orchestrator/check-12-way-and-file-limits.ts --target .",
     "audit:architecture": "node ../Aegis-Sterling/engines/orchestrator/check-12-way-and-file-limits.ts",
     "dev:linda": "npm --prefix ../White-Caves-Server run dev:dashboard",
     "dev:henry": "npm --prefix ../White-Caves-Server run dev",
@@ -361,7 +361,9 @@
     "dev:all:ps": "powershell -ExecutionPolicy Bypass -File ../secrets/dev-all.ps1",
     "dev:all:kill": "powershell -ExecutionPolicy Bypass -File ../secrets/dev-all.ps1 -Kill",
     "org:migrate": "npx tsx src/scripts/migrateAndSeedOrganization.ts",
-    "aegis:task": "node ../Aegis-Sterling/engines/orchestrator/aegis-task.ts"
+    "aegis:task": "node ../Aegis-Sterling/engines/orchestrator/aegis-task.ts",
+    "aegis:preflight": "npm run typecheck && npm run check:limits",
+    "aegis:limits:all": "node ../Aegis-Sterling/engines/orchestrator/check-12-way-and-file-limits.ts"
   },
   "lint-staged": {
     "*.{ts,tsx}": [

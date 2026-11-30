@@ -8,15 +8,15 @@ const legacyColors = {
   dark: {
     bg: '#111827',
   },
-  primaryDark: '#B91C1C',
-  primaryLight: 'rgba(239, 68, 68, 0.12)',
-  primaryVeryLight: 'rgba(239, 68, 68, 0.05)',
+  primaryDark: '#C4151B',
+  primaryLight: 'rgba(227, 30, 36, 0.12)',
+  primaryVeryLight: 'rgba(227, 30, 36, 0.05)',
   secondaryDark: '#0F172A',
   luxury: {
-    redShimmer: 'linear-gradient(135deg, #EF4444 0%, #F87171 50%, #EF4444 100%)',
-    redToSlate: 'linear-gradient(135deg, #EF4444 0%, #1E293B 100%)',
+    redShimmer: 'linear-gradient(135deg, #E31E24 0%, #F87171 50%, #E31E24 100%)',
+    redToSlate: 'linear-gradient(135deg, #E31E24 0%, #1E293B 100%)',
     slateDeep: 'linear-gradient(135deg, #1E293B 0%, #0F172A 100%)',
-    redDark: 'linear-gradient(180deg, #EF4444, #B91C1C)',
+    redDark: 'linear-gradient(180deg, #E31E24, #C4151B)',
     warmWhite: 'linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%)',
     premiumLight: 'linear-gradient(135deg, #F8FAFC 0%, #F1F5F9 100%)',
   },
@@ -144,4 +144,3 @@ export const spacing = legacySpacing;
 export const shadows = legacyShadows;
 
 export default theme;
-

@@ -22,7 +22,7 @@ export const AkoyaPMSGridView: React.FC = () => {
       {/* Header controls */}
       <div style={STYLES.header}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-          <Building size={20} color="#EF4444" />
+          <Building size={20} color="#E31E24" />
           <h2 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800 }}>
             Akoya PMS Grid (DAMAC Hills 2)
           </h2>
@@ -66,7 +66,7 @@ export const AkoyaPMSGridView: React.FC = () => {
               gap: '6px',
               padding: '6px 12px',
               borderRadius: '8px',
-              backgroundColor: isPrivacyMasked ? '#1E293B' : '#EF4444',
+              backgroundColor: isPrivacyMasked ? '#1E293B' : '#E31E24',
               color: '#FFFFFF',
               border: '1px solid #334155',
               cursor: 'pointer',
@@ -98,7 +98,7 @@ export const AkoyaPMSGridView: React.FC = () => {
             borderRadius: '999px',
             fontSize: '0.75rem',
             border: 'none',
-            backgroundColor: selectedStatus === null ? '#EF4444' : '#1E293B',
+            backgroundColor: selectedStatus === null ? '#E31E24' : '#1E293B',
             color: '#FFFFFF',
             cursor: 'pointer',
           }}
@@ -209,7 +209,7 @@ export const AkoyaPMSGridView: React.FC = () => {
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <Building size={18} color="#EF4444" />
+                <Building size={18} color="#E31E24" />
                 <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800 }}>
                   Unit 360° View: {selectedUnit.pNumber}
                 </h3>
@@ -265,7 +265,7 @@ export const AkoyaPMSGridView: React.FC = () => {
                     display: 'flex',
                     alignItems: 'center',
                     gap: '0.4rem',
-                    color: '#EF4444',
+                    color: '#E31E24',
                     fontWeight: 700,
                     marginBottom: '0.5rem',
                   }}

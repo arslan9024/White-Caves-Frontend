@@ -39,7 +39,7 @@ export const NinaInboxView: React.FC = () => {
               marginBottom: '0.75rem',
             }}
           >
-            <MessageSquare size={18} color="#EF4444" />
+            <MessageSquare size={18} color="#E31E24" />
             <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 800 }}>Nina & Linda A2A Inbox</h3>
           </div>
 
@@ -55,7 +55,7 @@ export const NinaInboxView: React.FC = () => {
                   border: 'none',
                   fontSize: '0.75rem',
                   fontWeight: 700,
-                  backgroundColor: activeTab === tab ? '#EF4444' : '#1E293B',
+                  backgroundColor: activeTab === tab ? '#E31E24' : '#1E293B',
                   color: '#FFFFFF',
                   cursor: 'pointer',
                 }}
@@ -133,7 +133,7 @@ export const NinaInboxView: React.FC = () => {
                       style={{
                         fontSize: '0.68rem',
                         backgroundColor: 'rgba(239, 68, 68, 0.15)',
-                        color: '#EF4444',
+                        color: '#E31E24',
                         padding: '2px 6px',
                         borderRadius: '4px',
                       }}
@@ -259,7 +259,7 @@ export const NinaInboxView: React.FC = () => {
                         gap: '6px',
                         padding: '6px 12px',
                         borderRadius: '6px',
-                        backgroundColor: '#EF4444',
+                        backgroundColor: '#E31E24',
                         color: '#FFFFFF',
                         border: 'none',
                         fontSize: '0.75rem',
@@ -300,7 +300,7 @@ export const NinaInboxView: React.FC = () => {
               />
               <button
                 style={{
-                  backgroundColor: '#EF4444',
+                  backgroundColor: '#E31E24',
                   border: 'none',
                   borderRadius: '8px',
                   padding: '8px 14px',

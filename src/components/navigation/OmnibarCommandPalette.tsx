@@ -226,7 +226,7 @@ export const OmnibarCommandPalette: React.FC<OmnibarCommandPaletteProps> = ({
                     style={{
                       padding: '6px',
                       borderRadius: '8px',
-                      backgroundColor: isSelected ? '#EF4444' : '#334155',
+                      backgroundColor: isSelected ? '#E31E24' : '#334155',
                       color: '#FFFFFF',
                     }}
                   >

@@ -3,9 +3,9 @@
 
 export const lightTheme = {
   colors: {
-    // Primary & Secondary
-    primary: '#EF4444', // White Caves Red
-    secondary: '#0EA5E9', // Sky Blue
+    // Primary & Secondary (White Caves Red #E31E24 & Sky Blue)
+    primary: '#E31E24',
+    secondary: '#0EA5E9',
 
     // Backgrounds (nested structure for styled-components)
     background: {
@@ -44,8 +44,8 @@ export const lightTheme = {
     success: '#10B981',
     successLight: '#86EFAC',
     warning: '#F59E0B',
-    danger: '#EF4444',
-    error: '#EF4444',
+    danger: '#E31E24',
+    error: '#E31E24',
     errorLight: '#FCA5A5',
     info: '#3B82F6',
 
@@ -256,4 +256,3 @@ export const TYPOGRAPHY = {
   bodySmall: { fontSize: '0.875rem', fontWeight: 400, lineHeight: 1.5 },
   caption: { fontSize: '0.75rem', fontWeight: 500, lineHeight: 1.4 },
 };
-

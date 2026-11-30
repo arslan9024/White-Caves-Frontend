@@ -46,7 +46,7 @@ export const AKOYA_GRID_STYLES = {
     backgroundColor: '#0F172A',
     position: 'sticky' as const,
     top: 0,
-    zIndex: 10,
+    zIndex: 20,
   },
   td: {
     padding: '10px 14px',
@@ -58,7 +58,7 @@ export const AKOYA_GRID_STYLES = {
     inset: 0,
     backgroundColor: 'rgba(15, 23, 42, 0.6)',
     backdropFilter: 'blur(4px)',
-    zIndex: 9999,
+    zIndex: 50,
     display: 'flex',
     justifyContent: 'flex-end',
   },
