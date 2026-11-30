@@ -46,6 +46,14 @@ export default defineConfig({
       name: 'webkit',
       use: { ...devices['Desktop Safari'] },
     },
+    {
+      name: 'henry-scanner',
+      testMatch: '**/henry-scanner.spec.ts',
+      use: {
+        ...devices['Desktop Chrome'],
+        baseURL: process.env.HENRY_TEST_BASE_URL || 'http://127.0.0.1:4174',
+      },
+    },
   ],
 
   webServer: USE_EXTERNAL_BASE_URL
@@ -57,4 +65,3 @@ export default defineConfig({
         timeout: 120 * 1000,
       },
 });
-

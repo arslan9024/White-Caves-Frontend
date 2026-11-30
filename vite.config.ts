@@ -28,7 +28,7 @@ function loadCentralFrontendPublicEnv() {
 
 export default defineConfig(async ({ command }) => {
   loadCentralFrontendPublicEnv();
-  const apiPort = process.env.API_PORT || '5001';
+  const apiPort = process.env.API_PORT || '5000';
   if (!/^\d+$/.test(apiPort) || Number(apiPort) < 1 || Number(apiPort) > 65535) {
     throw new Error('API_PORT must be an integer between 1 and 65535.');
   }
