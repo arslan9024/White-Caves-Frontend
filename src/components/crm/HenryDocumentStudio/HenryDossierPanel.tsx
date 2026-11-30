@@ -3,7 +3,7 @@ import styled from 'styled-components';
 import { dossierQuestions, type DossierKind, type DossierRow } from '../../../services/henryOperations';
 import HenryCrmLinkSelector from './HenryCrmLinkSelector';
 import { useHenryDossier } from './logic/useHenryDossier';
-import { signatureDocumentTypes } from '../../../../server/shared/henryDocumentRegistry';
+import { signatureDocumentTypes } from '@/shared/henryDocumentRegistry';
 import HenryDriveDossier from './HenryDriveDossier';
 
 const Panel = styled.section`

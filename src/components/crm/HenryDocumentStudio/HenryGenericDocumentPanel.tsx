@@ -1,6 +1,6 @@
 import React from 'react';
 import styled from 'styled-components';
-import { genericDocumentRegistry, genericDocumentTypes, isGenericDocumentType } from '../../../../server/shared/henryDocumentRegistry';
+import { genericDocumentRegistry, genericDocumentTypes, isGenericDocumentType } from '@/shared/henryDocumentRegistry';
 import { genericReady } from '../../../services/henryGenericDocuments';
 import { HenrySharedDocumentUploader } from './HenrySharedDocumentUploader';
 import { HenryExtractionEvidence } from './HenryExtractionEvidence';

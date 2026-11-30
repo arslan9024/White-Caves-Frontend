@@ -1,5 +1,5 @@
 import { genericDocumentRegistry, genericDocumentTypes, genericValidation, type GenericDocumentType,
-  type GenericValues, type ReviewedGenericDocument } from '../../server/shared/henryDocumentRegistry';
+  type GenericValues, type ReviewedGenericDocument } from '@/shared/henryDocumentRegistry';
 import { normalizeDocumentDate, normalizeDocumentText, parseDocumentNumber, readDocumentFields,
   markFieldReviewed, type ExtractionDiagnostics } from './henryDocumentParsing';
 import { henryEmiratesIdScannerService } from './HenryEmiratesIdScannerService';

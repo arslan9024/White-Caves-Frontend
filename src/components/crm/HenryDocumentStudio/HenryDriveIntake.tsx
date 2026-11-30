@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import type { DriveImport } from '../../../services/henryDrive';
-import { genericDocumentRegistry, genericDocumentTypes, isGenericDocumentType } from '../../../../server/shared/henryDocumentRegistry';
+import { genericDocumentRegistry, genericDocumentTypes, isGenericDocumentType } from '@/shared/henryDocumentRegistry';
 import HenryGenericDocumentPanel from './HenryGenericDocumentPanel';
 import HenryPassportScannerView from './HenryPassportScannerView';
 import HenryTitleDeedScannerView from './HenryTitleDeedScannerView';

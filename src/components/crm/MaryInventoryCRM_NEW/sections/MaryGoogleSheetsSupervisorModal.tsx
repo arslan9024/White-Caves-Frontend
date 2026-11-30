@@ -9,67 +9,13 @@ import {
   runLocalPromotion,
   type LocalPromotionResult,
 } from './MaryGoogleSheetsSupervisorModal.data';
+import { MODAL_STYLES as STYLES } from './MaryGoogleSheetsSupervisorModal.style';
 
 interface MaryGoogleSheetsSupervisorModalProps {
   isOpen: boolean;
   onClose: () => void;
   onIngestComplete?: (newProperties: InventoryProperty[]) => void;
 }
-
-const STYLES = {
-  overlay: {
-    position: 'fixed' as const,
-    inset: 0,
-    background: 'rgba(15, 23, 42, 0.75)',
-    backdropFilter: 'blur(6px)',
-    zIndex: 9999,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: '1rem',
-  },
-  card: {
-    background: '#0F172A',
-    border: '1px solid #1E293B',
-    borderRadius: '16px',
-    width: '100%',
-    maxWidth: '900px',
-    maxHeight: '90vh',
-    display: 'flex',
-    flexDirection: 'column' as const,
-    boxShadow: '0 20px 40px rgba(0, 0, 0, 0.5)',
-    color: '#F8FAFC',
-    overflow: 'hidden',
-  },
-  header: {
-    padding: '1.25rem 1.5rem',
-    borderBottom: '1px solid #1E293B',
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    background: 'linear-gradient(90deg, #1E293B 0%, #0F172A 100%)',
-  },
-  actionBar: {
-    padding: '1rem 1.5rem',
-    background: '#131D31',
-    borderBottom: '1px solid #1E293B',
-    display: 'flex',
-    flexWrap: 'wrap' as const,
-    gap: '0.75rem',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  btnBase: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '6px',
-    borderRadius: '8px',
-    padding: '8px 14px',
-    fontSize: '0.85rem',
-    fontWeight: 800,
-    border: 'none',
-  },
-};
 
 export const MaryGoogleSheetsSupervisorModal: React.FC<MaryGoogleSheetsSupervisorModalProps> = ({
   isOpen,

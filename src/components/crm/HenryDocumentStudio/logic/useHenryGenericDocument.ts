@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { editGenericField, extractGenericSource, genericReady, parseGenericDocument, rankGenericTypes,
   saveGenericDocument, type GenericScan } from '../../../../services/henryGenericDocuments';
-import type { GenericDocumentType } from '../../../../../server/shared/henryDocumentRegistry';
+import type { GenericDocumentType } from '@/shared/henryDocumentRegistry';
 import type { VaultSaveOptions } from '../../../../services/henryScanReview';
 import type { DriveImport } from '../../../../services/henryDrive';
 
