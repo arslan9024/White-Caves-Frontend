@@ -75,6 +75,8 @@ export interface LindaConversationItem {
   unreadCount?: number;
   lastMessageStatus?: 'sent' | 'delivered' | 'read' | 'pending';
   lastMessageFromMe?: boolean;
+  stage?: string;
+  budgetAed?: number;
 }
 
 export interface LindaPillarItem {

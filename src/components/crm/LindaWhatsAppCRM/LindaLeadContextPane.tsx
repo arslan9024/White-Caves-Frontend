@@ -23,9 +23,14 @@ export interface LindaLeadContextPaneProps {
     action: 'schedule_viewing' | 'send_brochure' | 'escalate_broker' | 'takeover',
     conv: LindaConversationItem
   ) => void;
+  onShareTourVideo?: (tourUrl: string) => void;
 }
 
-export const LindaLeadContextPane: FC<LindaLeadContextPaneProps> = ({ conversation, onAction }) => {
+export const LindaLeadContextPane: FC<LindaLeadContextPaneProps> = ({
+  conversation,
+  onAction,
+  onShareTourVideo,
+}) => {
   const [workflowStatus, setWorkflowStatus] = useState<string | null>(null);
   const [matchedUnits, setMatchedUnits] = useState<
     Array<{ id: string; title: string; source: string }>
@@ -284,6 +289,7 @@ export const LindaLeadContextPane: FC<LindaLeadContextPaneProps> = ({ conversati
         onSelectStage={setCurrentStage}
         currentIntent={currentIntent}
         onSelectIntent={setCurrentIntent}
+        onShareTourVideo={onShareTourVideo}
       />
 
       <LindaTitleDeedStatusBadge status={docStatus} />

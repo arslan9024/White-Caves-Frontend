@@ -161,7 +161,14 @@ export const LindaLiveWhatsAppWeb: FC<LindaLiveWhatsAppWebProps> = ({
           />
         </div>
 
-        {showContextPane && <LindaLeadContextPane conversation={selectedConv} />}
+        {showContextPane && (
+          <LindaLeadContextPane
+            conversation={selectedConv}
+            onShareTourVideo={tourUrl => {
+              setInputMessage(`📹 Here is the verified property video & virtual tour: ${tourUrl}`);
+            }}
+          />
+        )}
       </div>
 
       <LindaLinkAccountModal

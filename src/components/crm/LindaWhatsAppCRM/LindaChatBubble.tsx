@@ -1,4 +1,4 @@
-import React, { FC } from 'react';
+import React, { FC, memo } from 'react';
 import { Bot } from 'lucide-react';
 import type { ChatMessage } from './LindaChatThreadPane';
 import { LindaRichMediaMessage } from './LindaRichMediaMessage';
@@ -14,7 +14,7 @@ export interface LindaChatBubbleProps {
  * Authentic WhatsApp Speech Bubble with SVG Corner Tails & Delivery Ticks
  * Turing Law Compliant (< 250 lines)
  */
-export const LindaChatBubble: FC<LindaChatBubbleProps> = ({ message: msg, isDark }) => {
+export const LindaChatBubble: FC<LindaChatBubbleProps> = memo(({ message: msg, isDark }) => {
   const isOutbound = msg.sender === 'agent' || msg.sender === 'bot';
   const bubbleBg = isOutbound ? (isDark ? '#005C4B' : '#D9FDD3') : isDark ? '#202C33' : '#FFFFFF';
   const textColor = isDark ? '#E9EDEF' : '#111B21';
@@ -88,4 +88,6 @@ export const LindaChatBubble: FC<LindaChatBubbleProps> = ({ message: msg, isDark
       </div>
     </div>
   );
-};
+});
+
+LindaChatBubble.displayName = 'LindaChatBubble';

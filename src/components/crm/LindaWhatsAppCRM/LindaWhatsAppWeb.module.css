@@ -59,6 +59,29 @@
   pointer-events: none;
 }
 
+/* RTL Speech Bubble Geometries & Tail Flips */
+:global([dir='rtl']) .waBubbleOutbound {
+  align-self: flex-start;
+  border-radius: 0px 8px 8px 8px;
+}
+
+:global([dir='rtl']) .waBubbleInbound {
+  align-self: flex-end;
+  border-radius: 8px 0px 8px 8px;
+}
+
+:global([dir='rtl']) .waTailOutbound {
+  right: auto;
+  left: -8px;
+  transform: scaleX(-1);
+}
+
+:global([dir='rtl']) .waTailInbound {
+  left: auto;
+  right: -8px;
+  transform: scaleX(-1);
+}
+
 /* Typing Wave Animation */
 .typingWave {
   display: inline-flex;
