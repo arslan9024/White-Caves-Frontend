@@ -8,8 +8,9 @@ export const terminalStyles = {
   container: (leftWidthPct: number): CSSProperties => ({
     display: 'grid',
     gridTemplateColumns: `${leftWidthPct}% 6px ${100 - leftWidthPct - 0.5}%`,
-    height: 'calc(100vh - 80px)',
-    minHeight: '620px',
+    height: '100vh',
+    maxHeight: '100vh',
+    minHeight: 0,
     backgroundColor: '#FFFFFF',
     border: '1px solid #E2E8F0',
     borderRadius: '12px',
@@ -18,10 +19,12 @@ export const terminalStyles = {
   leftPane: {
     display: 'flex',
     flexDirection: 'column',
-    gap: '12px',
-    padding: '16px',
+    gap: '8px',
+    padding: '12px',
+    height: '100%',
+    minHeight: 0,
     backgroundColor: '#FFFFFF',
-    overflowY: 'auto',
+    overflow: 'hidden',
     borderRight: '1px solid #E2E8F0',
   } satisfies CSSProperties,
   resizer: {
@@ -31,6 +34,8 @@ export const terminalStyles = {
   rightPane: {
     display: 'flex',
     flexDirection: 'column',
+    height: '100%',
+    minHeight: 0,
     backgroundColor: '#0F172A',
     color: '#F8FAFC',
     overflow: 'hidden',
