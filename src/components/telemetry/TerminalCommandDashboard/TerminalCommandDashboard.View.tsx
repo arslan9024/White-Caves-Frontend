@@ -3,20 +3,12 @@
  * Asymmetric 2-Column Split: Left (42% Inputs/KPIs/Feed/CLI) | Right (58% Deep Slate Output Console).
  */
 import React from 'react';
-import {
-  Play,
-  Pause,
-  RotateCcw,
-  Terminal,
-  ShieldAlert,
-  Lock,
-  Unlock,
-  ChevronRight,
-} from 'lucide-react';
+import { Play, Pause, RotateCcw, Terminal, Lock, Unlock, ChevronRight } from 'lucide-react';
 import { useTerminalCommandDashboard } from './TerminalCommandDashboard.logic';
 import { OUTPUT_CHANNEL_TABS } from './TerminalCommandDashboard.data';
-import { formatNextSendEta, maskSensitiveJson } from './terminalCommandDashboard.fp';
+import { formatNextSendEta } from './terminalCommandDashboard.fp';
 import { terminalStyles } from './TerminalCommandDashboard.style';
+import { TerminalDiagnosticInspector } from './TerminalDiagnosticInspector';
 
 export interface TerminalCommandDashboardProps {
   apiBaseUrl?: string;
@@ -337,38 +329,10 @@ export const TerminalCommandDashboardView: React.FC<TerminalCommandDashboardProp
         </div>
 
         {vm.selectedLog && (
-          <div
-            style={{
-              borderTop: '1px solid #1E293B',
-              padding: '10px 14px',
-              backgroundColor: '#020617',
-              maxHeight: '180px',
-              overflowY: 'auto',
-            }}
-          >
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                marginBottom: 6,
-                fontSize: '12px',
-              }}
-            >
-              <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <ShieldAlert size={14} color="#E31E24" /> Masked JSON / Diagnostic Inspector
-              </span>
-              <button
-                type="button"
-                onClick={() => vm.setSelectedLogId(null)}
-                style={{ background: 'none', border: 'none', color: '#94A3B8', cursor: 'pointer' }}
-              >
-                Close
-              </button>
-            </div>
-            <pre style={{ margin: 0, fontSize: '11px', color: '#CBD5E1' }}>
-              {maskSensitiveJson(vm.selectedLog.payload)}
-            </pre>
-          </div>
+          <TerminalDiagnosticInspector
+            payload={vm.selectedLog.payload}
+            onClose={() => vm.setSelectedLogId(null)}
+          />
         )}
       </section>
     </div>
