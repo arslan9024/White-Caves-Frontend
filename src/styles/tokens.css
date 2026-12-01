@@ -1,134 +1,51 @@
-/* ═══════════════════════════════════════════════════════════════════
-   W17-001 — Glassmorphism & Animation Design Tokens (400% UI/UX Upgrade)
-   White Caves Global Agency — Managing Director Enterprise Platform
-   ═══════════════════════════════════════════════════════════════════ */
+/* ═══════════════════════════════════════════════════════════════════════════
+   White Caves Design Tokens & Z-Index Scale (AEG-041 / Fixes 101-103, 128-129)
+   Palette: White Caves Red (#E31E24 / #EF4444) | White (#FFFFFF) | Slate (#0F172A)
+   ═══════════════════════════════════════════════════════════════════════════ */
 
 :root {
-  /* ── Corporate White Caves Brand Palette (#E31E24 & #FFFFFF) ─────────── */
+  /* Locked Z-Index Scale */
+  --z-base: 1;
+  --z-sticky: 100;
+  --z-drawer: 400;
+  --z-modal: 700;
+  --z-nina-dock: 850;
+  --z-toast: 1000;
+
+  /* Brand Accents */
   --wc-red: #e31e24;
-  --wc-red-dark: #c4151b;
-  --wc-red-light: #fca5a5;
+  --wc-red-hover: #c8191e;
   --wc-red-soft: rgba(227, 30, 36, 0.08);
-  --wc-red-glow: 0 0 16px rgba(227, 30, 36, 0.35);
-  --wc-red-gradient: linear-gradient(135deg, #e31e24 0%, #c4151b 100%);
-  --wc-red-subtle: rgba(227, 30, 36, 0.04);
+  --wc-slate: #0f172a;
+  --wc-slate-elevated: #1e293b;
 
-  /* ── Luxury Surfaces & Slate Neutral Palette ───────────────────────── */
-  --wc-slate-900: #0f172a;
-  --wc-slate-800: #1e293b;
-  --wc-slate-700: #334155;
-  --wc-slate-600: #475569;
-  --wc-slate-500: #64748b;
-  --wc-slate-400: #94a3b8;
-  --wc-slate-200: #e2e8f0;
-  --wc-slate-100: #f1f5f9;
-  --wc-slate-50: #f8fafc;
-  --wc-white: #ffffff;
-
-  /* ── Ultra-Luxury Glassmorphism Tokens ────────────────────────────── */
-  --glass-bg: rgba(255, 255, 255, 0.88);
-  --glass-bg-dark: rgba(248, 250, 252, 0.92);
-  --glass-border: rgba(227, 30, 36, 0.18);
-  --glass-blur: blur(20px);
-  --glass-blur-heavy: blur(30px);
-  --glass-shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.04);
-  --glass-shadow: 0 10px 32px rgba(227, 30, 36, 0.06);
-  --glass-shadow-heavy: 0 20px 48px rgba(227, 30, 36, 0.12);
-
-  /* ── Typography & Scaling ─────────────────────────────────────────── */
-  --font-headline: 'Outfit', system-ui, -apple-system, sans-serif;
-  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
-
-  /* ── Animation Durations & Easings ────────────────────────────────── */
-  --duration-fast: 150ms;
-  --duration-normal: 300ms;
-  --duration-slow: 500ms;
-  --easing-smooth: cubic-bezier(0.4, 0, 0.2, 1);
-  --easing-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Light Theme (Crisp White + White Caves Red) */
+  --bg-canvas: #ffffff;
+  --bg-surface: #f8fafc;
+  --bg-elevated: #ffffff;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --border-subtle: #e2e8f0;
+  --border-accent: rgba(227, 30, 36, 0.25);
 }
 
-/* ── Light Theme Lock (Dark mode overridden to pure light luxury) ──── */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg-primary: #ffffff;
-    --surface-primary: #f8fafc;
-    --border-color: #e2e8f0;
-    --text-primary: #1e293b;
-    --text-secondary: #64748b;
-  }
+[data-theme='dark'],
+.dark {
+  /* Dark Theme (Deep Slate + High-Contrast Text) */
+  --bg-canvas: #0f172a;
+  --bg-surface: #1e293b;
+  --bg-elevated: #334155;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --border-subtle: #334155;
+  --border-accent: rgba(227, 30, 36, 0.45);
 }
 
-/* ── Glassmorphism Utility Classes ─────────────────────────────────── */
-.glass-surface {
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
-  border-radius: 16px;
-}
-
-.glass-card-elevated {
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur-heavy);
-  -webkit-backdrop-filter: var(--glass-blur-heavy);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow-heavy);
-  border-radius: 20px;
-  transition:
-    transform var(--duration-normal) var(--easing-smooth),
-    box-shadow var(--duration-normal) var(--easing-smooth);
-}
-
-.glass-card-elevated:hover {
-  transform: translateY(-3px) scale(1.01);
-  box-shadow: 0 24px 56px rgba(227, 30, 36, 0.15);
-}
-
-/* ── Status Pill Badges ─────────────────────────────────────────────── */
-.wc-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 12px;
+/* Preserve Circle Ring Logo & Navbar Accent */
+.wc-circle-ring-logo {
   border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.3px;
-}
-
-.wc-badge-red {
-  background: rgba(239, 68, 68, 0.1);
-  color: #ef4444;
-  border: 1px solid rgba(239, 68, 68, 0.3);
-}
-
-.wc-badge-gold {
-  background: rgba(212, 175, 55, 0.12);
-  color: #d4af37;
-  border: 1px solid rgba(212, 175, 55, 0.4);
-}
-
-.wc-badge-green {
-  background: rgba(16, 185, 129, 0.1);
-  color: #10b981;
-  border: 1px solid rgba(16, 185, 129, 0.3);
-}
-
-.wc-badge-purple {
-  background: rgba(139, 92, 246, 0.12);
-  color: #8b5cf6;
-  border: 1px solid rgba(139, 92, 246, 0.35);
-}
-
-.wc-badge-cyan {
-  background: rgba(56, 189, 248, 0.12);
-  color: #38bdf8;
-  border: 1px solid rgba(56, 189, 248, 0.35);
-}
-
-.wc-badge-slate {
-  background: rgba(100, 116, 139, 0.12);
-  color: #94a3b8;
-  border: 1px solid rgba(100, 116, 139, 0.25);
+  border: 2px solid var(--wc-red);
+  box-shadow: 0 0 0 3px rgba(227, 30, 36, 0.14);
 }

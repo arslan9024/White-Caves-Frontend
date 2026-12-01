@@ -6,8 +6,8 @@
 .top-navbar-container {
   width: 100%;
   height: 64px;
-  background-color: #FFFFFF;
-  border-bottom: 2px solid #EF4444;
+  background-color: #ffffff;
+  border-bottom: 2px solid #ef4444;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -16,15 +16,29 @@
   position: fixed;
   top: 0;
   left: 0;
-  z-index: 1000;
+  z-index: var(--z-sticky, 100);
   box-sizing: border-box;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family:
+    'Inter',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
 }
 
 @keyframes pulse-red {
-  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
-  70% { transform: scale(1.05); box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
-  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+  }
+  70% {
+    transform: scale(1.05);
+    box-shadow: 0 0 0 8px rgba(239, 68, 68, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+  }
 }
 
 .ticker-dot-pulse {
@@ -48,8 +62,8 @@
 .top-navbar-logo-badge {
   width: 34px;
   height: 34px;
-  background: #EF4444;
-  color: #FFFFFF;
+  background: #ef4444;
+  color: #ffffff;
   border-radius: 8px;
   display: flex;
   align-items: center;
@@ -73,17 +87,17 @@
 .top-navbar-search-input {
   width: 280px;
   padding: 7px 14px 7px 34px;
-  background: #F8FAFC;
+  background: #f8fafc;
   border: 1px solid rgba(239, 68, 68, 0.25);
   border-radius: 6px;
   font-size: 0.85rem;
-  color: #1E293B;
+  color: #1e293b;
   outline: none;
   transition: all 0.2s ease;
 }
 
 .top-navbar-search-input:focus {
-  border-color: #EF4444;
+  border-color: #ef4444;
   box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
   width: 320px;
 }
@@ -91,7 +105,7 @@
 .top-navbar-search-icon {
   position: absolute;
   left: 10px;
-  color: #94A3B8;
+  color: #94a3b8;
   pointer-events: none;
 }
 
@@ -105,21 +119,30 @@
   padding: 4px 12px;
   border-radius: 20px;
   font-size: 0.75rem;
-  color: #1E293B;
+  color: #1e293b;
 }
 
 .ticker-dot {
   width: 6px;
   height: 6px;
-  background: #EF4444;
+  background: #ef4444;
   border-radius: 50%;
   animation: pulse-red 1.5s infinite;
 }
 
 @keyframes pulse-red {
-  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
-  70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
-  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 6px rgba(239, 68, 68, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+  }
 }
 
 .top-navbar-right {
@@ -137,9 +160,9 @@
 
 .impersonation-select {
   padding: 6px 10px;
-  background: #EF4444;
-  color: #FFFFFF;
-  border: 1px solid #EF4444;
+  background: #ef4444;
+  color: #ffffff;
+  border: 1px solid #ef4444;
   border-radius: 6px;
   font-size: 0.75rem;
   font-weight: 700;
@@ -148,15 +171,15 @@
 }
 
 .impersonation-select option {
-  background: #FFFFFF;
-  color: #1E293B;
+  background: #ffffff;
+  color: #1e293b;
   font-weight: 500;
 }
 
 .impersonation-badge-active {
-  background: #FEF2F2;
-  border: 1px solid #EF4444;
-  color: #EF4444;
+  background: #fef2f2;
+  border: 1px solid #ef4444;
+  color: #ef4444;
   padding: 4px 8px;
   border-radius: 4px;
   font-size: 0.7rem;
@@ -169,7 +192,7 @@
 .clear-impersonation-btn {
   background: transparent;
   border: none;
-  color: #EF4444;
+  color: #ef4444;
   font-size: 0.8rem;
   cursor: pointer;
   font-weight: bold;
@@ -180,9 +203,9 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: #EF4444;
-  color: #FFFFFF;
-  border: 2px solid #EF4444;
+  background: #ef4444;
+  color: #ffffff;
+  border: 2px solid #ef4444;
   font-weight: 700;
   font-size: 0.9rem;
   display: flex;
@@ -200,19 +223,21 @@
 .nav-link-btn {
   background: transparent;
   border: none;
-  color: #1E293B;
+  color: #1e293b;
   font-weight: 600;
   font-size: 0.85rem;
   cursor: pointer;
   padding: 6px 12px;
   border-radius: 6px;
   text-decoration: none;
-  transition: background 0.2s ease, color 0.2s ease;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
 }
 
 .nav-link-btn:hover {
   background: rgba(239, 68, 68, 0.08);
-  color: #EF4444;
+  color: #ef4444;
 }
 
 @media (max-width: 900px) {
