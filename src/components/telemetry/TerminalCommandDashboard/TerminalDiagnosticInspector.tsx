@@ -40,7 +40,7 @@ export const TerminalDiagnosticInspector: React.FC<TerminalDiagnosticInspectorPr
       </button>
     </div>
     <pre style={{ margin: 0, fontSize: '11px', color: '#CBD5E1' }}>
-      {maskSensitiveJson(payload)}
+      {maskSensitiveJson(payload as Record<string, unknown> | undefined)}
     </pre>
   </div>
 );
