@@ -240,6 +240,22 @@ export const TerminalCommandDashboardView: React.FC<TerminalCommandDashboardProp
             ))}
           </div>
           <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+            <input
+              type="search"
+              value={vm.searchQuery}
+              onChange={e => vm.setSearchQuery(e.target.value)}
+              placeholder="Filter logs..."
+              aria-label="Filter output logs"
+              style={{
+                padding: '3px 8px',
+                borderRadius: 4,
+                border: '1px solid #334155',
+                backgroundColor: '#1E293B',
+                color: '#F8FAFC',
+                fontSize: '11px',
+                width: '130px',
+              }}
+            />
             {(['INFO', 'WARN', 'ERROR'] as const).map(sev => (
               <button
                 key={sev}

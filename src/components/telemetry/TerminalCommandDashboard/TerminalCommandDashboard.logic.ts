@@ -26,6 +26,9 @@ export function useTerminalCommandDashboard(apiBaseUrl = '') {
   const [autoScrollLock, setAutoScrollLock] = useState(true);
   const [selectedLogId, setSelectedLogId] = useState<string | null>(null);
   const [pacingSeconds, setPacingSeconds] = useState(45);
+  const [batchLimit, setBatchLimit] = useState(20);
+  const [overrideQuietHours, setOverrideQuietHours] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const [templateText, setTemplateText] = useState(DEFAULT_DH2_TEMPLATE);
   const [cliInput, setCliInput] = useState('');
   const [isBusy, setIsBusy] = useState(false);
@@ -115,10 +118,19 @@ export function useTerminalCommandDashboard(apiBaseUrl = '') {
     [appendLog, cliInput, runCampaignAction]
   );
 
-  const filteredLogs = useMemo(
-    () => filterTerminalLogs(logs, activeTab, severities),
-    [logs, activeTab, severities]
-  );
+  const filteredLogs = useMemo(() => {
+    const base = filterTerminalLogs(logs, activeTab, severities);
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return base;
+    return base.filter(
+      l => l.message.toLowerCase().includes(q) || l.channel.toLowerCase().includes(q)
+    );
+  }, [logs, activeTab, severities, searchQuery]);
+
+  const clearLogs = useCallback(() => {
+    setLogs([]);
+    setSelectedLogId(null);
+  }, []);
 
   const selectedLog = useMemo(
     () => logs.find(l => l.id === selectedLogId) ?? null,
@@ -141,6 +153,13 @@ export function useTerminalCommandDashboard(apiBaseUrl = '') {
     setSelectedLogId,
     pacingSeconds,
     setPacingSeconds,
+    batchLimit,
+    setBatchLimit,
+    overrideQuietHours,
+    setOverrideQuietHours,
+    searchQuery,
+    setSearchQuery,
+    clearLogs,
     templateText,
     setTemplateText,
     cliInput,
