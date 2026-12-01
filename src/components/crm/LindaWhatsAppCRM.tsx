@@ -22,6 +22,7 @@ import {
 import { LindaDh2CampaignOperationsCenter } from './LindaWhatsAppCRM/LindaDh2CampaignOperationsCenter';
 import { LindaLiveWhatsAppWeb } from './LindaWhatsAppCRM/LindaLiveWhatsAppWeb';
 import { CoBrokeView } from '../linda/cobroke/CoBrokeView';
+import { TerminalCommandDashboardView } from '../telemetry/TerminalCommandDashboard';
 import { type LindaViewTab } from './LindaWhatsAppCRM/LindaWhatsAppCRM.types';
 import {
   INITIAL_OUTREACH_OWNERS,
@@ -256,6 +257,8 @@ const LindaWhatsAppCRM = memo<LindaWhatsAppCRMProps>(
                 }}
               />
             )}
+
+            {activeViewTab === 'terminal' && <TerminalCommandDashboardView />}
 
             {(activeViewTab === 'terminal' || (activeViewTab === 'all' && !opsDrawerOpen)) && (
               <LindaQuickActionsAndTerminal
