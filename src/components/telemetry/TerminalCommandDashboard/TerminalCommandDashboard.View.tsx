@@ -9,6 +9,8 @@ import { OUTPUT_CHANNEL_TABS } from './TerminalCommandDashboard.data';
 import { formatNextSendEta } from './terminalCommandDashboard.fp';
 import { terminalStyles } from './TerminalCommandDashboard.style';
 import { TerminalDiagnosticInspector } from './TerminalDiagnosticInspector';
+import { WidgetBoundaryView } from '../../common/WidgetBoundary.View';
+import { WhatsAppBubblePreviewView } from './WhatsAppBubblePreview.View';
 
 export interface TerminalCommandDashboardProps {
   apiBaseUrl?: string;
@@ -165,6 +167,15 @@ export const TerminalCommandDashboardView: React.FC<TerminalCommandDashboardProp
             ))
           )}
         </div>
+
+        {/* WhatsApp Mobile Bubble Preview */}
+        <WidgetBoundaryView title="WhatsApp Preview">
+          <WhatsAppBubblePreviewView
+            templateText="Hello! Checking availability for your villa in {{cluster}}."
+            alertsEnabled={false}
+            onToggleAlerts={() => {}}
+          />
+        </WidgetBoundaryView>
 
         {/* Bottom CLI Command Input */}
         <form
