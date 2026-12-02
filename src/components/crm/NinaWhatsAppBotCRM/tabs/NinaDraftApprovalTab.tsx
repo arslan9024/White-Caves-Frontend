@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { useTheme } from '../../../../context/ThemeContext';
 import { useLanguage } from '../../../../context/LanguageContext';
-import { useCurrency } from '../../../../context/CurrencyContext';
+import useCurrency from '../../../../context/CurrencyContext';
 import { notifyToast } from '../../../../utils/notifyToast';
 
 export interface NinaDraftItem {
@@ -61,10 +61,10 @@ const INITIAL_DRAFTS: NinaDraftItem[] = [
 ];
 
 export const NinaDraftApprovalTab: React.FC = () => {
-  const { theme } = useTheme();
+  const { isDark } = useTheme();
   const { language, isRTL } = useLanguage();
   const { formatPrice } = useCurrency();
-  const isDark = theme === 'dark';
+  const theme = isDark ? 'dark' : 'light';
 
   const [drafts, setDrafts] = useState<NinaDraftItem[]>(INITIAL_DRAFTS);
   const [editingId, setEditingId] = useState<string | null>(null);

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Radio, ShieldAlert, Activity, RefreshCw, CheckCircle2, PauseCircle } from 'lucide-react';
 import { useTheme } from '../../../../context/ThemeContext';
 import { useLanguage } from '../../../../context/LanguageContext';
-import { useCurrency } from '../../../../context/CurrencyContext';
+import useCurrency from '../../../../context/CurrencyContext';
 import { notifyToast } from '../../../../utils/notifyToast';
 
 interface FleetSimNode {
@@ -42,10 +42,10 @@ const INITIAL_FLEET: FleetSimNode[] = [
 ];
 
 export const NinaFleetGateAuditTab: React.FC = () => {
-  const { theme } = useTheme();
+  const { isDark } = useTheme();
   const { language, isRTL } = useLanguage();
   const { formatPrice } = useCurrency();
-  const isDark = theme === 'dark';
+  const theme = isDark ? 'dark' : 'light';
 
   const [fleet, setFleet] = useState<FleetSimNode[]>(INITIAL_FLEET);
   const [gate3PassRate] = useState(99.2);

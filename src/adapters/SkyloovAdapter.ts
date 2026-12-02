@@ -14,6 +14,16 @@
 
 import { BasePortalAdapter } from './BasePortalAdapter';
 import crypto from 'crypto';
+import {
+  generateSkyloovSignature,
+  buildFilterParams,
+  mapUpdatesToSkyloovFormat,
+  buildMaintenanceRequest,
+  mapEventsToSkyloovFormat,
+  handleSkyloovWebhook,
+  validateSkyloovWebhookSignature,
+  formatSkyloovPropertyData,
+} from './SkyloovAdapter.helpers';
 
 export class SkyloovAdapter extends BasePortalAdapter {
   apiSecret?: string;
@@ -133,7 +143,7 @@ export class SkyloovAdapter extends BasePortalAdapter {
     const qs = buildFilterParams(filters, ['location', 'priceMin', 'priceMax', 'type', 'status']);
     const response = await this.makeRequest('GET', `/properties${qs ? '?' + qs : ''}`);
     return response.data && Array.isArray(response.data)
-      ? response.data.map(p => this.normalizeProperty(p))
+      ? response.data.map((p: any) => this.normalizeProperty(p))
       : [];
   }
 
@@ -148,7 +158,7 @@ export class SkyloovAdapter extends BasePortalAdapter {
     );
 
     if (response.data && Array.isArray(response.data)) {
-      return response.data.map(prop => this.normalizeProperty(prop));
+      return response.data.map((prop: any) => this.normalizeProperty(prop));
     }
     return [];
   }
@@ -181,7 +191,7 @@ export class SkyloovAdapter extends BasePortalAdapter {
     const qs = buildFilterParams(filters, ['propertyId', 'status']);
     const response = await this.makeRequest('GET', `/inquiries${qs ? '?' + qs : ''}`);
     return response.data && Array.isArray(response.data)
-      ? response.data.map(l => this.normalizeLead(l))
+      ? response.data.map((l: any) => this.normalizeLead(l))
       : [];
   }
 
@@ -306,12 +316,16 @@ export class SkyloovAdapter extends BasePortalAdapter {
    * Handle webhook payload
    */
   async handleWebhookPayload(payload: Record<string, any>) {
-    const isValid = this.validateWebhookSignature(payload, payload.signature, this.webhookSecret);
+    const isValid = this.validateWebhookSignature(
+      payload,
+      payload.signature,
+      this.webhookSecret || ''
+    );
     return handleSkyloovWebhook(
       payload,
       isValid,
-      p => this.normalizeProperty(p),
-      l => this.normalizeLead(l)
+      (p: any) => this.normalizeProperty(p),
+      (l: any) => this.normalizeLead(l)
     );
   }
 

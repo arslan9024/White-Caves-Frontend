@@ -26,7 +26,7 @@ export const selectFilters = (state: KycAmlRootState) =>
   state.kycAml?.filters || initialState.filters;
 export const selectNotifications = (state: KycAmlRootState) => state.kycAml?.notifications || [];
 export const selectUnreadNotifications = (state: KycAmlRootState) =>
-  (state.kycAml?.notifications || []).filter(n => !n.read);
+  (state.kycAml?.notifications || []).filter((n: { read?: boolean }) => !n.read);
 export const selectUIState = (state: KycAmlRootState) => state.kycAml?.ui || initialState.ui;
 
 export const selectHighRiskProfiles = (state: KycAmlRootState) =>
