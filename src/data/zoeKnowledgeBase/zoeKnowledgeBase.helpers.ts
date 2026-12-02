@@ -1,30 +1,34 @@
-// @ts-nocheck
 import { COMPANY_INFO, DEPARTMENTS } from './companyAndDepartments.data';
 import { SERVICES, SERVICE_FLOWS } from './services.data';
 
-export const getServicesByDepartment = (departmentId) => {
+export const getServicesByDepartment = (departmentId: string) => {
   return SERVICES.filter(s => s.responsibleDepartment === departmentId);
 };
 
-export const getServicesByCategory = (category) => {
+export const getServicesByCategory = (category: string) => {
   return SERVICES.filter(s => s.category === category);
 };
 
-export const getDepartmentByService = (serviceId) => {
+export const getDepartmentByService = (serviceId: string) => {
   const service = SERVICES.find(s => s.id === serviceId);
   if (service) {
-    return DEPARTMENTS[service.responsibleDepartment];
+    return (DEPARTMENTS as Record<string, any>)[service.responsibleDepartment] ?? null;
   }
   return null;
 };
 
-export const searchKnowledgeBase = (query) => {
+export const searchKnowledgeBase = (query: string) => {
   const lowerQuery = query.toLowerCase();
-  const results = {
+  const results: {
+    departments: Array<(typeof DEPARTMENTS)[keyof typeof DEPARTMENTS]>;
+    services: typeof SERVICES;
+    flows: Array<(typeof SERVICE_FLOWS)[keyof typeof SERVICE_FLOWS]>;
+    contacts: unknown[];
+  } = {
     departments: [],
     services: [],
     flows: [],
-    contacts: []
+    contacts: [],
   };
 
   Object.values(DEPARTMENTS).forEach(dept => {
@@ -59,6 +63,5 @@ export default {
   getServicesByDepartment,
   getServicesByCategory,
   getDepartmentByService,
-  searchKnowledgeBase
+  searchKnowledgeBase,
 };
-
