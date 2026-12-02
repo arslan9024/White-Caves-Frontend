@@ -17,6 +17,7 @@ import { CorporateDepartmentsProvider } from '../../context/CorporateDepartments
 import { ErmsProvider } from '../../context/ErmsContext';
 import { VSCodeBreadcrumbs } from '../../components/dashboard/VSCodeBreadcrumbs';
 import { DashboardContentRouter } from './DashboardContentRouter';
+import { GoLiveLeasingCommandStrip } from '../../components/dashboard/GoLiveLeasingCommandStrip';
 import { RoleConfirmationModal } from '../../components/auth/RoleConfirmationModal';
 import { useUserRole } from '../../context/UserRoleContext';
 import {
@@ -250,6 +251,7 @@ export const ModernDashboardPage: FC = () => {
               }}
               data-testid="viewport-main-area"
             >
+              {(isRootOverview || isZenWorkspace) && <GoLiveLeasingCommandStrip />}
               <DashboardContentRouter
                 activeTab={activeTab}
                 isRootOverview={isRootOverview}
