@@ -1,4 +1,3 @@
-// @ts-nocheck
 export const EMPLOYEES = [
   {
     id: 'emp-1',
@@ -12,7 +11,7 @@ export const EMPLOYEES = [
     status: 'active',
     joinDate: '2023-03-15',
     performance: { deals: 24, revenue: 42000000, rating: 4.8 },
-    assignedAssistants: ['sophia', 'clara']
+    assignedAssistants: ['sophia', 'clara'],
   },
   {
     id: 'emp-2',
@@ -26,7 +25,7 @@ export const EMPLOYEES = [
     status: 'active',
     joinDate: '2024-01-10',
     performance: { deals: 12, revenue: 18500000, rating: 4.5 },
-    assignedAssistants: ['sophia', 'clara']
+    assignedAssistants: ['sophia', 'clara'],
   },
   {
     id: 'emp-3',
@@ -40,7 +39,7 @@ export const EMPLOYEES = [
     status: 'active',
     joinDate: '2024-06-01',
     performance: { deals: 8, revenue: 12000000, rating: 4.2 },
-    assignedAssistants: ['sophia', 'clara']
+    assignedAssistants: ['sophia', 'clara'],
   },
   {
     id: 'emp-4',
@@ -54,7 +53,7 @@ export const EMPLOYEES = [
     status: 'active',
     joinDate: '2022-08-20',
     performance: { propertiesManaged: 450, rating: 4.7 },
-    assignedAssistants: ['mary', 'sentinel']
+    assignedAssistants: ['mary', 'sentinel'],
   },
   {
     id: 'emp-5',
@@ -68,7 +67,7 @@ export const EMPLOYEES = [
     status: 'active',
     joinDate: '2023-11-05',
     performance: { tasksCompleted: 156, rating: 4.6 },
-    assignedAssistants: ['mary', 'vesta', 'juno']
+    assignedAssistants: ['mary', 'vesta', 'juno'],
   },
   {
     id: 'emp-6',
@@ -82,7 +81,7 @@ export const EMPLOYEES = [
     status: 'active',
     joinDate: '2023-02-12',
     performance: { conversations: 1250, responseTime: '1.8 min', rating: 4.9 },
-    assignedAssistants: ['linda', 'nina']
+    assignedAssistants: ['linda', 'nina'],
   },
   {
     id: 'emp-7',
@@ -96,7 +95,7 @@ export const EMPLOYEES = [
     status: 'active',
     joinDate: '2024-04-18',
     performance: { conversations: 680, responseTime: '2.1 min', rating: 4.5 },
-    assignedAssistants: ['linda']
+    assignedAssistants: ['linda'],
   },
   {
     id: 'emp-8',
@@ -110,7 +109,7 @@ export const EMPLOYEES = [
     status: 'active',
     joinDate: '2023-05-22',
     performance: { invoicesProcessed: 890, accuracy: 99.2, rating: 4.7 },
-    assignedAssistants: ['theodora']
+    assignedAssistants: ['theodora'],
   },
   {
     id: 'emp-9',
@@ -124,7 +123,7 @@ export const EMPLOYEES = [
     status: 'active',
     joinDate: '2023-09-01',
     performance: { commits: 450, reviews: 120, rating: 4.8 },
-    assignedAssistants: ['aurora', 'hazel', 'willow']
+    assignedAssistants: ['aurora', 'hazel', 'willow'],
   },
   {
     id: 'emp-10',
@@ -138,7 +137,7 @@ export const EMPLOYEES = [
     status: 'active',
     joinDate: '2024-02-14',
     performance: { contractsReviewed: 78, rating: 4.4 },
-    assignedAssistants: ['evangeline']
+    assignedAssistants: ['evangeline'],
   },
   {
     id: 'emp-11',
@@ -152,7 +151,7 @@ export const EMPLOYEES = [
     status: 'active',
     joinDate: '2023-07-10',
     performance: { kycProcessed: 245, amlReviews: 34, rating: 4.6 },
-    assignedAssistants: ['laila']
+    assignedAssistants: ['laila'],
   },
   {
     id: 'emp-12',
@@ -166,7 +165,7 @@ export const EMPLOYEES = [
     status: 'active',
     joinDate: '2024-03-01',
     performance: { campaigns: 15, engagement: 45000, rating: 4.5 },
-    assignedAssistants: ['olivia']
+    assignedAssistants: ['olivia'],
   },
   {
     id: 'emp-13',
@@ -180,7 +179,7 @@ export const EMPLOYEES = [
     status: 'active',
     joinDate: '2023-10-15',
     performance: { reports: 42, accuracy: 89, rating: 4.7 },
-    assignedAssistants: ['cipher', 'atlas']
+    assignedAssistants: ['cipher', 'atlas'],
   },
   {
     id: 'emp-14',
@@ -194,7 +193,7 @@ export const EMPLOYEES = [
     status: 'active',
     joinDate: '2023-04-20',
     performance: { hiresProcessed: 28, rating: 4.6 },
-    assignedAssistants: ['nancy']
+    assignedAssistants: ['nancy'],
   },
   {
     id: 'emp-15',
@@ -208,7 +207,7 @@ export const EMPLOYEES = [
     status: 'active',
     joinDate: '2024-01-08',
     performance: { leases: 45, renewals: 32, rating: 4.4 },
-    assignedAssistants: ['daisy']
+    assignedAssistants: ['daisy'],
   },
   {
     id: 'emp-16',
@@ -222,7 +221,7 @@ export const EMPLOYEES = [
     status: 'active',
     joinDate: '2023-08-12',
     performance: { requestsHandled: 890, avgResolutionTime: '4.2 hours', rating: 4.5 },
-    assignedAssistants: ['sentinel', 'vesta']
+    assignedAssistants: ['sentinel', 'vesta'],
   },
   {
     id: 'emp-17',
@@ -236,7 +235,7 @@ export const EMPLOYEES = [
     status: 'active',
     joinDate: '2022-11-01',
     performance: { vipClients: 18, dealValue: 125000000, rating: 4.9 },
-    assignedAssistants: ['kairos', 'sophia']
+    assignedAssistants: ['kairos', 'sophia'],
   },
   {
     id: 'emp-18',
@@ -250,7 +249,7 @@ export const EMPLOYEES = [
     status: 'active',
     joinDate: '2023-06-15',
     performance: { portfolios: 24, aum: 85000000, rating: 4.8 },
-    assignedAssistants: ['maven', 'theodora']
+    assignedAssistants: ['maven', 'theodora'],
   },
   {
     id: 'emp-19',
@@ -264,7 +263,7 @@ export const EMPLOYEES = [
     status: 'active',
     joinDate: '2023-01-20',
     performance: { projects: 12, bookings: 67, rating: 4.6 },
-    assignedAssistants: ['atlas', 'sophia']
+    assignedAssistants: ['atlas', 'sophia'],
   },
   {
     id: 'emp-20',
@@ -278,45 +277,207 @@ export const EMPLOYEES = [
     status: 'active',
     joinDate: '2024-05-10',
     performance: { posts: 180, engagement: 75000, rating: 4.4 },
-    assignedAssistants: ['olivia']
-  }
+    assignedAssistants: ['olivia'],
+  },
 ];
 
 export const WHATSAPP_AGENTS = [
-  { id: 'wa-1', name: 'Ahmed Khan', phone: '+971501111001', status: 'online', conversations: 12, responseTime: '1.8m' },
-  { id: 'wa-2', name: 'Fatima Noor', phone: '+971501111002', status: 'online', conversations: 8, responseTime: '2.1m' },
-  { id: 'wa-3', name: 'Hassan Ali', phone: '+971501111003', status: 'online', conversations: 15, responseTime: '1.5m' },
-  { id: 'wa-4', name: 'Sara Mohammed', phone: '+971501111004', status: 'busy', conversations: 10, responseTime: '2.5m' },
-  { id: 'wa-5', name: 'Omar Youssef', phone: '+971501111005', status: 'online', conversations: 9, responseTime: '2.0m' },
-  { id: 'wa-6', name: 'Layla Hassan', phone: '+971501111006', status: 'offline', conversations: 0, responseTime: '-' },
-  { id: 'wa-7', name: 'Kareem Nabil', phone: '+971501111007', status: 'online', conversations: 11, responseTime: '1.9m' },
-  { id: 'wa-8', name: 'Nour Ahmed', phone: '+971501111008', status: 'online', conversations: 7, responseTime: '2.3m' },
-  { id: 'wa-9', name: 'Youssef Kamal', phone: '+971501111009', status: 'busy', conversations: 14, responseTime: '1.7m' },
-  { id: 'wa-10', name: 'Dina Mahmoud', phone: '+971501111010', status: 'online', conversations: 6, responseTime: '2.8m' },
-  { id: 'wa-11', name: 'Tarek Saleh', phone: '+971501111011', status: 'online', conversations: 13, responseTime: '1.6m' },
-  { id: 'wa-12', name: 'Mariam Fathy', phone: '+971501111012', status: 'online', conversations: 5, responseTime: '3.0m' },
-  { id: 'wa-13', name: 'Khaled Ibrahim', phone: '+971501111013', status: 'offline', conversations: 0, responseTime: '-' },
-  { id: 'wa-14', name: 'Rania Sherif', phone: '+971501111014', status: 'online', conversations: 8, responseTime: '2.2m' },
-  { id: 'wa-15', name: 'Amr Gamal', phone: '+971501111015', status: 'busy', conversations: 16, responseTime: '1.4m' },
-  { id: 'wa-16', name: 'Heba Mostafa', phone: '+971501111016', status: 'online', conversations: 4, responseTime: '3.5m' },
-  { id: 'wa-17', name: 'Mahmoud Adel', phone: '+971501111017', status: 'online', conversations: 10, responseTime: '2.0m' },
-  { id: 'wa-18', name: 'Amal Samir', phone: '+971501111018', status: 'online', conversations: 7, responseTime: '2.4m' },
-  { id: 'wa-19', name: 'Sami Rashid', phone: '+971501111019', status: 'offline', conversations: 0, responseTime: '-' },
-  { id: 'wa-20', name: 'Yasmin Khaled', phone: '+971501111020', status: 'online', conversations: 9, responseTime: '2.1m' },
-  { id: 'wa-21', name: 'Waleed Farid', phone: '+971501111021', status: 'online', conversations: 11, responseTime: '1.8m' },
-  { id: 'wa-22', name: 'Salma Nasser', phone: '+971501111022', status: 'busy', conversations: 12, responseTime: '1.9m' },
-  { id: 'wa-23', name: 'Adel Hamdi', phone: '+971501111023', status: 'online', conversations: 6, responseTime: '2.6m' }
+  {
+    id: 'wa-1',
+    name: 'Ahmed Khan',
+    phone: '+971501111001',
+    status: 'online',
+    conversations: 12,
+    responseTime: '1.8m',
+  },
+  {
+    id: 'wa-2',
+    name: 'Fatima Noor',
+    phone: '+971501111002',
+    status: 'online',
+    conversations: 8,
+    responseTime: '2.1m',
+  },
+  {
+    id: 'wa-3',
+    name: 'Hassan Ali',
+    phone: '+971501111003',
+    status: 'online',
+    conversations: 15,
+    responseTime: '1.5m',
+  },
+  {
+    id: 'wa-4',
+    name: 'Sara Mohammed',
+    phone: '+971501111004',
+    status: 'busy',
+    conversations: 10,
+    responseTime: '2.5m',
+  },
+  {
+    id: 'wa-5',
+    name: 'Omar Youssef',
+    phone: '+971501111005',
+    status: 'online',
+    conversations: 9,
+    responseTime: '2.0m',
+  },
+  {
+    id: 'wa-6',
+    name: 'Layla Hassan',
+    phone: '+971501111006',
+    status: 'offline',
+    conversations: 0,
+    responseTime: '-',
+  },
+  {
+    id: 'wa-7',
+    name: 'Kareem Nabil',
+    phone: '+971501111007',
+    status: 'online',
+    conversations: 11,
+    responseTime: '1.9m',
+  },
+  {
+    id: 'wa-8',
+    name: 'Nour Ahmed',
+    phone: '+971501111008',
+    status: 'online',
+    conversations: 7,
+    responseTime: '2.3m',
+  },
+  {
+    id: 'wa-9',
+    name: 'Youssef Kamal',
+    phone: '+971501111009',
+    status: 'busy',
+    conversations: 14,
+    responseTime: '1.7m',
+  },
+  {
+    id: 'wa-10',
+    name: 'Dina Mahmoud',
+    phone: '+971501111010',
+    status: 'online',
+    conversations: 6,
+    responseTime: '2.8m',
+  },
+  {
+    id: 'wa-11',
+    name: 'Tarek Saleh',
+    phone: '+971501111011',
+    status: 'online',
+    conversations: 13,
+    responseTime: '1.6m',
+  },
+  {
+    id: 'wa-12',
+    name: 'Mariam Fathy',
+    phone: '+971501111012',
+    status: 'online',
+    conversations: 5,
+    responseTime: '3.0m',
+  },
+  {
+    id: 'wa-13',
+    name: 'Khaled Ibrahim',
+    phone: '+971501111013',
+    status: 'offline',
+    conversations: 0,
+    responseTime: '-',
+  },
+  {
+    id: 'wa-14',
+    name: 'Rania Sherif',
+    phone: '+971501111014',
+    status: 'online',
+    conversations: 8,
+    responseTime: '2.2m',
+  },
+  {
+    id: 'wa-15',
+    name: 'Amr Gamal',
+    phone: '+971501111015',
+    status: 'busy',
+    conversations: 16,
+    responseTime: '1.4m',
+  },
+  {
+    id: 'wa-16',
+    name: 'Heba Mostafa',
+    phone: '+971501111016',
+    status: 'online',
+    conversations: 4,
+    responseTime: '3.5m',
+  },
+  {
+    id: 'wa-17',
+    name: 'Mahmoud Adel',
+    phone: '+971501111017',
+    status: 'online',
+    conversations: 10,
+    responseTime: '2.0m',
+  },
+  {
+    id: 'wa-18',
+    name: 'Amal Samir',
+    phone: '+971501111018',
+    status: 'online',
+    conversations: 7,
+    responseTime: '2.4m',
+  },
+  {
+    id: 'wa-19',
+    name: 'Sami Rashid',
+    phone: '+971501111019',
+    status: 'offline',
+    conversations: 0,
+    responseTime: '-',
+  },
+  {
+    id: 'wa-20',
+    name: 'Yasmin Khaled',
+    phone: '+971501111020',
+    status: 'online',
+    conversations: 9,
+    responseTime: '2.1m',
+  },
+  {
+    id: 'wa-21',
+    name: 'Waleed Farid',
+    phone: '+971501111021',
+    status: 'online',
+    conversations: 11,
+    responseTime: '1.8m',
+  },
+  {
+    id: 'wa-22',
+    name: 'Salma Nasser',
+    phone: '+971501111022',
+    status: 'busy',
+    conversations: 12,
+    responseTime: '1.9m',
+  },
+  {
+    id: 'wa-23',
+    name: 'Adel Hamdi',
+    phone: '+971501111023',
+    status: 'online',
+    conversations: 6,
+    responseTime: '2.6m',
+  },
 ];
 
-export const getEmployeeById = (id) => EMPLOYEES.find(e => e.id === id);
-export const getEmployeesByDepartment = (dept) => EMPLOYEES.filter(e => e.department === dept);
-export const getEmployeesByReportsTo = (managerId) => EMPLOYEES.filter(e => e.reportsTo === managerId);
+export const getEmployeeById = (id: string) => EMPLOYEES.find(e => e.id === id);
+export const getEmployeesByDepartment = (dept: string) =>
+  EMPLOYEES.filter(e => e.department === dept);
+export const getEmployeesByReportsTo = (managerId: string) =>
+  EMPLOYEES.filter(e => e.reportsTo === managerId);
 
 export default {
   EMPLOYEES,
   WHATSAPP_AGENTS,
   getEmployeeById,
   getEmployeesByDepartment,
-  getEmployeesByReportsTo
+  getEmployeesByReportsTo,
 };
-
