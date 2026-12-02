@@ -241,8 +241,8 @@ const DashboardShell = () => {
                   <h1 className="assistant-title">{currentAssistant.name}</h1>
                   <span className="assistant-role">{currentAssistant.title}</span>
                 </div>
-                {selectedFeature && selectedFeature !== 'dashboard' && (
-                  <div className="feature-badge">{selectedFeature.replace(/_/g, ' ')}</div>
+                {Boolean(selectedFeature) && selectedFeature !== 'dashboard' && (
+                  <div className="feature-badge">{String(selectedFeature).replace(/_/g, ' ')}</div>
                 )}
               </header>
 
@@ -262,4 +262,3 @@ const DashboardShell = () => {
 };
 
 export default DashboardShell;
-

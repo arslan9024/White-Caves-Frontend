@@ -130,7 +130,9 @@ export default function RightAssistantPanel() {
     return ICON_MAP[iconName] || Bot;
   };
 
-  const selectedAssistantData = selectedAssistant ? (AI_ASSISTANTS as Record<string, any>)[selectedAssistant] : null;
+  const selectedAssistantData = selectedAssistant
+    ? (AI_ASSISTANTS as Record<string, any>)[String(selectedAssistant)]
+    : null;
 
   if (!isOpen) {
     return (
@@ -301,4 +303,3 @@ export default function RightAssistantPanel() {
     </aside>
   );
 }
-
