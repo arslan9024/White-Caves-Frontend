@@ -83,12 +83,12 @@ export class DubizzleAdapter extends BasePortalAdapter {
       params.append('furnish', filters.furnished ? 'furnished' : 'unfurnished');
     if (filters.rooms) params.append('rooms', filters.rooms);
 
-    params.append('limit', filters.pageSize || 50);
-    params.append('offset', ((filters.page || 1) - 1) * (filters.pageSize || 50));
+    params.append('limit', String(filters.pageSize || 50));
+    params.append('offset', String(((filters.page || 1) - 1) * (filters.pageSize || 50)));
 
     const response = await this.makeRequest('GET', `/listings/search?${params.toString()}`);
     return response.data && Array.isArray(response.data)
-      ? response.data.map(prop => this.normalizeProperty(prop))
+      ? response.data.map((prop: any) => this.normalizeProperty(prop))
       : [];
   }
 
@@ -102,7 +102,7 @@ export class DubizzleAdapter extends BasePortalAdapter {
       `/listings?category=real-estate&limit=${pageSize}&offset=${offset}`
     );
     return response.data && Array.isArray(response.data)
-      ? response.data.map(prop => this.normalizeProperty(prop))
+      ? response.data.map((prop: any) => this.normalizeProperty(prop))
       : [];
   }
 
@@ -131,12 +131,12 @@ export class DubizzleAdapter extends BasePortalAdapter {
     if (filters.listingId) params.append('listingId', filters.listingId);
     if (filters.status) params.append('status', filters.status);
 
-    params.append('limit', filters.pageSize || 50);
-    params.append('offset', ((filters.page || 1) - 1) * (filters.pageSize || 50));
+    params.append('limit', String(filters.pageSize || 50));
+    params.append('offset', String(((filters.page || 1) - 1) * (filters.pageSize || 50)));
 
     const response = await this.makeRequest('GET', `/inquiries?${params.toString()}`);
     return response.data && Array.isArray(response.data)
-      ? response.data.map(lead => this.normalizeLead(lead))
+      ? response.data.map((lead: any) => this.normalizeLead(lead))
       : [];
   }
 
@@ -203,11 +203,11 @@ export class DubizzleAdapter extends BasePortalAdapter {
    * Handle webhook payload
    */
   async handleWebhookPayload(payload: Record<string, any>) {
-    if (!this.validateWebhookSignature(payload, payload.signature, this.webhookSecret)) {
+    if (!this.validateWebhookSignature(payload, payload.signature, this.webhookSecret || '')) {
       throw new Error('Invalid webhook signature');
     }
 
-    const result = {
+    const result: { event: any; data: any; type: string | null } = {
       event: payload.event,
       data: null,
       type: null,
@@ -234,7 +234,7 @@ export class DubizzleAdapter extends BasePortalAdapter {
   /**
    * Normalize Dubizzle listing
    */
-  normalizeProperty(dubizzleProperty: Record<string, unknown>) {
+  normalizeProperty(dubizzleProperty: Record<string, any>) {
     return super.normalizeProperty({
       id: dubizzleProperty.id,
       title: dubizzleProperty.title,
@@ -287,7 +287,7 @@ export class DubizzleAdapter extends BasePortalAdapter {
       `/listings/trending?category=real-estate&limit=${limit}`
     );
     if (response.data && Array.isArray(response.data)) {
-      return response.data.map(prop => this.normalizeProperty(prop));
+      return response.data.map((prop: any) => this.normalizeProperty(prop));
     }
     return [];
   }

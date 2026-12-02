@@ -63,11 +63,11 @@ export class PropertyFinderAdapter extends BasePortalAdapter {
     const url = `${this.apiBaseUrl}${endpoint}`;
 
     try {
-      const requestOptions = {
+      const requestOptions: RequestInit = {
         method,
         headers: {
           'Content-Type': 'application/json',
-          'X-API-Key': this.apiKey,
+          'X-API-Key': this.apiKey || '',
           ...headers,
         },
       };
@@ -128,13 +128,13 @@ export class PropertyFinderAdapter extends BasePortalAdapter {
     if (filters.purpose) params.append('purpose', filters.purpose);
     if (filters.furnished !== undefined) params.append('furnished', filters.furnished);
 
-    params.append('limit', filters.pageSize || 50);
-    params.append('offset', ((filters.page || 1) - 1) * (filters.pageSize || 50));
+    params.append('limit', String(filters.pageSize || 50));
+    params.append('offset', String(((filters.page || 1) - 1) * (filters.pageSize || 50)));
 
     const response = await this.makeRequest('GET', `/properties/search?${params.toString()}`);
 
     if (response.data && Array.isArray(response.data)) {
-      return response.data.map(prop => this.normalizeProperty(prop));
+      return response.data.map((prop: any) => this.normalizeProperty(prop));
     }
 
     return [];
@@ -151,7 +151,7 @@ export class PropertyFinderAdapter extends BasePortalAdapter {
     );
 
     if (response.data && Array.isArray(response.data)) {
-      return response.data.map(prop => this.normalizeProperty(prop));
+      return response.data.map((prop: any) => this.normalizeProperty(prop));
     }
 
     return [];
@@ -266,11 +266,11 @@ export class PropertyFinderAdapter extends BasePortalAdapter {
    * Handle webhook payload
    */
   async handleWebhookPayload(payload: Record<string, any>) {
-    if (!this.validateWebhookSignature(payload, payload.signature, this.webhookSecret)) {
+    if (!this.validateWebhookSignature(payload, payload.signature, this.webhookSecret || '')) {
       throw new Error('Invalid webhook signature');
     }
 
-    const result = {
+    const result: { event: any; data: any; type: string | null } = {
       event: payload.event,
       data: null,
       type: null,

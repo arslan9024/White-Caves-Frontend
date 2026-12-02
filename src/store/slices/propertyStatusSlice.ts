@@ -10,7 +10,7 @@ const STATUS_FILTER_FIELDS = new Set([
   'legal',
 ]);
 
-const readJson = async (response, fallbackMessage) => {
+const readJson = async (response: Response, fallbackMessage: string) => {
   let payload = null;
   try {
     payload = await response.json();
@@ -32,7 +32,7 @@ export const loadPropertyStatuses = createAsyncThunk(
     try {
       const response = await authFetch(`${API_BASE}/statuses`);
       return await readJson(response, 'Failed to load property statuses');
-    } catch (error) {
+    } catch (error: any) {
       return rejectWithValue(error?.message || 'Failed to load property statuses');
     }
   }
@@ -40,7 +40,10 @@ export const loadPropertyStatuses = createAsyncThunk(
 
 export const updatePropertyStatus = createAsyncThunk(
   'propertyStatus/update',
-  async ({ propertyId, field, value }, { rejectWithValue }) => {
+  async (
+    { propertyId, field, value }: { propertyId: string; field: string; value: any },
+    { rejectWithValue }
+  ) => {
     try {
       const response = await authFetch(`${API_BASE}/${propertyId}/status-update`, {
         method: 'PUT',
@@ -54,7 +57,7 @@ export const updatePropertyStatus = createAsyncThunk(
   }
 );
 
-const initialState = {
+const initialState: Record<string, any> = {
   byId: {},
   allIds: [],
   loading: false,
@@ -104,9 +107,11 @@ const propertyStatusSlice = createSlice({
         loadPropertyStatuses.fulfilled,
         (state: Record<string, any>, action: { payload: any }) => {
           state.loading = false;
-          const entities = Object.fromEntries(action.payload.map(status => [status._id, status]));
+          const entities = Object.fromEntries(
+            action.payload.map((status: any) => [status._id, status])
+          );
           state.byId = entities;
-          state.allIds = action.payload.map(status => status._id);
+          state.allIds = action.payload.map((status: any) => status._id);
         }
       )
       .addCase(
@@ -134,16 +139,17 @@ const propertyStatusSlice = createSlice({
 
 export const { setStatusFilter, clearStatusFilters, clearError } = propertyStatusSlice.actions;
 
-export const selectPropertyStatusById = (state, id) =>
-  Object.values(state.propertyStatus.byId).find(status => status?._id === id);
+export const selectPropertyStatusById = (state: Record<string, any>, id: string) =>
+  Object.values(state.propertyStatus.byId).find((status: any) => status?._id === id);
 
-export const selectAllPropertyStatuses = state => Object.values(state.propertyStatus.byId);
+export const selectAllPropertyStatuses = (state: Record<string, any>): any[] =>
+  Object.values(state.propertyStatus.byId);
 
-export const selectFilteredPropertyStatuses = state => {
+export const selectFilteredPropertyStatuses = (state: Record<string, any>) => {
   const allStatuses = selectAllPropertyStatuses(state);
   const filters = state.propertyStatus.filters;
 
-  return allStatuses.filter(status => {
+  return allStatuses.filter((status: any) => {
     if (filters.furnishing !== 'all' && status.furnishing !== filters.furnishing) return false;
     if (filters.occupancy !== 'all' && status.occupancyStatus !== filters.occupancy) return false;
     if (filters.market !== 'all' && status.marketAvailability !== filters.market) return false;
@@ -154,12 +160,17 @@ export const selectFilteredPropertyStatuses = state => {
   });
 };
 
-export const selectPropertyStatusLoading = state => state.propertyStatus.loading;
-export const selectPropertyStatusError = state => state.propertyStatus.error;
-export const selectStatusFilters = state => state.propertyStatus.filters;
+export const selectPropertyStatusLoading = (state: Record<string, any>) =>
+  state.propertyStatus.loading;
+export const selectPropertyStatusError = (state: Record<string, any>) => state.propertyStatus.error;
+export const selectStatusFilters = (state: Record<string, any>) => state.propertyStatus.filters;
 
-export const selectPropertiesByStatus = (state, field, value) =>
-  selectAllPropertyStatuses(state).filter(status => {
+export const selectPropertiesByStatus = (
+  state: Record<string, any>,
+  field: string,
+  value: unknown
+) =>
+  selectAllPropertyStatuses(state).filter((status: any) => {
     if (field === 'furnishing') return status.furnishing === value;
     if (field === 'occupancyStatus') return status.occupancyStatus === value;
     if (field === 'marketAvailability') return status.marketAvailability === value;

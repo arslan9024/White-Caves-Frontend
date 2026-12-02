@@ -3,7 +3,7 @@ import { authFetch } from '../../utils/authFetch';
 
 const API_BASE = '/api/owners';
 
-const readJson = async (response, fallbackMessage) => {
+const readJson = async (response: Response, fallbackMessage: string) => {
   let payload = null;
   try {
     payload = await response.json();
@@ -25,7 +25,7 @@ export const loadContactStatuses = createAsyncThunk(
     try {
       const response = await authFetch(`${API_BASE}/contact-statuses`);
       return await readJson(response, 'Failed to load contact statuses');
-    } catch (error) {
+    } catch (error: any) {
       return rejectWithValue(error?.message || 'Failed to load contact statuses');
     }
   }
@@ -33,7 +33,7 @@ export const loadContactStatuses = createAsyncThunk(
 
 export const updateContactStatus = createAsyncThunk(
   'contactStatus/update',
-  async ({ ownerId, status }, { rejectWithValue }) => {
+  async ({ ownerId, status }: { ownerId: string; status: any }, { rejectWithValue }) => {
     try {
       const response = await authFetch(`${API_BASE}/${ownerId}/contact-status`, {
         method: 'PUT',
@@ -63,7 +63,7 @@ export const recordContact = createAsyncThunk(
   }
 );
 
-const initialState = {
+const initialState: Record<string, any> = {
   byId: {},
   allIds: [],
   loading: false,
@@ -96,9 +96,11 @@ const contactStatusSlice = createSlice({
         loadContactStatuses.fulfilled,
         (state: Record<string, any>, action: { payload: any }) => {
           state.loading = false;
-          const entities = Object.fromEntries(action.payload.map(status => [status._id, status]));
+          const entities = Object.fromEntries(
+            action.payload.map((status: any) => [status._id, status])
+          );
           state.byId = entities;
-          state.allIds = action.payload.map(status => status._id);
+          state.allIds = action.payload.map((status: any) => status._id);
         }
       )
       .addCase(
@@ -136,33 +138,35 @@ const contactStatusSlice = createSlice({
 
 export const { setFilter, setSort, clearError } = contactStatusSlice.actions;
 
-export const selectContactStatusById = (state, id) =>
-  Object.values(state.contactStatus.byId).find(status => status?._id === id);
+export const selectContactStatusById = (state: Record<string, any>, id: string) =>
+  Object.values(state.contactStatus.byId).find((status: any) => status?._id === id);
 
-export const selectAllContactStatuses = state => Object.values(state.contactStatus.byId);
+export const selectAllContactStatuses = (state: Record<string, any>): any[] =>
+  Object.values(state.contactStatus.byId);
 
-export const selectFilteredContactStatuses = state => {
+export const selectFilteredContactStatuses = (state: Record<string, any>) => {
   const allStatuses = selectAllContactStatuses(state);
   const filter = state.contactStatus.filter;
 
   if (filter === 'all') return allStatuses;
-  return allStatuses.filter(status => status.contactStatus === filter);
+  return allStatuses.filter((status: any) => status.contactStatus === filter);
 };
 
-export const selectContactStatusLoading = state => state.contactStatus.loading;
-export const selectContactStatusError = state => state.contactStatus.error;
+export const selectContactStatusLoading = (state: Record<string, any>) =>
+  state.contactStatus.loading;
+export const selectContactStatusError = (state: Record<string, any>) => state.contactStatus.error;
 
-export const selectOverdueFollowUps = state => {
+export const selectOverdueFollowUps = (state: Record<string, any>) => {
   const now = new Date();
   return selectAllContactStatuses(state).filter(
-    status =>
+    (status: any) =>
       status.nextFollowUpDate &&
       new Date(status.nextFollowUpDate) < now &&
       ['follow-up-due', 'contacted'].includes(status.contactStatus)
   );
 };
 
-export const selectNeverContacted = state =>
+export const selectNeverContacted = (state: Record<string, any>) =>
   selectAllContactStatuses(state).filter((s: any) => s.contactStatus === 'never-contacted');
 
 export default contactStatusSlice.reducer;

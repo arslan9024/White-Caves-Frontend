@@ -64,11 +64,11 @@ export class SkyloovAdapter extends BasePortalAdapter {
     const signature = this.generateSignature(method, endpoint, timestamp, data);
 
     try {
-      const requestOptions = {
+      const requestOptions: RequestInit = {
         method,
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${this.apiKey}`,
+          Authorization: `Bearer ${this.apiKey || ''}`,
           'X-Signature': signature,
           'X-Timestamp': timestamp.toString(),
           ...headers,

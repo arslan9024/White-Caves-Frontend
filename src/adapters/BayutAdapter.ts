@@ -221,7 +221,7 @@ export class BayutAdapter extends BasePortalAdapter {
       throw new Error('Invalid webhook signature');
     }
 
-    const result = {
+    const result: { event: any; data: any; type: string | null } = {
       event: payload.event,
       data: null,
       type: null,
