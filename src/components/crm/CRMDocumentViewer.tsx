@@ -27,7 +27,7 @@ import './CRMDocumentViewer.css';
 
 export default function CRMDocumentViewer() {
   const dispatch = useDispatch();
-  const activeDocument = useSelector(selectActiveDocument);
+  const activeDocument = useSelector(selectActiveDocument) as any;
   const canGoBack = useSelector(selectCanNavigateBack);
   const canGoForward = useSelector(selectCanNavigateForward);
   const historyIndex = useSelector(selectDocumentHistoryIndex);

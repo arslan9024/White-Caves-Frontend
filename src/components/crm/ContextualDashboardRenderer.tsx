@@ -175,12 +175,12 @@ const AI_ASSISTANT_CAPABILITIES = {
 };
 
 export default function ContextualDashboardRenderer() {
-  const activeCategory = useSelector(selectActiveCategory);
+  const activeCategory = useSelector(selectActiveCategory) as string;
   const activeSubItem = useSelector(selectActiveSubItem);
-  const selectedAssistantId = useSelector(selectSelectedAssistantForChat);
+  const selectedAssistantId = useSelector(selectSelectedAssistantForChat) as string | null;
   const selectedAssistant = useSelector(state =>
     selectedAssistantId ? selectAiAssistantById(selectedAssistantId)(state) : null
-  );
+  ) as any;
   const documentViewMode = useSelector(selectDocumentViewMode);
   const activeDocument = useSelector(selectActiveDocument);
 
