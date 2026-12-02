@@ -23,7 +23,7 @@ describe('MdExecutiveCockpit Component', () => {
     expect(screen.getByText('WHITE CAVES REAL ESTATE LLC')).toBeInTheDocument();
   });
 
-  it('renders the live Bhakti AIOrganogramTree', () => {
+  it('renders the live MESH_TOPOLOGY AIOrganogramTree', () => {
     render(<MdExecutiveCockpit />);
     expect(screen.getByTestId('ai-organogram-tree')).toBeInTheDocument();
   });

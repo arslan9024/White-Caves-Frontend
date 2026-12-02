@@ -155,7 +155,7 @@ export const MdExecutiveCockpit: FC<MdExecutiveCockpitProps> = ({
       {/* ── LIVE DAILY LEASING SUMMARY (GET /api/leasing-formula/cockpit/daily-summary) ── */}
       <MdDailySummaryLiveStrip onNavigate={onNavigate} />
 
-      {/* ── CENTRAL APEX: Live Bhakti 1-12-108 Organogram Command Tree ─────── */}
+      {/* ── CENTRAL APEX: Live MESH_TOPOLOGY 1-12-108 Organogram Command Tree ─────── */}
       <section
         style={{
           width: '100%',

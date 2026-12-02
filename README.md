@@ -44,11 +44,11 @@ proxies share this shell variable (default: 5000, per `ports.manifest.json`). A 
 reclaimed automatically; a failed dev process stops its sibling launched by
 the same command.
 
-`npm run aegis:ouroboros` now runs one local verification cycle by default.
+`npm run aegis:WatchdogLoop` now runs one local verification cycle by default.
 Use `-- --cycles N` for an explicit positive finite count. It stops on the first
 failed check, never stages/commits/pushes, and never relocates or deletes root
 documents. Concurrent runs are refused; after an interrupted run, inspect the
-PID in `.agents/orchestrator/logs/ouroboros.lock` before manually removing a stale
+PID in `.agents/orchestrator/logs/WatchdogLoop.lock` before manually removing a stale
 lock. `--skip-test` reports tests as skipped, not passed. Generated research and
 implementation claims are no longer emitted.
 

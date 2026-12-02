@@ -1,6 +1,6 @@
 /**
  * jobs.ts
- * White Caves Real Estate LLC — 1-12-108 Bhakti Recursive Engine Job Matrix
+ * White Caves Real Estate LLC — 1-12-108 MESH_TOPOLOGY Recursive Engine Job Matrix
  * Protocol: Leader (1 MD) -> 12 Tier 1 Directors -> 108 Tier 2 Managers (9/Dir)
  * -> 1,296 Tier 3 Supervisors (12/Mgr) -> 11,664 Tier 4 Team Leaders (9/Sup)
  * Single Purpose File Law: < 350 lines
@@ -52,7 +52,7 @@ function buildDirectorJobs(): Job[] {
       '10+ years executive leadership in Dubai Real Estate / Corporate Enterprise',
       'Proven track record leading 9 operational squad managers',
       'Full statutory compliance with DLD, RERA and UAE corporate governance',
-      'Bhakti 1-12-108 Protocol fluency and high-velocity management',
+      'MESH_TOPOLOGY 1-12-108 Protocol fluency and high-velocity management',
     ],
     openSlotsQuota: 1,
   }));
@@ -112,7 +112,7 @@ function buildSupervisorRequisitions(): Job[] {
     deadline: '2026-12-31',
     requirements: [
       '3+ years hands-on real estate operational or technical domain experience',
-      'Reporting directly to Division Manager within the 1-12-108 Bhakti framework',
+      'Reporting directly to Division Manager within the 1-12-108 MESH_TOPOLOGY framework',
       'Rigorous execution of daily inspection, escrow, lead, or compliance work orders',
     ],
     openSlotsQuota: 108, // 108 per department = 1,296 company-wide
@@ -158,7 +158,7 @@ export const DUMMY_JOBS: Job[] = [
   ...OPEN_TEAM_LEADER_JOBS,
 ];
 
-export const BHAKTI_RECURSIVE_CAPACITY = {
+export const MESH_TOPOLOGY_RECURSIVE_CAPACITY = {
   tier0_MD: { label: 'Managing Director (Penthouse)', count: 1, multiplier: 1, isTheoretical: false },
   tier1_Directors: { label: 'Department Directors', count: 12, multiplier: 12, isTheoretical: false },
   tier2_Managers: { label: 'Division Managers (9 per Dir)', count: 108, multiplier: 9, isTheoretical: false },
@@ -183,6 +183,6 @@ export const HR_PROMOTION_BYLAWS = {
   MAX_DIRECTORS: 12,
   ENTRY_LEVEL_UNLIMITED: true,
   DYNAMIC_PROMOTION_FORMULA: 'L5 Agent + 3 Active Mentees + 1000 XP -> Promoted to L4 Team Leader',
-  NOTE: 'Bhakti Law B4: Team Leaders are promoted dynamically on-demand based on actual team leadership rather than holding 11,664 fictitious static vacancies.',
+  NOTE: 'MESH_TOPOLOGY Law B4: Team Leaders are promoted dynamically on-demand based on actual team leadership rather than holding 11,664 fictitious static vacancies.',
 } as const;
 

@@ -1,12 +1,12 @@
 /**
  * DepartmentOverviewSectionsGuide.tsx
- * White Caves Real Estate LLC — 13-Story Building Spatial Structure & Bhakti Ratio Guide
+ * White Caves Real Estate LLC — 13-Story Building Spatial Structure & MESH_TOPOLOGY Ratio Guide
  * Standard: AEGIS View Primitive (< 200 lines)
  */
 
 import React, { FC } from 'react';
 import { Crown, Shield, TrendingUp, Users, ArrowRight } from 'lucide-react';
-import { BHAKTI_BUILDING_SECTIONS } from '../../../data/departmentSections.data';
+import { MESH_TOPOLOGY_BUILDING_SECTIONS } from '../../../data/departmentSections.data';
 
 export interface DepartmentOverviewSectionsGuideProps {
   onNavigateSection: (sectionKey: 'SECTION_A' | 'SECTION_B' | 'SECTION_C') => void;
@@ -17,28 +17,28 @@ export const DepartmentOverviewSectionsGuide: FC<DepartmentOverviewSectionsGuide
 }) => {
   const sections = [
     {
-      def: BHAKTI_BUILDING_SECTIONS.PENTHOUSE,
+      def: MESH_TOPOLOGY_BUILDING_SECTIONS.PENTHOUSE,
       icon: Crown,
       badge: 'FL-13 Sovereign',
       actionLabel: 'Sovereign MD Suite',
       isPenthouse: true,
     },
     {
-      def: BHAKTI_BUILDING_SECTIONS.SECTION_A,
+      def: MESH_TOPOLOGY_BUILDING_SECTIONS.SECTION_A,
       icon: Shield,
       badge: 'FL 09 – 12',
       actionLabel: 'Filter Section A',
       key: 'SECTION_A' as const,
     },
     {
-      def: BHAKTI_BUILDING_SECTIONS.SECTION_B,
+      def: MESH_TOPOLOGY_BUILDING_SECTIONS.SECTION_B,
       icon: TrendingUp,
       badge: 'FL 05 – 08',
       actionLabel: 'Filter Section B',
       key: 'SECTION_B' as const,
     },
     {
-      def: BHAKTI_BUILDING_SECTIONS.SECTION_C,
+      def: MESH_TOPOLOGY_BUILDING_SECTIONS.SECTION_C,
       icon: Users,
       badge: 'FL 01 – 04',
       actionLabel: 'Filter Section C',
@@ -51,7 +51,7 @@ export const DepartmentOverviewSectionsGuide: FC<DepartmentOverviewSectionsGuide
       <div className="flex items-center justify-between">
         <div>
           <h3 className="text-sm font-black text-white uppercase tracking-wider font-mono">
-            🏛️ 13-Story Headquarters Spatial Hierarchy (Bhakti 1-12-108 Protocol)
+            🏛️ 13-Story Headquarters Spatial Hierarchy (MESH_TOPOLOGY 1-12-108 Protocol)
           </h3>
           <p className="text-xs text-slate-400 mt-0.5">
             Architecture cleanly isolated into 3 operational sections + Sovereign Penthouse.

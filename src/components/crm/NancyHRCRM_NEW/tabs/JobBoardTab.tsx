@@ -1,7 +1,7 @@
 import type { useHRData } from '../hooks/useHRData';
 import { useState } from 'react';
 import { Plus, Edit, Users, Eye, Layers, ShieldCheck } from 'lucide-react';
-import { BHAKTI_RECURSIVE_CAPACITY, HR_PROMOTION_BYLAWS } from '../data/jobs';
+import { MESH_TOPOLOGY_RECURSIVE_CAPACITY, HR_PROMOTION_BYLAWS } from '../data/jobs';
 
 type JobBoardState = ReturnType<typeof useHRData>;
 
@@ -35,7 +35,7 @@ export default function JobBoardTab({ state }: JobBoardTabProps) {
 
   return (
     <div className="careers-view">
-      {/* ── Bhakti 1-12-108 Protocol Capacity Ledger ───────────────────────── */}
+      {/* ── MESH_TOPOLOGY 1-12-108 Protocol Capacity Ledger ───────────────────────── */}
       <div
         style={{
           background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(30, 41, 59, 0.8) 100%)',
@@ -44,13 +44,13 @@ export default function JobBoardTab({ state }: JobBoardTabProps) {
           padding: '16px',
           marginBottom: '20px',
         }}
-        data-testid="bhakti-capacity-ledger"
+        data-testid="MESH_TOPOLOGY-capacity-ledger"
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
           <div>
             <h4 style={{ margin: 0, fontSize: '0.88rem', fontWeight: 800, color: '#FFFFFF', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <Layers size={16} color="#EF4444" />
-              Bhakti 1-12-108 Recursive Enterprise Capacity
+              MESH_TOPOLOGY 1-12-108 Recursive Enterprise Capacity
             </h4>
             <span style={{ fontSize: '0.72rem', color: '#94A3B8' }}>
               Formula: 1 MD → 12 Directors (×12) → 108 Managers (×9) → 1,296 Supervisory Desks (×12) → Dynamic Team Leaders (On-Demand Merit)

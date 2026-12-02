@@ -1,5 +1,5 @@
 /**
- * ManagerFractalSubtreePanel.tsx — Universal Bhakti 12-AM -> 108-Supervisor Explorer
+ * ManagerFractalSubtreePanel.tsx — Universal MESH_TOPOLOGY 12-AM -> 108-Supervisor Explorer
  * White Caves Real Estate LLC — Works for ALL 108 Existing Division Managers in AICC-Sanctum
  * Standard: AEGIS Canonical Single Purpose File Law (< 350 lines, AEG-042)
  */
@@ -8,8 +8,8 @@ import React, { FC, useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, Users, Layers } from 'lucide-react';
 import {
   generateManagerFractalSubtree,
-  BHAKTI_FRACTAL_CONSTANTS,
-} from './formulas/bhaktiFractalLoop.formula';
+  MESH_TOPOLOGY_FRACTAL_CONSTANTS,
+} from './formulas/meshFractalLoop.formula';
 
 export interface ManagerFractalSubtreePanelProps {
   deptSlot: number; // 1..12
@@ -78,8 +78,8 @@ export const ManagerFractalSubtreePanel: FC<ManagerFractalSubtreePanelProps> = (
         >
           <Layers size={12} />
           <span>
-            {BHAKTI_FRACTAL_CONSTANTS.ASSISTANT_MANAGERS_PER_MANAGER} AMs •{' '}
-            {BHAKTI_FRACTAL_CONSTANTS.SUPERVISORS_PER_MANAGER} Supervisors
+            {MESH_TOPOLOGY_FRACTAL_CONSTANTS.ASSISTANT_MANAGERS_PER_MANAGER} AMs •{' '}
+            {MESH_TOPOLOGY_FRACTAL_CONSTANTS.SUPERVISORS_PER_MANAGER} Supervisors
           </span>
         </div>
       </div>

@@ -68,7 +68,7 @@ export const Floor13HubView: React.FC<Floor13HubViewProps> = ({ onNavigate }) =>
             AICC-Sanctum Status
           </div>
           <p className="mt-2 text-xs text-[var(--text-secondary)]">
-            {sanctum.activeSupervisors} Supervisors online · 1-12-108 Bhakti Protocol active
+            {sanctum.activeSupervisors} Supervisors online · 1-12-108 MESH_TOPOLOGY Protocol active
           </p>
         </div>
       </div>

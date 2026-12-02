@@ -1,7 +1,7 @@
 /**
  * DepartmentHierarchy.styles.ts
  * 7-Category Architecture: Styles Layer
- * 3-Tier Bhakti Protocol Styling Definitions (Directors, Managers, Supervisors)
+ * 3-Tier MESH_TOPOLOGY Protocol Styling Definitions (Directors, Managers, Supervisors)
  */
 
 export const hierarchyStyles = {

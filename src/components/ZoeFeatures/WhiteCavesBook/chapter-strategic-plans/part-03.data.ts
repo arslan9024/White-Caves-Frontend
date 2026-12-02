@@ -69,7 +69,7 @@ export const CHAPTER_STRATEGIC_PLANS_PART_03: SubChapterNode[] = [
     "level": 6,
     "nodeId": "SC06-PLAN-5",
     "subChapterNumber": 5,
-    "title": "AEGIS Protocol: Perpetual Ouroboros — AIAMS Migration Report",
+    "title": "AEGIS Protocol: WatchdogLoop — AIAMS Migration Report",
     "summary": "Under **TURING-LAW-000** (Zero-Waste, Sub-Second Velocity) and **TURING-ROOT-007** (Strict Root Cleanliness), the executive AI workforce (`@Ada`, `@Nova`, `@Aur",
     "sections": [
       {
@@ -100,7 +100,7 @@ export const CHAPTER_STRATEGIC_PLANS_PART_03: SubChapterNode[] = [
                     "level": 10,
                     "nodeId": "P10-SC06-PLAN-5",
                     "paragraphNumber": 1,
-                    "header": "AEGIS Protocol: Perpetual Ouroboros — AIAMS Migration Report",
+                    "header": "AEGIS Protocol: WatchdogLoop — AIAMS Migration Report",
                     "narrative": "Under **TURING-LAW-000** (Zero-Waste, Sub-Second Velocity) and **TURING-ROOT-007** (Strict Root Cleanliness), the executive AI workforce (`@Ada`, `@Nova`, `@Aurora`, `@Gwynne`, `@Grace`) executed the full modernisation and canonical migration of the legacy \"AI Command Center\" into the unified **AI A",
                     "sentences": [
                       {

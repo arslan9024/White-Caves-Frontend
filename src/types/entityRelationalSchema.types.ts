@@ -3,7 +3,7 @@
  * White Caves Real Estate LLC - Unified Relational Entity Schema
  * Standard: AEGIS Canonical 7-Category Architecture Standard (Types Layer)
  * Single Purpose File Law: < 350 lines
- * Protocol: Turing Protocol Data Isolation & Bhakti Protocol Anchors
+ * Protocol: Turing Protocol Data Isolation & MESH_TOPOLOGY Protocol Anchors
  */
 
 export type ClientRole = 'LANDLORD' | 'TENANT' | 'BUYER' | 'SELLER' | 'INVESTOR';
@@ -132,7 +132,7 @@ export interface DealPipelineEntity {
   commissionAED: number;
   vatAED: number;
   agentCommissionAED: number;
-  rewardTierSplit: number; // 0.50 to 0.70 per Bhakti Commission Slab
+  rewardTierSplit: number; // 0.50 to 0.70 per MESH_TOPOLOGY Commission Slab
   propertyId: string;
   clientId: string;
   agentId?: string;

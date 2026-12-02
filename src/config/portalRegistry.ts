@@ -34,7 +34,7 @@ export const PORTAL_REGISTRY: Record<PortalId, PortalConfig> = {
     label: 'Managing Director Command Center',
     shortLabel: 'MD Command',
     description:
-      '1-12-108 Bhakti Floor Hierarchy, Revenue Analytics, AEgis Controls & Final Approvals',
+      '1-12-108 MESH_TOPOLOGY Floor Hierarchy, Revenue Analytics, AEgis Controls & Final Approvals',
     defaultRoute: '/md/command-center',
     allowedRoles: ['MANAGING_DIRECTOR', 'SUPER_ADMIN'],
     accentColor: '#EF4444',

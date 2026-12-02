@@ -1,7 +1,7 @@
 import { SovereignAuthority, ExecutiveAiPartner, WorkforceCounts } from './workforceGrid.types';
 
 export const WORKFORCE_METADATA = {
-  protocol: 'BHAKTI-1-12-108-ALL-FEMALE-AI-WORKFORCE',
+  protocol: 'MESH_TOPOLOGY-1-12-108-ALL-FEMALE-AI-WORKFORCE',
   version: '2026.10-canonical-v1',
   sovereignAuthority: {
     name: 'Arslan Malik Bashir Ahmad',

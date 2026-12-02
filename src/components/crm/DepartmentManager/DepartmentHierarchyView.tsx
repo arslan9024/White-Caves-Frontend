@@ -1,7 +1,7 @@
 /**
  * DepartmentHierarchyView.tsx
  * 7-Category Architecture: Pure View Layer
- * 3-Tier Bhakti Protocol Organization Hierarchy View (12 Directors -> 9 Managers -> Teams)
+ * 3-Tier MESH_TOPOLOGY Protocol Organization Hierarchy View (12 Directors -> 9 Managers -> Teams)
  * Modularized under AEGIS APOCALYPSE-AEG-042 (< 350 lines).
  */
 
@@ -52,7 +52,7 @@ export const DepartmentHierarchyView: React.FC = () => {
           <div>
             <h1 className={s.title}>
               Departments Hub Hierarchy
-              <span className={`${s.tierBadge} ${s.tierL1}`}>Bhakti Protocol</span>
+              <span className={`${s.tierBadge} ${s.tierL1}`}>MESH_TOPOLOGY Protocol</span>
             </h1>
             <p className={s.subtitle}>
               12 Corporate Directors → 9 Division Task Domains → Teams & Supervisors Core

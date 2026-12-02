@@ -1,7 +1,7 @@
 /**
  * DepartmentHierarchy.logic.ts
  * 7-Category Architecture: Logic Layer
- * 3-Tier Bhakti Protocol State Management & Drag-and-Drop Interaction Hook
+ * 3-Tier MESH_TOPOLOGY Protocol State Management & Drag-and-Drop Interaction Hook
  */
 
 import { useState, useCallback, useMemo } from 'react';
@@ -63,7 +63,7 @@ export function useDepartmentHierarchy() {
     setActiveTier('SUPERVISOR');
   }, []);
 
-  // Tier 1 Director Content Swap (Bhakti Protocol)
+  // Tier 1 Director Content Swap (MESH_TOPOLOGY Protocol)
   const handleSwapDirectors = useCallback(
     (sourceSlot: number, targetSlot: number) => {
       setHierarchyState(prev => {

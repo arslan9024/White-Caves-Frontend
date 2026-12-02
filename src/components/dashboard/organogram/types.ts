@@ -1,7 +1,7 @@
 /**
  * types.ts
  *
- * Type definitions for AIOrganogramTree & Bhakti Organogram Hierarchy.
+ * Type definitions for AIOrganogramTree & MESH_TOPOLOGY Organogram Hierarchy.
  */
 
 import { SupervisorDef } from '../../../data/assistants108Registry.data';

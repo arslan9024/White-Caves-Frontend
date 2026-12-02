@@ -1,6 +1,6 @@
 import React, { FC } from 'react';
 import { ChevronRight, ChevronDown, Users } from 'lucide-react';
-import { generateManagerFractalSubtree } from '../../../portals/md/aicc/formulas/bhaktiFractalLoop.formula';
+import { generateManagerFractalSubtree } from '../../../portals/md/aicc/formulas/meshFractalLoop.formula';
 
 interface ManagerSummary {
   code: string;

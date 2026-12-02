@@ -10,7 +10,7 @@ import {
 } from './DepartmentHierarchy.workflow';
 import { buildInitialHierarchyState } from './DepartmentHierarchy.data';
 
-describe('DepartmentHierarchy 3-Tier Bhakti Protocol Suite', () => {
+describe('DepartmentHierarchy 3-Tier MESH_TOPOLOGY Protocol Suite', () => {
   it('renders 12 corporate directors with slot numbers and fixed codes', () => {
     render(<DepartmentHierarchyView />);
 
@@ -102,7 +102,7 @@ describe('DepartmentHierarchy 3-Tier Bhakti Protocol Suite', () => {
       const s1After = result.state.directors.find(d => d.slotNumber === 1)!;
       const s2After = result.state.directors.find(d => d.slotNumber === 2)!;
 
-      // Slot numbers and codes are fixed (Bhakti Protocol)
+      // Slot numbers and codes are fixed (MESH_TOPOLOGY Protocol)
       expect(s1After.slotNumber).toBe(1);
       expect(s1After.fixedCode).toBe('DEPT-01');
       expect(s2After.slotNumber).toBe(2);

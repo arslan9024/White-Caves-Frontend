@@ -268,7 +268,6 @@ export default defineConfig(async ({ command }) => {
       extensions: ['.mjs', '.ts', '.tsx', '.js', '.jsx', '.json'],
       alias: {
         '@': path.resolve(__dirname, 'src'),
-        '@assets': path.resolve(__dirname, 'attached_assets'),
         '@components': path.resolve(__dirname, 'src/components'),
         '@atoms': path.resolve(__dirname, 'src/components/atoms'),
         '@molecules': path.resolve(__dirname, 'src/components/molecules'),

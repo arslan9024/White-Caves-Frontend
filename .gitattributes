@@ -4,7 +4,6 @@
 * text=auto eol=lf
 
 # Pasted asset dumps — leave byte-for-byte untouched
-attached_assets/** -text
 
 # Windows scripts that require CRLF
 *.ps1 text eol=crlf

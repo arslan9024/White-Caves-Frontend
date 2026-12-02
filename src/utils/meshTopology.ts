@@ -1,5 +1,5 @@
 /**
- * bhaktiProtocol.ts — 🔱 The Canonical Bhakti 1-12-108 Repeating Fractal Protocol
+ * meshTopology.ts — 🔱 The Canonical MESH_TOPOLOGY 1-12-108 Repeating Fractal Protocol
  * White Caves Real Estate LLC — Global Sovereign AI & Human Org Architecture
  * Standards: AEGIS V5.1 Single-Purpose Module (< 350 lines)
  *
@@ -18,19 +18,19 @@
  * Dynamically added and scaled from bottom to top; reporting upward into Supervisors.
  */
 
-export type BhaktiSeniorRole =
+export type MESH_TOPOLOGYSeniorRole =
   'MANAGING_DIRECTOR' | 'DIRECTOR' | 'MANAGER' | 'ASSISTANT_MANAGER' | 'SUPERVISOR';
 
-export interface BhaktiTierDefinition {
+export interface MESH_TOPOLOGYTierDefinition {
   level: number;
-  role: BhaktiSeniorRole;
+  role: MESH_TOPOLOGYSeniorRole;
   title: string;
   multiplier: number;
   totalSeats: number;
   idPrefix: string;
 }
 
-export const BHAKTI_TIERS: readonly BhaktiTierDefinition[] = [
+export const MESH_TOPOLOGY_TIERS: readonly MESH_TOPOLOGYTierDefinition[] = [
   {
     level: 0,
     role: 'MANAGING_DIRECTOR',
@@ -73,12 +73,12 @@ export const BHAKTI_TIERS: readonly BhaktiTierDefinition[] = [
   },
 ] as const;
 
-export const BHAKTI_SENIOR_SEAT_CEILING = 13081;
+export const MESH_TOPOLOGY_SENIOR_SEAT_CEILING = 13081;
 
 /**
- * Validates that an organizational branch strictly conforms to the Bhakti multiplier.
+ * Validates that an organizational branch strictly conforms to the MESH_TOPOLOGY multiplier.
  */
-export function validateBhaktiMultiplier(level: number, childCount: number): boolean {
+export function validateMESH_TOPOLOGYMultiplier(level: number, childCount: number): boolean {
   switch (level) {
     case 1:
       return childCount === 12; // 1 MD -> 12 Directors
@@ -96,7 +96,7 @@ export function validateBhaktiMultiplier(level: number, childCount: number): boo
 /**
  * Calculates weighted performance rollup: 30% own individual performance + 70% subtree rollup.
  */
-export function calculateBhaktiRollupScore(ownScore: number, subtreeAvgScore: number): number {
+export function calculateMESH_TOPOLOGYRollupScore(ownScore: number, subtreeAvgScore: number): number {
   const boundedOwn = Math.max(0, Math.min(100, ownScore));
   const boundedSub = Math.max(0, Math.min(100, subtreeAvgScore));
   return Math.round((boundedOwn * 0.3 + boundedSub * 0.7) * 100) / 100;

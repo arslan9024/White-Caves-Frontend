@@ -67,7 +67,7 @@ export const AiccSanctumView: React.FC = () => {
 
   const metrics = [
     {
-      label: 'Bhakti 1-12-108 Authority',
+      label: 'MESH_TOPOLOGY 1-12-108 Authority',
       val: 'Arslan Malik (MD)',
       sub: '13,081 Fixed Seats • 5 Operational AI Supervisors',
     },

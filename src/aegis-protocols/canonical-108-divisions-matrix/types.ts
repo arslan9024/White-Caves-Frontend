@@ -1,6 +1,6 @@
 /**
  * canonical-108-divisions-matrix/types.ts
- * Strict TypeScript Interfaces for the Atomic 1-12-108 Bhakti & Wilkes Matrix
+ * Strict TypeScript Interfaces for the Atomic 1-12-108 MESH_TOPOLOGY & Wilkes Matrix
  */
 
 export interface CanonicalDivisionItem {
@@ -16,7 +16,7 @@ export interface ExecutiveConfig {
   readonly protocol: string;
   readonly version: string;
   readonly formula: string;
-  readonly bhaktiFractal: Record<string, number | string>;
+  readonly MESH_TOPOLOGYFractal: Record<string, number | string>;
   readonly rules: Record<string, string>;
 }
 
@@ -139,7 +139,7 @@ export interface Canonical108DivisionsMatrix {
   authority: string | { name: string; role: string; email: string; reraOrn: string };
   executivePartner: string | { id: string; name: string; role: string };
   formula: string;
-  bhaktiFractal?: Record<string, number | string>;
+  MESH_TOPOLOGYFractal?: Record<string, number | string>;
   rules?: Record<string, string>;
   executive?: { readonly config: ExecutiveConfig; readonly data: ExecutiveData };
   departments: CanonicalDepartmentNode[];

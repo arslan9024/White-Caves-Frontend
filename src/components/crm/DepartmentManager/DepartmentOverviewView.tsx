@@ -3,7 +3,7 @@
  * White Caves Real Estate LLC - DMS Executive Overview & 12-Department Quick Finalizer
  * Standard: AEGIS Canonical 7-Category Architecture Standard (View Primitive)
  * Single Purpose File Law: < 350 lines
- * Protocol: Turing Protocol & Bhakti Protocol Anchors
+ * Protocol: Turing Protocol & MESH_TOPOLOGY Protocol Anchors
  */
 
 import React, { FC, useState } from 'react';
@@ -64,7 +64,7 @@ export const DepartmentOverviewView: FC<DepartmentOverviewViewProps> = ({ onNavi
             <Building2 size={15} /> System #1 · Department Management System (DMS)
           </div>
           <h1 className="text-2xl font-black text-white tracking-tight">
-            Corporate Department Management System & Bhakti Hierarchy
+            Corporate Department Management System & MESH_TOPOLOGY Hierarchy
           </h1>
           <p className="text-sm text-slate-300 max-w-3xl mt-1 leading-relaxed">
             The canonical 13-story spatial corporate structure: 1 MD Sovereign Penthouse, 12 C-Suite
@@ -92,7 +92,7 @@ export const DepartmentOverviewView: FC<DepartmentOverviewViewProps> = ({ onNavi
         </div>
       </div>
 
-      {/* ── 2. Spatial 13-Floor Building & Bhakti Section Guide ─────────── */}
+      {/* ── 2. Spatial 13-Floor Building & MESH_TOPOLOGY Section Guide ─────────── */}
       <DepartmentOverviewSectionsGuide
         onNavigateSection={secKey => setSelectedSection(secKey)}
       />

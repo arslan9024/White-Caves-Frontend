@@ -1,5 +1,5 @@
 /**
- * supervisorTaskRegistry.types.ts — Types and Authority Chain Helpers for Bhakti Supervisors
+ * supervisorTaskRegistry.types.ts — Types and Authority Chain Helpers for MESH_TOPOLOGY Supervisors
  */
 
 export interface SupervisorAuthorityChainLabel {

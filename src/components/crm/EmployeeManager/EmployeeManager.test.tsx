@@ -142,7 +142,7 @@ describe('EmployeeManager 12-Way Suite', () => {
     expect(demoted.designation).toContain('[Standby Reserve]');
   });
 
-  it('calculates employee commission slabs according to Bhakti Protocol (50% to 70%)', () => {
+  it('calculates employee commission slabs according to MESH_TOPOLOGY Protocol (50% to 70%)', () => {
     expect(calculateEmployeeCommissionSplit(15000)).toBe(0.5);
     expect(calculateEmployeeCommissionSplit(25000)).toBe(0.5);
     expect(calculateEmployeeCommissionSplit(35000)).toBe(0.55);

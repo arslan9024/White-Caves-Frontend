@@ -28,7 +28,7 @@ export const OperationalSupervisorsChainPanel: FC<OperationalSupervisorsChainPan
         <div>
           <div className="flex items-center gap-2">
             <span className="px-2 py-0.5 text-[10px] font-mono font-bold uppercase rounded bg-red-500/20 text-red-300 border border-red-500/40 inline-flex items-center gap-1">
-              <ShieldCheck size={11} /> BHAKTI 1-12-108 SUPERVISOR CHAINS
+              <ShieldCheck size={11} /> MESH_TOPOLOGY 1-12-108 SUPERVISOR CHAINS
             </span>
             <span className="text-[11px] font-mono text-slate-400">
               MD → Zoe → Director → Manager → Assistant Manager → Operational Supervisor

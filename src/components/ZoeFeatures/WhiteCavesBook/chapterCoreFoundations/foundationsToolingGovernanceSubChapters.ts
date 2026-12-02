@@ -146,7 +146,7 @@ export const FOUNDATIONS_TOOLING_GOVERNANCE_SUB_CHAPTERS: SubChapterNode[] = [
     subChapterNumber: 8,
     title: 'Verify TypeScript compilation:',
     summary:
-      '> **Authoritative Engineering Law for White Caves Real Estate LLC** > **Protocol:** Bhakti Protocol (1 Core Sovereign | 12 Departments | 108 Engineering Nodes)',
+      '> **Authoritative Engineering Law for White Caves Real Estate LLC** > **Protocol:** MESH_TOPOLOGY Protocol (1 Core Sovereign | 12 Departments | 108 Engineering Nodes)',
     sections: [
       {
         level: 7,
@@ -154,7 +154,7 @@ export const FOUNDATIONS_TOOLING_GOVERNANCE_SUB_CHAPTERS: SubChapterNode[] = [
         sectionNumber: 1,
         title: 'Section: Executive Operational Directives',
         summary:
-          '> **Authoritative Engineering Law for White Caves Real Estate LLC** > **Protocol:** Bhakti Protocol ',
+          '> **Authoritative Engineering Law for White Caves Real Estate LLC** > **Protocol:** MESH_TOPOLOGY Protocol ',
         topics: [
           {
             level: 8,
@@ -180,21 +180,21 @@ export const FOUNDATIONS_TOOLING_GOVERNANCE_SUB_CHAPTERS: SubChapterNode[] = [
                     paragraphNumber: 1,
                     header: 'Verify TypeScript compilation:',
                     narrative:
-                      '> **Authoritative Engineering Law for White Caves Real Estate LLC** > **Protocol:** Bhakti Protocol (1 Core Sovereign | 12 Departments | 108 Engineering Nodes) > **Dedicated Home:** `.agents/` > **Enforcement:** Automated via CI/CD, pre-commit hooks, and AEGIS orchestrator gates. ---',
+                      '> **Authoritative Engineering Law for White Caves Real Estate LLC** > **Protocol:** MESH_TOPOLOGY Protocol (1 Core Sovereign | 12 Departments | 108 Engineering Nodes) > **Dedicated Home:** `.agents/` > **Enforcement:** Automated via CI/CD, pre-commit hooks, and AEGIS orchestrator gates. ---',
                     sentences: [
                       {
                         level: 11,
                         nodeId: 'ST11-SC06-FOUNDATIONS-8-1',
                         sentenceNumber: 1,
                         statement:
-                          '> **Authoritative Engineering Law for White Caves Real Estate LLC** > **Protocol:** Bhakti Protocol (1 Core Sovereign | 12 Departments | 108 Engineering Nodes) > **Dedicated Home:** `.agents/` > **Enforcement:** Automated via CI/CD, pre-commit hooks, and AEGIS orchestrator gates.',
+                          '> **Authoritative Engineering Law for White Caves Real Estate LLC** > **Protocol:** MESH_TOPOLOGY Protocol (1 Core Sovereign | 12 Departments | 108 Engineering Nodes) > **Dedicated Home:** `.agents/` > **Enforcement:** Automated via CI/CD, pre-commit hooks, and AEGIS orchestrator gates.',
                         statutoryInvariant: false,
                         lines: [
                           {
                             level: 12,
                             nodeId: 'LN12-SC06-FOUNDATIONS-8-1-1',
                             lineNumber: 1,
-                            text: '> **Authoritative Engineering Law for White Caves Real Estate LLC** > **Protocol:** Bhakti Protocol (1 Core Sovereign | 12 Departments | 108 Engineering Nodes) > **Dedicated Home:** `.agents/` > **Enforcement:** Automated via CI/CD, pre-commit hooks, and AEGIS orchestrator gates.',
+                            text: '> **Authoritative Engineering Law for White Caves Real Estate LLC** > **Protocol:** MESH_TOPOLOGY Protocol (1 Core Sovereign | 12 Departments | 108 Engineering Nodes) > **Dedicated Home:** `.agents/` > **Enforcement:** Automated via CI/CD, pre-commit hooks, and AEGIS orchestrator gates.',
                             tokenType: 'LITERAL',
                           },
                         ],

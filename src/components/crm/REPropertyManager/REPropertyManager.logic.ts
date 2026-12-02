@@ -163,7 +163,7 @@ export function useREPropertyManager(
   }, []);
 
   const handleDeleteProperty = useCallback((id: string) => {
-    // Under Bhakti preservation, shift to OFF_MARKET rather than permanent deletion
+    // Under MESH_TOPOLOGY preservation, shift to OFF_MARKET rather than permanent deletion
     setProperties(prev =>
       prev.map(p => (p._id === id || p.repropertyId === id ? { ...p, status: 'OFF_MARKET' } : p))
     );

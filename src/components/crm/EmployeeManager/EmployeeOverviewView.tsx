@@ -3,7 +3,7 @@
  * White Caves Real Estate LLC - EMS Executive Overview for /dashboard/employees
  * Standard: AEGIS Canonical 7-Category Architecture Standard (View Primitive)
  * Single Purpose File Law: < 350 lines
- * Protocol: Turing Protocol & Bhakti Protocol Anchors
+ * Protocol: Turing Protocol & MESH_TOPOLOGY Protocol Anchors
  */
 
 import React, { FC } from 'react';

@@ -174,7 +174,7 @@ export const growthAssistants: Record<string, AIAssistant> = {
       frontend: ['React 18', 'Redux Toolkit', 'Vite'],
       backend: ['Node.js 22', 'Express', 'MongoDB 7'],
       database: ['MongoDB', 'Redis'],
-      infrastructure: ['Replit', 'MongoDB Atlas'],
+      infrastructure: ['Vercel', 'MongoDB Atlas'],
     },
     systemModules: {
       applicationPortfolio: true,

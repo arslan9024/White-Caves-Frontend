@@ -1,14 +1,14 @@
 /**
  * ContextualHierarchyTree.tsx
  * White Caves Real Estate LLC — 3-Tier Intelligent Hierarchy Tree (DMS ↔ TMS ↔ ERMS Unified)
- * Enforces the 12 Locked Canonical Department Names via BHAKTI_LOCKED_DEPARTMENTS_12.
+ * Enforces the 12 Locked Canonical Department Names via MESH_TOPOLOGY_LOCKED_DEPARTMENTS_12.
  * Standard: AEGIS Canonical Architecture & Single Purpose File Law (< 350 lines, AEG-042).
  */
 
 import React, { FC, useState, useMemo, useContext } from 'react';
 import { ReactReduxContext } from 'react-redux';
 import { Building2, Network, CheckSquare, Coins, ShieldCheck } from 'lucide-react';
-import { BHAKTI_LOCKED_DEPARTMENTS_12 } from '../../../portals/md/aicc/formulas/bhaktiFractalLoop.formula';
+import { MESH_TOPOLOGY_LOCKED_DEPARTMENTS_12 } from '../../../portals/md/aicc/formulas/meshFractalLoop.formula';
 import { SANCTUM_DEPARTMENTS_DATA } from '../../../portals/md/aicc/sanctum-data';
 import { setSelectedDepartment } from '../../../redux/slices/relationalSidebarSlice';
 import { ContextualHierarchyManagerBranch } from './ContextualHierarchyManagerBranch';
@@ -43,8 +43,8 @@ export const ContextualHierarchyTree: FC<ContextualHierarchyTreeProps> = ({
 
   const lockedDept = useMemo(
     () =>
-      BHAKTI_LOCKED_DEPARTMENTS_12.find(d => d.deptCode === activeDeptCode) ||
-      BHAKTI_LOCKED_DEPARTMENTS_12[0],
+      MESH_TOPOLOGY_LOCKED_DEPARTMENTS_12.find(d => d.deptCode === activeDeptCode) ||
+      MESH_TOPOLOGY_LOCKED_DEPARTMENTS_12[0],
     [activeDeptCode]
   );
 
@@ -130,7 +130,7 @@ export const ContextualHierarchyTree: FC<ContextualHierarchyTreeProps> = ({
           cursor: 'pointer',
         }}
       >
-        {BHAKTI_LOCKED_DEPARTMENTS_12.map(d => (
+        {MESH_TOPOLOGY_LOCKED_DEPARTMENTS_12.map(d => (
           <option key={d.deptCode} value={d.deptCode}>
             {d.deptCode}: {d.name}
           </option>

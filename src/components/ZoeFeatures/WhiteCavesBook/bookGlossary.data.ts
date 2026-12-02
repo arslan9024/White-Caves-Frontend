@@ -48,8 +48,8 @@ export const TOPIC_GLOSSARY: Record<string, TopicGlossaryItem> = {
     definition:
       'Hierarchical rule ingestion: Tier 1 Global (~/.gemini) -> Tier 2 Monorepo Umbrella -> Tier 3 Project Nodes.',
   },
-  'Perpetual Ouroboros': {
-    targetSlug: 'chapter-03-ouroboros',
+  'WatchdogLoop': {
+    targetSlug: 'chapter-03-WatchdogLoop',
     category: 'Autonomous Mesh',
     definition:
       'Non-stop autonomous autopilot loop continuously scanning, planning, delegating, verifying, and committing improvements.',

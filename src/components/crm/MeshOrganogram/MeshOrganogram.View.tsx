@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { Network } from 'lucide-react';
-import { BHAKTI_SAMPLE_NODES, filterNodesByFloor, type BhaktiNode } from './BhaktiOrganogram.logic';
+import { MESH_TOPOLOGY_SAMPLE_NODES, filterNodesByFloor, type MESH_TOPOLOGYNode } from './MeshOrganogram.logic';
 
-export interface BhaktiOrganogramViewProps {
-  nodes?: BhaktiNode[];
+export interface MeshOrganogramViewProps {
+  nodes?: MESH_TOPOLOGYNode[];
 }
 
-export const BhaktiOrganogramView: React.FC<BhaktiOrganogramViewProps> = ({
-  nodes = BHAKTI_SAMPLE_NODES,
+export const MeshOrganogramView: React.FC<MeshOrganogramViewProps> = ({
+  nodes = MESH_TOPOLOGY_SAMPLE_NODES,
 }) => {
   const [selectedFloor, setSelectedFloor] = useState<number | 'ALL'>('ALL');
   const visible = filterNodesByFloor(nodes, selectedFloor);
@@ -18,7 +18,7 @@ export const BhaktiOrganogramView: React.FC<BhaktiOrganogramViewProps> = ({
         <div className="flex items-center gap-2">
           <Network className="w-5 h-5 text-[var(--wc-red)]" />
           <h2 className="text-base font-bold text-[var(--text-primary)]">
-            1-12-108 Bhakti Protocol Organogram
+            1-12-108 MESH_TOPOLOGY Protocol Organogram
           </h2>
         </div>
         <select
@@ -61,4 +61,4 @@ export const BhaktiOrganogramView: React.FC<BhaktiOrganogramViewProps> = ({
   );
 };
 
-export default BhaktiOrganogramView;
+export default MeshOrganogramView;

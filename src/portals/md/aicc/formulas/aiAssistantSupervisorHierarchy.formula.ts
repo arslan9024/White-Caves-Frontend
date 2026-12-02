@@ -1,5 +1,5 @@
 /**
- * aiAssistantSupervisorHierarchy.formula.ts — Frontend Mirror of Canonical Bhakti 1-12-108 AI Supervisor Chains
+ * aiAssistantSupervisorHierarchy.formula.ts — Frontend Mirror of Canonical MESH_TOPOLOGY 1-12-108 AI Supervisor Chains
  * White Caves Real Estate LLC — Unbroken Upward Hierarchy (MD -> Zoe -> Director -> Manager -> AM -> Supervisor)
  * for All 5 Live Operational AI Assistants: Diana, Daisy, Mary, Linda, and Henry (Sole Male AI Officer).
  * Standard: AEGIS Canonical Architecture & Single Purpose File Law (< 350 lines, AEG-042).

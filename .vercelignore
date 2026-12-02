@@ -42,5 +42,4 @@ scripts/
 !README.md
 .nvmrc
 .node-version
-attached_assets/
 middleware.ts

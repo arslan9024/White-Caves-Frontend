@@ -2,12 +2,12 @@
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  BHAKTI_PROTOCOL_ID,
-  BHAKTI_TIER_SPECS,
+  MESH_TOPOLOGY_PROTOCOL_ID,
+  MESH_TOPOLOGY_TIER_SPECS,
   computeTierCapacity,
   computeFixedOrgMatrix,
-  formatBhaktiSeatCode,
-  parseBhaktiSeatCode,
+  formatMESH_TOPOLOGYSeatCode,
+  parseMESH_TOPOLOGYSeatCode,
   checkTopDownSlotAvailability,
   computeIndividualPerformanceScore,
   classifyPerformanceBand,
@@ -24,17 +24,17 @@ import {
   addEmployeeToTeam,
   removeEmployeeFromTeam,
   listTeamsBySupervisor,
-  type BhaktiOrgNode,
-} from '../../../Aegis-Sterling/protocols/bhakti/index.ts';
+  type MESH_TOPOLOGYOrgNode,
+} from '../../../Aegis-Sterling/protocols/MESH_TOPOLOGY/index.ts';
 import { auditAtomicBarrelFolder } from '../../../Aegis-Sterling/protocols/wilkes12Way/index.ts';
 import CANONICAL_108_DIVISIONS_MATRIX, {
   getDivisionDepartmentByCode,
   validateCanonical108MatrixIntegrity,
 } from '../aegis-protocols/CANONICAL_108_DIVISIONS_MATRIX.ts';
 
-describe('Bhakti 1-12-108 Repeating Fractal & Atomic Matrix Decomposition', () => {
+describe('MESH_TOPOLOGY 1-12-108 Repeating Fractal & Atomic Matrix Decomposition', () => {
   it('computes exact top-to-bottom capacities and stops fractal at Supervisors (13,081 fixed)', () => {
-    expect(BHAKTI_PROTOCOL_ID).toBe('BHAKTI_1_12_108_REPEATING_FRACTAL_V2');
+    expect(MESH_TOPOLOGY_PROTOCOL_ID).toBe('MESH_TOPOLOGY_1_12_108_V2');
     expect(computeTierCapacity('MD')).toBe(1);
     expect(computeTierCapacity('DIRECTOR')).toBe(12);
     expect(computeTierCapacity('MANAGER')).toBe(108);
@@ -50,11 +50,11 @@ describe('Bhakti 1-12-108 Repeating Fractal & Atomic Matrix Decomposition', () =
     expect(matrix.perManagerSubtree.supervisorsPerManager).toBe(108);
     expect(matrix.perManagerSubtree.teamsMode).toBe('MANUAL_CRUD');
     expect(matrix.perManagerSubtree.employeesMode).toBe('MANUAL_CRUD');
-    expect(BHAKTI_TIER_SPECS.SUPERVISOR.mode).toBe('FIXED_FRACTAL_STOP');
+    expect(MESH_TOPOLOGY_TIER_SPECS.SUPERVISOR.mode).toBe('FIXED_FRACTAL_STOP');
   });
 
-  it('formats, parses, and enforces bounds on dot-delimited Bhakti seat codes', () => {
-    const code = formatBhaktiSeatCode({
+  it('formats, parses, and enforces bounds on dot-delimited MESH_TOPOLOGY seat codes', () => {
+    const code = formatMESH_TOPOLOGYSeatCode({
       directorSlot: 1,
       managerSlot: 9,
       assistantManagerSlot: 12,
@@ -62,7 +62,7 @@ describe('Bhakti 1-12-108 Repeating Fractal & Atomic Matrix Decomposition', () =
     });
     expect(code).toBe('MD-01.DIR-01.MGR-09.AM-12.SUP-09');
 
-    const parsed = parseBhaktiSeatCode(code);
+    const parsed = parseMESH_TOPOLOGYSeatCode(code);
     expect(parsed.tier).toBe('SUPERVISOR');
     expect(parsed.coords).toEqual({
       directorSlot: 1,
@@ -71,14 +71,14 @@ describe('Bhakti 1-12-108 Repeating Fractal & Atomic Matrix Decomposition', () =
       supervisorSlot: 9,
     });
 
-    expect(() => formatBhaktiSeatCode({ directorSlot: 13 })).toThrow();
-    expect(() => formatBhaktiSeatCode({ directorSlot: 1, managerSlot: 10 })).toThrow();
-    expect(() => formatBhaktiSeatCode({ directorSlot: 1, managerSlot: 1, assistantManagerSlot: 13 })).toThrow();
+    expect(() => formatMESH_TOPOLOGYSeatCode({ directorSlot: 13 })).toThrow();
+    expect(() => formatMESH_TOPOLOGYSeatCode({ directorSlot: 1, managerSlot: 10 })).toThrow();
+    expect(() => formatMESH_TOPOLOGYSeatCode({ directorSlot: 1, managerSlot: 1, assistantManagerSlot: 13 })).toThrow();
     expect(() =>
-      formatBhaktiSeatCode({ directorSlot: 1, managerSlot: 1, assistantManagerSlot: 1, supervisorSlot: 10 })
+      formatMESH_TOPOLOGYSeatCode({ directorSlot: 1, managerSlot: 1, assistantManagerSlot: 1, supervisorSlot: 10 })
     ).toThrow();
-    expect(() => formatBhaktiSeatCode({ managerSlot: 1 })).toThrow();
-    expect(() => parseBhaktiSeatCode('DIR-01')).toThrow();
+    expect(() => formatMESH_TOPOLOGYSeatCode({ managerSlot: 1 })).toThrow();
+    expect(() => parseMESH_TOPOLOGYSeatCode('DIR-01')).toThrow();
   });
 
   it('enforces fixed branching caps and allows manual CRUD under Supervisors', () => {
@@ -121,7 +121,7 @@ describe('Bhakti 1-12-108 Repeating Fractal & Atomic Matrix Decomposition', () =
   });
 
   it('walks upward reporting chain, rolls up weighted subtree performance, and ranks peers', () => {
-    const md: BhaktiOrgNode = {
+    const md: MESH_TOPOLOGYOrgNode = {
       id: 'md-1',
       fullName: 'Arslan Malik',
       tier: 'MD',
@@ -129,7 +129,7 @@ describe('Bhakti 1-12-108 Repeating Fractal & Atomic Matrix Decomposition', () =
       seatCode: 'MD-01',
       performance: { slaOnTimeRate: 100, taskCompletionRate: 100, complianceScore: 100, meritXp: 50000, targetXp: 50000 },
     };
-    const dir: BhaktiOrgNode = {
+    const dir: MESH_TOPOLOGYOrgNode = {
       id: 'dir-1',
       fullName: 'Director One',
       tier: 'DIRECTOR',
@@ -137,7 +137,7 @@ describe('Bhakti 1-12-108 Repeating Fractal & Atomic Matrix Decomposition', () =
       seatCode: 'MD-01.DIR-01',
       performance: { slaOnTimeRate: 90, taskCompletionRate: 90, complianceScore: 95, meritXp: 18000, targetXp: 18000 },
     };
-    const mgr: BhaktiOrgNode = {
+    const mgr: MESH_TOPOLOGYOrgNode = {
       id: 'mgr-1',
       fullName: 'Manager One',
       tier: 'MANAGER',
@@ -145,7 +145,7 @@ describe('Bhakti 1-12-108 Repeating Fractal & Atomic Matrix Decomposition', () =
       seatCode: 'MD-01.DIR-01.MGR-01',
       performance: { slaOnTimeRate: 80, taskCompletionRate: 80, complianceScore: 80, meritXp: 8000, targetXp: 10000 },
     };
-    const am1: BhaktiOrgNode = {
+    const am1: MESH_TOPOLOGYOrgNode = {
       id: 'am-1',
       fullName: 'Asst Mgr High',
       tier: 'ASSISTANT_MANAGER',
@@ -153,7 +153,7 @@ describe('Bhakti 1-12-108 Repeating Fractal & Atomic Matrix Decomposition', () =
       seatCode: 'MD-01.DIR-01.MGR-01.AM-01',
       performance: { slaOnTimeRate: 100, taskCompletionRate: 100, complianceScore: 100, meritXp: 6000, targetXp: 6000 },
     };
-    const am2: BhaktiOrgNode = {
+    const am2: MESH_TOPOLOGYOrgNode = {
       id: 'am-2',
       fullName: 'Asst Mgr Low',
       tier: 'ASSISTANT_MANAGER',
@@ -161,7 +161,7 @@ describe('Bhakti 1-12-108 Repeating Fractal & Atomic Matrix Decomposition', () =
       seatCode: 'MD-01.DIR-01.MGR-01.AM-02',
       performance: { slaOnTimeRate: 40, taskCompletionRate: 40, complianceScore: 40, meritXp: 1000, targetXp: 6000 },
     };
-    const sup: BhaktiOrgNode = {
+    const sup: MESH_TOPOLOGYOrgNode = {
       id: 'sup-1',
       fullName: 'Supervisor Top',
       tier: 'SUPERVISOR',
@@ -206,7 +206,7 @@ describe('Bhakti 1-12-108 Repeating Fractal & Atomic Matrix Decomposition', () =
   });
 
   it('evaluates promotions, waitlist caps, demotions, and MD apex protection', () => {
-    const md: BhaktiOrgNode = {
+    const md: MESH_TOPOLOGYOrgNode = {
       id: 'md-1',
       fullName: 'Arslan Malik',
       tier: 'MD',
@@ -215,7 +215,7 @@ describe('Bhakti 1-12-108 Repeating Fractal & Atomic Matrix Decomposition', () =
       performance: { slaOnTimeRate: 20, taskCompletionRate: 20, complianceScore: 20, meritXp: 100 },
       consecutiveLowCycles: 5,
     };
-    const sup: BhaktiOrgNode = {
+    const sup: MESH_TOPOLOGYOrgNode = {
       id: 'sup-1',
       fullName: 'Supervisor Ready',
       tier: 'SUPERVISOR',
@@ -224,7 +224,7 @@ describe('Bhakti 1-12-108 Repeating Fractal & Atomic Matrix Decomposition', () =
       performance: { slaOnTimeRate: 92, taskCompletionRate: 90, complianceScore: 95, meritXp: 6500, targetXp: 6500 },
       consecutiveHighCycles: 2,
     };
-    const mgrLow: BhaktiOrgNode = {
+    const mgrLow: MESH_TOPOLOGYOrgNode = {
       id: 'mgr-low',
       fullName: 'Manager Failing',
       tier: 'MANAGER',

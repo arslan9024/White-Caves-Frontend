@@ -28,7 +28,7 @@ const STATUTORY_PROTOCOL_PREVIEWS: Record<
     snippet:
       'Forbids loose docs, plans, strategies in repository roots. All architectural documentation lives under .agents/.',
   },
-  'TURING-PERPETUAL-OUROBOROS': {
+  'TURING-PERPETUAL-WatchdogLoop': {
     title: '100% Autonomous Continuous Autopilot Execution',
     category: 'Autopilot Invariant',
     snippet:

@@ -5,17 +5,17 @@ export const MD_PORTAL_DATA = {
   subdomain: 'md.whitecaves.com',
   title: 'Managing Director Command Center',
   subtitle:
-    'Arslan Malik (MD) → AI Zoe (COO) → 1-12-108 Bhakti Hierarchy · DAMAC Hills 2 Residential Leasing',
+    'Arslan Malik (MD) → AI Zoe (COO) → 1-12-108 MESH_TOPOLOGY Hierarchy · DAMAC Hills 2 Residential Leasing',
   metrics: [
     { label: 'Active Department Floors', value: '12 Floors', accent: true },
-    { label: 'Bhakti Fractal Cap', value: '13,081 Seats' },
+    { label: 'MESH_TOPOLOGY Fractal Cap', value: '13,081 Seats' },
     { label: 'Operational AI Supervisors', value: '5 / 5 Live' },
     { label: 'VAT / Corp Tax Reserve', value: '5% / 9%' },
   ] as PortalMetric[],
   items: [
     {
-      id: 'bhakti-hierarchy',
-      title: 'AICC-Sanctum 1-12-108 Bhakti Hierarchy (/aicc-sanctum)',
+      id: 'MESH_TOPOLOGY-hierarchy',
+      title: 'AICC-Sanctum 1-12-108 MESH_TOPOLOGY Hierarchy (/aicc-sanctum)',
       subtitle: '1 MD → AI Zoe → 12 Directors → 108 Managers → 1,296 AMs → 11,664 Supervisors',
       status: 'ACTIVE',
     },

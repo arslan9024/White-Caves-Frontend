@@ -106,7 +106,6 @@ export function resolveImport(importerFile, specifier) {
   } else if (specifier === '@utils' || specifier.startsWith('@utils/')) {
     targetPath = resolve(SRC, 'utils', specifier.slice('@utils/'.length || 0));
   } else if (specifier === '@assets' || specifier.startsWith('@assets/')) {
-    targetPath = resolve(ROOT, 'attached_assets', specifier.slice('@assets/'.length || 0));
   } else if (specifier.startsWith('.')) {
     targetPath = resolve(dirname(importerFile), specifier);
   } else {

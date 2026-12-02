@@ -1,4 +1,4 @@
-export interface BhaktiNode {
+export interface MESH_TOPOLOGYNode {
   id: string;
   seatCode: string;
   name: string;
@@ -7,7 +7,7 @@ export interface BhaktiNode {
   health: 'healthy' | 'degraded' | 'offline';
 }
 
-export const BHAKTI_SAMPLE_NODES: BhaktiNode[] = [
+export const MESH_TOPOLOGY_SAMPLE_NODES: MESH_TOPOLOGYNode[] = [
   {
     id: 'md-01',
     seatCode: 'MD-01',
@@ -42,7 +42,7 @@ export const BHAKTI_SAMPLE_NODES: BhaktiNode[] = [
   },
 ];
 
-export function filterNodesByFloor(nodes: BhaktiNode[], floor: number | 'ALL'): BhaktiNode[] {
+export function filterNodesByFloor(nodes: MESH_TOPOLOGYNode[], floor: number | 'ALL'): MESH_TOPOLOGYNode[] {
   if (floor === 'ALL') return nodes;
   return nodes.filter(n => n.floor === floor);
 }

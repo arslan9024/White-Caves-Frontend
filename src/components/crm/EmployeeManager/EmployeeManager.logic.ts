@@ -224,7 +224,7 @@ export function useEmployeeManager() {
 }
 
 /**
- * Progressive Employee Commission Slab Formula (Bhakti Protocol)
+ * Progressive Employee Commission Slab Formula (MESH_TOPOLOGY Protocol)
  * AED 1 - 25,000       = 50%
  * AED 25,001 - 50,000  = 55%
  * AED 50,001 - 75,000  = 60%

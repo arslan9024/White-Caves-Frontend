@@ -28,7 +28,7 @@ export const CHAPTER_STRATEGIC_PLANS_PART_04: SubChapterNode[] = [
                 "artifactNumber": 1,
                 "title": "Artifact: General Overview",
                 "type": "LAW",
-                "filePath": "C:/Users/Dell/Documents/antigravity/White-Caves/Aegis-Sterling/.agents/plans/CURRENT_OUROBOROS_WAVE.md",
+                "filePath": "C:/Users/Dell/Documents/antigravity/White-Caves/Aegis-Sterling/.agents/plans/CURRENT_WatchdogLoop_WAVE.md",
                 "totalLines": 3,
                 "complexity": "O(1)",
                 "paragraphs": [

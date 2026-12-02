@@ -176,7 +176,7 @@ Create Document → Digital Signature → PDF Generation
         <h2>5. Deployment Architecture</h2>
         <h3>5.1 Infrastructure</h3>
         <ul>
-          <li><strong>Hosting:</strong> Replit Deployments</li>
+          <li><strong>Hosting:</strong> Cloud-Agnostic Deployments</li>
           <li><strong>Database:</strong> MongoDB Atlas M10</li>
           <li><strong>CDN:</strong> Cloudflare</li>
           <li><strong>Monitoring:</strong> Vercel Speed Insights</li>

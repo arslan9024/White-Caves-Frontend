@@ -1,6 +1,6 @@
 /**
  * canonicalDivisions.data.ts — 🔱 The Canonical 108 Division Architecture
- * White Caves Real Estate LLC — Bhakti 1-12-108 Protocol
+ * White Caves Real Estate LLC — MESH_TOPOLOGY 1-12-108 Protocol
  * Standard: AEGIS Canonical Architecture (< 350 lines)
  */
 

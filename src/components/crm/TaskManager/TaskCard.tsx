@@ -134,7 +134,7 @@ export const TaskCard: FC<TaskCardProps> = ({
           </div>
         </div>
 
-        {/* Bhakti 5-Tier Lineage Tag (Entity & Role Paired) */}
+        {/* MESH_TOPOLOGY 5-Tier Lineage Tag (Entity & Role Paired) */}
         {task.lineage && (
           <div className="my-1.5 px-2 py-1.5 rounded bg-slate-950/70 border border-slate-800/60 flex items-center gap-1.5 text-[10px] font-mono text-amber-400/90 flex-wrap">
             <span className="text-slate-500 font-sans font-bold uppercase text-[9px]">

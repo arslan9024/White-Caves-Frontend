@@ -1,5 +1,5 @@
 /**
- * supervisorTaskRegistry.data.ts — Canonical TMS Action & Task Assignment Map for Bhakti Supervisors
+ * supervisorTaskRegistry.data.ts — Canonical TMS Action & Task Assignment Map for MESH_TOPOLOGY Supervisors
  * Maps TMS statutory/operational tasks directly to a single accountable AI Supervisor ID (SUP-{DD}-{M}-{AA}-{S})
  * with complete TURING-SUPERVISOR-CHAIN-019 authority hierarchy labels and DMS/TMS lockstep flags.
  * Standard: AEGIS Canonical Single Purpose File Law (< 350 lines, AEG-042)

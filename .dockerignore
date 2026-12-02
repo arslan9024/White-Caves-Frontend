@@ -26,7 +26,6 @@ dist
 plans/
 archives/
 _build_logs/
-attached_assets/
 
 # Test files
 __tests__

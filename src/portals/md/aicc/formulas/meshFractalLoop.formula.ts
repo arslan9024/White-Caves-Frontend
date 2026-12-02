@@ -1,12 +1,12 @@
 /**
- * bhaktiFractalLoop.formula.ts — Frontend Mirror of the Canonical Bhakti 1-12-108 Repeating Fractal
+ * meshFractalLoop.formula.ts — Frontend Mirror of the Canonical MESH_TOPOLOGY 1-12-108 Repeating Fractal
  * White Caves Real Estate LLC — Enforces the 12 Locked Department Names & 13,081 Fixed Seat Topology
  * Standard: AEGIS Canonical Architecture & Single Purpose File Law (< 350 lines, AEG-042)
  */
 
 import { getNamedSeatOverrideForManager } from './aiAssistantSupervisorHierarchy.formula';
 
-export const BHAKTI_LOCKED_DEPARTMENTS_12 = [
+export const MESH_TOPOLOGY_LOCKED_DEPARTMENTS_12 = [
   {
     slot: 1,
     deptCode: 'DEPT-01',
@@ -93,9 +93,9 @@ export const BHAKTI_LOCKED_DEPARTMENTS_12 = [
   },
 ] as const;
 
-export type LockedDepartmentDef = (typeof BHAKTI_LOCKED_DEPARTMENTS_12)[number];
+export type LockedDepartmentDef = (typeof MESH_TOPOLOGY_LOCKED_DEPARTMENTS_12)[number];
 
-export const BHAKTI_FRACTAL_CONSTANTS = {
+export const MESH_TOPOLOGY_FRACTAL_CONSTANTS = {
   MD_COUNT: 1,
   DIRECTORS_PER_MD: 12,
   MANAGERS_PER_DIRECTOR: 9,
@@ -161,7 +161,7 @@ export interface GeneratedAssistantManagerSeat {
   supervisors: GeneratedSupervisorSeat[];
 }
 
-export const BHAKTI_ENTITY_COLLECTION_TIERS = [
+export const MESH_TOPOLOGY_ENTITY_COLLECTION_TIERS = [
   { level: 0, collection: 'Headquarters', codePrefix: 'HQ', leaderRole: 'Managing Director / COO' },
   { level: 1, collection: 'Department', codePrefix: 'DEPT', leaderRole: 'Director' },
   { level: 2, collection: 'Division', codePrefix: 'DIV', leaderRole: 'Division Manager' },
@@ -171,7 +171,7 @@ export const BHAKTI_ENTITY_COLLECTION_TIERS = [
 ] as const;
 
 /**
- * Generates the exact Bhakti 12-Assistant-Manager -> 108-Supervisor fractal subtree
+ * Generates the exact MESH_TOPOLOGY 12-Assistant-Manager -> 108-Supervisor fractal subtree
  * for any given Department (1..12) and Division Manager (1..9), preserving existing manager IDs.
  */
 export function generateManagerFractalSubtree(
@@ -233,10 +233,10 @@ export function generateManagerFractalSubtree(
 }
 
 export function assertLockedDepartmentName(deptCode: string, candidateName: string): boolean {
-  const locked = BHAKTI_LOCKED_DEPARTMENTS_12.find(d => d.deptCode === deptCode);
+  const locked = MESH_TOPOLOGY_LOCKED_DEPARTMENTS_12.find(d => d.deptCode === deptCode);
   return Boolean(locked && locked.name === candidateName);
 }
 
 export function getLockedDepartmentByCode(deptCode: string): LockedDepartmentDef | undefined {
-  return BHAKTI_LOCKED_DEPARTMENTS_12.find(d => d.deptCode === deptCode);
+  return MESH_TOPOLOGY_LOCKED_DEPARTMENTS_12.find(d => d.deptCode === deptCode);
 }

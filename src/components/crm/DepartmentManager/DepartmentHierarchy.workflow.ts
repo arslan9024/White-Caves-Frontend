@@ -39,7 +39,7 @@ export function executeSwapDirectorSlotsWorkflow(
     return { success: false, state, message: 'Invalid Director slot coordinates.' };
   }
 
-  // 2. PROCESSING (Bhakti Protocol Content Swap)
+  // 2. PROCESSING (MESH_TOPOLOGY Protocol Content Swap)
   const directors = [...state.directors];
   const sIdx = directors.findIndex(d => d.slotNumber === sourceSlot);
   const tIdx = directors.findIndex(d => d.slotNumber === targetSlot);

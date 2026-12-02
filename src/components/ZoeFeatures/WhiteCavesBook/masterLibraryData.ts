@@ -242,7 +242,7 @@ export const AEGIS_12_LEVEL_CORPUS: MasterCorpusRoot = {
                   nodeId: 'CN04-AEGIS-002',
                   cantoNumber: 1,
                   title: 'Canto 1: Autopilot Execution & Backlog Architecture',
-                  description: 'Ouroboros loop directives, daily milestones, and ERMS upgrades.',
+                  description: 'WatchdogLoop loop directives, daily milestones, and ERMS upgrades.',
                   chapters: [CHAPTER_STRATEGIC_PLANS],
                 },
               ],

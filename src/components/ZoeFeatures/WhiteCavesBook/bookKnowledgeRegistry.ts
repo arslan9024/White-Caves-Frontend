@@ -95,20 +95,20 @@ await Promise.all([
   },
   {
     id: 'ch-03',
-    slug: 'chapter-03-ouroboros',
-    title: 'Chapter 03: Protocol Perpetual Ouroboros',
+    slug: 'chapter-03-WatchdogLoop',
+    title: 'Chapter 03: Protocol WatchdogLoop',
     subtitle: 'Autonomous Self-Evolution & Continuous Autopilot',
     category: 'Autonomous Mesh',
     readTime: '7 min read',
     summary:
       'The self-sustaining engineering lifecycle: diagnostics, planning, parallel multi-agent delegation, zero-token execution, and telemetry.',
-    topics: ['Perpetual Ouroboros', 'Autopilot Loop'],
+    topics: ['WatchdogLoop', 'Autopilot Loop'],
     sections: [
       {
         id: 's1',
         title: '1. Autonomous Wave Execution Lifecycle',
         content:
-          'The Perpetual Ouroboros autopilot runs end-to-end without requiring human prompting. It diagnoses system health, generates targeted tasks, writes code, verifies via Vitest, and commits progress.',
+          'The WatchdogLoop autopilot runs end-to-end without requiring human prompting. It diagnoses system health, generates targeted tasks, writes code, verifies via Vitest, and commits progress.',
         keyTakeaways: [
           'Continuous 5% improvements per autonomous wave.',
           'Zero manual prompting needed for standard refactoring and testing waves.',

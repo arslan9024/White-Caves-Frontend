@@ -47,7 +47,7 @@ export const PROJECT_OVERVIEW = {
       'Vercel Speed Insights',
       'GitHub API',
     ],
-    devops: ['Replit', 'Nix', 'Git', 'ESLint', 'Vitest'],
+    devops: ['Vercel', 'Nix', 'Git', 'ESLint', 'Vitest'],
     aiFeatures: [
       'Intent Classification',
       'Lead Scoring',
@@ -58,7 +58,7 @@ export const PROJECT_OVERVIEW = {
   },
 
   infrastructure: {
-    hosting: 'Replit Deployments',
+    hosting: 'Cloud-Agnostic Deployments',
     database: 'MongoDB Atlas M10',
     cdn: 'Cloudflare',
     monitoring: 'Vercel Speed Insights',

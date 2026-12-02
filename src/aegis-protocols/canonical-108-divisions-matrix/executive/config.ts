@@ -5,11 +5,11 @@
 import type { ExecutiveConfig } from '../types.ts';
 
 export const EXECUTIVE_CONFIG: ExecutiveConfig = {
-  protocol: 'Bhakti-1-12-108-Recursive-Hierarchy-Protocol',
+  protocol: 'MESH_TOPOLOGY-1-12-108-Recursive-Hierarchy-Protocol',
   version: '5.1.0',
   formula:
     '1 MD -> 12 Directors -> 108 Managers (9/Director) -> 1,296 Assistant Managers (12/Manager) -> 11,664 Supervisors (9/Assistant Manager = 108/Manager; Stop Boundary) -> Manual CRUD Teams, Team Leaders & Employees',
-  bhaktiFractal: {
+  MESH_TOPOLOGYFractal: {
     mdSeats: 1,
     directorSeats: 12,
     managerSeats: 108,

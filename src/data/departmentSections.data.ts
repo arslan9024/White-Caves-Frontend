@@ -1,7 +1,7 @@
 /**
  * departmentSections.data.ts
  * White Caves Real Estate LLC — 13-Story Building Spatial Hierarchy & Section Classification
- * Protocol: 1-12-108 Bhakti Recursive Engine Standard
+ * Protocol: 1-12-108 MESH_TOPOLOGY Recursive Engine Standard
  * Single Purpose File Law: < 350 lines
  */
 
@@ -18,7 +18,7 @@ export interface DepartmentSectionDef {
   statutoryRole: string;
 }
 
-export const BHAKTI_BUILDING_SECTIONS: Record<'SECTION_A' | 'SECTION_B' | 'SECTION_C' | 'PENTHOUSE', DepartmentSectionDef> = {
+export const MESH_TOPOLOGY_BUILDING_SECTIONS: Record<'SECTION_A' | 'SECTION_B' | 'SECTION_C' | 'PENTHOUSE', DepartmentSectionDef> = {
   PENTHOUSE: {
     key: 'PENTHOUSE',
     title: 'Penthouse: Sovereign Founder & MD Suite',
@@ -73,8 +73,8 @@ export const BHAKTI_BUILDING_SECTIONS: Record<'SECTION_A' | 'SECTION_B' | 'SECTI
  * Returns the section definition for a given slot/floor number (1 to 12)
  */
 export function getSectionForSlotNumber(slotNumber: number): DepartmentSectionDef {
-  if (slotNumber >= 9 && slotNumber <= 12) return BHAKTI_BUILDING_SECTIONS.SECTION_A;
-  if (slotNumber >= 5 && slotNumber <= 8) return BHAKTI_BUILDING_SECTIONS.SECTION_B;
-  return BHAKTI_BUILDING_SECTIONS.SECTION_C;
+  if (slotNumber >= 9 && slotNumber <= 12) return MESH_TOPOLOGY_BUILDING_SECTIONS.SECTION_A;
+  if (slotNumber >= 5 && slotNumber <= 8) return MESH_TOPOLOGY_BUILDING_SECTIONS.SECTION_B;
+  return MESH_TOPOLOGY_BUILDING_SECTIONS.SECTION_C;
 }
 

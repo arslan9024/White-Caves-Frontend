@@ -1,7 +1,7 @@
 /**
  * AIOrganogramTree.tsx
  *
- * White Caves Real Estate LLC — 1-12-108 Bhakti Recursive Command Grid Organogram Tree.
+ * White Caves Real Estate LLC — 1-12-108 MESH_TOPOLOGY Recursive Command Grid Organogram Tree.
  * Single Source of Truth Hierarchy:
  * Level 0: 1 Managing Director (Arslan Malik Bashir Ahmad) & Executive AI Zoe (COO)
  * Level 1: 12 Corporate Department Directors (dynamically bound to confirmed/locked DB names)

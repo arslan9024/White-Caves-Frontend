@@ -3,7 +3,7 @@
  * White Caves Real Estate LLC - Sovereign Right Explorer Tree
  * Standard: AEGIS Canonical 7-Category Architecture Standard (Drawer Sub-View)
  * Single Purpose File Law: < 350 lines
- * Protocol: Bhakti 1-12-108 Read-Only Hierarchy Inspector
+ * Protocol: MESH_TOPOLOGY 1-12-108 Read-Only Hierarchy Inspector
  * Law: AEG-001 (Right-Sidebar Only) & AEG-003/041 (Context Triad)
  */
 

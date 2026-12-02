@@ -25,7 +25,6 @@ export default [
       'archive/**',
       'archives/**',
       'logs/**',
-      'attached_assets/**',
       'business_docs/**',
       'docs/**',
       'public/**',

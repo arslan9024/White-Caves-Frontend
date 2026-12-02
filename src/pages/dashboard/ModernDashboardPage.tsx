@@ -3,7 +3,7 @@
  * White Caves Real Estate LLC - Sovereign Executive Dashboard Page
  * Standard: AEGIS Canonical 12-Way Architecture Standard (Page Orchestrator)
  * Single Purpose File Law: < 350 lines
- * Protocol: Turing Protocol Deep URL Routing & Bhakti Protocol Anchors
+ * Protocol: Turing Protocol Deep URL Routing & MESH_TOPOLOGY Protocol Anchors
  */
 
 import React, { FC, useState, useEffect } from 'react';

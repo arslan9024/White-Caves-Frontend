@@ -43,7 +43,7 @@ export const TECH_STACK: TechStack = {
     'Vercel Speed Insights',
     'GitHub API',
   ],
-  devops: ['Replit', 'Nix', 'Git', 'ESLint', 'Vitest'],
+  devops: ['Vercel', 'Nix', 'Git', 'ESLint', 'Vitest'],
   uiPatterns: [
     'Sidebar Navigation (280px/72px)',
     'Dark/Light Theme',

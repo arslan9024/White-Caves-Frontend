@@ -3,7 +3,7 @@
  * White Caves Real Estate LLC - RUP Use Case Dossier Sub-View
  * Standard: AEGIS Canonical 7-Category Architecture Standard (Drawer/Modal Sub-View)
  * Single Purpose File Law: < 350 lines
- * Protocol: Bhakti 5-Tier Lineage & Rational Unified Process (RUP)
+ * Protocol: MESH_TOPOLOGY 5-Tier Lineage & Rational Unified Process (RUP)
  */
 
 import React, { FC, useState } from 'react';
@@ -120,11 +120,11 @@ export const RUPUseCaseDossierView: FC<RUPUseCaseDossierViewProps> = ({
         </div>
       </div>
 
-      {/* Bhakti 5-Tier Lineage Breadcrumb (Entity & Role Paired) */}
+      {/* MESH_TOPOLOGY 5-Tier Lineage Breadcrumb (Entity & Role Paired) */}
       <div className="p-2.5 rounded-lg bg-slate-900 border border-slate-800/60">
         <div className="flex items-center justify-between mb-1.5">
           <span className="text-[10px] uppercase font-bold text-slate-400 flex items-center gap-1">
-            <Layers size={11} className="text-amber-400" /> Bhakti 5-Tier Lineage (Entity & Role
+            <Layers size={11} className="text-amber-400" /> MESH_TOPOLOGY 5-Tier Lineage (Entity & Role
             Paired)
           </span>
           <button

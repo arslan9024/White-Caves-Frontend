@@ -1,7 +1,7 @@
 /**
  * DepartmentHierarchy.types.ts
  * 7-Category Architecture: Config & Types Layer
- * 3-Tier Bhakti Protocol: 12 Directors -> 9 Managers -> Teams & Supervisors
+ * 3-Tier MESH_TOPOLOGY Protocol: 12 Directors -> 9 Managers -> Teams & Supervisors
  */
 
 import type { SupervisorDef } from '../../../data/assistants108Registry.data';

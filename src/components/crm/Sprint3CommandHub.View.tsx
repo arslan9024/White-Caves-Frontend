@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Floor13HubView } from './Floor13Hub/Floor13Hub.View';
-import { BhaktiOrganogramView } from './BhaktiOrganogram/BhaktiOrganogram.View';
+import { MeshOrganogramView } from './MeshOrganogram/MeshOrganogram.View';
 import { CampaignsHubView } from './Campaigns/CampaignsHub.View';
 import { CoBrokingA2AHubView } from './CoBrokingA2A/CoBrokingA2AHub.View';
 import { NinaDockView } from './Nina/NinaDock.View';
@@ -37,7 +37,7 @@ export const Sprint3CommandHubView: React.FC = () => {
       </div>
 
       {tab === 'floor13' && <Floor13HubView />}
-      {tab === 'organogram' && <BhaktiOrganogramView />}
+      {tab === 'organogram' && <MeshOrganogramView />}
       {tab === 'campaigns' && <CampaignsHubView />}
       {tab === 'cobroking' && <CoBrokingA2AHubView initialLeads={[]} />}
 

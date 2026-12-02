@@ -1,7 +1,7 @@
 // src/components/ZoeFeatures/WhiteCavesBook/treeTypes.ts
 /**
  * Strict 12-Level Mathematical Tree Schema for AEGIS Living Knowledge Mesh.
- * Modeled after Bhakti 1-12-108 & Turing Invariants:
+ * Modeled after MESH_TOPOLOGY 1-12-108 & Turing Invariants:
  *
  * Level 0:  Master Sovereign Corpus (The Global AEGIS Universe)
  * Level 1:  Project Library (Multi-Project Collection: White Caves, Future Projects...)

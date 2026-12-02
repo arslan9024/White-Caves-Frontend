@@ -53,12 +53,7 @@ export interface LayoutMeta extends Record<string, unknown> {
 }
 
 export const LAYOUT_CODES: Readonly<Record<number, CodeEntry<LayoutMeta>>> = {
-  0: {
-    code: 0,
-    label: 'UNMAPPED_REVIEW_REQUIRED',
-    slug: 'unmapped',
-    meta: { bedrooms: 0, propertyType: 'UNKNOWN' },
-  },
+  0: { code: 0, label: 'UNMAPPED_REVIEW_REQUIRED', slug: 'unmapped', meta: { bedrooms: 0, propertyType: 'UNKNOWN' } },
   1: { code: 1, label: 'STUDIO', slug: 'studio', meta: { bedrooms: 0, propertyType: 'APARTMENT' } },
   2: { code: 2, label: '1BR', slug: '1br', meta: { bedrooms: 1, propertyType: 'APARTMENT' } },
   3: { code: 3, label: '2BR', slug: '2br', meta: { bedrooms: 2, propertyType: 'APARTMENT' } },
@@ -142,10 +137,7 @@ export const encodeResponseStatus = (raw: string | number | null | undefined): n
  * Normalizes UAE / international phone numbers to E.164 (+971...).
  * Returns null if input has fewer than 7 digits.
  */
-export function normalizePhoneE164(
-  raw: string | null | undefined,
-  defaultCountryCode = '971'
-): string | null {
+export function normalizePhoneE164(raw: string | null | undefined, defaultCountryCode = '971'): string | null {
   if (!raw) return null;
   const digits = String(raw).replace(/[^\d+]/g, '');
   if (!digits) return null;

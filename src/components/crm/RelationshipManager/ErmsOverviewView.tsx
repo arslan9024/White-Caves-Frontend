@@ -221,7 +221,7 @@ export const ErmsOverviewView: FC<ErmsOverviewViewProps> = ({ onNavigate }) => {
             White Caves Ecosystem · 9 Core Management Systems
           </h3>
           <span className="text-[11px] text-slate-400 font-mono">
-            Governed under Bhakti 1-12-108 Protocol
+            Governed under MESH_TOPOLOGY 1-12-108 Protocol
           </span>
         </div>
 

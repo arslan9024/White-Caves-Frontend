@@ -34,7 +34,7 @@ export interface WhiteCavesHQContract {
   readonly companyName: 'White Caves Real Estate LLC';
   readonly sanctum: AICCSanctumContract;
   readonly formulaModules: {
-    readonly bhakti: 'formulas/bhakti.formulas.ts';
+    readonly MESH_TOPOLOGY: 'formulas/MESH_TOPOLOGY.formulas.ts';
     readonly dubaiRealEstate: 'formulas/dubaiRealEstate.formulas.ts';
     readonly privacy: 'formulas/privacy.formulas.ts';
   };
@@ -53,7 +53,7 @@ export const DEFAULT_WHITE_CAVES_HQ_CONTRACT: WhiteCavesHQContract = {
     registeredSystems: ['DMS', 'ERMS', 'TMS', 'DLD-EJARI-GATEWAY', 'WHATSAPP-ENGINE'],
   },
   formulaModules: {
-    bhakti: 'formulas/bhakti.formulas.ts',
+    MESH_TOPOLOGY: 'formulas/MESH_TOPOLOGY.formulas.ts',
     dubaiRealEstate: 'formulas/dubaiRealEstate.formulas.ts',
     privacy: 'formulas/privacy.formulas.ts',
   },
