@@ -13,6 +13,7 @@ import { useTopNavbarLogic, TopNavbarProps } from './TopNavbar.logic';
 import { UserPreferencesDropdown } from '../layout/PublicNavbar/UserPreferencesDropdown';
 import { NotificationsDropdown } from './NotificationsDropdown';
 import ThemeToggle from '../ThemeToggle';
+import { SocketHealthBadge } from './SocketHealthBadge';
 
 export type { TopNavbarProps };
 
@@ -106,6 +107,7 @@ export const TopNavbar: FC<TopNavbarProps> = props => {
           >
             ← MD Cockpit
           </button>
+          <SocketHealthBadge />
           <button
             type="button"
             data-testid="zen-open-sanctum-btn"

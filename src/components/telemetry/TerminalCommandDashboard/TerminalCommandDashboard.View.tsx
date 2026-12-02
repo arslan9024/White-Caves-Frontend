@@ -320,7 +320,9 @@ export const TerminalCommandDashboardView: React.FC<TerminalCommandDashboardProp
                 }}
               >
                 <ChevronRight size={12} color="#64748B" />
-                <span style={{ color: '#64748B' }}>{log.timestamp.slice(11, 19)}</span>
+                <span style={{ color: '#64748B', fontVariantNumeric: 'tabular-nums' }}>
+                  {log.timestamp.slice(11, 19)}
+                </span>
                 <span
                   style={{
                     color:
