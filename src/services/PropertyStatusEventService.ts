@@ -1,3 +1,4 @@
+import { generateLindaNotification, shouldNinaRespond } from './PropertyStatusEventHelpers';
 /**
  * PropertyStatusEventService
  * Handles event-driven status synchronization between systems
@@ -18,20 +19,13 @@ class PropertyStatusEventService {
     this.maxHistorySize = 10000;
   }
 
-  /**
-   * Register a subscriber for specific event types
-   * Example: subscribeTo('lease_signed', (event) => {...})
-   */
   subscribeTo(eventType: string, callback: (event: any) => Promise<void> | void) {
     if (!this.subscribers.has(eventType)) {
       this.subscribers.set(eventType, []);
     }
-    this.subscribers.get(eventType).push(callback);
+    this.subscribers.get(eventType)?.push(callback);
   }
 
-  /**
-   * Publish an event to the queue
-   */
   async publishEvent(eventType: string, payload: Record<string, any>, source: string) {
     const event = {
       id: `evt_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
@@ -53,13 +47,9 @@ class PropertyStatusEventService {
 
     // Process event immediately
     await this.processEvent(event);
-
     return event;
   }
 
-  /**
-   * Process a single event
-   */
   async processEvent(event: Record<string, any>) {
     try {
       const subscribers = this.subscribers.get(event.type) || [];
@@ -69,7 +59,7 @@ class PropertyStatusEventService {
         Promise.resolve(callback(event)).catch(error => {
           event.errors.push({
             subscriber: callback.name || 'anonymous',
-            error: error.message,
+            error: error instanceof Error ? error.message : String(error),
           });
         })
       );
@@ -79,18 +69,11 @@ class PropertyStatusEventService {
     } catch (error) {
       event.errors.push({
         processor: 'main',
-        error: error.message,
+        error: error instanceof Error ? error.message : String(error),
       });
     }
   }
 
-  /**
-   * LEASE EVENTS FROM DAISY
-   */
-
-  /**
-   * When lease is signed in Daisy system
-   */
   async onLeaseSigned(leaseData: Record<string, any>) {
     return this.publishEvent(
       'lease_signed',
@@ -109,9 +92,6 @@ class PropertyStatusEventService {
     );
   }
 
-  /**
-   * When lease is about to expire
-   */
   async onLeaseExpiring(leaseData: Record<string, any>, daysUntilExpiry: number) {
     return this.publishEvent(
       'lease_expiring',
@@ -126,9 +106,6 @@ class PropertyStatusEventService {
     );
   }
 
-  /**
-   * When lease is terminated/ended
-   */
   async onLeaseTerminated(leaseData: Record<string, any>, reason: string) {
     return this.publishEvent(
       'lease_terminated',
@@ -143,13 +120,6 @@ class PropertyStatusEventService {
     );
   }
 
-  /**
-   * SALES EVENTS FROM CLARA
-   */
-
-  /**
-   * When property is sold
-   */
   async onPropertySold(saleData: Record<string, any>) {
     return this.publishEvent(
       'property_sold',
@@ -166,13 +136,6 @@ class PropertyStatusEventService {
     );
   }
 
-  /**
-   * MAINTENANCE EVENTS FROM SENTINEL
-   */
-
-  /**
-   * When maintenance is completed
-   */
   async onMaintenanceCompleted(maintenanceData: Record<string, any>) {
     return this.publishEvent(
       'maintenance_completed',
@@ -187,9 +150,6 @@ class PropertyStatusEventService {
     );
   }
 
-  /**
-   * When property needs maintenance
-   */
   async onMaintenanceRequired(maintenanceData: Record<string, any>) {
     return this.publishEvent(
       'maintenance_required',
@@ -204,13 +164,6 @@ class PropertyStatusEventService {
     );
   }
 
-  /**
-   * PROPERTY DELIVERY EVENTS (for off-plan properties)
-   */
-
-  /**
-   * When property is handed over to owner
-   */
   async onPropertyHandedOver(handoverData: Record<string, any>) {
     return this.publishEvent(
       'property_handed_over',
@@ -225,14 +178,6 @@ class PropertyStatusEventService {
     );
   }
 
-  /**
-   * SUBSCRIBER IMPLEMENTATIONS
-   * These are called when events are published
-   */
-
-  /**
-   * Update Mary's inventory when lease is signed
-   */
   async maryOnLeaseSigned(event: Record<string, any>) {
     const {
       propertyId,
@@ -264,9 +209,6 @@ class PropertyStatusEventService {
     return updatePayload;
   }
 
-  /**
-   * Notify Linda when property status changes
-   */
   async lindaOnPropertyStatusChange(event: Record<string, any>) {
     // In actual implementation, would notify Linda's CRM dashboard
     // POST /api/whatsapp/conversations/notify
@@ -278,13 +220,9 @@ class PropertyStatusEventService {
       priority: 'high',
       timestamp: event.timestamp,
     };
-
     return notification;
   }
 
-  /**
-   * Notify Nina about property availability changes
-   */
   async ninaOnPropertyAvailabilityChange(event: Record<string, any>) {
     // Nina should update its knowledge base about property availability
     const notification = {
@@ -293,60 +231,29 @@ class PropertyStatusEventService {
       eventType: event.type,
       canRespond: this.shouldNinaRespond(event),
     };
-
     return notification;
   }
 
-  /**
-   * HELPER METHODS
-   */
-
-  /**
-   * Generate human-readable notification for Linda
-   */
   generateLindaNotification(event: Record<string, any>) {
-    const messages = {
-      lease_signed: `Lease signed! Property now occupied. Mark as rented in agent conversations.`,
-      lease_terminated: `Lease ended. Property may become available for new tenants.`,
-      lease_expiring: `Lease expiring soon. Plan renewal or vacancy management.`,
-      property_sold: `Property sold! Remove from available listings.`,
-      maintenance_completed: `Maintenance completed. Property back to normal condition.`,
-      maintenance_required: `Maintenance required! Contact property manager.`,
-      property_handed_over: `Property handed over to owner. Update handover status.`,
-    };
-
-    return messages[event.type] || `Status update: ${event.type}`;
+    return generateLindaNotification(event);
   }
-
-  /**
-   * Determine if Nina should respond to this event
-   */
   shouldNinaRespond(event: Record<string, any>) {
-    const responsiveEvents = ['property_sold', 'lease_terminated', 'property_handed_over'];
-    return responsiveEvents.includes(event.type);
+    return shouldNinaRespond(event);
   }
-
-  /**
-   * Get event history filtered by type
-   */
   getEventHistory(eventType: string | null = null, limit = 100) {
     let history = this.eventHistory;
 
     if (eventType) {
       history = history.filter(e => e.type === eventType);
     }
-
     return history.slice(-limit).reverse();
   }
 
-  /**
-   * Get event statistics
-   */
   getEventStatistics() {
-    const stats = {
+    const stats: Record<string, any> = {
       totalEvents: this.eventHistory.length,
-      eventsByType: {},
-      eventsBySource: {},
+      eventsbyType: {} as Record<string, number>,
+      eventsbySource: {} as Record<string, number>,
       recentEvents: this.eventHistory.slice(-50),
       errors: [],
     };
@@ -367,7 +274,6 @@ class PropertyStatusEventService {
         });
       }
     });
-
     return stats;
   }
 }

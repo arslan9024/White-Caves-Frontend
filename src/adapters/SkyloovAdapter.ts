@@ -42,7 +42,6 @@ export class SkyloovAdapter extends BasePortalAdapter {
 
       if (response) {
         this.isConnected = true;
-
         return true;
       }
     } catch (error) {
@@ -97,7 +96,6 @@ export class SkyloovAdapter extends BasePortalAdapter {
       if (!response.ok) {
         throw new Error(`API Error: ${response.status} ${response.statusText}`);
       }
-
       return await response.json();
     } catch (error) {
       throw error;
@@ -125,7 +123,6 @@ export class SkyloovAdapter extends BasePortalAdapter {
     if (response.data) {
       return this.normalizeProperty(response.data);
     }
-
     return null;
   }
 
@@ -153,7 +150,6 @@ export class SkyloovAdapter extends BasePortalAdapter {
     if (response.data && Array.isArray(response.data)) {
       return response.data.map(prop => this.normalizeProperty(prop));
     }
-
     return [];
   }
 
@@ -175,7 +171,6 @@ export class SkyloovAdapter extends BasePortalAdapter {
     if (response.data) {
       return this.normalizeLead(response.data);
     }
-
     return null;
   }
 
@@ -201,7 +196,6 @@ export class SkyloovAdapter extends BasePortalAdapter {
     if (response.data) {
       return this.normalizeProperty(response.data);
     }
-
     return null;
   }
 
@@ -298,7 +292,6 @@ export class SkyloovAdapter extends BasePortalAdapter {
     if (response.data) {
       return response.data;
     }
-
     return null;
   }
 

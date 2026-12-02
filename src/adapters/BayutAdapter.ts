@@ -90,7 +90,7 @@ export class BayutAdapter extends BasePortalAdapter {
     const response = await this.makeRequest('GET', `/properties/search?${params.toString()}`);
 
     if (response.data && Array.isArray(response.data)) {
-      return response.data.map(prop => this.normalizeProperty(prop));
+      return response.data.map((prop: any) => this.normalizeProperty(prop));
     }
 
     return [];
@@ -106,7 +106,7 @@ export class BayutAdapter extends BasePortalAdapter {
     );
 
     if (response.data && Array.isArray(response.data)) {
-      return response.data.map(prop => this.normalizeProperty(prop));
+      return response.data.map((prop: any) => this.normalizeProperty(prop));
     }
 
     return [];
@@ -151,7 +151,7 @@ export class BayutAdapter extends BasePortalAdapter {
     const response = await this.makeRequest('GET', `/leads?${params.toString()}`);
 
     if (response.data && Array.isArray(response.data)) {
-      return response.data.map(lead => this.normalizeLead(lead));
+      return response.data.map((lead: any) => this.normalizeLead(lead));
     }
 
     return [];
@@ -217,7 +217,7 @@ export class BayutAdapter extends BasePortalAdapter {
    * Handle webhook payload from Bayut
    */
   async handleWebhookPayload(payload: Record<string, any>) {
-    if (!this.validateWebhookSignature(payload, payload.signature, this.webhookSecret)) {
+    if (!this.validateWebhookSignature(payload, payload.signature, this.webhookSecret || '')) {
       throw new Error('Invalid webhook signature');
     }
 

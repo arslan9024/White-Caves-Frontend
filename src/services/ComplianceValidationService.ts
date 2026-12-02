@@ -1,3 +1,4 @@
+import { COMPLIANCE_RULES } from './ComplianceValidationRules.data';
 /**
  * ComplianceValidationService
  * Validates Nina/Linda messages against compliance rules
@@ -17,83 +18,16 @@ class ComplianceValidationService {
    * Initialize compliance rules against RERA and DLD regulations
    */
   initializeRules() {
-    return {
-      // RERA violation patterns
-      yield_guarantee: {
-        pattern:
-          /(?:guaranteed|guarantee|promised|promise).*(?:return|yield|roi|profit|return on investment)/i,
-        severity: 'critical',
-        message: 'Cannot guarantee specific ROI or yields - RERA violation',
-        suggestion: 'Replace with: "Based on market trends, similar properties have generated..."',
-      },
-
-      price_guarantee: {
-        pattern: /(?:guaranteed|guarantee).*(?:price|appreciation|value)/i,
-        severity: 'critical',
-        message: 'Cannot guarantee property value appreciation',
-        suggestion: 'Use: "Market analysis indicates potential for appreciation"',
-      },
-
-      illegal_frequency: {
-        pattern: /(?:spam|bomb|blast|campaign).*(?:messages|contacts|numbers)/i,
-        severity: 'high',
-        message: 'Cannot conduct message spam or bombing campaigns',
-        suggestion: 'Ensure compliance with anti-spam regulations',
-      },
-
-      unlicensed_advice: {
-        pattern: /(?:investment|financing|mortgage|loan).*(?:advice|should|must|will)/i,
-        severity: 'high',
-        message: 'Cannot give financial or investment advice without proper licensing',
-        suggestion: 'Recommend consulting with licensed financial advisor',
-      },
-
-      undisclosed_affiliation: {
-        pattern: /I'm (?!from|with|representing|at).*(?:recommending|suggesting|advising)/i,
-        severity: 'medium',
-        message: 'Must disclose company affiliation clearly',
-        suggestion: 'Include: "As a representative of [Company], I recommend..."',
-      },
-
-      omitted_information: {
-        pattern: /^(?!.*(?:terms|condition|fee|cost|risk)).*(?:buy|invest|purchase)/i,
-        severity: 'medium',
-        message: 'Must disclose all material terms and conditions',
-        suggestion: 'Include information about: terms, conditions, fees, costs, risks',
-      },
-
-      discriminatory_language: {
-        pattern:
-          /(?:only for|exclusively|restricted to|not suitable for).*(?:expats|nationals|families|single)/i,
-        severity: 'critical',
-        message: 'Discriminatory language or restrictions - RERA violation',
-        suggestion: 'Remove discriminatory language; fair housing laws apply',
-      },
-
-      false_availability: {
-        pattern: /(?:available|ready).*(?:immediately|now|today)/i,
-        severity: 'high',
-        message: 'Cannot claim availability without verifying current status',
-        suggestion: 'Verify with Mary system first; use "expected to be available"',
-      },
-
-      misleading_features: {
-        pattern: /(?:ocean view|beach|waterfront).*(?:villa|apartment)/i,
-        severity: 'medium',
-        message: 'Must verify actual property features and views',
-        suggestion: 'Only mention confirmed features from property record',
-      },
-    };
+    return COMPLIANCE_RULES;
   }
 
   /**
    * Validate a message before sending
-   * Returns: { valid: boolean, violations: [], warnings: [], suggestions: [] }
    */
   validateMessage(messageText: string, context: Record<string, any> = {}) {
     const violations = [];
     const warnings = [];
-    const suggestions = [];
+    const suggestions: any[] = [];
 
     // Check against all compliance rules
     Object.entries(this.complianceRules).forEach(([ruleKey, rule]) => {
@@ -172,7 +106,7 @@ class ComplianceValidationService {
 
     // All mentioned features should be in actual features
     return mentionedFeatures.every(feature =>
-      actualFeatures.some(f => f.toLowerCase().includes(feature.toLowerCase()))
+      actualFeatures.some((f: any) => f.toLowerCase().includes(feature.toLowerCase()))
     );
   }
 
@@ -302,14 +236,14 @@ class ComplianceValidationService {
    */
   getComplianceStats() {
     const total = this.violationLog.length;
-    const bySeverity = {
+    const bySeverity: Record<string, number> = {
       critical: 0,
       high: 0,
       medium: 0,
     };
 
     this.violationLog.forEach(log => {
-      log.violations.forEach(v => {
+      log.violations.forEach((v: any) => {
         bySeverity[v.severity]++;
       });
     });
@@ -330,7 +264,7 @@ class ComplianceValidationService {
     const groups = {};
 
     this.violationLog.forEach(log => {
-      log.violations.forEach(v => {
+      log.violations.forEach((v: any) => {
         groups[v.rule] = (groups[v.rule] || 0) + 1;
       });
     });

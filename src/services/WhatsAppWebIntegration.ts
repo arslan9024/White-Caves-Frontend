@@ -62,7 +62,7 @@ class WhatsAppWebIntegrationService {
           this.eventHandlers.onQR({
             qrCode: qr,
             timestamp: new Date(),
-            expiresAt: new Date(this.qrCodeExpiryTime),
+            expiresAt: new Date(this.qrCodeExpiryTime || 0),
           });
         }
       });
@@ -90,7 +90,9 @@ class WhatsAppWebIntegrationService {
       await this.client.initialize();
       return this.isReady;
     } catch (error) {
-      throw new Error(`WhatsApp initialization failed: ${error.message}`);
+      throw new Error(
+        `WhatsApp initialization failed: ${error instanceof Error ? error.message : String(error)}`
+      );
     }
   }
 
@@ -112,7 +114,7 @@ class WhatsAppWebIntegrationService {
     });
 
     filteredChats = filteredChats
-      .sort((a, b) => {
+      .sort((a: any, b: any) => {
         const aTime = a.lastMessage?.timestamp || 0;
         const bTime = b.lastMessage?.timestamp || 0;
         return bTime - aTime;
@@ -191,7 +193,7 @@ class WhatsAppWebIntegrationService {
       }
     }
 
-    return results.sort((a, b) => b.relevanceScore - a.relevanceScore);
+    return results.sort((a: any, b: any) => b.relevanceScore - a.relevanceScore);
   }
 
   async sendMessage(number: string, messageText: string) {
@@ -254,7 +256,7 @@ class WhatsAppWebIntegrationService {
 
     return {
       qrCode: this.currentQRCode,
-      expiresAt: new Date(this.qrCodeExpiryTime),
+      expiresAt: new Date(this.qrCodeExpiryTime || 0),
       expiresIn: Math.round((this.qrCodeExpiryTime - Date.now()) / 1000),
     };
   }

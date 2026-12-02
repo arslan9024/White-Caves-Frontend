@@ -208,7 +208,6 @@ export class BasePortalAdapter {
       if (!response.ok) {
         throw new Error(`API Error: ${response.status} ${response.statusText}`);
       }
-
       return await response.json();
     } catch (error) {
       throw error;
@@ -260,7 +259,6 @@ export class BasePortalAdapter {
       this.lastSync = new Date().toISOString();
 
       const duration = Date.now() - startTime;
-
       return {
         success: true,
         portalName: this.portalName,

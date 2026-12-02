@@ -18,7 +18,7 @@ export const fetchLandlordStats = createAsyncThunk(
       if (!response.ok) throw new Error('Failed to fetch stats');
       return await response.json();
     } catch (error) {
-      return rejectWithValue(error.message);
+      return rejectWithValue(error instanceof Error ? error.message : String(error));
     }
   }
 );
@@ -31,7 +31,7 @@ export const fetchLandlordProperties = createAsyncThunk(
       if (!response.ok) throw new Error('Failed to fetch properties');
       return await response.json();
     } catch (error) {
-      return rejectWithValue(error.message);
+      return rejectWithValue(error instanceof Error ? error.message : String(error));
     }
   }
 );
@@ -44,7 +44,7 @@ export const fetchLandlordMaintenance = createAsyncThunk(
       if (!response.ok) throw new Error('Failed to fetch maintenance');
       return await response.json();
     } catch (error) {
-      return rejectWithValue(error.message);
+      return rejectWithValue(error instanceof Error ? error.message : String(error));
     }
   }
 );
@@ -57,7 +57,7 @@ export const fetchLandlordFinances = createAsyncThunk(
       if (!response.ok) throw new Error('Failed to fetch finances');
       return await response.json();
     } catch (error) {
-      return rejectWithValue(error.message);
+      return rejectWithValue(error instanceof Error ? error.message : String(error));
     }
   }
 );
@@ -74,14 +74,14 @@ export const addProperty = createAsyncThunk(
       if (!response.ok) throw new Error('Failed to add property');
       return await response.json();
     } catch (error) {
-      return rejectWithValue(error.message);
+      return rejectWithValue(error instanceof Error ? error.message : String(error));
     }
   }
 );
 
 export const updateMaintenance = createAsyncThunk(
   'landlord/updateMaintenance',
-  async ({ id, status }, { rejectWithValue }) => {
+  async ({ id, status }: { id: string; status: string }, { rejectWithValue }) => {
     try {
       const response = await fetch(`/api/landlord/maintenance/${id}`, {
         method: 'PATCH',
@@ -91,7 +91,7 @@ export const updateMaintenance = createAsyncThunk(
       if (!response.ok) throw new Error('Failed to update maintenance');
       return await response.json();
     } catch (error) {
-      return rejectWithValue(error.message);
+      return rejectWithValue(error instanceof Error ? error.message : String(error));
     }
   }
 );
