@@ -1,4 +1,3 @@
-// @ts-nocheck
 export const ERROR_MESSAGES = {
   NETWORK_ERROR: 'Network error. Please check your connection and try again.',
   UNAUTHORIZED: 'Your session has expired. Please sign in again.',
@@ -8,7 +7,7 @@ export const ERROR_MESSAGES = {
   UNKNOWN: 'Something went wrong. Please try again.',
 };
 
-export function getErrorMessage(status, fallbackMessage) {
+export function getErrorMessage(status: number | string, fallbackMessage?: string): string {
   if (fallbackMessage) return fallbackMessage;
 
   switch (Number(status)) {
@@ -27,4 +26,3 @@ export function getErrorMessage(status, fallbackMessage) {
       return ERROR_MESSAGES.UNKNOWN;
   }
 }
-
