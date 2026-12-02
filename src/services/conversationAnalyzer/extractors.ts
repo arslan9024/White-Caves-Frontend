@@ -1,10 +1,9 @@
-// @ts-nocheck
 /**
  * ConversationAnalyzer — Extraction & Reply Helpers
  */
 
-export function extractSizeFromText(text) {
-  const sizeData = {};
+export function extractSizeFromText(text: string) {
+  const sizeData: { rooms?: number; sqft?: number; sqm?: number } = {};
 
   const roomsPattern = /(\d+)\s*(?:br|bedroom|bedrooms|room|rooms)/gi;
   const roomsMatch = roomsPattern.exec(text);
@@ -27,8 +26,8 @@ export function extractSizeFromText(text) {
   return Object.keys(sizeData).length > 0 ? sizeData : null;
 }
 
-export function extractPriceFromText(text) {
-  const priceData = {};
+export function extractPriceFromText(text: string) {
+  const priceData: { monthlyRent?: number; annualRent?: number; currency?: string } = {};
 
   const monthlyPattern = /aed\s*(\d+(?:,\d+)*)\s*(?:per\s*month|\/month|monthly|\/m|pm)/gi;
   const monthlyMatch = monthlyPattern.exec(text);
@@ -47,8 +46,8 @@ export function extractPriceFromText(text) {
   return Object.keys(priceData).length > 0 ? priceData : null;
 }
 
-export function extractNamedEntities(messages) {
-  const entities = [];
+export function extractNamedEntities(messages: Array<{ content?: string; text?: string }>) {
+  const entities: Array<{ type: 'phone' | 'email'; value: string }> = [];
   const phonePattern = /(\+?971\d{9}|0\d{9})/g;
   const emailPattern = /([a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+\.[a-zA-Z0-9_-]+)/g;
 
@@ -58,7 +57,7 @@ export function extractNamedEntities(messages) {
 
     const phones = content.match(phonePattern);
     if (phones) {
-      phones.forEach(phone => {
+      phones.forEach((phone: string) => {
         if (!entities.find(e => e.type === 'phone' && e.value === phone)) {
           entities.push({ type: 'phone', value: phone });
         }
@@ -67,7 +66,7 @@ export function extractNamedEntities(messages) {
 
     const emails = content.match(emailPattern);
     if (emails) {
-      emails.forEach(email => {
+      emails.forEach((email: string) => {
         if (!entities.find(e => e.type === 'email' && e.value === email)) {
           entities.push({ type: 'email', value: email });
         }
@@ -78,7 +77,7 @@ export function extractNamedEntities(messages) {
   return entities;
 }
 
-export function buildAutoReply(analysis) {
+export function buildAutoReply(analysis: any) {
   if (analysis.overallConfidence < 60) {
     return {
       shouldAutoReply: true,
@@ -113,7 +112,7 @@ export function buildAutoReply(analysis) {
   };
 }
 
-export function buildQuickReplies(analysis) {
+export function buildQuickReplies(analysis: any) {
   const quickReplies = [
     { text: 'Can you send photos?', priority: 'high' },
     { text: "What's the asking price?", priority: 'high' },

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Central Services Index
  * Exports all core engines and AI services with singleton instances
@@ -22,7 +21,7 @@ import ComplianceValidationService from './ComplianceValidationService.js';
 // Import NEW Phase 2A Sourcing Services
 import ConversationAnalyzer from './ConversationAnalyzer.js';
 import WhatsAppWebIntegration from './WhatsAppWebIntegration.js';
-import PropertySourcingService from './PropertySourcingService.js';
+import PropertySourcingService from './PropertySourcingServices.js';
 
 // Create and export singleton instances for backward compatibility
 export const dynamicPricingEngine = new DynamicPricingEngine();
@@ -69,4 +68,3 @@ export const SERVICE_REGISTRY = {
   propertyStatusEvents: propertyStatusEventService,
   compliance: complianceValidationService,
 };
-

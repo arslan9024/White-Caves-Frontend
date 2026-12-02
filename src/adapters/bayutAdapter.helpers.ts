@@ -1,4 +1,3 @@
-// @ts-nocheck
 import crypto from 'crypto';
 
 export const mapUpdatesToBayutFormat = (updates: any) => {
@@ -70,4 +69,3 @@ export const normalizeBayutPropertyData = (bayutProperty: any) => {
     verified: bayutProperty.isVerified,
   };
 };
-

@@ -1,4 +1,3 @@
-// @ts-nocheck
 import crypto from 'crypto';
 
 export function mapEventsToDubizzleFormat(events: string[]): string[] {
@@ -7,7 +6,7 @@ export function mapEventsToDubizzleFormat(events: string[]): string[] {
     'property.updated': 'listing.updated',
     'property.deleted': 'listing.deleted',
     'lead.created': 'inquiry.created',
-    'lead.updated': 'inquiry.updated'
+    'lead.updated': 'inquiry.updated',
   };
 
   return events.map(event => mapping[event] || event);
@@ -27,7 +26,11 @@ export function mapUpdatesToDubizzleFormat(updates: any): Record<string, any> {
   return mapped;
 }
 
-export function validateDubizzleWebhookSignature(payload: any, signature: string, secret: string): boolean {
+export function validateDubizzleWebhookSignature(
+  payload: any,
+  signature: string,
+  secret: string
+): boolean {
   if (!signature || !secret) return false;
 
   const payload_string = JSON.stringify(payload.data);
@@ -53,8 +56,7 @@ export function formatDubizzleListingPayload(listingData: any): Record<string, a
     contact: {
       name: listingData.name,
       email: listingData.email,
-      phone: listingData.phone
-    }
+      phone: listingData.phone,
+    },
   };
 }
-

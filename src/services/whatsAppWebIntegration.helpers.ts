@@ -1,4 +1,3 @@
-// @ts-nocheck
 export const formatWhatsAppPhoneNumber = (number: string): string => {
   let cleaned = number.replace(/[\s\-\(\)]/g, '');
 
@@ -17,7 +16,8 @@ export const normalizeWhatsAppChat = (chat: any) => ({
   chatId: chat.id._serialized,
   name: chat.name,
   isGroup: chat.isGroup,
-  unreadCount: typeof chat.getUnreadCount === 'function' ? chat.getUnreadCount() : (chat.unreadCount || 0),
+  unreadCount:
+    typeof chat.getUnreadCount === 'function' ? chat.getUnreadCount() : chat.unreadCount || 0,
   lastMessage: chat.lastMessage
     ? {
         text: chat.lastMessage.body,
@@ -43,4 +43,3 @@ export const normalizeWhatsAppMessage = (msg: any) => ({
   hasMedia: msg.hasMedia,
   mediaType: msg.type,
 });
-

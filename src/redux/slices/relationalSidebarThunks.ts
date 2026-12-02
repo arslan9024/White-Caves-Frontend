@@ -1,9 +1,8 @@
-// @ts-nocheck
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import { fetchDepartmentDataFromApi } from '../../mocks/apiHandler';
 
 // Thunk for fetching department-specific data
-export const fetchDepartmentData = createAsyncThunk(
+export const fetchDepartmentData = createAsyncThunk<any, string, { rejectValue: string }>(
   'relationalSidebar/fetchDepartmentData',
   async (departmentId, { rejectWithValue }) => {
     try {
@@ -11,13 +10,13 @@ export const fetchDepartmentData = createAsyncThunk(
       if (!response.success) throw new Error(response.error);
       return response.data;
     } catch (error) {
-      return rejectWithValue(error.message);
+      return rejectWithValue(error instanceof Error ? error.message : String(error));
     }
   }
 );
 
 // Thunk for fetching assistant data
-export const fetchAssistantData = createAsyncThunk(
+export const fetchAssistantData = createAsyncThunk<any, string, { rejectValue: string }>(
   'relationalSidebar/fetchAssistantData',
   async (assistantId, { rejectWithValue }) => {
     try {
@@ -33,13 +32,17 @@ export const fetchAssistantData = createAsyncThunk(
         status: 'active',
       };
     } catch (error) {
-      return rejectWithValue(error.message);
+      return rejectWithValue(error instanceof Error ? error.message : String(error));
     }
   }
 );
 
 // Thunk for fetching context-specific data (e.g., inventory)
-export const fetchContextualData = createAsyncThunk(
+export const fetchContextualData = createAsyncThunk<
+  any,
+  { assistantId: string; context: string },
+  { rejectValue: string }
+>(
   'relationalSidebar/fetchContextualData',
   async ({ assistantId, context }, { rejectWithValue }) => {
     try {
@@ -55,8 +58,7 @@ export const fetchContextualData = createAsyncThunk(
         data: [],
       };
     } catch (error) {
-      return rejectWithValue(error.message);
+      return rejectWithValue(error instanceof Error ? error.message : String(error));
     }
   }
 );
-

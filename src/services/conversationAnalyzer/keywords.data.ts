@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ConversationAnalyzer — Keywords & Weights Data Layer
  */

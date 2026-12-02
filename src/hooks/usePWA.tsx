@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * usePWA — Wave 23 Enhanced PWA Install Hook
  *
@@ -47,7 +46,12 @@ function getEngagementStart() {
   }
 }
 
-function setEngagementStart(ts) {
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
+function setEngagementStart(ts: number) {
   try {
     localStorage.setItem(STORAGE_KEY_ENGAGEMENT, String(ts));
   } catch {
@@ -68,10 +72,12 @@ async function clearServiceWorkerArtifacts() {
 export function usePWA() {
   const [isInstallable, setIsInstallable] = useState(false);
   const [isInstalled, setIsInstalled] = useState(false);
-  const [isOnline, setIsOnline] = useState(typeof navigator !== 'undefined' ? navigator.onLine : true);
-  const [deferredPrompt, setDeferredPrompt] = useState(null);
+  const [isOnline, setIsOnline] = useState(
+    typeof navigator !== 'undefined' ? navigator.onLine : true
+  );
+  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [meetsEngagementCriteria, setMeetsEngagementCriteria] = useState(false);
-  const engagementTimerRef = useRef(null);
+  const engagementTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -97,7 +103,7 @@ export function usePWA() {
     // Check if engagement criteria are met (2nd visit + 60s)
     const checkEngagement = () => {
       const start = getEngagementStart();
-      const engagedLongEnough = start > 0 && (Date.now() - start) >= ENGAGEMENT_THRESHOLD_MS;
+      const engagedLongEnough = start > 0 && Date.now() - start >= ENGAGEMENT_THRESHOLD_MS;
       const enoughVisits = visits >= VISIT_THRESHOLD;
 
       if (engagedLongEnough && enoughVisits) {
@@ -113,12 +119,13 @@ export function usePWA() {
     engagementTimerRef.current = setInterval(checkEngagement, 10_000);
 
     // Install prompt
-    const handleBeforeInstall = (e) => {
+    const handleBeforeInstall = (e: Event) => {
       e.preventDefault();
-      setDeferredPrompt(e);
+      const promptEvent = e as BeforeInstallPromptEvent;
+      setDeferredPrompt(promptEvent);
       // Only show installable if engagement criteria are met
       const start = getEngagementStart();
-      const engagedLongEnough = start > 0 && (Date.now() - start) >= ENGAGEMENT_THRESHOLD_MS;
+      const engagedLongEnough = start > 0 && Date.now() - start >= ENGAGEMENT_THRESHOLD_MS;
       if (visits >= VISIT_THRESHOLD && engagedLongEnough) {
         setIsInstallable(true);
         setMeetsEngagementCriteria(true);
@@ -189,7 +196,7 @@ export function usePWA() {
 /**
  * PWA Install Prompt — Premium branded banner
  */
-export function InstallPrompt({ onClose }) {
+export function InstallPrompt({ onClose }: { onClose?: () => void }) {
   const { isInstallable, installApp } = usePWA();
 
   if (!isInstallable) return null;
@@ -221,4 +228,3 @@ export function InstallPrompt({ onClose }) {
     </div>
   );
 }
-
