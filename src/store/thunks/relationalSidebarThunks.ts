@@ -35,7 +35,7 @@ export const fetchDepartments = createAsyncThunk(
  */
 export const fetchDepartmentById = createAsyncThunk(
   'relationalSidebar/fetchDepartmentById',
-  async (departmentId, { rejectWithValue }) => {
+  async (departmentId: string, { rejectWithValue }) => {
     try {
       if (!departmentId) {
         return rejectWithValue('Department ID is required');
@@ -60,7 +60,7 @@ export const fetchDepartmentById = createAsyncThunk(
  */
 export const fetchAssistants = createAsyncThunk(
   'relationalSidebar/fetchAssistants',
-  async (filters = {}, { rejectWithValue }) => {
+  async (filters: Record<string, unknown> = {}, { rejectWithValue }) => {
     try {
       const response = await sidebarAPI.getAssistants(filters);
 
@@ -84,7 +84,7 @@ export const fetchAssistants = createAsyncThunk(
  */
 export const fetchAssistantById = createAsyncThunk(
   'relationalSidebar/fetchAssistantById',
-  async (assistantId, { rejectWithValue }) => {
+  async (assistantId: string, { rejectWithValue }) => {
     try {
       if (!assistantId) {
         return rejectWithValue('Assistant ID is required');
@@ -109,7 +109,10 @@ export const fetchAssistantById = createAsyncThunk(
  */
 export const fetchContextualData = createAsyncThunk(
   'relationalSidebar/fetchContextualData',
-  async ({ assistantId, context }, { rejectWithValue }) => {
+  async (
+    { assistantId, context }: { assistantId: string; context: Record<string, unknown> },
+    { rejectWithValue }
+  ) => {
     try {
       if (!assistantId || !context) {
         return rejectWithValue('Assistant ID and context are required');
@@ -138,7 +141,14 @@ export const fetchContextualData = createAsyncThunk(
  */
 export const sendNotification = createAsyncThunk(
   'relationalSidebar/sendNotification',
-  async ({ assistantId, message, type = 'info' }, { rejectWithValue }) => {
+  async (
+    {
+      assistantId,
+      message,
+      type = 'info',
+    }: { assistantId: string; message: string; type?: string },
+    { rejectWithValue }
+  ) => {
     try {
       if (!assistantId || !message) {
         return rejectWithValue('Assistant ID and message are required');
@@ -190,7 +200,10 @@ export const initializeSidebar = createAsyncThunk(
  */
 export const fetchFilteredAssistants = createAsyncThunk(
   'relationalSidebar/fetchFilteredAssistants',
-  async ({ filterType, filterId }, { rejectWithValue }) => {
+  async (
+    { filterType, filterId }: { filterType: string; filterId: string },
+    { rejectWithValue }
+  ) => {
     try {
       if (!filterType || !filterId) {
         return rejectWithValue('Filter type and ID are required');
@@ -221,7 +234,10 @@ export const fetchFilteredAssistants = createAsyncThunk(
  */
 export const loadFullContext = createAsyncThunk(
   'relationalSidebar/loadFullContext',
-  async ({ assistantId, context }, { rejectWithValue }) => {
+  async (
+    { assistantId, context }: { assistantId: string; context: Record<string, unknown> },
+    { rejectWithValue }
+  ) => {
     try {
       if (!assistantId || !context) {
         return rejectWithValue('Assistant ID and context are required');
@@ -250,17 +266,17 @@ export const loadFullContext = createAsyncThunk(
  * These are helper functions to handle pending/fulfilled/rejected states
  */
 
-export const handlePendingState = state => {
+export const handlePendingState = (state: Record<string, any>) => {
   state.loading = true;
   state.error = null;
 };
 
-export const handleRejectedState = (state, action) => {
+export const handleRejectedState = (state: Record<string, any>, action: { payload?: any }) => {
   state.loading = false;
   state.error = action.payload || 'An error occurred';
 };
 
-export const handleFulfilledState = state => {
+export const handleFulfilledState = (state: Record<string, any>) => {
   state.loading = false;
   state.error = null;
 };
