@@ -13,12 +13,19 @@ import {
 } from './propertySourcingHelpers';
 
 class PropertySourcingService {
+  analysisSchedule: any;
+  isAnalyzing: boolean;
+
   constructor() {
     this.analysisSchedule = null;
     this.isAnalyzing = false;
   }
 
-  async createOpportunityFromConversation(conversationData, analysisResult, agentId) {
+  async createOpportunityFromConversation(
+    conversationData: Record<string, any>,
+    analysisResult: Record<string, any>,
+    agentId: string
+  ) {
     const existing = await PropertyOpportunity.findOne({
       sourceReference: conversationData.chatId,
     });

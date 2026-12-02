@@ -73,7 +73,7 @@ export const getDepartments = async () => {
  * Returns specific department with full details
  * @param {string} departmentId - Department ID (e.g., 'OPERATIONS')
  */
-export const getDepartmentById = async departmentId => {
+export const getDepartmentById = async (departmentId: string) => {
   if (!departmentId) {
     return {
       success: false,
@@ -93,13 +93,13 @@ export const getDepartmentById = async departmentId => {
  *
  * Returns list of assistants, optionally filtered
  */
-export const getAssistants = async (filters = {}) => {
+export const getAssistants = async (filters: Record<string, any> = {}) => {
   const queryParams = new URLSearchParams();
 
   if (filters.department) queryParams.append('department', filters.department);
   if (filters.service) queryParams.append('service', filters.service);
   if (filters.hasPermission !== undefined) {
-    queryParams.append('hasPermission', filters.hasPermission);
+    queryParams.append('hasPermission', String(filters.hasPermission));
   }
 
   const query = queryParams.toString();
@@ -117,7 +117,7 @@ export const getAssistants = async (filters = {}) => {
  * Returns specific assistant with full profile and available contexts
  * @param {string} assistantId - Assistant ID (e.g., 'mary_001')
  */
-export const getAssistantById = async assistantId => {
+export const getAssistantById = async (assistantId: string) => {
   if (!assistantId) {
     return {
       success: false,
