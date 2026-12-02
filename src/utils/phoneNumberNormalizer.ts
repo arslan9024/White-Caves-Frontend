@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Phone Number Normalizer Utility
  * Handles standardization of phone numbers across different formats
@@ -11,28 +10,28 @@
 const PHONE_PATTERNS = {
   // Matches: +971501234567 (international with +)
   INTERNATIONAL_PLUS: /^\+971(\d{9})$/,
-  
+
   // Matches: 00971501234567 (international with 00)
   INTERNATIONAL_DOUBLE_ZERO: /^00971(\d{9})$/,
-  
+
   // Matches: 0501234567 (local UAE format)
   LOCAL: /^0([5,4,2,3,6,7,9]\d{7})$/,
-  
+
   // Generic international format
-  GENERIC_INTERNATIONAL: /^\+[1-9]\d{1,14}$/
+  GENERIC_INTERNATIONAL: /^\+[1-9]\d{1,14}$/,
 };
 
 /**
  * Normalize a phone number to international format (+971XXXXXXXXX)
  * @param {string} phone - Phone number in any supported format
  * @returns {string|null} - Normalized phone number or null if invalid
- * 
+ *
  * @example
  * normalizePhoneNumber('+971501234567') // Returns '+971501234567'
  * normalizePhoneNumber('00971501234567') // Returns '+971501234567'
  * normalizePhoneNumber('0501234567') // Returns '+971501234567'
  */
-export function normalizePhoneNumber(phone) {
+export function normalizePhoneNumber(phone: string) {
   if (!phone || typeof phone !== 'string') {
     return null;
   }
@@ -79,7 +78,7 @@ export function normalizePhoneNumber(phone) {
  * @param {string} phone - Phone number to validate
  * @returns {boolean} - True if valid, false otherwise
  */
-export function validatePhoneNumber(phone) {
+export function validatePhoneNumber(phone: string) {
   if (!phone || typeof phone !== 'string') {
     return false;
   }
@@ -95,7 +94,7 @@ export function validatePhoneNumber(phone) {
  * @param {string} phone2 - Second phone number
  * @returns {boolean} - True if they represent the same phone number
  */
-export function phoneNumbersMatch(phone1, phone2) {
+export function phoneNumbersMatch(phone1: string, phone2: string) {
   const normalized1 = normalizePhoneNumber(phone1);
   const normalized2 = normalizePhoneNumber(phone2);
 
@@ -111,21 +110,21 @@ export function phoneNumbersMatch(phone1, phone2) {
  * @param {string} text - Text containing phone numbers
  * @returns {string[]} - Array of normalized phone numbers (duplicates removed)
  */
-export function extractAndNormalizePhones(text) {
+export function extractAndNormalizePhones(text: string) {
   if (!text || typeof text !== 'string') {
     return [];
   }
 
   // Match various phone formats
   const patterns = [
-    /\+971[0-9]{9}/g,           // +971 format
-    /00971[0-9]{9}/g,           // 00971 format
+    /\+971[0-9]{9}/g, // +971 format
+    /00971[0-9]{9}/g, // 00971 format
     /0[5,4,2,3,6,7,9][0-9]{7}/g, // 0X format (UAE)
-    /\+[1-9][0-9]{1,14}/g        // Generic international
+    /\+[1-9][0-9]{1,14}/g, // Generic international
   ];
 
   const phones = new Set();
-  
+
   for (const pattern of patterns) {
     const matches = text.match(pattern);
     if (matches) {
@@ -145,11 +144,11 @@ export function extractAndNormalizePhones(text) {
  * Format a phone number for display
  * @param {string} phone - Normalized phone number
  * @returns {string} - Formatted phone number for display
- * 
+ *
  * @example
  * formatPhoneForDisplay('+971501234567') // Returns '+971 50 123 4567'
  */
-export function formatPhoneForDisplay(phone) {
+export function formatPhoneForDisplay(phone: string) {
   if (!phone) return '';
 
   const normalized = normalizePhoneNumber(phone);
@@ -169,7 +168,7 @@ export function formatPhoneForDisplay(phone) {
  * @param {string} phone - Normalized phone number
  * @returns {string|null} - Country code or null
  */
-export function getCountryCode(phone) {
+export function getCountryCode(phone: string) {
   if (!phone || !phone.startsWith('+')) return null;
 
   const match = phone.match(/^\+(\d{1,3})/);
@@ -181,7 +180,7 @@ export function getCountryCode(phone) {
  * @param {string} phone - Phone number in any format
  * @returns {string|null} - Local format (05XXXXXXXX) or null if invalid
  */
-export function toLocalFormat(phone) {
+export function toLocalFormat(phone: string) {
   const normalized = normalizePhoneNumber(phone);
   if (!normalized || !normalized.startsWith('+971')) {
     return null;
@@ -198,6 +197,5 @@ export default {
   extractAndNormalizePhones,
   formatPhoneForDisplay,
   getCountryCode,
-  toLocalFormat
+  toLocalFormat,
 };
-
