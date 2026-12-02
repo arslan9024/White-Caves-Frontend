@@ -33,15 +33,15 @@ export function useCRMShellLogic(onTabChange?: (tabId: string) => void) {
   const dispatch = useDispatch();
   const user = useSelector((state: any) => state.user?.currentUser);
 
-  const sidebarOpen = useSelector(selectSidebarOpen);
-  const aiPanelOpen = useSelector(selectAiPanelOpen);
-  const activeCategory = useSelector(selectActiveCategory);
-  const activeSubItem = useSelector(selectActiveSubItem);
-  const aiAssistants: CRMAssistant[] = useSelector(selectAllAiAssistants) || [];
-  const breadcrumbs = useSelector(selectBreadcrumbs) || [];
-  const selectedAssistantForChat = useSelector(selectSelectedAssistantForChat);
-  const navTree: CRMNavGroup[] = useSelector(selectNavTree) || [];
-  const expandedGroups = useSelector(selectExpandedGroups) || [];
+  const sidebarOpen = useSelector(selectSidebarOpen) as boolean;
+  const aiPanelOpen = useSelector(selectAiPanelOpen) as boolean;
+  const activeCategory = useSelector(selectActiveCategory) as string;
+  const activeSubItem = useSelector(selectActiveSubItem) as string | null;
+  const aiAssistants: CRMAssistant[] = (useSelector(selectAllAiAssistants) as CRMAssistant[]) || [];
+  const breadcrumbs = (useSelector(selectBreadcrumbs) as any[]) || [];
+  const selectedAssistantForChat = useSelector(selectSelectedAssistantForChat) as string | null;
+  const navTree: CRMNavGroup[] = (useSelector(selectNavTree) as CRMNavGroup[]) || [];
+  const expandedGroups = (useSelector(selectExpandedGroups) as string[]) || [];
 
   const [theme, setTheme] = useState('light');
   const [searchQuery, setSearchQuery] = useState('');
@@ -135,4 +135,3 @@ export function useCRMShellLogic(onTabChange?: (tabId: string) => void) {
     groupedAssistants,
   };
 }
-
