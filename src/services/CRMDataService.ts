@@ -1,22 +1,24 @@
-// @ts-nocheck
 const API_BASE = '/api';
 
 class CRMDataService {
+  private cache: Map<string, { data: unknown; timestamp: number }>;
+  private cacheExpiry: number;
+
   constructor() {
     this.cache = new Map();
     this.cacheExpiry = 5 * 60 * 1000;
   }
 
-  async fetchWithAuth(endpoint, options = {}) {
+  async fetchWithAuth(endpoint: string, options: RequestInit = {}) {
     const headers = {
       'Content-Type': 'application/json',
-      ...options.headers
+      ...options.headers,
     };
 
     try {
       const response = await fetch(`${API_BASE}${endpoint}`, {
         ...options,
-        headers
+        headers,
       });
 
       if (!response.ok) {
@@ -25,12 +27,11 @@ class CRMDataService {
 
       return await response.json();
     } catch (error) {
-      
       throw error;
     }
   }
 
-  getCached(key) {
+  getCached(key: string) {
     const cached = this.cache.get(key);
     if (cached && Date.now() - cached.timestamp < this.cacheExpiry) {
       return cached.data;
@@ -39,7 +40,7 @@ class CRMDataService {
     return null;
   }
 
-  setCache(key, data) {
+  setCache(key: string, data: unknown) {
     this.cache.set(key, { data, timestamp: Date.now() });
   }
 
@@ -63,10 +64,10 @@ class CRMDataService {
     return data;
   }
 
-  async getProperties(filters = {}) {
+  async getProperties(filters: Record<string, string | number | boolean | undefined> = {}) {
     const queryParams = new URLSearchParams();
     Object.entries(filters).forEach(([key, value]) => {
-      if (value) queryParams.set(key, value);
+      if (value !== undefined && value !== '') queryParams.set(key, String(value));
     });
 
     const endpoint = `/inventory/properties${queryParams.toString() ? '?' + queryParams : ''}`;
@@ -81,7 +82,7 @@ class CRMDataService {
     return this.fetchWithAuth('/inventory/properties/areas');
   }
 
-  async getPropertyById(id) {
+  async getPropertyById(id: string) {
     return this.fetchWithAuth(`/inventory/properties/${id}`);
   }
 
@@ -89,7 +90,7 @@ class CRMDataService {
     return this.fetchWithAuth('/inventory/owners');
   }
 
-  async getOwnerById(id) {
+  async getOwnerById(id: string) {
     return this.fetchWithAuth(`/inventory/owners/${id}`);
   }
 
@@ -142,8 +143,8 @@ class CRMDataService {
   async exportRecruitmentKpiTrends(role = 'executive') {
     const response = await fetch(`${API_BASE}/recruitment/overview/export`, {
       headers: {
-        'x-user-role': role
-      }
+        'x-user-role': role,
+      },
     });
 
     if (!response.ok) {
@@ -152,34 +153,42 @@ class CRMDataService {
 
     return {
       blob: await response.blob(),
-      filename: response.headers.get('content-disposition') || 'recruitment-kpi-trends.csv'
+      filename: response.headers.get('content-disposition') || 'recruitment-kpi-trends.csv',
     };
   }
 
-  async getManagerShortlist(jobId, options = {}) {
+  async getManagerShortlist(
+    jobId: string,
+    options: { minScore?: number; limit?: number; role?: string } = {}
+  ) {
     const { minScore = 70, limit = 20, role = 'hiring_manager' } = options;
     const query = new URLSearchParams({
       min_score: String(minScore),
-      limit: String(limit)
+      limit: String(limit),
     });
 
     return this.fetchWithAuth(`/recruitment/jobs/${jobId}/manager-shortlist?${query.toString()}`, {
       headers: {
-        'x-user-role': role
-      }
+        'x-user-role': role,
+      },
     });
   }
 
-  async submitManagerReview(applicationId, decision, reviewNote = '', role = 'hiring_manager') {
+  async submitManagerReview(
+    applicationId: string,
+    decision: string,
+    reviewNote = '',
+    role = 'hiring_manager'
+  ) {
     return this.fetchWithAuth(`/recruitment/applications/${applicationId}/manager-review`, {
       method: 'POST',
       headers: {
-        'x-user-role': role
+        'x-user-role': role,
       },
       body: JSON.stringify({
         decision,
-        review_note: reviewNote
-      })
+        review_note: reviewNote,
+      }),
     });
   }
 
@@ -198,4 +207,3 @@ class CRMDataService {
 
 export const crmDataService = new CRMDataService();
 export default crmDataService;
-
