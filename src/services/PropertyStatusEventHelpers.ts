@@ -1,5 +1,5 @@
 export function generateLindaNotification(event: Record<string, any>) {
-  const messages = {
+  const messages: Record<string, string> = {
     lease_signed: `Lease signed! Property now occupied. Mark as rented in agent conversations.`,
     lease_terminated: `Lease ended. Property may become available for new tenants.`,
     lease_expiring: `Lease expiring soon. Plan renewal or vacancy management.`,

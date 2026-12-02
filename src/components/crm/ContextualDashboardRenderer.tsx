@@ -179,7 +179,7 @@ export default function ContextualDashboardRenderer() {
   const activeSubItem = useSelector(selectActiveSubItem);
   const selectedAssistantId = useSelector(selectSelectedAssistantForChat) as string | null;
   const selectedAssistant = useSelector(state =>
-    selectedAssistantId ? selectAiAssistantById(selectedAssistantId)(state) : null
+    selectedAssistantId ? selectAiAssistantById(selectedAssistantId)(state as any) : null
   ) as any;
   const documentViewMode = useSelector(selectDocumentViewMode);
   const activeDocument = useSelector(selectActiveDocument);
