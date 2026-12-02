@@ -1,4 +1,3 @@
-// @ts-nocheck
 export const ASSISTANTS = {
   linda_001: {
     name: 'Linda',
@@ -304,4 +303,3 @@ export const DEPARTMENTS = [
   'ANALYTICS',
   'COMMUNICATIONS',
 ];
-
