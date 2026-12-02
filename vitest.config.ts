@@ -14,6 +14,10 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'jsdom',
+    environmentMatchGlobs: [
+      ['**/*.fp.test.ts', 'node'],
+      ['**/*.logic.test.ts', 'node'],
+    ],
     setupFiles: ['./src/test/setup.ts'],
     testTimeout: 30000,
     teardownTimeout: 30000,
