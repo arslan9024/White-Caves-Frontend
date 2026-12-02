@@ -5,8 +5,8 @@
   "start_url": "/crm/?utm_source=pwa",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#0a0a0f",
-  "theme_color": "#C9A84C",
+  "background_color": "#0F172A",
+  "theme_color": "#E31E24",
   "orientation": "portrait-primary",
   "icons": [
     {
@@ -49,6 +49,12 @@
       "short_name": "Properties",
       "url": "/crm/properties?utm_source=pwa_shortcut",
       "description": "Browse property inventory"
+    },
+    {
+      "name": "DH2 Field Broker",
+      "short_name": "DH2 Field",
+      "url": "/crm/campaigns/dh2?utm_source=pwa_shortcut",
+      "description": "DAMAC Hills 2 field broker outreach & cluster lookup"
     },
     {
       "name": "Contact Agent",
