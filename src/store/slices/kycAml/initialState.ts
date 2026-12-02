@@ -1,36 +1,35 @@
-// @ts-nocheck
 const initialState = {
   profiles: {
     data: [],
     loading: false,
     error: null,
-    pagination: { page: 1, limit: 50, total: 0 }
+    pagination: { page: 1, limit: 50, total: 0 },
   },
   verificationQueue: {
     data: [],
     loading: false,
-    error: null
+    error: null,
   },
   alerts: {
     data: [],
     loading: false,
     error: null,
-    unreadCount: 0
+    unreadCount: 0,
   },
   pepScreening: {
     results: [],
     loading: false,
-    error: null
+    error: null,
   },
   sanctionsCheck: {
     results: [],
     loading: false,
-    error: null
+    error: null,
   },
   stats: {
     data: null,
     loading: false,
-    error: null
+    error: null,
   },
   notifications: [],
   activeProfile: null,
@@ -39,15 +38,13 @@ const initialState = {
     status: 'all',
     riskLevel: 'all',
     dateRange: null,
-    search: ''
+    search: '',
   },
   ui: {
     sidePanel: null,
     activeTab: 'queue',
-    showNotifications: false
-  }
+    showNotifications: false,
+  },
 };
 
-
 export { initialState };
-

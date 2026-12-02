@@ -1,4 +1,3 @@
-// @ts-nocheck
 export const INITIAL_STATE = {
   plan: {
     id: 'wednesday-2026-01-22',
@@ -271,4 +270,3 @@ export const INITIAL_STATE = {
     findings: null,
   },
 };
-
