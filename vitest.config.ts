@@ -30,6 +30,7 @@ export default defineConfig({
       '**/__tests__/**/*.{js,jsx,ts,tsx}',
     ],
     exclude: [
+      'e2e/**',
       'src/e2e/**',
       'src/__tests__/e2e/**',
       'node_modules/**',
