@@ -1,9 +1,9 @@
 export const wednesdayPlanReducers = {
-  startWednesdayExecution: state => {
+  startWednesdayExecution: (state: Record<string, any>) => {
     state.plan.status = 'in_progress';
     state.plan.lastUpdated = new Date().toISOString();
   },
-  completeWednesdayExecution: state => {
+  completeWednesdayExecution: (state: Record<string, any>) => {
     state.plan.status = 'completed';
     state.plan.lastUpdated = new Date().toISOString();
   },
@@ -181,7 +181,7 @@ export const wednesdayPlanReducers = {
   },
 
   // Timeline tracking
-  startMorningSession: state => {
+  startMorningSession: (state: Record<string, any>) => {
     state.timeline.morningSession.startTime = new Date().toISOString();
     state.timeline.morningSession.status = 'in_progress';
   },
@@ -190,7 +190,7 @@ export const wednesdayPlanReducers = {
     state.timeline.morningSession.status = 'completed';
     state.timeline.morningSession.progress = action.payload.progress || 0;
   },
-  startAfternoonSession: state => {
+  startAfternoonSession: (state: Record<string, any>) => {
     state.timeline.afternoonSession.startTime = new Date().toISOString();
     state.timeline.afternoonSession.status = 'in_progress';
   },
@@ -222,7 +222,7 @@ export const wednesdayPlanReducers = {
   setActiveTab: (state: Record<string, any>, action: { payload: any }) => {
     state.ui.activeTab = action.payload;
   },
-  toggleMetricsPanel: state => {
+  toggleMetricsPanel: (state: Record<string, any>) => {
     state.ui.showMetricsPanel = !state.ui.showMetricsPanel;
   },
 };

@@ -101,7 +101,7 @@ const auroraSlice = createSlice({
       })
       .addCase(scanComponents.rejected, (state, action) => {
         state.components.loading = false;
-        state.components.error = action.payload;
+        state.components.error = action.payload as any;
       })
 
       .addCase(fetchComponentCompletion.pending, state => {
@@ -115,7 +115,7 @@ const auroraSlice = createSlice({
       })
       .addCase(fetchComponentCompletion.rejected, (state, action) => {
         state.components.loading = false;
-        state.components.error = action.payload;
+        state.components.error = action.payload as any;
       })
 
       .addCase(generateSRS.pending, state => {
@@ -179,7 +179,7 @@ const auroraSlice = createSlice({
       })
       .addCase(generateAudit.rejected, (state, action) => {
         state.audit.generating = false;
-        state.audit.error = action.payload;
+        state.audit.error = action.payload as any;
       })
 
       .addCase(fetchActionCatalog.pending, state => {
@@ -192,7 +192,7 @@ const auroraSlice = createSlice({
       })
       .addCase(fetchActionCatalog.rejected, (state, action) => {
         state.actions.loading = false;
-        state.actions.error = action.payload;
+        state.actions.error = action.payload as any;
       });
   },
 });
