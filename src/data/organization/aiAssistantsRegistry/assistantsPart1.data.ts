@@ -1,4 +1,3 @@
-// @ts-nocheck
 export const assistantsPart1 = [
   {
     id: 'zoe',
@@ -6,17 +5,33 @@ export const assistantsPart1 = [
     department: 'Executive',
     departmentId: 'executive',
     role: 'MD Executive Assistant',
-    description: 'Strategic intelligence hub providing executive oversight and AI-powered suggestions from all departments',
-    capabilities: ['Strategic Planning', 'KPI Monitoring', 'Executive Reporting', 'AI Suggestion Aggregation', 'Calendar Management'],
+    description:
+      'Strategic intelligence hub providing executive oversight and AI-powered suggestions from all departments',
+    capabilities: [
+      'Strategic Planning',
+      'KPI Monitoring',
+      'Executive Reporting',
+      'AI Suggestion Aggregation',
+      'Calendar Management',
+    ],
     accessLevel: 'P0 - Maximum',
     dashboardPath: '/md/dashboard',
     status: 'active',
     color: '#10B981',
     icon: 'Briefcase',
-    features: ['Dashboard', 'Suggestion Inbox', 'Organization', 'Departments', 'Services', 'Demo', 'Calendar', 'Tasks'],
+    features: [
+      'Dashboard',
+      'Suggestion Inbox',
+      'Organization',
+      'Departments',
+      'Services',
+      'Demo',
+      'Calendar',
+      'Tasks',
+    ],
     dataFlows: ['All AI Assistants', 'External Market Data', 'Internal KPIs'],
     reportsTo: 'Arslan Malik (MD)',
-    priority: 1
+    priority: 1,
   },
   {
     id: 'mary',
@@ -24,8 +39,15 @@ export const assistantsPart1 = [
     department: 'Operations',
     departmentId: 'operations',
     role: 'Inventory Manager',
-    description: 'Manages 9,378+ DAMAC Hills 2 properties with data acquisition, OCR extraction, and property tracking',
-    capabilities: ['Property Database', 'Data Tools Suite', 'DAMAC Asset Fetcher', 'Image OCR', 'Excel Import'],
+    description:
+      'Manages 9,378+ DAMAC Hills 2 properties with data acquisition, OCR extraction, and property tracking',
+    capabilities: [
+      'Property Database',
+      'Data Tools Suite',
+      'DAMAC Asset Fetcher',
+      'Image OCR',
+      'Excel Import',
+    ],
     accessLevel: 'P1 - High',
     dashboardPath: '/md/dashboard',
     status: 'active',
@@ -34,7 +56,7 @@ export const assistantsPart1 = [
     features: ['Dashboard', 'Inventory', 'Data Tools', 'Asset Fetcher', 'Import', 'OCR'],
     dataFlows: ['Property Database', 'DAMAC API', 'Web Scraping'],
     reportsTo: 'Omar Siddiqui (Dir. Operations)',
-    priority: 2
+    priority: 2,
   },
   {
     id: 'daisy',
@@ -42,8 +64,14 @@ export const assistantsPart1 = [
     department: 'Operations',
     departmentId: 'operations',
     role: 'Property Coordinator',
-    description: 'Handles lease management, tenant relations, maintenance coordination, and rental analytics',
-    capabilities: ['Lease Management', 'Tenant Database', 'Maintenance Tracking', 'Rental Analytics'],
+    description:
+      'Handles lease management, tenant relations, maintenance coordination, and rental analytics',
+    capabilities: [
+      'Lease Management',
+      'Tenant Database',
+      'Maintenance Tracking',
+      'Rental Analytics',
+    ],
     accessLevel: 'P1 - High',
     dashboardPath: '/md/dashboard',
     status: 'active',
@@ -52,7 +80,7 @@ export const assistantsPart1 = [
     features: ['Dashboard', 'Leases', 'Tenants', 'Maintenance', 'Analytics'],
     dataFlows: ['Tenant Database', 'Lease Records', 'Maintenance Logs'],
     reportsTo: 'Omar Siddiqui (Dir. Operations)',
-    priority: 3
+    priority: 3,
   },
   {
     id: 'sentinel',
@@ -60,8 +88,14 @@ export const assistantsPart1 = [
     department: 'Operations',
     departmentId: 'operations',
     role: 'Quality Control',
-    description: 'Property monitoring, predictive maintenance, inspections, and emergency response coordination',
-    capabilities: ['Property Monitoring', 'Predictive Maintenance', 'Inspection Scheduling', 'Emergency Response'],
+    description:
+      'Property monitoring, predictive maintenance, inspections, and emergency response coordination',
+    capabilities: [
+      'Property Monitoring',
+      'Predictive Maintenance',
+      'Inspection Scheduling',
+      'Emergency Response',
+    ],
     accessLevel: 'P1 - High',
     dashboardPath: '/md/dashboard',
     status: 'active',
@@ -70,7 +104,7 @@ export const assistantsPart1 = [
     features: ['Dashboard', 'Monitoring', 'Maintenance', 'Inspections', 'Emergency'],
     dataFlows: ['IoT Sensors', 'Maintenance Records', 'Inspection Reports'],
     reportsTo: 'Omar Siddiqui (Dir. Operations)',
-    priority: 4
+    priority: 4,
   },
   {
     id: 'clara',
@@ -79,7 +113,13 @@ export const assistantsPart1 = [
     departmentId: 'sales',
     role: 'Lead Manager',
     description: 'Manages 7-stage lead pipeline with AI-powered scoring and nurturing workflows',
-    capabilities: ['Lead Pipeline', 'Lead Scoring', 'Nurturing Workflows', 'Activity Timeline', 'Assignment Engine'],
+    capabilities: [
+      'Lead Pipeline',
+      'Lead Scoring',
+      'Nurturing Workflows',
+      'Activity Timeline',
+      'Assignment Engine',
+    ],
     accessLevel: 'P1 - High',
     dashboardPath: '/md/dashboard',
     status: 'active',
@@ -88,7 +128,7 @@ export const assistantsPart1 = [
     features: ['Dashboard', 'Pipeline', 'Leads', 'Scoring', 'Nurturing', 'Timeline'],
     dataFlows: ['CRM Database', 'WhatsApp Leads', 'Website Inquiries'],
     reportsTo: 'Rashid Al Futtaim (Dir. Sales)',
-    priority: 5
+    priority: 5,
   },
   {
     id: 'hunter',
@@ -96,8 +136,14 @@ export const assistantsPart1 = [
     department: 'Sales',
     departmentId: 'sales',
     role: 'Lead Hunter',
-    description: 'Prospecting engine for lead generation, outreach campaigns, and pattern detection',
-    capabilities: ['Lead Prospecting', 'Outreach Campaigns', 'Pattern Detection', 'Lead Enrichment'],
+    description:
+      'Prospecting engine for lead generation, outreach campaigns, and pattern detection',
+    capabilities: [
+      'Lead Prospecting',
+      'Outreach Campaigns',
+      'Pattern Detection',
+      'Lead Enrichment',
+    ],
     accessLevel: 'P1 - High',
     dashboardPath: '/md/dashboard',
     status: 'active',
@@ -106,7 +152,7 @@ export const assistantsPart1 = [
     features: ['Dashboard', 'Prospects', 'Outreach', 'Patterns', 'Enrichment'],
     dataFlows: ['External Data Sources', 'Social Media', 'Property Portals'],
     reportsTo: 'Rashid Al Futtaim (Dir. Sales)',
-    priority: 6
+    priority: 6,
   },
   {
     id: 'sophia',
@@ -124,7 +170,7 @@ export const assistantsPart1 = [
     features: ['Dashboard', 'Deals', 'Pipeline', 'Forecast', 'Commission'],
     dataFlows: ['Sales Records', 'Contract Database', 'Commission Logs'],
     reportsTo: 'Rashid Al Futtaim (Dir. Sales)',
-    priority: 7
+    priority: 7,
   },
   {
     id: 'kairos',
@@ -132,8 +178,14 @@ export const assistantsPart1 = [
     department: 'Sales',
     departmentId: 'sales',
     role: 'VIP Services',
-    description: 'Exclusive VIP client management, concierge services, and luxury lifestyle coordination',
-    capabilities: ['VIP Client Management', 'Concierge Services', 'Lifestyle Coordination', 'Partner Network'],
+    description:
+      'Exclusive VIP client management, concierge services, and luxury lifestyle coordination',
+    capabilities: [
+      'VIP Client Management',
+      'Concierge Services',
+      'Lifestyle Coordination',
+      'Partner Network',
+    ],
     accessLevel: 'P1 - High',
     dashboardPath: '/md/dashboard',
     status: 'active',
@@ -142,7 +194,7 @@ export const assistantsPart1 = [
     features: ['Dashboard', 'VIP', 'Concierge', 'Lifestyle', 'Partners'],
     dataFlows: ['VIP Database', 'Partner Services', 'Luxury Vendors'],
     reportsTo: 'Rashid Al Futtaim (Dir. Sales)',
-    priority: 8
+    priority: 8,
   },
   {
     id: 'nancy',
@@ -150,8 +202,14 @@ export const assistantsPart1 = [
     department: 'Operations',
     departmentId: 'operations',
     role: 'HR & Performance',
-    description: 'Human resources management, recruitment, attendance tracking, and performance reviews',
-    capabilities: ['Employee Database', 'Recruitment', 'Attendance Tracking', 'Performance Reviews'],
+    description:
+      'Human resources management, recruitment, attendance tracking, and performance reviews',
+    capabilities: [
+      'Employee Database',
+      'Recruitment',
+      'Attendance Tracking',
+      'Performance Reviews',
+    ],
     accessLevel: 'P1 - High',
     dashboardPath: '/md/dashboard',
     status: 'active',
@@ -160,7 +218,7 @@ export const assistantsPart1 = [
     features: ['Dashboard', 'Employees', 'Recruitment', 'Attendance', 'Performance'],
     dataFlows: ['HR Database', 'Payroll System', 'Attendance Logs'],
     reportsTo: 'Mariam Al Nahyan (Dir. HR)',
-    priority: 9
+    priority: 9,
   },
   {
     id: 'linda',
@@ -169,7 +227,12 @@ export const assistantsPart1 = [
     departmentId: 'communications',
     role: 'WhatsApp Manager',
     description: 'WhatsApp Business operations with 23+ agent network, templates, and broadcasts',
-    capabilities: ['Conversation Management', 'Agent Status', 'Message Templates', 'Broadcast Campaigns'],
+    capabilities: [
+      'Conversation Management',
+      'Agent Status',
+      'Message Templates',
+      'Broadcast Campaigns',
+    ],
     accessLevel: 'P1 - High',
     dashboardPath: '/md/dashboard',
     status: 'active',
@@ -178,7 +241,7 @@ export const assistantsPart1 = [
     features: ['Dashboard', 'Conversations', 'Agents', 'Templates', 'Broadcasts', 'Scoring'],
     dataFlows: ['WhatsApp API', 'Agent Database', 'Message Logs'],
     reportsTo: 'Khalid Al Mansoori (Dir. Communications)',
-    priority: 10
+    priority: 10,
   },
   {
     id: 'nina',
@@ -196,7 +259,7 @@ export const assistantsPart1 = [
     features: ['Dashboard', 'Bot Builder', 'Flows', 'Sessions', 'Analytics'],
     dataFlows: ['Chatbot Engine', 'Session Logs', 'Intent Database'],
     reportsTo: 'Khalid Al Mansoori (Dir. Communications)',
-    priority: 11
+    priority: 11,
   },
   {
     id: 'theodora',
@@ -205,7 +268,13 @@ export const assistantsPart1 = [
     departmentId: 'finance',
     role: 'CFO Intelligence',
     description: 'Financial management with invoicing, payments, reporting, and escrow management',
-    capabilities: ['Invoice Management', 'Payment Processing', 'Financial Reports', 'Escrow Management', 'Budget Analysis'],
+    capabilities: [
+      'Invoice Management',
+      'Payment Processing',
+      'Financial Reports',
+      'Escrow Management',
+      'Budget Analysis',
+    ],
     accessLevel: 'P0 - Maximum',
     dashboardPath: '/md/dashboard',
     status: 'active',
@@ -214,7 +283,7 @@ export const assistantsPart1 = [
     features: ['Dashboard', 'Invoices', 'Payments', 'Reports', 'Escrow', 'Budget'],
     dataFlows: ['Accounting System', 'Bank APIs', 'Payment Gateway'],
     reportsTo: 'Hana Al Zaabi (Dir. Finance)',
-    priority: 12
+    priority: 12,
   },
   {
     id: 'penny',
@@ -223,7 +292,12 @@ export const assistantsPart1 = [
     departmentId: 'finance',
     role: 'Commission Tracker',
     description: 'Agent commission calculations, payout schedules, and earnings tracking',
-    capabilities: ['Commission Calculations', 'Payout Scheduling', 'Agent Earnings', 'Performance Bonuses'],
+    capabilities: [
+      'Commission Calculations',
+      'Payout Scheduling',
+      'Agent Earnings',
+      'Performance Bonuses',
+    ],
     accessLevel: 'P1 - High',
     dashboardPath: '/md/dashboard',
     status: 'active',
@@ -232,7 +306,7 @@ export const assistantsPart1 = [
     features: ['Dashboard', 'Commissions', 'Payouts', 'Earnings', 'Bonuses'],
     dataFlows: ['Sales Records', 'Agent Database', 'Payroll System'],
     reportsTo: 'Hana Al Zaabi (Dir. Finance)',
-    priority: 13
+    priority: 13,
   },
   {
     id: 'quinn',
@@ -241,7 +315,12 @@ export const assistantsPart1 = [
     departmentId: 'finance',
     role: 'Payment Processor',
     description: 'Payment gateway management, transaction tracking, and refund processing',
-    capabilities: ['Payment Gateway', 'Transaction Tracking', 'Refund Processing', 'Payment Reconciliation'],
+    capabilities: [
+      'Payment Gateway',
+      'Transaction Tracking',
+      'Refund Processing',
+      'Payment Reconciliation',
+    ],
     accessLevel: 'P1 - High',
     dashboardPath: '/md/dashboard',
     status: 'active',
@@ -250,7 +329,7 @@ export const assistantsPart1 = [
     features: ['Dashboard', 'Payments', 'Transactions', 'Refunds', 'Reconciliation'],
     dataFlows: ['Stripe API', 'Bank Accounts', 'Transaction Logs'],
     reportsTo: 'Hana Al Zaabi (Dir. Finance)',
-    priority: 14
+    priority: 14,
   },
   {
     id: 'maven',
@@ -268,7 +347,7 @@ export const assistantsPart1 = [
     features: ['Dashboard', 'Portfolio', 'Yields', 'Tax', 'Advice'],
     dataFlows: ['Investment Database', 'Market Data', 'Tax Records'],
     reportsTo: 'Ahmed Al Rashid (CFO)',
-    priority: 15
+    priority: 15,
   },
   {
     id: 'olivia',
@@ -277,7 +356,12 @@ export const assistantsPart1 = [
     departmentId: 'marketing',
     role: 'Research Lead',
     description: 'Marketing campaigns, social media, automation, and market intelligence gathering',
-    capabilities: ['Campaign Management', 'Social Media', 'Marketing Automation', 'Market Intelligence'],
+    capabilities: [
+      'Campaign Management',
+      'Social Media',
+      'Marketing Automation',
+      'Market Intelligence',
+    ],
     accessLevel: 'P1 - High',
     dashboardPath: '/md/dashboard',
     status: 'active',
@@ -286,7 +370,6 @@ export const assistantsPart1 = [
     features: ['Dashboard', 'Campaigns', 'Social', 'Automation', 'Intelligence'],
     dataFlows: ['Marketing Platforms', 'Social APIs', 'Portal Analytics'],
     reportsTo: 'Layla Al Suwaidi (Dir. Marketing)',
-    priority: 16
+    priority: 16,
   },
 ];
-

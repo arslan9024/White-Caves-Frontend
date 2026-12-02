@@ -1,4 +1,4 @@
-﻿// Utility for response caching with TTL
+// Utility for response caching with TTL
 const CACHE_TTL = 2000; // 2 seconds
 
 export const cacheUtils = {

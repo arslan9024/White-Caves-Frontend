@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { DOCUMENT_TYPES, DOCUMENT_SOURCES } from './documentRegistry.types';
 
 export const companyDocs = {
@@ -156,4 +155,3 @@ export const companyDocs = {
     `,
   },
 };
-

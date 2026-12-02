@@ -1,17 +1,21 @@
-// @ts-nocheck
 export const SERVICES = [
   {
     id: 'RES-SALE-001',
     category: 'Residential Transactions',
     name: 'Primary Market Sales (Off-Plan)',
-    description: 'Assisting clients in purchasing directly from developers during pre-construction phase',
+    description:
+      'Assisting clients in purchasing directly from developers during pre-construction phase',
     targetClients: ['First-time buyers', 'Investors seeking capital growth'],
-    keyFeatures: ['Early bird discounts access', 'Developer relationship benefits', 'Payment plan optimization'],
+    keyFeatures: [
+      'Early bird discounts access',
+      'Developer relationship benefits',
+      'Payment plan optimization',
+    ],
     typicalDuration: '3-24 months (until completion)',
     responsibleDepartment: 'SALES',
     responsibleTeam: 'Off-Plan & New Developments',
     processFlowRef: 'FLOW_OFFPLAN',
-    successMetrics: ['Client ROI', 'Developer rebates secured']
+    successMetrics: ['Client ROI', 'Developer rebates secured'],
   },
   {
     id: 'RES-SALE-002',
@@ -24,7 +28,7 @@ export const SERVICES = [
     responsibleDepartment: 'SALES',
     responsibleTeam: 'Residential Sales',
     processFlowRef: 'FLOW_RESIDENTIAL_SALES',
-    successMetrics: ['Sale price vs listing price', 'Time on market']
+    successMetrics: ['Sale price vs listing price', 'Time on market'],
   },
   {
     id: 'RES-SALE-003',
@@ -37,7 +41,7 @@ export const SERVICES = [
     responsibleDepartment: 'SALES',
     responsibleTeam: 'Residential Sales',
     processFlowRef: 'FLOW_RESIDENTIAL_SALES',
-    successMetrics: ['Sale price vs asking price', 'Client referrals']
+    successMetrics: ['Sale price vs asking price', 'Client referrals'],
   },
   {
     id: 'RES-LEASE-001',
@@ -45,12 +49,16 @@ export const SERVICES = [
     name: 'Long-term Residential Leasing',
     description: 'Finding and securing annual rental properties for tenants',
     targetClients: ['Families', 'Professionals', 'Expats'],
-    keyFeatures: ['Extensive property portfolio', 'Tenant-landlord mediation', 'Ejari registration'],
+    keyFeatures: [
+      'Extensive property portfolio',
+      'Tenant-landlord mediation',
+      'Ejari registration',
+    ],
     typicalDuration: '1-3 weeks',
     responsibleDepartment: 'SALES',
     responsibleTeam: 'Residential Sales',
     processFlowRef: 'FLOW_RESIDENTIAL_LEASE',
-    successMetrics: ['Tenant satisfaction', 'Lease completion rate']
+    successMetrics: ['Tenant satisfaction', 'Lease completion rate'],
   },
   {
     id: 'RES-LEASE-002',
@@ -63,20 +71,25 @@ export const SERVICES = [
     responsibleDepartment: 'PROPMGMT',
     responsibleTeam: 'Operations',
     processFlowRef: 'FLOW_SHORT_TERM',
-    successMetrics: ['Occupancy rate', 'Guest reviews']
+    successMetrics: ['Occupancy rate', 'Guest reviews'],
   },
   {
     id: 'COMM-LEASE-001',
     category: 'Commercial Real Estate',
     name: 'Office Space Leasing',
-    description: 'Helping businesses find and secure optimal office spaces in Dubai business districts',
-    targetClients: ['MNCs setting up regional HQ', 'Growing startups', 'Professional services firms'],
+    description:
+      'Helping businesses find and secure optimal office spaces in Dubai business districts',
+    targetClients: [
+      'MNCs setting up regional HQ',
+      'Growing startups',
+      'Professional services firms',
+    ],
     keyFeatures: ['Market rate analysis', 'Layout optimization advice', 'Fit-out coordination'],
     typicalDuration: '4-8 weeks',
     responsibleDepartment: 'SALES',
     responsibleTeam: 'Commercial Leasing',
     processFlowRef: 'FLOW_COMMERCIAL_LEASE',
-    successMetrics: ['Lease term secured', 'Square foot rate negotiated']
+    successMetrics: ['Lease term secured', 'Square foot rate negotiated'],
   },
   {
     id: 'COMM-LEASE-002',
@@ -89,7 +102,7 @@ export const SERVICES = [
     responsibleDepartment: 'SALES',
     responsibleTeam: 'Commercial Leasing',
     processFlowRef: 'FLOW_COMMERCIAL_LEASE',
-    successMetrics: ['Location quality', 'Rental terms']
+    successMetrics: ['Location quality', 'Rental terms'],
   },
   {
     id: 'COMM-LEASE-003',
@@ -102,20 +115,25 @@ export const SERVICES = [
     responsibleDepartment: 'SALES',
     responsibleTeam: 'Commercial Leasing',
     processFlowRef: 'FLOW_COMMERCIAL_LEASE',
-    successMetrics: ['Space efficiency', 'Cost per sqft']
+    successMetrics: ['Space efficiency', 'Cost per sqft'],
   },
   {
     id: 'PM-001',
     category: 'Property Management',
     name: 'Full-Service Property Management',
-    description: 'End-to-end management of investment properties including tenant placement, maintenance, and financial reporting',
+    description:
+      'End-to-end management of investment properties including tenant placement, maintenance, and financial reporting',
     targetClients: ['Absentee owners', 'International investors', 'Portfolio owners'],
-    keyFeatures: ['Monthly digital reporting', 'Pre-vetted contractor network', 'Rental yield optimization'],
+    keyFeatures: [
+      'Monthly digital reporting',
+      'Pre-vetted contractor network',
+      'Rental yield optimization',
+    ],
     typicalDuration: 'Ongoing (minimum 1-year contract)',
     responsibleDepartment: 'PROPMGMT',
     responsibleTeam: 'Client Relations & Operations',
     processFlowRef: 'FLOW_PROPERTY_MANAGEMENT',
-    successMetrics: ['Owner retention rate', 'Tenant occupancy rate', 'Maintenance response time']
+    successMetrics: ['Owner retention rate', 'Tenant occupancy rate', 'Maintenance response time'],
   },
   {
     id: 'PM-002',
@@ -128,7 +146,7 @@ export const SERVICES = [
     responsibleDepartment: 'PROPMGMT',
     responsibleTeam: 'Tenant Management',
     processFlowRef: 'FLOW_TENANT_SCREENING',
-    successMetrics: ['Tenant quality score', 'Placement speed']
+    successMetrics: ['Tenant quality score', 'Placement speed'],
   },
   {
     id: 'PM-003',
@@ -141,7 +159,7 @@ export const SERVICES = [
     responsibleDepartment: 'PROPMGMT',
     responsibleTeam: 'Operations',
     processFlowRef: 'FLOW_MAINTENANCE',
-    successMetrics: ['Response time', 'Resolution rate', 'Cost efficiency']
+    successMetrics: ['Response time', 'Resolution rate', 'Cost efficiency'],
   },
   {
     id: 'PM-004',
@@ -154,7 +172,7 @@ export const SERVICES = [
     responsibleDepartment: 'PROPMGMT',
     responsibleTeam: 'Client Relations',
     processFlowRef: 'FLOW_RENT_COLLECTION',
-    successMetrics: ['Collection rate', 'Days to collection']
+    successMetrics: ['Collection rate', 'Days to collection'],
   },
   {
     id: 'PM-005',
@@ -167,7 +185,7 @@ export const SERVICES = [
     responsibleDepartment: 'PROPMGMT',
     responsibleTeam: 'Client Relations',
     processFlowRef: 'FLOW_FINANCIAL_REPORTING',
-    successMetrics: ['Report accuracy', 'Delivery timeliness']
+    successMetrics: ['Report accuracy', 'Delivery timeliness'],
   },
   {
     id: 'PREMIUM-001',
@@ -175,12 +193,16 @@ export const SERVICES = [
     name: 'Real Estate Investment Consultation',
     description: 'Strategic advisory for building and optimizing real estate portfolios in Dubai',
     targetClients: ['Family offices', 'Institutional investors', 'High-net-worth individuals'],
-    keyFeatures: ['Personalized market analysis', 'Tax efficiency planning', 'Exit strategy development'],
+    keyFeatures: [
+      'Personalized market analysis',
+      'Tax efficiency planning',
+      'Exit strategy development',
+    ],
     typicalDuration: '1-3 months engagement',
     responsibleDepartment: 'EXEC',
     responsibleTeam: 'Executive Office with Sales support',
     processFlowRef: 'FLOW_INVESTMENT_CONSULTATION',
-    successMetrics: ['Portfolio diversification achieved', 'Target ROI met']
+    successMetrics: ['Portfolio diversification achieved', 'Target ROI met'],
   },
   {
     id: 'PREMIUM-002',
@@ -193,7 +215,7 @@ export const SERVICES = [
     responsibleDepartment: 'EXEC',
     responsibleTeam: 'Executive Office',
     processFlowRef: 'FLOW_PORTFOLIO_STRATEGY',
-    successMetrics: ['Risk reduction', 'Return optimization']
+    successMetrics: ['Risk reduction', 'Return optimization'],
   },
   {
     id: 'PREMIUM-003',
@@ -206,7 +228,7 @@ export const SERVICES = [
     responsibleDepartment: 'EXEC',
     responsibleTeam: 'Executive Office',
     processFlowRef: 'FLOW_MARKET_ENTRY',
-    successMetrics: ['Successful market entry', 'Investment deployed']
+    successMetrics: ['Successful market entry', 'Investment deployed'],
   },
   {
     id: 'PREMIUM-004',
@@ -219,8 +241,8 @@ export const SERVICES = [
     responsibleDepartment: 'OPERATIONS',
     responsibleTeam: 'Transaction Processing',
     processFlowRef: 'FLOW_DLD_TRANSACTION',
-    successMetrics: ['Processing time', 'First-time approval rate']
-  }
+    successMetrics: ['Processing time', 'First-time approval rate'],
+  },
 ];
 
 export const SERVICE_FLOWS = {
@@ -228,44 +250,193 @@ export const SERVICE_FLOWS = {
     id: 'FLOW_RESIDENTIAL_SALES',
     name: 'Residential Sales Journey',
     steps: [
-      { step: 1, title: 'Initial Client Consultation', description: 'Understanding client needs, budget, and preferences', duration: '1-2 hours', responsible: 'Sales Agent' },
-      { step: 2, title: 'Needs Assessment & Budget Finalization', description: 'Detailed requirement gathering and financial qualification', duration: '1-3 days', responsible: 'Sales Agent' },
-      { step: 3, title: 'Property Shortlisting & Viewing', description: 'Curating properties and scheduling virtual/physical viewings', duration: '1-2 weeks', responsible: 'Sales Agent' },
-      { step: 4, title: 'Offer Submission & Price Negotiation', description: 'Preparing and submitting offers, negotiating terms', duration: '2-5 days', responsible: 'Sales Agent + Team Lead' },
-      { step: 5, title: 'MOU Signing', description: 'Memorandum of Understanding preparation and signing', duration: '1-2 days', responsible: 'Legal Team' },
-      { step: 6, title: 'Due Diligence & Title Deed Verification', description: 'Property verification and legal checks', duration: '3-7 days', responsible: 'Legal Team' },
-      { step: 7, title: 'Sales Agreement Preparation & Signing', description: 'Final contract preparation and execution', duration: '2-3 days', responsible: 'Legal Team' },
-      { step: 8, title: 'DLD Transaction Processing', description: 'Transfer at Dubai Land Department', duration: '1-2 days', responsible: 'Operations Team' },
-      { step: 9, title: 'Key Handover & Post-Sale Service', description: 'Property handover and aftercare initiation', duration: '1 day', responsible: 'Sales Agent' }
-    ]
+      {
+        step: 1,
+        title: 'Initial Client Consultation',
+        description: 'Understanding client needs, budget, and preferences',
+        duration: '1-2 hours',
+        responsible: 'Sales Agent',
+      },
+      {
+        step: 2,
+        title: 'Needs Assessment & Budget Finalization',
+        description: 'Detailed requirement gathering and financial qualification',
+        duration: '1-3 days',
+        responsible: 'Sales Agent',
+      },
+      {
+        step: 3,
+        title: 'Property Shortlisting & Viewing',
+        description: 'Curating properties and scheduling virtual/physical viewings',
+        duration: '1-2 weeks',
+        responsible: 'Sales Agent',
+      },
+      {
+        step: 4,
+        title: 'Offer Submission & Price Negotiation',
+        description: 'Preparing and submitting offers, negotiating terms',
+        duration: '2-5 days',
+        responsible: 'Sales Agent + Team Lead',
+      },
+      {
+        step: 5,
+        title: 'MOU Signing',
+        description: 'Memorandum of Understanding preparation and signing',
+        duration: '1-2 days',
+        responsible: 'Legal Team',
+      },
+      {
+        step: 6,
+        title: 'Due Diligence & Title Deed Verification',
+        description: 'Property verification and legal checks',
+        duration: '3-7 days',
+        responsible: 'Legal Team',
+      },
+      {
+        step: 7,
+        title: 'Sales Agreement Preparation & Signing',
+        description: 'Final contract preparation and execution',
+        duration: '2-3 days',
+        responsible: 'Legal Team',
+      },
+      {
+        step: 8,
+        title: 'DLD Transaction Processing',
+        description: 'Transfer at Dubai Land Department',
+        duration: '1-2 days',
+        responsible: 'Operations Team',
+      },
+      {
+        step: 9,
+        title: 'Key Handover & Post-Sale Service',
+        description: 'Property handover and aftercare initiation',
+        duration: '1 day',
+        responsible: 'Sales Agent',
+      },
+    ],
   },
   FLOW_PROPERTY_MANAGEMENT: {
     id: 'FLOW_PROPERTY_MANAGEMENT',
     name: 'Property Management Journey',
     steps: [
-      { step: 1, title: 'Owner Onboarding & Agreement Signing', description: 'Initial meeting, service explanation, contract signing', duration: '1-2 days', responsible: 'Client Relations' },
-      { step: 2, title: 'Property Valuation & Rental Assessment', description: 'Market analysis and rental price determination', duration: '2-3 days', responsible: 'Valuation Team' },
-      { step: 3, title: 'Marketing & Tenant Screening', description: 'Property listing and qualified tenant search', duration: '1-4 weeks', responsible: 'Marketing + Tenant Management' },
-      { step: 4, title: 'Lease Agreement & Ejari Registration', description: 'Contract preparation and official registration', duration: '2-3 days', responsible: 'Legal Team' },
-      { step: 5, title: 'Security Deposit Collection & Handover', description: 'Deposit handling and property handover to tenant', duration: '1 day', responsible: 'Operations' },
-      { step: 6, title: 'Monthly Rent Collection & Owner Disbursement', description: 'Ongoing rent collection and payment to owner', duration: 'Monthly', responsible: 'Finance Team' },
-      { step: 7, title: 'Maintenance Request Management', description: 'Handling and coordinating all maintenance issues', duration: 'Ongoing', responsible: 'Operations' },
-      { step: 8, title: 'Quarterly Property Inspection', description: 'Regular property condition assessments', duration: 'Quarterly', responsible: 'Operations' },
-      { step: 9, title: 'Annual Contract Renewal/Exit Process', description: 'Lease renewal negotiations or move-out handling', duration: '2-4 weeks', responsible: 'Client Relations' }
-    ]
+      {
+        step: 1,
+        title: 'Owner Onboarding & Agreement Signing',
+        description: 'Initial meeting, service explanation, contract signing',
+        duration: '1-2 days',
+        responsible: 'Client Relations',
+      },
+      {
+        step: 2,
+        title: 'Property Valuation & Rental Assessment',
+        description: 'Market analysis and rental price determination',
+        duration: '2-3 days',
+        responsible: 'Valuation Team',
+      },
+      {
+        step: 3,
+        title: 'Marketing & Tenant Screening',
+        description: 'Property listing and qualified tenant search',
+        duration: '1-4 weeks',
+        responsible: 'Marketing + Tenant Management',
+      },
+      {
+        step: 4,
+        title: 'Lease Agreement & Ejari Registration',
+        description: 'Contract preparation and official registration',
+        duration: '2-3 days',
+        responsible: 'Legal Team',
+      },
+      {
+        step: 5,
+        title: 'Security Deposit Collection & Handover',
+        description: 'Deposit handling and property handover to tenant',
+        duration: '1 day',
+        responsible: 'Operations',
+      },
+      {
+        step: 6,
+        title: 'Monthly Rent Collection & Owner Disbursement',
+        description: 'Ongoing rent collection and payment to owner',
+        duration: 'Monthly',
+        responsible: 'Finance Team',
+      },
+      {
+        step: 7,
+        title: 'Maintenance Request Management',
+        description: 'Handling and coordinating all maintenance issues',
+        duration: 'Ongoing',
+        responsible: 'Operations',
+      },
+      {
+        step: 8,
+        title: 'Quarterly Property Inspection',
+        description: 'Regular property condition assessments',
+        duration: 'Quarterly',
+        responsible: 'Operations',
+      },
+      {
+        step: 9,
+        title: 'Annual Contract Renewal/Exit Process',
+        description: 'Lease renewal negotiations or move-out handling',
+        duration: '2-4 weeks',
+        responsible: 'Client Relations',
+      },
+    ],
   },
   FLOW_INVESTMENT_CONSULTATION: {
     id: 'FLOW_INVESTMENT_CONSULTATION',
     name: 'Investment Consultation Journey',
     steps: [
-      { step: 1, title: 'Investor Profile & Risk Assessment', description: 'Understanding investment goals and risk tolerance', duration: '1-2 meetings', responsible: 'Executive Team' },
-      { step: 2, title: 'Market Opportunity Analysis', description: 'Deep dive into current market conditions and opportunities', duration: '1 week', responsible: 'Research Team' },
-      { step: 3, title: 'Portfolio Strategy Development', description: 'Creating customized investment strategy', duration: '1-2 weeks', responsible: 'Executive Team' },
-      { step: 4, title: 'Property Sourcing & Financial Modeling', description: 'Identifying properties and projecting returns', duration: '2-4 weeks', responsible: 'Sales + Finance' },
-      { step: 5, title: 'Legal & Regulatory Compliance Check', description: 'Ensuring all legal requirements are met', duration: '1 week', responsible: 'Legal Team' },
-      { step: 6, title: 'Transaction Execution Support', description: 'Facilitating property acquisition', duration: '2-4 weeks', responsible: 'Sales Team' },
-      { step: 7, title: 'Post-Investment Performance Monitoring', description: 'Ongoing portfolio tracking and reporting', duration: 'Ongoing', responsible: 'Client Relations' }
-    ]
-  }
+      {
+        step: 1,
+        title: 'Investor Profile & Risk Assessment',
+        description: 'Understanding investment goals and risk tolerance',
+        duration: '1-2 meetings',
+        responsible: 'Executive Team',
+      },
+      {
+        step: 2,
+        title: 'Market Opportunity Analysis',
+        description: 'Deep dive into current market conditions and opportunities',
+        duration: '1 week',
+        responsible: 'Research Team',
+      },
+      {
+        step: 3,
+        title: 'Portfolio Strategy Development',
+        description: 'Creating customized investment strategy',
+        duration: '1-2 weeks',
+        responsible: 'Executive Team',
+      },
+      {
+        step: 4,
+        title: 'Property Sourcing & Financial Modeling',
+        description: 'Identifying properties and projecting returns',
+        duration: '2-4 weeks',
+        responsible: 'Sales + Finance',
+      },
+      {
+        step: 5,
+        title: 'Legal & Regulatory Compliance Check',
+        description: 'Ensuring all legal requirements are met',
+        duration: '1 week',
+        responsible: 'Legal Team',
+      },
+      {
+        step: 6,
+        title: 'Transaction Execution Support',
+        description: 'Facilitating property acquisition',
+        duration: '2-4 weeks',
+        responsible: 'Sales Team',
+      },
+      {
+        step: 7,
+        title: 'Post-Investment Performance Monitoring',
+        description: 'Ongoing portfolio tracking and reporting',
+        duration: 'Ongoing',
+        responsible: 'Client Relations',
+      },
+    ],
+  },
 };
-

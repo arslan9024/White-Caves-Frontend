@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { DOCUMENT_TYPES, DOCUMENT_SOURCES } from './documentRegistry.types';
 
 export const auroraPlatformDocs = {
@@ -241,6 +240,4 @@ Users (1) ──< Transactions (many) [as client]
     lastUpdated: '2026-01-09',
     author: 'Aurora (CTO Intelligence)',
   },
-
 };
-

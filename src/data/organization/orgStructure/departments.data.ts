@@ -1,4 +1,3 @@
-// @ts-nocheck
 export const DEPARTMENTS_CONFIG = {
   communications: {
     id: 'communications',
@@ -12,8 +11,8 @@ export const DEPARTMENTS_CONFIG = {
       activeConversations: 156,
       responseTime: '2.3 min',
       satisfactionScore: 94,
-      leadsGenerated: 47
-    }
+      leadsGenerated: 47,
+    },
   },
   operations: {
     id: 'operations',
@@ -27,8 +26,8 @@ export const DEPARTMENTS_CONFIG = {
       propertiesManaged: 9378,
       maintenanceRequests: 23,
       occupancyRate: 87,
-      handoversThisMonth: 12
-    }
+      handoversThisMonth: 12,
+    },
   },
   sales: {
     id: 'sales',
@@ -42,8 +41,8 @@ export const DEPARTMENTS_CONFIG = {
       activeDeals: 30,
       pipelineValue: 79800000,
       conversionRate: 68,
-      monthlyTarget: 70
-    }
+      monthlyTarget: 70,
+    },
   },
   finance: {
     id: 'finance',
@@ -57,8 +56,8 @@ export const DEPARTMENTS_CONFIG = {
       monthlyRevenue: 35000000,
       pendingInvoices: 12,
       collectionsRate: 94,
-      portfolioValue: 425000000
-    }
+      portfolioValue: 425000000,
+    },
   },
   marketing: {
     id: 'marketing',
@@ -72,8 +71,8 @@ export const DEPARTMENTS_CONFIG = {
       activeCampaigns: 8,
       featuredListings: 10,
       portalViews: 125000,
-      socialEngagement: 45
-    }
+      socialEngagement: 45,
+    },
   },
   executive: {
     id: 'executive',
@@ -87,8 +86,8 @@ export const DEPARTMENTS_CONFIG = {
       pendingSuggestions: 8,
       meetingsToday: 8,
       tasksUrgent: 4,
-      aiAssistantsOnline: 24
-    }
+      aiAssistantsOnline: 24,
+    },
   },
   compliance: {
     id: 'compliance',
@@ -102,8 +101,8 @@ export const DEPARTMENTS_CONFIG = {
       kycProfiles: 89,
       pendingReviews: 12,
       amlAlerts: 3,
-      complianceScore: 98
-    }
+      complianceScore: 98,
+    },
   },
   technology: {
     id: 'technology',
@@ -117,8 +116,8 @@ export const DEPARTMENTS_CONFIG = {
       systemUptime: 99.97,
       deploymentsThisWeek: 5,
       apiRequests: 125000,
-      errorRate: 0.02
-    }
+      errorRate: 0.02,
+    },
   },
   intelligence: {
     id: 'intelligence',
@@ -132,8 +131,8 @@ export const DEPARTMENTS_CONFIG = {
       marketReports: 15,
       offPlanProjects: 42,
       priceAlerts: 7,
-      forecastAccuracy: 87
-    }
+      forecastAccuracy: 87,
+    },
   },
   legal: {
     id: 'legal',
@@ -147,8 +146,7 @@ export const DEPARTMENTS_CONFIG = {
       activeContracts: 156,
       pendingReviews: 8,
       disputesOpen: 2,
-      avgReviewTime: '2.5 days'
-    }
-  }
+      avgReviewTime: '2.5 days',
+    },
+  },
 };
-

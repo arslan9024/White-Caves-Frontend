@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { AnimationPreset } from './animations.types';
 
 /**
@@ -74,4 +73,3 @@ export const getTailwindAnimationClass = (animationName: string) => {
 
   return tailwindMap[animationName] || '';
 };
-

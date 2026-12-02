@@ -1,4 +1,3 @@
-// @ts-nocheck
 export const assistantsPart2 = [
   {
     id: 'marcus',
@@ -6,7 +5,8 @@ export const assistantsPart2 = [
     department: 'Marketing',
     departmentId: 'marketing',
     role: 'Campaign Manager',
-    description: 'Campaign creation, A/B testing, and performance tracking for marketing initiatives',
+    description:
+      'Campaign creation, A/B testing, and performance tracking for marketing initiatives',
     capabilities: ['Campaign Creation', 'A/B Testing', 'Performance Tracking', 'Budget Allocation'],
     accessLevel: 'P1 - High',
     dashboardPath: '/md/dashboard',
@@ -16,7 +16,7 @@ export const assistantsPart2 = [
     features: ['Dashboard', 'Campaigns', 'Testing', 'Performance', 'Budget'],
     dataFlows: ['Ad Platforms', 'Analytics', 'Campaign Logs'],
     reportsTo: 'Layla Al Suwaidi (Dir. Marketing)',
-    priority: 17
+    priority: 17,
   },
   {
     id: 'stella',
@@ -34,7 +34,7 @@ export const assistantsPart2 = [
     features: ['Dashboard', 'Calendar', 'Assets', 'Copy', 'Guidelines'],
     dataFlows: ['Content Repository', 'Asset Library', 'Brand Database'],
     reportsTo: 'Layla Al Suwaidi (Dir. Marketing)',
-    priority: 18
+    priority: 18,
   },
   {
     id: 'laila',
@@ -52,7 +52,7 @@ export const assistantsPart2 = [
     features: ['Dashboard', 'KYC', 'AML', 'Contracts', 'Audit'],
     dataFlows: ['KYC Database', 'AML Watchlists', 'Contract Repository'],
     reportsTo: 'Nadia Ibrahim (Dir. Compliance)',
-    priority: 19
+    priority: 19,
   },
   {
     id: 'henry',
@@ -70,7 +70,7 @@ export const assistantsPart2 = [
     features: ['Dashboard', 'Events', 'Audit', 'Timeline', 'Reports'],
     dataFlows: ['Event Bus', 'System Logs', 'Audit Database'],
     reportsTo: 'Nadia Ibrahim (Dir. Compliance)',
-    priority: 20
+    priority: 20,
   },
   {
     id: 'vera',
@@ -78,8 +78,14 @@ export const assistantsPart2 = [
     department: 'Compliance',
     departmentId: 'compliance',
     role: 'KYC Specialist',
-    description: 'Identity verification, document validation, and risk scoring for client onboarding',
-    capabilities: ['Identity Verification', 'Document Validation', 'Risk Scoring', 'Client Onboarding'],
+    description:
+      'Identity verification, document validation, and risk scoring for client onboarding',
+    capabilities: [
+      'Identity Verification',
+      'Document Validation',
+      'Risk Scoring',
+      'Client Onboarding',
+    ],
     accessLevel: 'P1 - High',
     dashboardPath: '/md/dashboard',
     status: 'active',
@@ -88,7 +94,7 @@ export const assistantsPart2 = [
     features: ['Dashboard', 'Verification', 'Documents', 'Risk', 'Onboarding'],
     dataFlows: ['Emirates ID API', 'Document OCR', 'Risk Database'],
     reportsTo: 'Nadia Ibrahim (Dir. Compliance)',
-    priority: 21
+    priority: 21,
   },
   {
     id: 'aurora',
@@ -106,7 +112,7 @@ export const assistantsPart2 = [
     features: ['Dashboard', 'Systems', 'Deployments', 'Documentation', 'Governance'],
     dataFlows: ['System Metrics', 'CI/CD Pipeline', 'AI Models'],
     reportsTo: 'Tariq Al Qasimi (Dir. Technology)',
-    priority: 22
+    priority: 22,
   },
   {
     id: 'hazel',
@@ -124,7 +130,7 @@ export const assistantsPart2 = [
     features: ['Dashboard', 'Components', 'Design System', 'Accessibility', 'Themes'],
     dataFlows: ['Component Registry', 'Design Tokens', 'A11y Audit'],
     reportsTo: 'Tariq Al Qasimi (Dir. Technology)',
-    priority: 23
+    priority: 23,
   },
   {
     id: 'willow',
@@ -142,7 +148,7 @@ export const assistantsPart2 = [
     features: ['Dashboard', 'APIs', 'Database', 'Performance', 'Security'],
     dataFlows: ['API Gateway', 'Database Clusters', 'Security Logs'],
     reportsTo: 'Tariq Al Qasimi (Dir. Technology)',
-    priority: 24
+    priority: 24,
   },
   {
     id: 'atlas',
@@ -151,7 +157,12 @@ export const assistantsPart2 = [
     departmentId: 'intelligence',
     role: 'API Monitor',
     description: 'Off-plan project tracking, feasibility analysis, and developer monitoring',
-    capabilities: ['Project Tracking', 'Feasibility Analysis', 'Developer Tracking', 'Zoning Analysis'],
+    capabilities: [
+      'Project Tracking',
+      'Feasibility Analysis',
+      'Developer Tracking',
+      'Zoning Analysis',
+    ],
     accessLevel: 'P1 - High',
     dashboardPath: '/md/dashboard',
     status: 'active',
@@ -160,7 +171,7 @@ export const assistantsPart2 = [
     features: ['Dashboard', 'Projects', 'Feasibility', 'Developers', 'Zoning'],
     dataFlows: ['Developer Database', 'DLD Records', 'Zoning Maps'],
     reportsTo: 'Yusuf Al Ghurair (Dir. Intelligence)',
-    priority: 25
+    priority: 25,
   },
   {
     id: 'cipher',
@@ -168,8 +179,14 @@ export const assistantsPart2 = [
     department: 'Intelligence',
     departmentId: 'intelligence',
     role: 'Market Intel',
-    description: 'Market trends analysis, price predictions, competitor tracking, and economic indicators',
-    capabilities: ['Market Trends', 'Price Predictions', 'Competitor Tracking', 'Economic Indicators'],
+    description:
+      'Market trends analysis, price predictions, competitor tracking, and economic indicators',
+    capabilities: [
+      'Market Trends',
+      'Price Predictions',
+      'Competitor Tracking',
+      'Economic Indicators',
+    ],
     accessLevel: 'P1 - High',
     dashboardPath: '/md/dashboard',
     status: 'active',
@@ -178,7 +195,7 @@ export const assistantsPart2 = [
     features: ['Dashboard', 'Trends', 'Predictions', 'Competitors', 'Indicators'],
     dataFlows: ['Market Data', 'Competitor APIs', 'Economic APIs'],
     reportsTo: 'Yusuf Al Ghurair (Dir. Intelligence)',
-    priority: 26
+    priority: 26,
   },
   {
     id: 'sage',
@@ -187,7 +204,12 @@ export const assistantsPart2 = [
     departmentId: 'intelligence',
     role: 'Market Analyst',
     description: 'Advanced market analysis, pricing strategies, and competitive intelligence',
-    capabilities: ['Market Analysis', 'Pricing Strategy', 'Competitive Intelligence', 'Trend Forecasting'],
+    capabilities: [
+      'Market Analysis',
+      'Pricing Strategy',
+      'Competitive Intelligence',
+      'Trend Forecasting',
+    ],
     accessLevel: 'P1 - High',
     dashboardPath: '/md/dashboard',
     status: 'active',
@@ -196,7 +218,7 @@ export const assistantsPart2 = [
     features: ['Dashboard', 'Analysis', 'Pricing', 'Competitors', 'Forecasts'],
     dataFlows: ['Market Database', 'Pricing Models', 'Competitor Data'],
     reportsTo: 'Yusuf Al Ghurair (Dir. Intelligence)',
-    priority: 27
+    priority: 27,
   },
   {
     id: 'evangeline',
@@ -214,7 +236,7 @@ export const assistantsPart2 = [
     features: ['Dashboard', 'Risks', 'Contracts', 'Regulations', 'Library'],
     dataFlows: ['Legal Database', 'Regulatory Updates', 'Case Law'],
     reportsTo: 'Aisha Al Ketbi (Dir. Legal)',
-    priority: 28
+    priority: 28,
   },
   {
     id: 'ivy',
@@ -223,7 +245,12 @@ export const assistantsPart2 = [
     departmentId: 'legal',
     role: 'Ejari Specialist',
     description: 'Ejari registration, contract compliance, and tenancy renewals management',
-    capabilities: ['Ejari Registration', 'Contract Compliance', 'Renewals Management', 'RERA Compliance'],
+    capabilities: [
+      'Ejari Registration',
+      'Contract Compliance',
+      'Renewals Management',
+      'RERA Compliance',
+    ],
     accessLevel: 'P1 - High',
     dashboardPath: '/md/dashboard',
     status: 'active',
@@ -232,7 +259,7 @@ export const assistantsPart2 = [
     features: ['Dashboard', 'Ejari', 'Compliance', 'Renewals', 'RERA'],
     dataFlows: ['Ejari Portal', 'Contract Database', 'RERA Records'],
     reportsTo: 'Aisha Al Ketbi (Dir. Legal)',
-    priority: 29
+    priority: 29,
   },
   {
     id: 'max',
@@ -241,7 +268,12 @@ export const assistantsPart2 = [
     departmentId: 'legal',
     role: 'Document Processor',
     description: 'Document generation, OCR processing, and archival management',
-    capabilities: ['Document Generation', 'OCR Processing', 'Archival Management', 'Template Library'],
+    capabilities: [
+      'Document Generation',
+      'OCR Processing',
+      'Archival Management',
+      'Template Library',
+    ],
     accessLevel: 'P1 - High',
     dashboardPath: '/md/dashboard',
     status: 'active',
@@ -250,7 +282,7 @@ export const assistantsPart2 = [
     features: ['Dashboard', 'Documents', 'OCR', 'Archive', 'Templates'],
     dataFlows: ['Document Repository', 'OCR Engine', 'Archive Storage'],
     reportsTo: 'Aisha Al Ketbi (Dir. Legal)',
-    priority: 30
+    priority: 30,
   },
   {
     id: 'vesta',
@@ -259,7 +291,12 @@ export const assistantsPart2 = [
     departmentId: 'operations',
     role: 'Project Handover',
     description: 'Project milestones, snagging lists, handover coordination, and defect tracking',
-    capabilities: ['Milestone Tracking', 'Snagging Lists', 'Handover Coordination', 'Defect Reports'],
+    capabilities: [
+      'Milestone Tracking',
+      'Snagging Lists',
+      'Handover Coordination',
+      'Defect Reports',
+    ],
     accessLevel: 'P1 - High',
     dashboardPath: '/md/dashboard',
     status: 'active',
@@ -268,7 +305,7 @@ export const assistantsPart2 = [
     features: ['Dashboard', 'Milestones', 'Snagging', 'Handover', 'Defects'],
     dataFlows: ['Project Database', 'Snagging System', 'Developer APIs'],
     reportsTo: 'Omar Siddiqui (Dir. Operations)',
-    priority: 31
+    priority: 31,
   },
   {
     id: 'juno',
@@ -277,7 +314,12 @@ export const assistantsPart2 = [
     departmentId: 'operations',
     role: 'Community Mgmt',
     description: 'Facilities management, IoT devices, community events, and energy optimization',
-    capabilities: ['Facilities Management', 'IoT Integration', 'Event Management', 'Energy Optimization'],
+    capabilities: [
+      'Facilities Management',
+      'IoT Integration',
+      'Event Management',
+      'Energy Optimization',
+    ],
     accessLevel: 'P1 - High',
     dashboardPath: '/md/dashboard',
     status: 'active',
@@ -286,7 +328,6 @@ export const assistantsPart2 = [
     features: ['Dashboard', 'Facilities', 'IoT', 'Events', 'Energy'],
     dataFlows: ['IoT Sensors', 'Facility Database', 'Energy Meters'],
     reportsTo: 'Omar Siddiqui (Dir. Operations)',
-    priority: 32
-  }
+    priority: 32,
+  },
 ];
-

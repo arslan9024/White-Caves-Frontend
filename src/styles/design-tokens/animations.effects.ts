@@ -1,4 +1,3 @@
-// @ts-nocheck
 import type { AnimationPreset } from './animations.types';
 
 export const EFFECT_PRESETS: Record<string, AnimationPreset> = {
@@ -299,4 +298,3 @@ export const EFFECT_PRESETS: Record<string, AnimationPreset> = {
     `,
   },
 };
-

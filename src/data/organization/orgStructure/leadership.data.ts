@@ -1,4 +1,3 @@
-// @ts-nocheck
 export const EXECUTIVES = [
   {
     id: 'exec-1',
@@ -13,7 +12,21 @@ export const EXECUTIVES = [
     assignedAssistants: ['zoe'],
     bio: 'Visionary leader with 20+ years in Dubai real estate. Founded White Caves to revolutionize luxury property experiences.',
     reportsTo: null,
-    directReports: ['exec-2', 'exec-3', 'exec-4', 'dir-1', 'dir-2', 'dir-3', 'dir-4', 'dir-5', 'dir-6', 'dir-7', 'dir-8', 'dir-9', 'dir-10']
+    directReports: [
+      'exec-2',
+      'exec-3',
+      'exec-4',
+      'dir-1',
+      'dir-2',
+      'dir-3',
+      'dir-4',
+      'dir-5',
+      'dir-6',
+      'dir-7',
+      'dir-8',
+      'dir-9',
+      'dir-10',
+    ],
   },
   {
     id: 'exec-2',
@@ -28,7 +41,7 @@ export const EXECUTIVES = [
     assignedAssistants: ['mary', 'nancy', 'sentinel', 'vesta', 'juno'],
     bio: 'Operations expert ensuring seamless property management and team coordination across all departments.',
     reportsTo: 'exec-1',
-    directReports: ['dir-2', 'dir-10']
+    directReports: ['dir-2', 'dir-10'],
   },
   {
     id: 'exec-3',
@@ -43,7 +56,7 @@ export const EXECUTIVES = [
     assignedAssistants: ['theodora', 'maven'],
     bio: 'Financial strategist managing AED 500M+ in annual transactions with expertise in real estate investments.',
     reportsTo: 'exec-1',
-    directReports: ['dir-4']
+    directReports: ['dir-4'],
   },
   {
     id: 'exec-4',
@@ -58,8 +71,8 @@ export const EXECUTIVES = [
     assignedAssistants: ['olivia'],
     bio: 'Marketing visionary driving brand presence across Dubai with innovative digital strategies.',
     reportsTo: 'exec-1',
-    directReports: ['dir-5']
-  }
+    directReports: ['dir-5'],
+  },
 ];
 
 export const DIRECTORS = [
@@ -76,7 +89,7 @@ export const DIRECTORS = [
     assignedAssistants: ['linda', 'nina'],
     bio: 'Leads all customer communications including WhatsApp Business operations with 23+ agent network.',
     reportsTo: 'exec-1',
-    teamSize: 25
+    teamSize: 25,
   },
   {
     id: 'dir-2',
@@ -91,7 +104,7 @@ export const DIRECTORS = [
     assignedAssistants: ['mary', 'sentinel', 'vesta', 'juno'],
     bio: 'Oversees inventory management, property maintenance, and facility operations for 9,378+ units.',
     reportsTo: 'exec-2',
-    teamSize: 18
+    teamSize: 18,
   },
   {
     id: 'dir-3',
@@ -106,7 +119,7 @@ export const DIRECTORS = [
     assignedAssistants: ['sophia', 'clara', 'hunter', 'kairos'],
     bio: 'Drives AED 600M annual sales target with a team of elite property consultants.',
     reportsTo: 'exec-1',
-    teamSize: 32
+    teamSize: 32,
   },
   {
     id: 'dir-4',
@@ -121,7 +134,7 @@ export const DIRECTORS = [
     assignedAssistants: ['theodora', 'maven'],
     bio: 'Manages all financial operations, payment processing, and investment advisory services.',
     reportsTo: 'exec-3',
-    teamSize: 8
+    teamSize: 8,
   },
   {
     id: 'dir-5',
@@ -136,7 +149,7 @@ export const DIRECTORS = [
     assignedAssistants: ['olivia'],
     bio: 'Leads marketing campaigns, property listings, and multi-portal publishing strategies.',
     reportsTo: 'exec-4',
-    teamSize: 12
+    teamSize: 12,
   },
   {
     id: 'dir-6',
@@ -151,7 +164,7 @@ export const DIRECTORS = [
     assignedAssistants: ['laila'],
     bio: 'Ensures RERA compliance, KYC verification, and AML monitoring across all transactions.',
     reportsTo: 'exec-1',
-    teamSize: 5
+    teamSize: 5,
   },
   {
     id: 'dir-7',
@@ -166,7 +179,7 @@ export const DIRECTORS = [
     assignedAssistants: ['aurora', 'hazel', 'willow', 'henry'],
     bio: 'Leads technology strategy, AI assistant development, and platform architecture.',
     reportsTo: 'exec-1',
-    teamSize: 15
+    teamSize: 15,
   },
   {
     id: 'dir-8',
@@ -181,7 +194,7 @@ export const DIRECTORS = [
     assignedAssistants: ['cipher', 'atlas'],
     bio: 'Leads market research, competitor analysis, and off-plan project tracking.',
     reportsTo: 'exec-1',
-    teamSize: 6
+    teamSize: 6,
   },
   {
     id: 'dir-9',
@@ -196,7 +209,7 @@ export const DIRECTORS = [
     assignedAssistants: ['evangeline'],
     bio: 'Manages all legal contracts, dispute resolution, and regulatory matters.',
     reportsTo: 'exec-1',
-    teamSize: 4
+    teamSize: 4,
   },
   {
     id: 'dir-10',
@@ -211,7 +224,6 @@ export const DIRECTORS = [
     assignedAssistants: ['nancy'],
     bio: 'Leads human resources, recruitment, and administrative operations.',
     reportsTo: 'exec-2',
-    teamSize: 7
-  }
+    teamSize: 7,
+  },
 ];
-

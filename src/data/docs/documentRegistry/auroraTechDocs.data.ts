@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { DOCUMENT_TYPES, DOCUMENT_SOURCES } from './documentRegistry.types';
 
 export const auroraTechDocs = {
@@ -265,6 +264,4 @@ Query Parameters:
       </div>
     `,
   },
-
 };
-
