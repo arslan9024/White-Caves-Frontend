@@ -51,7 +51,7 @@ export const updatePropertyStatus = createAsyncThunk(
         body: JSON.stringify({ field, value }),
       });
       return await readJson(response, 'Failed to update property status');
-    } catch (error) {
+    } catch (error: any) {
       return rejectWithValue(error?.message || 'Failed to update property status');
     }
   }

@@ -9,7 +9,7 @@ export { fetchDepartmentData, fetchAssistantData, fetchContextualData };
 
 export * from './relationalSidebarSelectors';
 
-const initialState = {
+const initialState: Record<string, any> = {
   // Left Sidebar State
   selectedDepartment: null,
   selectedService: null,
