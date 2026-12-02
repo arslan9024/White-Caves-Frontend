@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { DOCUMENT_TYPES, DOCUMENT_SOURCES } from './documentRegistry.types';
 import { auroraTechDocs } from './auroraTechDocs.data';
 import { auroraPlatformDocs } from './auroraPlatformDocs.data';
@@ -10,12 +9,13 @@ export const DOCUMENT_REGISTRY = {
   ...companyDocs,
 };
 
-export const getDocumentById = docId => DOCUMENT_REGISTRY[docId] || null;
+export const getDocumentById = (docId: string) =>
+  (DOCUMENT_REGISTRY as Record<string, any>)[docId] || null;
 
-export const getDocumentsBySource = source =>
+export const getDocumentsBySource = (source: string) =>
   Object.values(DOCUMENT_REGISTRY).filter(doc => doc.source === source);
 
-export const getDocumentsByCategory = category =>
+export const getDocumentsByCategory = (category: string) =>
   Object.values(DOCUMENT_REGISTRY).filter(doc => doc.category === category);
 
 export const getAuroraDocuments = () => getDocumentsBySource(DOCUMENT_SOURCES.AURORA);
@@ -42,4 +42,3 @@ export const COMPANY_DOCUMENT_INDEX = [
 ];
 
 export default DOCUMENT_REGISTRY;
-
