@@ -1,16 +1,15 @@
-// @ts-nocheck
 import { useState, useEffect, useCallback } from 'react';
 import organizationApi from '../services/organizationApi';
 
 export function useOrganizationData() {
-  const [departments, setDepartments] = useState([]);
-  const [assistants, setAssistants] = useState([]);
-  const [teams, setTeams] = useState([]);
-  const [services, setServices] = useState([]);
-  const [employees, setEmployees] = useState([]);
-  const [stats, setStats] = useState(null);
+  const [departments, setDepartments] = useState<any[]>([]);
+  const [assistants, setAssistants] = useState<any[]>([]);
+  const [teams, setTeams] = useState<any[]>([]);
+  const [services, setServices] = useState<any[]>([]);
+  const [employees, setEmployees] = useState<any[]>([]);
+  const [stats, setStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState<string | null>(null);
   const [hasData, setHasData] = useState(false);
   const [seeding, setSeeding] = useState(false);
 
@@ -24,9 +23,9 @@ export function useOrganizationData() {
         organizationApi.getTeams(),
         organizationApi.getServices(),
         organizationApi.getEmployees({ limit: 200 }),
-        organizationApi.getStats()
+        organizationApi.getStats(),
       ]);
-      
+
       setDepartments(deptRes.data || []);
       setAssistants(asstRes.data || []);
       setTeams(teamRes.data || []);
@@ -35,8 +34,7 @@ export function useOrganizationData() {
       setStats(statsRes.data || null);
       setHasData((deptRes.data?.length || 0) > 0);
     } catch (err) {
-      
-      setError(err.message);
+      setError(err instanceof Error ? err.message : String(err));
       setHasData(false);
     } finally {
       setLoading(false);
@@ -50,7 +48,7 @@ export function useOrganizationData() {
       await organizationApi.seedFullDatabase();
       await fetchAll();
     } catch (err) {
-      setError(err.message);
+      setError(err instanceof Error ? err.message : String(err));
     } finally {
       setSeeding(false);
     }
@@ -65,7 +63,7 @@ export function useOrganizationData() {
         await fetchAll();
       }
     } catch (err) {
-      setError(err.message);
+      setError(err instanceof Error ? err.message : String(err));
       setLoading(false);
     }
   }, [fetchAll, seedDatabase]);
@@ -74,31 +72,40 @@ export function useOrganizationData() {
     checkAndSeed();
   }, []);
 
-  const getAssistantsByDepartment = useCallback((deptId) => {
-    return assistants.filter(a => 
-      a.department?._id === deptId || a.department === deptId
-    );
-  }, [assistants]);
+  const getAssistantsByDepartment = useCallback(
+    (deptId: string) => {
+      return assistants.filter(a => a.department?._id === deptId || a.department === deptId);
+    },
+    [assistants]
+  );
 
-  const getServicesByCategory = useCallback((category) => {
-    return services.filter(s => s.category === category);
-  }, [services]);
+  const getServicesByCategory = useCallback(
+    (category: string) => {
+      return services.filter(s => s.category === category);
+    },
+    [services]
+  );
 
-  const getTeamsByDepartment = useCallback((deptId) => {
-    return teams.filter(t => 
-      t.department?._id === deptId || t.department === deptId
-    );
-  }, [teams]);
+  const getTeamsByDepartment = useCallback(
+    (deptId: string) => {
+      return teams.filter(t => t.department?._id === deptId || t.department === deptId);
+    },
+    [teams]
+  );
 
-  const getEmployeesByDepartment = useCallback((deptId) => {
-    return employees.filter(e => 
-      e.department?._id === deptId || e.department === deptId
-    );
-  }, [employees]);
+  const getEmployeesByDepartment = useCallback(
+    (deptId: string) => {
+      return employees.filter(e => e.department?._id === deptId || e.department === deptId);
+    },
+    [employees]
+  );
 
-  const getEmployeesByLevel = useCallback((level) => {
-    return employees.filter(e => e.level === level);
-  }, [employees]);
+  const getEmployeesByLevel = useCallback(
+    (level: string) => {
+      return employees.filter(e => e.level === level);
+    },
+    [employees]
+  );
 
   return {
     departments,
@@ -117,7 +124,7 @@ export function useOrganizationData() {
     getServicesByCategory,
     getTeamsByDepartment,
     getEmployeesByDepartment,
-    getEmployeesByLevel
+    getEmployeesByLevel,
   };
 }
 
@@ -127,7 +134,8 @@ export function useDepartments() {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    organizationApi.getDepartments({ populate: true })
+    organizationApi
+      .getDepartments({ populate: true })
       .then(res => setDepartments(res.data || []))
       .catch(err => setError(err.message))
       .finally(() => setLoading(false));
@@ -143,7 +151,8 @@ export function useAssistants(departmentId = null) {
 
   useEffect(() => {
     const options = departmentId ? { department: departmentId } : {};
-    organizationApi.getAssistants(options)
+    organizationApi
+      .getAssistants(options)
       .then(res => setAssistants(res.data || []))
       .catch(err => setError(err.message))
       .finally(() => setLoading(false));
@@ -159,7 +168,8 @@ export function useServices(category = null) {
 
   useEffect(() => {
     const options = category ? { category } : {};
-    organizationApi.getServices(options)
+    organizationApi
+      .getServices(options)
       .then(res => setServices(res.data || []))
       .catch(err => setError(err.message))
       .finally(() => setLoading(false));
@@ -173,7 +183,8 @@ export function useOrganizationStats() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    organizationApi.getStats()
+    organizationApi
+      .getStats()
       .then(res => setStats(res.data))
       .catch(() => setStats(null))
       .finally(() => setLoading(false));
@@ -183,4 +194,3 @@ export function useOrganizationStats() {
 }
 
 export default useOrganizationData;
-
