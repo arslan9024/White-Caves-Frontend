@@ -162,7 +162,7 @@ export const getContextualData = async (assistantId, context) => {
  * @param {string} message - Notification message
  * @param {string} type - Type: 'info', 'warning', 'error', 'success'
  */
-export const sendNotification = async (assistantId, message, type = 'info') => {
+export const sendNotification = async (assistantId: string, message: string, type = 'info') => {
   if (!assistantId || !message) {
     return {
       success: false,
@@ -218,7 +218,7 @@ export const initializeSidebarData = async () => {
  * @param {string} filterType - 'department' or 'service'
  * @param {string} filterId - Department ID or Service ID
  */
-export const getFilteredAssistants = async (filterType, filterId) => {
+export const getFilteredAssistants = async (filterType: string, filterId: string) => {
   if (!filterType || !filterId) {
     return {
       success: false,

@@ -41,7 +41,7 @@ export const updateContactStatus = createAsyncThunk(
         body: JSON.stringify({ contactStatus: status }),
       });
       return await readJson(response, 'Failed to update contact status');
-    } catch (error) {
+    } catch (error: any) {
       return rejectWithValue(error?.message || 'Failed to update contact status');
     }
   }
@@ -49,7 +49,10 @@ export const updateContactStatus = createAsyncThunk(
 
 export const recordContact = createAsyncThunk(
   'contactStatus/record',
-  async ({ ownerId, type, outcome, notes, nextFollowUp }, { rejectWithValue }) => {
+  async (
+    { ownerId, type, outcome, notes, nextFollowUp }: Record<string, any>,
+    { rejectWithValue }
+  ) => {
     try {
       const response = await authFetch(`${API_BASE}/${ownerId}/record-contact`, {
         method: 'POST',
@@ -57,7 +60,7 @@ export const recordContact = createAsyncThunk(
         body: JSON.stringify({ type, outcome, notes, nextFollowUp }),
       });
       return await readJson(response, 'Failed to record contact');
-    } catch (error) {
+    } catch (error: any) {
       return rejectWithValue(error?.message || 'Failed to record contact');
     }
   }

@@ -185,8 +185,8 @@ export const initializeSidebar = createAsyncThunk(
       }
 
       return {
-        departments: response.data.departments,
-        assistants: response.data.assistants,
+        departments: (response.data as any)?.departments,
+        assistants: (response.data as any)?.assistants,
       };
     } catch (error) {
       return rejectWithValue(error instanceof Error ? error.message : String(error));
@@ -252,8 +252,8 @@ export const loadFullContext = createAsyncThunk(
       return {
         assistantId,
         context,
-        assistant: response.data.assistant,
-        contextData: response.data.contextData,
+        assistant: (response.data as any)?.assistant,
+        contextData: (response.data as any)?.contextData,
       };
     } catch (error) {
       return rejectWithValue(error instanceof Error ? error.message : String(error));
