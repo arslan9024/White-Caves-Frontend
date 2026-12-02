@@ -34,16 +34,16 @@ export const selectUI = createSelector([selectAurora], aurora => aurora?.ui || i
 
 export const selectCompletionScore = createSelector(
   [selectAnalysis],
-  analysis =>
+  (analysis: any) =>
     analysis?.summary?.completionScore || analysis?.data?.codeQuality?.completionScore || 0
 );
 
 export const selectTotalFiles = createSelector(
   [selectAnalysis],
-  analysis => analysis?.summary?.totalFiles || analysis?.data?.summary?.totalFiles || 0
+  (analysis: any) => analysis?.summary?.totalFiles || analysis?.data?.summary?.totalFiles || 0
 );
 
 export const selectTotalComponents = createSelector(
   [selectAnalysis],
-  analysis => analysis?.summary?.components || analysis?.data?.components?.total || 0
+  (analysis: any) => analysis?.summary?.components || analysis?.data?.components?.total || 0
 );
