@@ -44,7 +44,7 @@ const INITIAL_FLEET: FleetSimNode[] = [
 export const NinaFleetGateAuditTab: React.FC = () => {
   const { isDark } = useTheme();
   const { language, isRTL } = useLanguage();
-  const { formatPrice } = useCurrency();
+  const { formatPrice } = (useCurrency as any)();
   const theme = isDark ? 'dark' : 'light';
 
   const [fleet, setFleet] = useState<FleetSimNode[]>(INITIAL_FLEET);

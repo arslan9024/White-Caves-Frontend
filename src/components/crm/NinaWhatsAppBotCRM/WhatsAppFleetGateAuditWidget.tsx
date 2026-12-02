@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Radio, ShieldAlert, FileCheck2, Activity, RefreshCw } from 'lucide-react';
 import { useTheme } from '../../../context/ThemeContext';
 import { useLanguage } from '../../../context/LanguageContext';
-import { useCurrency } from '../../../context/CurrencyContext';
+import useCurrency from '../../../context/CurrencyContext';
 
 export interface FleetNode {
   id: string;
@@ -89,7 +89,7 @@ const INITIAL_AUDIT: AuditEntry[] = [
 export const WhatsAppFleetGateAuditWidget: React.FC = () => {
   const { isDark } = useTheme();
   const { language } = useLanguage();
-  const { formatPrice } = useCurrency();
+  const { formatPrice } = (useCurrency as any)();
   const isRtl = language === 'ar';
 
   const [fleet] = useState<FleetNode[]>(INITIAL_FLEET);

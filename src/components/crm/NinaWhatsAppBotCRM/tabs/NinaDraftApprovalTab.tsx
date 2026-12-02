@@ -63,7 +63,7 @@ const INITIAL_DRAFTS: NinaDraftItem[] = [
 export const NinaDraftApprovalTab: React.FC = () => {
   const { isDark } = useTheme();
   const { language, isRTL } = useLanguage();
-  const { formatPrice } = useCurrency();
+  const { formatPrice } = (useCurrency as any)();
   const theme = isDark ? 'dark' : 'light';
 
   const [drafts, setDrafts] = useState<NinaDraftItem[]>(INITIAL_DRAFTS);

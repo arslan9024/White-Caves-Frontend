@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { useTheme } from '../../../context/ThemeContext';
 import { useLanguage } from '../../../context/LanguageContext';
-import { useCurrency } from '../../../context/CurrencyContext';
+import useCurrency from '../../../context/CurrencyContext';
 
 import { INITIAL_DRAFTS, DraftStatus, NinaDraftItem } from './NinaDraftApprovalPanel.data';
 export type { DraftStatus, NinaDraftItem };
@@ -18,7 +18,7 @@ export type { DraftStatus, NinaDraftItem };
 export const NinaDraftApprovalPanel: React.FC = () => {
   const { isDark } = useTheme();
   const { language } = useLanguage();
-  const { formatPrice } = useCurrency();
+  const { formatPrice } = (useCurrency as any)();
   const isRtl = language === 'ar';
 
   const [drafts, setDrafts] = useState<NinaDraftItem[]>(INITIAL_DRAFTS);
