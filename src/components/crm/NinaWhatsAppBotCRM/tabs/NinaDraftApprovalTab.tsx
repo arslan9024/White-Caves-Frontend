@@ -8,9 +8,9 @@ import {
   MessageSquare,
   ShieldCheck,
 } from 'lucide-react';
-import { useTheme } from '../../../../contexts/ThemeContext';
-import { useLanguage } from '../../../../contexts/LanguageContext';
-import { useCurrency } from '../../../../contexts/CurrencyContext';
+import { useTheme } from '../../../../context/ThemeContext';
+import { useLanguage } from '../../../../context/LanguageContext';
+import { useCurrency } from '../../../../context/CurrencyContext';
 import { notifyToast } from '../../../../utils/notifyToast';
 
 export interface NinaDraftItem {

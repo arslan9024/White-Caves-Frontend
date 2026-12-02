@@ -1,7 +1,7 @@
 import { createSelector } from '@reduxjs/toolkit';
 import { CRM_NAV_TREE, AI_ASSISTANTS_REGISTRY } from './crmNavTree';
 
-const selectCrmView = (state: { crmView?: Record<string, unknown> }) => state.crmView;
+const selectCrmView = (state: { crmView?: Record<string, any> }) => state.crmView;
 
 export const selectActiveCategory = createSelector(
   [selectCrmView],
@@ -42,14 +42,14 @@ export const selectAllAiAssistants = createSelector(
 );
 
 export const selectAiAssistantById = (assistantId: string) =>
-  createSelector([selectAllAiAssistants], (assistants: Array<{ id: string }>) =>
+  createSelector([selectAllAiAssistants], (assistants: any[]) =>
     assistants.find(a => a.id === assistantId)
   );
 
 export const selectAiAssistantsByDepartment = createSelector(
   [selectAllAiAssistants],
-  (assistants: Array<{ dept: string }>) => {
-    const grouped: Record<string, Array<{ dept: string }>> = {};
+  (assistants: any[]) => {
+    const grouped: Record<string, any[]> = {};
     assistants.forEach(a => {
       if (!grouped[a.dept]) grouped[a.dept] = [];
       grouped[a.dept].push(a);
@@ -83,10 +83,10 @@ export const selectDocumentHistoryIndex = createSelector(
 
 export const selectCanNavigateBack = createSelector(
   [selectDocumentHistoryIndex],
-  index => index > 0
+  (index: number) => index > 0
 );
 
 export const selectCanNavigateForward = createSelector(
   [selectDocumentHistory, selectDocumentHistoryIndex],
-  (history, index) => index < history.length - 1
+  (history: any[], index: number) => index < history.length - 1
 );
