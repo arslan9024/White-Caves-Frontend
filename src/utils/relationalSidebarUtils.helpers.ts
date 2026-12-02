@@ -1,5 +1,8 @@
-// @ts-nocheck
 import { ASSISTANTS, DEPARTMENTS } from './relationalSidebarUtils.constants';
+
+type UserPermissions = Record<string, boolean | undefined>;
+type SelectionHistoryItem = { type: string; id: string };
+const assistantsMap = ASSISTANTS as Record<string, any>;
 
 /**
  * Filter assistants based on selected department
@@ -7,7 +10,10 @@ import { ASSISTANTS, DEPARTMENTS } from './relationalSidebarUtils.constants';
  * @param {Object} userPermissions - User's access permissions
  * @returns {Array} Filtered assistants
  */
-export const filterAssistantsByDepartment = (departmentId, userPermissions = {}) => {
+export const filterAssistantsByDepartment = (
+  departmentId: string,
+  userPermissions: UserPermissions = {}
+) => {
   try {
     return Object.entries(ASSISTANTS)
       .filter(([id, assistant]) => {
@@ -27,7 +33,10 @@ export const filterAssistantsByDepartment = (departmentId, userPermissions = {})
  * @param {Object} userPermissions - User's access permissions
  * @returns {Array} Filtered assistants
  */
-export const filterAssistantsByService = (serviceId, userPermissions = {}) => {
+export const filterAssistantsByService = (
+  serviceId: string,
+  userPermissions: UserPermissions = {}
+) => {
   try {
     return Object.entries(ASSISTANTS)
       .filter(([id, assistant]) => {
@@ -46,9 +55,9 @@ export const filterAssistantsByService = (serviceId, userPermissions = {}) => {
  * @param {string} assistantId - Selected assistant ID
  * @returns {Array} Services the assistant can access
  */
-export const filterServicesByAssistant = (assistantId) => {
+export const filterServicesByAssistant = (assistantId: string) => {
   try {
-    const assistant = ASSISTANTS[assistantId];
+    const assistant = assistantsMap[assistantId];
     if (!assistant) return [];
     return assistant.services || [];
   } catch (error) {
@@ -61,9 +70,9 @@ export const filterServicesByAssistant = (assistantId) => {
  * @param {string} assistantId - Selected assistant ID
  * @returns {Array} Departments the assistant works in
  */
-export const filterDepartmentsByAssistant = (assistantId) => {
+export const filterDepartmentsByAssistant = (assistantId: string) => {
   try {
-    const assistant = ASSISTANTS[assistantId];
+    const assistant = assistantsMap[assistantId];
     if (!assistant) return [];
     return assistant.departments || [];
   } catch (error) {
@@ -79,18 +88,16 @@ export const filterDepartmentsByAssistant = (assistantId) => {
  * @returns {string} Assistant ID to select
  */
 export const getDefaultAssistant = (
-  departmentId,
-  selectionHistory = [],
-  userPermissions = {}
+  departmentId: string,
+  selectionHistory: SelectionHistoryItem[] = [],
+  userPermissions: UserPermissions = {}
 ) => {
   try {
-    const lastAssistantInDept = selectionHistory
-      .reverse()
-      .find((item) => {
-        if (item.type !== 'assistant') return false;
-        const assistant = ASSISTANTS[item.id];
-        return assistant?.departments.includes(departmentId);
-      });
+    const lastAssistantInDept = selectionHistory.reverse().find(item => {
+      if (item.type !== 'assistant') return false;
+      const assistant = assistantsMap[item.id];
+      return assistant?.departments.includes(departmentId);
+    });
 
     if (lastAssistantInDept) return lastAssistantInDept.id;
 
@@ -106,11 +113,9 @@ export const getDefaultAssistant = (
  * @param {Array} selectionHistory - User's selection history
  * @returns {string} Department ID to select
  */
-export const getDefaultDepartment = (selectionHistory = []) => {
+export const getDefaultDepartment = (selectionHistory: SelectionHistoryItem[] = []) => {
   try {
-    const lastDept = selectionHistory
-      .reverse()
-      .find((item) => item.type === 'department');
+    const lastDept = selectionHistory.reverse().find(item => item.type === 'department');
 
     if (lastDept) return lastDept.id;
 
@@ -125,9 +130,9 @@ export const getDefaultDepartment = (selectionHistory = []) => {
  * @param {string} assistantId - Assistant ID
  * @returns {Array} Available contexts for this assistant
  */
-export const getContextsForAssistant = (assistantId) => {
+export const getContextsForAssistant = (assistantId: string) => {
   try {
-    const assistant = ASSISTANTS[assistantId];
+    const assistant = assistantsMap[assistantId];
     if (!assistant) return [];
     return assistant.contexts || [];
   } catch (error) {
@@ -141,9 +146,9 @@ export const getContextsForAssistant = (assistantId) => {
  * @param {string} context - Context name
  * @returns {boolean}
  */
-export const isValidAssistantContext = (assistantId, context) => {
+export const isValidAssistantContext = (assistantId: string, context: string) => {
   try {
-    const assistant = ASSISTANTS[assistantId];
+    const assistant = assistantsMap[assistantId];
     if (!assistant) return false;
     return assistant.contexts.includes(context);
   } catch (error) {
@@ -157,20 +162,24 @@ export const isValidAssistantContext = (assistantId, context) => {
  * @param {Object} userPermissions - User permissions
  * @returns {Object} Complete relationship map
  */
-export const buildRelationshipMap = (userPermissions = {}) => {
+export const buildRelationshipMap = (userPermissions: UserPermissions = {}) => {
   try {
-    const map = {
+    const map: {
+      departmentAssistants: Record<string, string[]>;
+      assistantDepartments: Record<string, string[]>;
+      assistantServices: Record<string, string[]>;
+      serviceAssistants: Record<string, string[]>;
+    } = {
       departmentAssistants: {},
       assistantDepartments: {},
       assistantServices: {},
       serviceAssistants: {},
     };
 
-    DEPARTMENTS.forEach((dept) => {
-      map.departmentAssistants[dept] = filterAssistantsByDepartment(
-        dept,
-        userPermissions
-      ).map((a) => a.id);
+    DEPARTMENTS.forEach(dept => {
+      map.departmentAssistants[dept] = filterAssistantsByDepartment(dept, userPermissions).map(
+        a => a.id
+      );
     });
 
     Object.entries(ASSISTANTS).forEach(([id, assistant]) => {
@@ -178,7 +187,7 @@ export const buildRelationshipMap = (userPermissions = {}) => {
         map.assistantDepartments[id] = assistant.departments;
         map.assistantServices[id] = assistant.services;
 
-        assistant.services.forEach((service) => {
+        assistant.services.forEach(service => {
           if (!map.serviceAssistants[service]) {
             map.serviceAssistants[service] = [];
           }
@@ -201,9 +210,9 @@ export const buildRelationshipMap = (userPermissions = {}) => {
  * @returns {Object} Configuration for what sidebars to show
  */
 export const getSidebarRenderConfig = (
-  selectedAssistant,
-  selectedDepartment,
-  activeContext
+  selectedAssistant: string,
+  selectedDepartment: string,
+  activeContext: string
 ) => {
   try {
     return {
@@ -229,4 +238,3 @@ export const getSidebarRenderConfig = (
     };
   }
 };
-
