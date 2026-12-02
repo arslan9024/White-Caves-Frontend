@@ -32,6 +32,7 @@ export const INITIAL_KPI_STATS: CampaignKpiStats = {
 export const OUTPUT_CHANNEL_TABS: LogChannelTab[] = [
   'All',
   'DH2 Part 1',
+  'DH2 Part 6',
   'WhatsApp Engine',
   'Guardrails',
 ];

@@ -5,7 +5,7 @@
  */
 
 export type LogSeverity = 'INFO' | 'WARN' | 'ERROR' | 'GUARDRAIL';
-export type LogChannelTab = 'All' | 'DH2 Part 1' | 'WhatsApp Engine' | 'Guardrails';
+export type LogChannelTab = 'All' | 'DH2 Part 1' | 'DH2 Part 6' | 'WhatsApp Engine' | 'Guardrails';
 
 export interface TerminalLogItem {
   id: string;
@@ -18,6 +18,7 @@ export interface TerminalLogItem {
 
 const CHANNEL_MAP: Record<Exclude<LogChannelTab, 'All'>, string[]> = {
   'DH2 Part 1': ['DH2 Campaign Queue', 'DH2 Part 1'],
+  'DH2 Part 6': ['DH2 Part 6', 'part6', 'part-6'],
   'WhatsApp Engine': ['WhatsApp Engine'],
   Guardrails: ['AI Guardrails', 'Guardrails'],
 };

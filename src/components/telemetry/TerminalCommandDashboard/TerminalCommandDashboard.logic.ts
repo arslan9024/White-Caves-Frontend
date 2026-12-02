@@ -65,13 +65,19 @@ export function useTerminalCommandDashboard(apiBaseUrl = '') {
   }, [apiBaseUrl]);
 
   const runCampaignAction = useCallback(
-    async (action: 'dry_run' | 'launch' | 'pause' | 'retry_failed' | 'diagnose') => {
+    async (
+      action: 'dry_run' | 'launch' | 'pause' | 'retry_failed' | 'diagnose' | 'resume',
+      partOverride?: '1' | '6'
+    ) => {
       setIsBusy(true);
       try {
+        const part = partOverride || '1';
         const endpoint =
           action === 'diagnose'
-            ? `${apiBaseUrl}/api/campaigns/dh2/part1/diagnose`
-            : `${apiBaseUrl}/api/campaigns/dh2/part1/retry-failed`;
+            ? `${apiBaseUrl}/api/campaigns/dh2/diagnose?parts=1,6`
+            : action === 'resume'
+              ? `${apiBaseUrl}/api/campaigns/dh2/${part}/resume`
+              : `${apiBaseUrl}/api/campaigns/dh2/${part}/retry-failed`;
         const method = action === 'diagnose' ? 'GET' : 'POST';
         const res = await fetch(endpoint, {
           method,
@@ -110,8 +116,13 @@ export function useTerminalCommandDashboard(apiBaseUrl = '') {
       const cmd = cliInput.trim();
       if (!cmd) return;
       appendLog({ severity: 'INFO', channel: 'All', message: `$ ${cmd}` });
-      if (cmd === 'diagnose') void runCampaignAction('diagnose');
-      else if (cmd === 'retry-failed') void runCampaignAction('retry_failed');
+      if (cmd === 'diagnose' || cmd === 'diagnose part1') void runCampaignAction('diagnose', '1');
+      else if (cmd === 'diagnose part6') void runCampaignAction('diagnose', '6');
+      else if (cmd === 'retry-failed' || cmd === 'retry part1')
+        void runCampaignAction('retry_failed', '1');
+      else if (cmd === 'retry part6') void runCampaignAction('retry_failed', '6');
+      else if (cmd === 'resume' || cmd === 'resume part1') void runCampaignAction('resume', '1');
+      else if (cmd === 'resume part6') void runCampaignAction('resume', '6');
       else if (cmd === 'dry-run') void runCampaignAction('dry_run');
       setCliInput('');
     },
