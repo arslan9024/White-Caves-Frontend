@@ -230,7 +230,7 @@ class PropertySourcingService {
     return { percentage: 100 };
   }
 
-  async getOpportunity(id) {
+  async getOpportunity(id: string) {
     return await PropertyOpportunity.findById(id).populate('ownerRelationshipId');
   }
 

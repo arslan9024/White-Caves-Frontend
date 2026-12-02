@@ -121,7 +121,7 @@ export class SkyloovAdapter extends BasePortalAdapter {
     timestamp: number | string,
     data: unknown = null
   ) {
-    return generateSkyloovSignature(method, endpoint, timestamp, data, this.apiSecret);
+    return generateSkyloovSignature(method, endpoint, timestamp, data, this.apiSecret || '');
   }
 
   /**

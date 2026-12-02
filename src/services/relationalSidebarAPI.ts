@@ -139,7 +139,7 @@ export const getAssistantById = async (assistantId: string) => {
  * @param {string} assistantId - Assistant ID (e.g., 'mary_001')
  * @param {string} context - Context name (e.g., 'inventory')
  */
-export const getContextualData = async (assistantId, context) => {
+export const getContextualData = async (assistantId: string, context: Record<string, any> = {}) => {
   if (!assistantId || !context) {
     return {
       success: false,
@@ -239,7 +239,7 @@ export const getFilteredAssistants = async (filterType: string, filterId: string
  * @param {string} assistantId - Assistant ID
  * @param {string} context - Context name
  */
-export const loadContextFull = async (assistantId, context) => {
+export const loadContextFull = async (assistantId: string, context: Record<string, any> = {}) => {
   try {
     const [assistantRes, dataRes] = await Promise.all([
       getAssistantById(assistantId),

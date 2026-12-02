@@ -25,7 +25,8 @@ const wednesdayPlanSlice = createSlice({
       })
       .addCase(fetchMonitoringMetrics.rejected, (state, action) => {
         state.loading.metrics = false;
-        state.error.metrics = (action.payload as string) ?? 'Failed to fetch monitoring metrics';
+        state.error.metrics = ((action.payload as string) ??
+          'Failed to fetch monitoring metrics') as any;
       });
 
     // Load Wednesday plan
@@ -39,7 +40,7 @@ const wednesdayPlanSlice = createSlice({
       })
       .addCase(loadWednesdayPlan.rejected, (state, action) => {
         state.loading.plan = false;
-        state.error.plan = (action.payload as string) ?? 'Failed to load Wednesday plan';
+        state.error.plan = ((action.payload as string) ?? 'Failed to load Wednesday plan') as any;
       });
   },
 });

@@ -33,7 +33,11 @@ export const crmViewReducers = {
     state.activeObjectId = null;
     state.activeAssistant = null;
     state.breadcrumbs = [
-      { id: action.payload, label: CRM_OBJECT_CATEGORIES[action.payload]?.label || action.payload },
+      {
+        id: action.payload,
+        label:
+          (CRM_OBJECT_CATEGORIES as Record<string, any>)[action.payload]?.label || action.payload,
+      },
     ];
   },
 
