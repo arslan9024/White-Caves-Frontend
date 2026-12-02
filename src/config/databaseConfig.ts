@@ -102,7 +102,7 @@ export const databaseConfig = new DatabaseConfig();
 /**
  * Verify MongoDB connection (when using real database)
  */
-export async function verifyMongoDBConnection(mongooseOrClient) {
+export async function verifyMongoDBConnection(mongooseOrClient: any) {
   if (!mongooseOrClient) {
     throw new Error('Mongoose or MongoDB client required for connection verification');
   }
@@ -123,7 +123,7 @@ export async function verifyMongoDBConnection(mongooseOrClient) {
     }
 
     return false;
-  } catch (error) {
+  } catch (error: any) {
     databaseConfig.lastError = error.message;
     databaseConfig.isConnected = false;
     return false;
@@ -188,7 +188,10 @@ export async function initializeDatabaseConnection() {
 
     // In testing mode, use mock models
     if (databaseConfig.isMemoryMode()) {
-      const { createMockModels } = await import('../test/utils/mockDatabase.js');
+      const {
+        createMockModels,
+      } = // @ts-expect-error mockDatabase.js is a JS test helper
+        await import('../test/utils/mockDatabase.js');
       return {
         success: true,
         mode: 'memory',
@@ -210,7 +213,7 @@ export async function initializeDatabaseConnection() {
     }
 
     throw new Error('Unable to determine database configuration');
-  } catch (error) {
+  } catch (error: any) {
     databaseConfig.lastError = error.message;
 
     return {
