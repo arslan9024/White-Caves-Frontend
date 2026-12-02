@@ -1,4 +1,3 @@
-// @ts-nocheck
 export const PROJECT_ROADMAP = {
   phases: [
     {
@@ -16,7 +15,7 @@ export const PROJECT_ROADMAP = {
         { name: 'Property Management', status: 'completed', date: '2025-07-30' },
         { name: 'Transaction Workflows', status: 'completed', date: '2025-08-30' },
         { name: 'Payment Integration', status: 'completed', date: '2025-09-15' },
-        { name: 'Production Launch v1.0', status: 'completed', date: '2025-10-01' }
+        { name: 'Production Launch v1.0', status: 'completed', date: '2025-10-01' },
       ],
       deliverables: [
         'Property listing and search',
@@ -25,8 +24,8 @@ export const PROJECT_ROADMAP = {
         'Sales and rental workflows',
         'Stripe payment processing',
         'Dark/Light theme support',
-        'Mobile responsive design'
-      ]
+        'Mobile responsive design',
+      ],
     },
     {
       id: 'phase-2',
@@ -43,7 +42,7 @@ export const PROJECT_ROADMAP = {
         { name: 'Lead Scoring Engine', status: 'completed', date: '2025-11-30' },
         { name: 'Next 8 AI Assistants', status: 'completed', date: '2025-12-01' },
         { name: 'DAMAC Inventory Import', status: 'completed', date: '2025-12-20' },
-        { name: 'Executive Intelligence', status: 'completed', date: '2025-12-31' }
+        { name: 'Executive Intelligence', status: 'completed', date: '2025-12-31' },
       ],
       deliverables: [
         '16 AI assistants deployed',
@@ -52,8 +51,8 @@ export const PROJECT_ROADMAP = {
         'Smart agent assignment',
         'Chatbot automation (Nina)',
         '9,378 DAMAC properties imported',
-        'Executive suggestion inbox (Zoe)'
-      ]
+        'Executive suggestion inbox (Zoe)',
+      ],
     },
     {
       id: 'phase-3',
@@ -70,7 +69,7 @@ export const PROJECT_ROADMAP = {
         { name: 'Workflow Visualizations', status: 'in_progress', date: '2026-01-15' },
         { name: 'Employee Directory', status: 'pending', date: '2026-01-18' },
         { name: 'Demo Mode', status: 'pending', date: '2026-01-25' },
-        { name: 'Phase 3 Complete', status: 'pending', date: '2026-01-31' }
+        { name: 'Phase 3 Complete', status: 'pending', date: '2026-01-31' },
       ],
       deliverables: [
         'All 24 AI assistants complete',
@@ -79,8 +78,8 @@ export const PROJECT_ROADMAP = {
         'Department dashboards',
         'Employee management',
         'Interactive demo mode',
-        'Olivia → HomePage loop'
-      ]
+        'Olivia → HomePage loop',
+      ],
     },
     {
       id: 'phase-4',
@@ -97,7 +96,7 @@ export const PROJECT_ROADMAP = {
         { name: 'Android App Launch', status: 'planned', date: '2026-04-01' },
         { name: 'AR Property Tours', status: 'planned', date: '2026-04-15' },
         { name: 'Voice Assistant', status: 'planned', date: '2026-05-15' },
-        { name: 'Phase 4 Complete', status: 'planned', date: '2026-06-30' }
+        { name: 'Phase 4 Complete', status: 'planned', date: '2026-06-30' },
       ],
       deliverables: [
         'React Native mobile app',
@@ -106,32 +105,49 @@ export const PROJECT_ROADMAP = {
         'Push notifications',
         'AR property tours',
         'Voice-based search',
-        'Offline capabilities'
-      ]
-    }
+        'Offline capabilities',
+      ],
+    },
   ],
-  
+
   currentPhase: 'phase-3',
   overallProgress: 72,
-  
+
   upcomingMilestones: [
     { name: 'Organization Structure Complete', date: '2026-01-12', daysAway: 3 },
     { name: 'Services Registry Complete', date: '2026-01-15', daysAway: 6 },
-    { name: 'Demo Mode Launch', date: '2026-01-25', daysAway: 16 }
+    { name: 'Demo Mode Launch', date: '2026-01-25', daysAway: 16 },
   ],
-  
+
   blockers: [],
-  
+
   risks: [
-    { id: 'R1', description: 'WhatsApp API rate limits', severity: 'low', mitigation: 'Implemented queuing system' },
-    { id: 'R2', description: 'DAMAC inventory sync delays', severity: 'low', mitigation: 'Automated daily sync' }
-  ]
+    {
+      id: 'R1',
+      description: 'WhatsApp API rate limits',
+      severity: 'low',
+      mitigation: 'Implemented queuing system',
+    },
+    {
+      id: 'R2',
+      description: 'DAMAC inventory sync delays',
+      severity: 'low',
+      mitigation: 'Automated daily sync',
+    },
+  ],
 };
 
-export const getPhaseById = (id) => PROJECT_ROADMAP.phases.find(p => p.id === id);
+export const getPhaseById = (id: string) => PROJECT_ROADMAP.phases.find(p => p.id === id);
 export const getCurrentPhase = () => getPhaseById(PROJECT_ROADMAP.currentPhase);
-export const getCompletedPhases = () => PROJECT_ROADMAP.phases.filter(p => p.status === 'completed');
-export const getPendingMilestones = () => PROJECT_ROADMAP.phases.flatMap(p => p.milestones.filter(m => m.status !== 'completed'));
+export const getCompletedPhases = () =>
+  PROJECT_ROADMAP.phases.filter(p => p.status === 'completed');
+export const getPendingMilestones = () =>
+  PROJECT_ROADMAP.phases.flatMap(p => p.milestones.filter(m => m.status !== 'completed'));
 
-export default { PROJECT_ROADMAP, getPhaseById, getCurrentPhase, getCompletedPhases, getPendingMilestones };
-
+export default {
+  PROJECT_ROADMAP,
+  getPhaseById,
+  getCurrentPhase,
+  getCompletedPhases,
+  getPendingMilestones,
+};
