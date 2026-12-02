@@ -82,6 +82,30 @@ export function buildDefaultPaletteItems({
       action: () => navigate('/settings'),
       keywords: ['preferences', 'configuration'],
     },
+    {
+      id: 'dh2-cluster-lookup',
+      label: 'DH2 Cluster Lookup (Aquilegia / Claret / Juniper)',
+      category: 'Navigation',
+      icon: Users2,
+      action: () => navigate('/crm/campaigns/dh2?view=clusters'),
+      keywords: ['dh2', 'damac hills 2', 'cluster', 'aquilegia', 'claret', 'juniper', 'albizia'],
+    },
+    {
+      id: 'masked-phone-search',
+      label: 'Masked Phone Search (+971 50 *** ****)',
+      category: 'Navigation',
+      icon: Users2,
+      action: () => navigate('/crm?search=masked-phone'),
+      keywords: ['phone', 'masked', '971', 'aeg-043-p', 'privacy'],
+    },
+    {
+      id: 'terminal-cli-exec',
+      label: 'Terminal CLI: dh2:preflight & audit:logs',
+      category: 'Navigation',
+      icon: Settings,
+      action: () => navigate('/crm/terminal'),
+      keywords: ['terminal', 'cli', 'dh2:preflight', 'audit:logs', 'command'],
+    },
   ];
 
   Object.entries(DEPT_ICONS).forEach(([deptId, Icon]) => {
