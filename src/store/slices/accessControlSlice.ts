@@ -145,7 +145,7 @@ const ROLE_PERMISSIONS = {
   },
 };
 
-const initialState = {
+const initialState: Record<string, any> = {
   activeRole: null,
   userId: null,
   userName: null,
@@ -174,7 +174,7 @@ const accessControlSlice = createSlice({
     setActiveRole: (state, action: { payload: keyof typeof ROLE_PERMISSIONS }) => {
       const role = action.payload;
       if (ROLE_PERMISSIONS[role]) {
-        state.activeRole = role;
+        state.activeRole = role as never;
         state.permissions = ROLE_PERMISSIONS[role];
       }
     },
@@ -197,7 +197,7 @@ const accessControlSlice = createSlice({
       state.userAvatar = userAvatar as never;
       state.isAuthenticated = true;
       if (role && ROLE_PERMISSIONS[role]) {
-        state.activeRole = role;
+        state.activeRole = role as never;
         state.permissions = ROLE_PERMISSIONS[role];
       }
     },
@@ -256,7 +256,7 @@ export const selectFeatureFlags = createSelector(
 export const selectCanAccessDashboard = (dashboardId: string) =>
   createSelector(
     [selectPermissions],
-    permissions => permissions?.dashboards?.includes(dashboardId) || false
+    permissions => (permissions as any)?.dashboards?.includes(dashboardId) || false
   );
 
 export const selectHasPermission = (permission: string) =>

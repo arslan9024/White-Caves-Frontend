@@ -25,8 +25,8 @@ class PropertySourcingService {
   }
 
   async createOpportunityFromConversation(
-    conversationData: Record<string, any>,
-    analysisResult: Record<string, any>,
+    conversationData: any,
+    analysisResult: any,
     agentId: string
   ) {
     const existing = await PropertyOpportunity.findOne({
@@ -82,7 +82,11 @@ class PropertySourcingService {
     return opportunity;
   }
 
-  async convertOpportunityToProperty(opportunityId, additionalData = {}, agentId) {
+  async convertOpportunityToProperty(
+    opportunityId: string,
+    additionalData: Record<string, any> = {},
+    agentId?: string
+  ) {
     const opportunity =
       await PropertyOpportunity.findById(opportunityId).populate('ownerRelationshipId');
     if (!opportunity) throw new Error('Opportunity not found');
@@ -214,11 +218,11 @@ class PropertySourcingService {
     return { active: false };
   }
 
-  calculateCompleteness(entities) {
+  calculateCompleteness(entities: Record<string, any>) {
     return calculateCompleteness(entities);
   }
 
-  getDateFilter(timeframe) {
+  getDateFilter(timeframe: string) {
     return getDateFilter(timeframe);
   }
 

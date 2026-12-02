@@ -52,7 +52,7 @@ class WhatsAppWebIntegrationService {
         authStrategy: new LocalAuth(),
       });
 
-      this.client.on('qr', qr => {
+      this.client.on('qr', (qr: string) => {
         this.currentQRCode = qr;
         this.qrCodeExpiryTime = Date.now() + 45000;
 
@@ -74,13 +74,13 @@ class WhatsAppWebIntegrationService {
         }
       });
 
-      this.client.on('message', message => {
+      this.client.on('message', (message: any) => {
         if (this.eventHandlers.onMessage) {
           this.eventHandlers.onMessage(message);
         }
       });
 
-      this.client.on('disconnected', reason => {
+      this.client.on('disconnected', (reason: any) => {
         this.isReady = false;
         if (this.eventHandlers.onDisconnected) {
           this.eventHandlers.onDisconnected(reason);
@@ -107,7 +107,7 @@ class WhatsAppWebIntegrationService {
     const cutoffDate = new Date();
     cutoffDate.setDate(cutoffDate.getDate() - daysBack);
 
-    let filteredChats = chats.filter(chat => {
+    let filteredChats = chats.filter((chat: any) => {
       if (excludeGroups && chat.isGroup) return false;
       if (chat.getUnreadCount() < minMessages && chat.archive) return false;
       return true;

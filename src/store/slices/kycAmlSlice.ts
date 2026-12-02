@@ -178,7 +178,7 @@ const kycAmlSlice = createSlice({
       .addCase(verifyDocument.fulfilled, (state: Record<string, any>, action: { payload: any }) => {
         if (state.activeProfile) {
           const docIndex = state.activeProfile.documents?.findIndex(
-            d => d.type === action.payload.documentType
+            (d: any) => d.type === action.payload.documentType
           );
           if (docIndex !== -1) {
             state.activeProfile.documents[docIndex] = {
