@@ -7,6 +7,7 @@ import { useAiAssistantManager } from './AiAssistantManager.logic';
 import { AiAssistantEditDrawer } from './AiAssistantEditDrawer';
 import { AiAssistantDetailDossier } from './AiAssistantDetailDossier';
 import { AiAssistantCardsGrid } from './AiAssistantCardsGrid';
+import { NidBioTelemetryStrip } from './NidBioTelemetryStrip';
 import AIOrganogramTree from '../../dashboard/organogram/AIOrganogramTree';
 import LindaWhatsAppCRM from '../LindaWhatsAppCRM';
 
@@ -312,6 +313,7 @@ export const AiAssistantManagerView: React.FC<AiAssistantManagerViewProps> = ({
               </div>
 
               {/* ── 4. AI Assistants CRUD Grid ───────────────────────────────── */}
+              <NidBioTelemetryStrip />
               <AiAssistantCardsGrid
                 agents={filteredAgents}
                 onInspect={agentId => onNavigate?.(`/dashboard/aiams/${agentId}`)}
