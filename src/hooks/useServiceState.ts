@@ -1,7 +1,6 @@
-// @ts-nocheck
 import { useDispatch, useSelector } from 'react-redux';
-import { 
-  cacheServiceState, 
+import {
+  cacheServiceState,
   restoreServiceState,
   selectCurrentServiceCache,
   selectSelectedDepartment,
@@ -11,13 +10,13 @@ import {
 /**
  * useServiceState Hook
  * Manages state persistence for filters and scroll position across service navigation
- * 
+ *
  * Usage:
  * const { cacheState, restoreState, getState } = useServiceState();
- * 
+ *
  * // When user changes filters
  * cacheState({ filters: { status: 'active' }, scrollPos: 100 });
- * 
+ *
  * // When returning to service
  * const prevState = restoreState();
  */
@@ -29,14 +28,16 @@ export const useServiceState = () => {
   const currentCache = useSelector(selectCurrentServiceCache);
 
   // Cache current state for later restoration
-  const cacheState = (state) => {
+  const cacheState = (state: { filters?: Record<string, unknown>; scrollPos?: number }) => {
     if (!dept || !service) return;
-    dispatch(cacheServiceState({
-      dept,
-      service,
-      filters: state?.filters || {},
-      scrollPos: state?.scrollPos || 0,
-    }));
+    dispatch(
+      cacheServiceState({
+        dept,
+        service,
+        filters: state?.filters || {},
+        scrollPos: state?.scrollPos || 0,
+      })
+    );
   };
 
   // Get cached state for restoration
@@ -58,4 +59,3 @@ export const useServiceState = () => {
 };
 
 export default useServiceState;
-

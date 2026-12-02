@@ -1,11 +1,13 @@
-// @ts-nocheck
 import { useState, useEffect, useCallback } from 'react';
 import crmDataService from '../services/CRMDataService';
 
-export const useDashboardData = (fetchFn, dependencies = []) => {
-  const [data, setData] = useState(null);
+export const useDashboardData = <T = unknown>(
+  fetchFn: () => Promise<T>,
+  dependencies: unknown[] = []
+) => {
+  const [data, setData] = useState<T | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState<string | null>(null);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -14,8 +16,7 @@ export const useDashboardData = (fetchFn, dependencies = []) => {
       const result = await fetchFn();
       setData(result);
     } catch (err) {
-      setError(err.message || 'Failed to load data');
-      
+      setError(err instanceof Error ? err.message : 'Failed to load data');
     } finally {
       setLoading(false);
     }
@@ -42,10 +43,7 @@ export const useOwnerDashboard = () => {
 };
 
 export const useProperties = (filters = {}) => {
-  return useDashboardData(
-    () => crmDataService.getProperties(filters),
-    [JSON.stringify(filters)]
-  );
+  return useDashboardData(() => crmDataService.getProperties(filters), [JSON.stringify(filters)]);
 };
 
 export const usePropertyStats = () => {
@@ -93,4 +91,3 @@ export const useOliviaProperties = () => {
 };
 
 export default useDashboardData;
-
