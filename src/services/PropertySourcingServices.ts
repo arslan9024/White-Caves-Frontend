@@ -1,6 +1,9 @@
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-expect-error server model outside frontend tsconfig
 import PropertyOpportunity from '../../server/models/PropertyOpportunity';
+// @ts-expect-error server model outside frontend tsconfig
 import OwnerRelationship from '../../server/models/OwnerRelationship';
+// @ts-expect-error server model outside frontend tsconfig
 import InventoryProperty from '../../server/models/InventoryProperty.js';
 import {
   VALID_VERIFICATION_STATUSES,
@@ -231,7 +234,7 @@ class PropertySourcingService {
     return await PropertyOpportunity.find({});
   }
 
-  async getOpportunitiesByStatus(status) {
+  async getOpportunitiesByStatus(status: string) {
     return await PropertyOpportunity.find({ verificationStatus: status });
   }
 }
