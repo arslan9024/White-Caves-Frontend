@@ -167,7 +167,7 @@ class WhatsAppWebIntegrationService {
       excludeGroups,
     });
 
-    const regex = new RegExp(keywords, 'gi');
+    const regex = new RegExp(Array.isArray(keywords) ? keywords.join('|') : keywords, 'gi');
     const results = [];
 
     for (const conversation of conversations) {
@@ -176,7 +176,7 @@ class WhatsAppWebIntegrationService {
       const chatData = await this.getConversationById(conversation.chatId);
       let matchCount = 0;
 
-      const matches = chatData.messages.filter(msg => {
+      const matches = chatData.messages.filter((msg: any) => {
         if (regex.test(msg.text)) {
           matchCount++;
           return true;
@@ -257,7 +257,7 @@ class WhatsAppWebIntegrationService {
     return {
       qrCode: this.currentQRCode,
       expiresAt: new Date(this.qrCodeExpiryTime || 0),
-      expiresIn: Math.round((this.qrCodeExpiryTime - Date.now()) / 1000),
+      expiresIn: Math.round(((this.qrCodeExpiryTime || 0) - Date.now()) / 1000),
     };
   }
 
