@@ -1,4 +1,3 @@
-// @ts-nocheck
 export const deptContentPart1 = {
   EXECUTIVE: {
     label: 'Executive',
@@ -270,6 +269,4 @@ export const deptContentPart1 = {
       },
     },
   },
-
 };
-

@@ -1,4 +1,3 @@
-// @ts-nocheck
 export const deptContentPart2 = {
   COMPLIANCE: {
     label: 'Legal & Compliance',
@@ -295,4 +294,3 @@ export const deptContentPart2 = {
     },
   },
 };
-

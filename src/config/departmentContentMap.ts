@@ -1,4 +1,3 @@
-// @ts-nocheck
 export { departmentContentMap } from './departmentContent/departmentContentMap.data';
 export {
   getAllDepartments,
@@ -11,4 +10,3 @@ export {
   filterServicesByPermissions,
   filterSubitemsByPermissions,
 } from './departmentContent/departmentContentMap.helpers';
-

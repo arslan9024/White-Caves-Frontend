@@ -1,4 +1,3 @@
-// @ts-nocheck
 export const SUPER_ADMIN = {
   email: 'arslanmalikgoraha@gmail.com',
   name: 'Arslan Malik',
@@ -19,21 +18,21 @@ export const SUPER_ADMIN = {
     canAccessAnalytics: true,
     canManageSettings: true,
     canViewExecutiveReports: true,
-    canAccessConfidentialVault: true
+    canAccessConfidentialVault: true,
   },
   aiAssistant: {
     primary: 'zoe',
     name: 'Zoe',
-    description: 'Executive AI Assistant for the Managing Director'
-  }
+    description: 'Executive AI Assistant for the Managing Director',
+  },
 };
 
-export const isSuperAdmin = (user) => {
+export const isSuperAdmin = (user: { email?: string } | null | undefined) => {
   if (!user) return false;
   return user.email === SUPER_ADMIN.email;
 };
 
-export const isMDAuthorized = (user) => {
+export const isMDAuthorized = (user: { email?: string } | null | undefined) => {
   if (import.meta.env.DEV) return true;
   if (!user) return false;
   if (user.email === SUPER_ADMIN.email) return true;
@@ -50,4 +49,3 @@ export const isMDAuthorized = (user) => {
 };
 
 export default SUPER_ADMIN;
-
