@@ -12,6 +12,12 @@
  */
 
 import { BasePortalAdapter } from './BasePortalAdapter';
+import {
+  mapUpdatesToPFFormat,
+  mapEventsToPFFormat,
+  validatePFWebhookSignature,
+  formatPFPropertyData,
+} from './PropertyFinderAdapter.helpers';
 import crypto from 'crypto';
 
 export class PropertyFinderAdapter extends BasePortalAdapter {
@@ -189,12 +195,12 @@ export class PropertyFinderAdapter extends BasePortalAdapter {
     if (filters.status) params.append('status', filters.status);
 
     params.append('limit', filters.pageSize || 50);
-    params.append('offset', ((filters.page || 1) - 1) * (filters.pageSize || 50));
+    params.append('offset', String(((filters.page || 1) - 1) * (filters.pageSize || 50)));
 
     const response = await this.makeRequest('GET', `/leads?${params.toString()}`);
 
     if (response.data && Array.isArray(response.data)) {
-      return response.data.map(lead => this.normalizeLead(lead));
+      return response.data.map((lead: any) => this.normalizeLead(lead));
     }
 
     return [];
