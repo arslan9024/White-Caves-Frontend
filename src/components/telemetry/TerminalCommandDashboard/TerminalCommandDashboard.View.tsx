@@ -11,6 +11,7 @@ import { terminalStyles } from './TerminalCommandDashboard.style';
 import { TerminalDiagnosticInspector } from './TerminalDiagnosticInspector';
 import { WidgetBoundaryView } from '../../common/WidgetBoundary.View';
 import { WhatsAppBubblePreviewView } from './WhatsAppBubblePreview.View';
+import { TerminalKpiGridView } from './TerminalKpiGrid.View';
 
 export interface TerminalCommandDashboardProps {
   apiBaseUrl?: string;
@@ -35,30 +36,12 @@ export const TerminalCommandDashboardView: React.FC<TerminalCommandDashboardProp
         </header>
 
         {/* 2x2 Tabular KPI Stats */}
-        <div style={terminalStyles.kpiGrid}>
-          {[
-            { label: 'Sent', value: vm.kpi.sent, color: '#0F172A' },
-            { label: 'Delivered', value: vm.kpi.delivered, color: '#15803D' },
-            { label: 'Replied', value: vm.kpi.replied, color: '#1D4ED8' },
-            { label: 'Failed / Blocked', value: vm.kpi.failed, color: '#E31E24' },
-          ].map(stat => (
-            <div key={stat.label} style={terminalStyles.kpiCard}>
-              <div style={{ fontSize: '11px', color: '#64748B', textTransform: 'uppercase' }}>
-                {stat.label}
-              </div>
-              <div
-                style={{
-                  fontSize: '20px',
-                  fontWeight: 700,
-                  color: stat.color,
-                  fontVariantNumeric: 'tabular-nums',
-                }}
-              >
-                {stat.value}
-              </div>
-            </div>
-          ))}
-        </div>
+        <TerminalKpiGridView
+          sent={vm.kpi.sent}
+          delivered={vm.kpi.delivered}
+          replied={vm.kpi.replied}
+          failed={vm.kpi.failed}
+        />
 
         {/* DH2 Part 1 Campaign Inputs */}
         <div

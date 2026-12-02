@@ -8,7 +8,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(__dirname, 'src'),
-      winston: path.resolve(__dirname, '__mocks__/winston.ts'),
+      winston: path.resolve(__dirname, 'src/test/__mocks__/winston.ts'),
     },
   },
   test: {
