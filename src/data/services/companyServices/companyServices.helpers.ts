@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { salesServices } from './salesServices.data';
 import { leasingServices } from './leasingServices.data';
 import { operationsServices, financeServices } from './operationsAndFinanceServices.data';
@@ -17,11 +16,11 @@ export const getAllServices = () => {
   return Object.values(COMPANY_SERVICES).flat();
 };
 
-export const getServicesByCategory = (category) => {
-  return COMPANY_SERVICES[category] || [];
+export const getServicesByCategory = (category: string) => {
+  return (COMPANY_SERVICES as Record<string, ReturnType<typeof getAllServices>>)[category] || [];
 };
 
-export const getServiceById = (id) => {
+export const getServiceById = (id: string) => {
   return getAllServices().find(s => s.id === id);
 };
 
@@ -35,9 +34,9 @@ export const getServiceStats = () => {
       operations: COMPANY_SERVICES.operations.length,
       finance: COMPANY_SERVICES.finance.length,
       compliance: COMPANY_SERVICES.compliance.length,
-      marketing: COMPANY_SERVICES.marketing.length
+      marketing: COMPANY_SERVICES.marketing.length,
     },
-    totalMonthlyVolume: all.reduce((sum, s) => sum + s.monthlyVolume, 0)
+    totalMonthlyVolume: all.reduce((sum, s) => sum + s.monthlyVolume, 0),
   };
 };
 
@@ -46,6 +45,5 @@ export default {
   getAllServices,
   getServicesByCategory,
   getServiceById,
-  getServiceStats
+  getServiceStats,
 };
-
