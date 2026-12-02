@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import { authFetch } from '../../utils/authFetch';
 
@@ -73,7 +72,7 @@ const propertyStatusSlice = createSlice({
   name: 'propertyStatus',
   initialState,
   reducers: {
-    setStatusFilter: (state, action) => {
+    setStatusFilter: (state: Record<string, any>, action: { payload: any }) => {
       const { field, value } = action.payload;
       if (STATUS_FILTER_FIELDS.has(field)) {
         state.filters = {
@@ -101,26 +100,35 @@ const propertyStatusSlice = createSlice({
         state.loading = true;
         state.error = null;
       })
-      .addCase(loadPropertyStatuses.fulfilled, (state, action) => {
-        state.loading = false;
-        const entities = Object.fromEntries(action.payload.map(status => [status._id, status]));
-        state.byId = entities;
-        state.allIds = action.payload.map(status => status._id);
-      })
-      .addCase(loadPropertyStatuses.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload;
-      })
-      .addCase(updatePropertyStatus.fulfilled, (state, action) => {
-        const { _id, ...updates } = action.payload;
-        if (state.allIds.includes(_id)) {
-          state.byId = Object.fromEntries(
-            Object.entries(state.byId).map(([entityId, entity]) =>
-              entityId === _id ? [entityId, { ...entity, ...updates }] : [entityId, entity]
-            )
-          );
+      .addCase(
+        loadPropertyStatuses.fulfilled,
+        (state: Record<string, any>, action: { payload: any }) => {
+          state.loading = false;
+          const entities = Object.fromEntries(action.payload.map(status => [status._id, status]));
+          state.byId = entities;
+          state.allIds = action.payload.map(status => status._id);
         }
-      });
+      )
+      .addCase(
+        loadPropertyStatuses.rejected,
+        (state: Record<string, any>, action: { payload: any }) => {
+          state.loading = false;
+          state.error = action.payload;
+        }
+      )
+      .addCase(
+        updatePropertyStatus.fulfilled,
+        (state: Record<string, any>, action: { payload: any }) => {
+          const { _id, ...updates } = action.payload;
+          if (state.allIds.includes(_id)) {
+            state.byId = Object.fromEntries(
+              Object.entries(state.byId).map(([entityId, entity]) =>
+                entityId === _id ? [entityId, { ...entity, ...updates }] : [entityId, entity]
+              )
+            );
+          }
+        }
+      );
   },
 });
 
@@ -161,4 +169,3 @@ export const selectPropertiesByStatus = (state, field, value) =>
   });
 
 export default propertyStatusSlice.reducer;
-

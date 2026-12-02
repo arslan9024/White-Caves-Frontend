@@ -24,6 +24,8 @@ import { AnalyticsTab } from './tabs/AnalyticsTab';
 import { NinaSettingsTab } from './tabs/SettingsTab';
 import { NinaFeaturesTab } from './tabs/FeaturesTab';
 import AssistantLifecycleTab from '../shared/AssistantLifecycleTab';
+import { NinaDraftApprovalTab } from './tabs/NinaDraftApprovalTab';
+import { NinaFleetGateAuditTab } from './tabs/NinaFleetGateAuditTab';
 
 export const NinaWhatsAppBotCRMView: React.FC = () => {
   const logic = useNinaWhatsAppBotLogic();
@@ -36,6 +38,10 @@ export const NinaWhatsAppBotCRMView: React.FC = () => {
     switch (logic.selectedFeatureTab) {
       case 'autoreply':
         return <AutoReplyPlannerTab />;
+      case 'drafts':
+        return <NinaDraftApprovalTab />;
+      case 'fleet':
+        return <NinaFleetGateAuditTab />;
       case 'engine':
         return <NativeEngineTab />;
       case 'sessions':

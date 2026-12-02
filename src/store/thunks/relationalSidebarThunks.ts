@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Redux Thunks for Relational Sidebar API Integration
  *
@@ -17,18 +16,15 @@ export const fetchDepartments = createAsyncThunk(
   'relationalSidebar/fetchDepartments',
   async (_, { rejectWithValue }) => {
     try {
-
       const response = await sidebarAPI.getDepartments();
 
       if (!response.success) {
-        
         return rejectWithValue(response.error);
       }
 
       return response.data;
     } catch (error) {
-      
-      return rejectWithValue(error.message);
+      return rejectWithValue(error instanceof Error ? error.message : String(error));
     }
   }
 );
@@ -48,14 +44,12 @@ export const fetchDepartmentById = createAsyncThunk(
       const response = await sidebarAPI.getDepartmentById(departmentId);
 
       if (!response.success) {
-        
         return rejectWithValue(response.error);
       }
 
       return response.data;
     } catch (error) {
-      
-      return rejectWithValue(error.message);
+      return rejectWithValue(error instanceof Error ? error.message : String(error));
     }
   }
 );
@@ -68,11 +62,9 @@ export const fetchAssistants = createAsyncThunk(
   'relationalSidebar/fetchAssistants',
   async (filters = {}, { rejectWithValue }) => {
     try {
-
       const response = await sidebarAPI.getAssistants(filters);
 
       if (!response.success) {
-        
         return rejectWithValue(response.error);
       }
 
@@ -81,8 +73,7 @@ export const fetchAssistants = createAsyncThunk(
         filters: filters,
       };
     } catch (error) {
-      
-      return rejectWithValue(error.message);
+      return rejectWithValue(error instanceof Error ? error.message : String(error));
     }
   }
 );
@@ -102,14 +93,12 @@ export const fetchAssistantById = createAsyncThunk(
       const response = await sidebarAPI.getAssistantById(assistantId);
 
       if (!response.success) {
-        
         return rejectWithValue(response.error);
       }
 
       return response.data;
     } catch (error) {
-      
-      return rejectWithValue(error.message);
+      return rejectWithValue(error instanceof Error ? error.message : String(error));
     }
   }
 );
@@ -129,7 +118,6 @@ export const fetchContextualData = createAsyncThunk(
       const response = await sidebarAPI.getContextualData(assistantId, context);
 
       if (!response.success) {
-        
         return rejectWithValue(response.error);
       }
 
@@ -139,8 +127,7 @@ export const fetchContextualData = createAsyncThunk(
         data: response.data,
       };
     } catch (error) {
-      
-      return rejectWithValue(error.message);
+      return rejectWithValue(error instanceof Error ? error.message : String(error));
     }
   }
 );
@@ -160,7 +147,6 @@ export const sendNotification = createAsyncThunk(
       const response = await sidebarAPI.sendNotification(assistantId, message, type);
 
       if (!response.success) {
-        
         return rejectWithValue(response.error);
       }
 
@@ -169,8 +155,7 @@ export const sendNotification = createAsyncThunk(
         notification: response.data,
       };
     } catch (error) {
-      
-      return rejectWithValue(error.message);
+      return rejectWithValue(error instanceof Error ? error.message : String(error));
     }
   }
 );
@@ -183,11 +168,9 @@ export const initializeSidebar = createAsyncThunk(
   'relationalSidebar/initializeSidebar',
   async (_, { rejectWithValue, dispatch: _dispatch }) => {
     try {
-
       const response = await sidebarAPI.initializeSidebarData();
 
       if (!response.success) {
-        
         return rejectWithValue(response.error);
       }
 
@@ -196,8 +179,7 @@ export const initializeSidebar = createAsyncThunk(
         assistants: response.data.assistants,
       };
     } catch (error) {
-      
-      return rejectWithValue(error.message);
+      return rejectWithValue(error instanceof Error ? error.message : String(error));
     }
   }
 );
@@ -228,8 +210,7 @@ export const fetchFilteredAssistants = createAsyncThunk(
         },
       };
     } catch (error) {
-      
-      return rejectWithValue(error.message);
+      return rejectWithValue(error instanceof Error ? error.message : String(error));
     }
   }
 );
@@ -249,7 +230,6 @@ export const loadFullContext = createAsyncThunk(
       const response = await sidebarAPI.loadContextFull(assistantId, context);
 
       if (!response.success) {
-        
         return rejectWithValue(response.error);
       }
 
@@ -260,8 +240,7 @@ export const loadFullContext = createAsyncThunk(
         contextData: response.data.contextData,
       };
     } catch (error) {
-      
-      return rejectWithValue(error.message);
+      return rejectWithValue(error instanceof Error ? error.message : String(error));
     }
   }
 );
@@ -297,4 +276,3 @@ export default {
   fetchFilteredAssistants,
   loadFullContext,
 };
-

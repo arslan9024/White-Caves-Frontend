@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment */
-// @ts-nocheck
 import { createSlice, createSelector } from '@reduxjs/toolkit';
 
 const ROLE_PERMISSIONS = {
@@ -172,19 +171,30 @@ const accessControlSlice = createSlice({
   name: 'accessControl',
   initialState,
   reducers: {
-    setActiveRole: (state, action) => {
+    setActiveRole: (state, action: { payload: keyof typeof ROLE_PERMISSIONS }) => {
       const role = action.payload;
       if (ROLE_PERMISSIONS[role]) {
         state.activeRole = role;
         state.permissions = ROLE_PERMISSIONS[role];
       }
     },
-    setUserInfo: (state, action) => {
+    setUserInfo: (
+      state,
+      action: {
+        payload: {
+          userId: string | null;
+          userName: string | null;
+          userEmail: string | null;
+          userAvatar: string | null;
+          role?: keyof typeof ROLE_PERMISSIONS;
+        };
+      }
+    ) => {
       const { userId, userName, userEmail, userAvatar, role } = action.payload;
-      state.userId = userId;
-      state.userName = userName;
-      state.userEmail = userEmail;
-      state.userAvatar = userAvatar;
+      state.userId = userId as never;
+      state.userName = userName as never;
+      state.userEmail = userEmail as never;
+      state.userAvatar = userAvatar as never;
       state.isAuthenticated = true;
       if (role && ROLE_PERMISSIONS[role]) {
         state.activeRole = role;
@@ -200,7 +210,10 @@ const accessControlSlice = createSlice({
       state.activeRole = null;
       state.permissions = {};
     },
-    updateFeatureFlag: (state, action) => {
+    updateFeatureFlag: (
+      state,
+      action: { payload: { flag: keyof typeof state.featureFlags; enabled: boolean } }
+    ) => {
       const { flag, enabled } = action.payload;
       if (flag in state.featureFlags) {
         state.featureFlags[flag] = enabled;
@@ -215,7 +228,7 @@ const accessControlSlice = createSlice({
 export const { setActiveRole, setUserInfo, clearUserInfo, updateFeatureFlag, updateSessionInfo } =
   accessControlSlice.actions;
 
-const selectAccessControl = state => state.accessControl;
+const selectAccessControl = (state: { accessControl?: typeof initialState }) => state.accessControl;
 
 export const selectActiveRole = createSelector(
   [selectAccessControl],
@@ -240,14 +253,17 @@ export const selectFeatureFlags = createSelector(
   ac => ac?.featureFlags || initialState.featureFlags
 );
 
-export const selectCanAccessDashboard = dashboardId =>
+export const selectCanAccessDashboard = (dashboardId: string) =>
   createSelector(
     [selectPermissions],
     permissions => permissions?.dashboards?.includes(dashboardId) || false
   );
 
-export const selectHasPermission = permission =>
-  createSelector([selectPermissions], permissions => permissions?.[permission] || false);
+export const selectHasPermission = (permission: string) =>
+  createSelector(
+    [selectPermissions],
+    permissions => (permissions as Record<string, unknown>)?.[permission] || false
+  );
 
 export const selectIsOwner = createSelector([selectActiveRole], role => role === 'owner');
 

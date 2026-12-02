@@ -1,10 +1,9 @@
-// @ts-nocheck
 /**
  * BayutAdapter
- * 
+ *
  * Integration adapter for Bayut.com API
  * https://www.bayut.com/
- * 
+ *
  * Handles:
  * - Property listing retrieval and search
  * - Lead capture and management
@@ -22,6 +21,9 @@ import {
 } from './bayutAdapter.helpers';
 
 export class BayutAdapter extends BasePortalAdapter {
+  apiSecret?: string;
+  webhookSecret?: string;
+
   constructor() {
     super('bayut', 'https://api.bayut.com/v1');
   }
@@ -30,7 +32,7 @@ export class BayutAdapter extends BasePortalAdapter {
    * Connect to Bayut API
    * Requires: apiKey, apiSecret
    */
-  async connect(credentials) {
+  async connect(credentials: { apiKey: string; apiSecret: string; webhookSecret?: string }) {
     if (!credentials.apiKey || !credentials.apiSecret) {
       throw new Error('Bayut requires apiKey and apiSecret');
     }
@@ -41,7 +43,7 @@ export class BayutAdapter extends BasePortalAdapter {
 
     try {
       const response = await this.makeRequest('GET', '/properties?pageNumber=1&pageSize=1');
-      
+
       if (response && response.data) {
         this.isConnected = true;
         return true;
@@ -55,20 +57,20 @@ export class BayutAdapter extends BasePortalAdapter {
   /**
    * Get property by ID
    */
-  async getProperty(propertyId) {
+  async getProperty(propertyId: string) {
     const response = await this.makeRequest('GET', `/properties/${propertyId}`);
-    
+
     if (response.data) {
       return this.normalizeProperty(response.data);
     }
-    
+
     return null;
   }
 
   /**
    * Search properties
    */
-  async searchProperties(filters = {}) {
+  async searchProperties(filters: Record<string, any> = {}) {
     const params = new URLSearchParams();
 
     if (filters.location) params.append('location', filters.location);
@@ -78,14 +80,15 @@ export class BayutAdapter extends BasePortalAdapter {
     if (filters.baths) params.append('baths', filters.baths);
     if (filters.type) params.append('propertyType', filters.type);
     if (filters.purpose) params.append('transactionType', filters.purpose);
-    if (filters.furnished !== undefined) params.append('furnish', filters.furnished ? 'furnished' : 'unfurnished');
+    if (filters.furnished !== undefined)
+      params.append('furnish', filters.furnished ? 'furnished' : 'unfurnished');
     if (filters.sort) params.append('sort', filters.sort);
 
     params.append('pageSize', filters.pageSize || 50);
     params.append('pageNumber', filters.page || 1);
 
     const response = await this.makeRequest('GET', `/properties/search?${params.toString()}`);
-    
+
     if (response.data && Array.isArray(response.data)) {
       return response.data.map(prop => this.normalizeProperty(prop));
     }
@@ -112,18 +115,18 @@ export class BayutAdapter extends BasePortalAdapter {
   /**
    * Create a lead on Bayut
    */
-  async createLead(leadData) {
+  async createLead(leadData: Record<string, unknown>) {
     const bayutLead = {
       propertyId: leadData.propertyId,
       name: leadData.name,
       email: leadData.email,
       phone: leadData.phone,
       message: leadData.message,
-      leadSource: 'integration'
+      leadSource: 'integration',
     };
 
     const response = await this.makeRequest('POST', '/leads', bayutLead);
-    
+
     if (response.data) {
       return this.normalizeLead(response.data);
     }
@@ -134,9 +137,9 @@ export class BayutAdapter extends BasePortalAdapter {
   /**
    * Get leads from Bayut
    */
-  async getLeads(filters = {}) {
+  async getLeads(filters: Record<string, any> = {}) {
     const params = new URLSearchParams();
-    
+
     if (filters.propertyId) params.append('propertyId', filters.propertyId);
     if (filters.status) params.append('status', filters.status);
     if (filters.dateFrom) params.append('dateFrom', filters.dateFrom);
@@ -146,7 +149,7 @@ export class BayutAdapter extends BasePortalAdapter {
     params.append('pageNumber', filters.page || 1);
 
     const response = await this.makeRequest('GET', `/leads?${params.toString()}`);
-    
+
     if (response.data && Array.isArray(response.data)) {
       return response.data.map(lead => this.normalizeLead(lead));
     }
@@ -157,11 +160,11 @@ export class BayutAdapter extends BasePortalAdapter {
   /**
    * Update a property
    */
-  async updateProperty(propertyId, updates) {
+  async updateProperty(propertyId: string, updates: Record<string, unknown>) {
     const bayutUpdates = this.mapUpdatesToBayutFormat(updates);
-    
+
     const response = await this.makeRequest('PUT', `/properties/${propertyId}`, bayutUpdates);
-    
+
     if (response.data) {
       return this.normalizeProperty(response.data);
     }
@@ -172,30 +175,33 @@ export class BayutAdapter extends BasePortalAdapter {
   /**
    * Delete a property
    */
-  async deleteProperty(propertyId) {
+  async deleteProperty(propertyId: string) {
     await this.makeRequest('DELETE', `/properties/${propertyId}`);
     return true;
   }
 
-  mapUpdatesToBayutFormat(updates) {
+  mapUpdatesToBayutFormat(updates: Record<string, unknown>) {
     return mapUpdatesToBayutFormat(updates);
   }
 
   /**
    * Setup webhook for real-time updates
    */
-  async setupWebhook(webhookUrl, events = ['property.created', 'property.updated', 'lead.created']) {
+  async setupWebhook(
+    webhookUrl: string,
+    events: string[] = ['property.created', 'property.updated', 'lead.created']
+  ) {
     this.webhookUrl = webhookUrl;
-    
+
     const webhook = {
       url: webhookUrl,
       events: this.mapEventsToBayutFormat(events),
       active: true,
-      secret: this.webhookSecret
+      secret: this.webhookSecret,
     };
 
     const response = await this.makeRequest('POST', '/webhooks', webhook);
-    
+
     if (response.data) {
       return response.data;
     }
@@ -203,14 +209,14 @@ export class BayutAdapter extends BasePortalAdapter {
     return null;
   }
 
-  mapEventsToBayutFormat(events) {
+  mapEventsToBayutFormat(events: string[]) {
     return mapEventsToBayutFormat(events);
   }
 
   /**
    * Handle webhook payload from Bayut
    */
-  async handleWebhookPayload(payload) {
+  async handleWebhookPayload(payload: Record<string, any>) {
     if (!this.validateWebhookSignature(payload, payload.signature, this.webhookSecret)) {
       throw new Error('Invalid webhook signature');
     }
@@ -218,7 +224,7 @@ export class BayutAdapter extends BasePortalAdapter {
     const result = {
       event: payload.event,
       data: null,
-      type: null
+      type: null,
     };
 
     if (payload.event.includes('property')) {
@@ -232,14 +238,14 @@ export class BayutAdapter extends BasePortalAdapter {
     return result;
   }
 
-  validateWebhookSignature(payload, signature, secret) {
+  validateWebhookSignature(payload: unknown, signature: string, secret: string) {
     return validateBayutWebhookSignature(payload, signature, secret);
   }
 
   /**
    * Normalize Bayut property to standard format
    */
-  normalizeProperty(bayutProperty) {
+  normalizeProperty(bayutProperty: Record<string, unknown>) {
     return super.normalizeProperty(normalizeBayutPropertyData(bayutProperty));
   }
 
@@ -262,9 +268,9 @@ export class BayutAdapter extends BasePortalAdapter {
   /**
    * Get agencies
    */
-  async getAgencies(filters = {}) {
+  async getAgencies(filters: Record<string, any> = {}) {
     const params = new URLSearchParams();
-    
+
     if (filters.city) params.append('city', filters.city);
     if (filters.page) params.append('pageNumber', filters.page);
 
@@ -275,11 +281,10 @@ export class BayutAdapter extends BasePortalAdapter {
   /**
    * Get agency details
    */
-  async getAgency(agencyId) {
+  async getAgency(agencyId: string) {
     const response = await this.makeRequest('GET', `/agencies/${agencyId}`);
     return response.data || null;
   }
 }
 
 export default BayutAdapter;
-

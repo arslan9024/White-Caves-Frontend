@@ -17,11 +17,17 @@ export const useFinanceEngineProductionReleaseGateLogic = () => {
     { id: '3', label: t.req_3, passed: isVerified },
     { id: '4', label: t.req_4, passed: isVerified },
     { id: '5', label: t.req_5, passed: isVerified },
-    { id: '6', label: t.req_6, passed: isVerified }
+    { id: '6', label: t.req_6, passed: isVerified },
   ];
 
   const handleVerify = () => {
-    window.alert('Running automated CI checks... Validating all AEGIS parameters...');
+    import('../../../utils/notifyToast').then(({ notifyToast }) =>
+      notifyToast(
+        'Running automated CI checks... Validating all AEGIS parameters...',
+        'Production Release Gate',
+        'info'
+      )
+    );
     setTimeout(() => {
       setIsVerified(true);
     }, 1500);
@@ -29,7 +35,13 @@ export const useFinanceEngineProductionReleaseGateLogic = () => {
 
   const handleSignoff = () => {
     if (!isVerified) return;
-    window.alert('Applying MD Sovereign Seal. Production release authorized.');
+    import('../../../utils/notifyToast').then(({ notifyToast }) =>
+      notifyToast(
+        'Applying MD Sovereign Seal. Production release authorized.',
+        'Production Release Gate',
+        'success'
+      )
+    );
     setIsSigned(true);
   };
 
@@ -40,7 +52,6 @@ export const useFinanceEngineProductionReleaseGateLogic = () => {
     isVerified,
     isSigned,
     handleVerify,
-    handleSignoff
+    handleSignoff,
   };
 };
-

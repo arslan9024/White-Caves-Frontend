@@ -2,17 +2,33 @@
 import { useState } from 'react';
 
 export interface FormAData {
-  sellerName: string; sellerPhone: string; sellerEmail: string;
-  agentName: string; agentBrn: string; companyName: string;
-  propertyAddress: string; titleDeedNumber: string; listingPrice: string;
-  commissionPct: string; exclusivity: 'exclusive' | 'open'; validityDays: string;
+  sellerName: string;
+  sellerPhone: string;
+  sellerEmail: string;
+  agentName: string;
+  agentBrn: string;
+  companyName: string;
+  propertyAddress: string;
+  titleDeedNumber: string;
+  listingPrice: string;
+  commissionPct: string;
+  exclusivity: 'exclusive' | 'open';
+  validityDays: string;
 }
 
 const INITIAL: FormAData = {
-  sellerName: '', sellerPhone: '', sellerEmail: '',
-  agentName: 'Arsalan Malik', agentBrn: '44483', companyName: 'White Caves Real Estate LLC',
-  propertyAddress: '', titleDeedNumber: '', listingPrice: '', commissionPct: '2',
-  exclusivity: 'exclusive', validityDays: '90',
+  sellerName: '',
+  sellerPhone: '',
+  sellerEmail: '',
+  agentName: 'Arsalan Malik',
+  agentBrn: '44483',
+  companyName: 'White Caves Real Estate LLC',
+  propertyAddress: '',
+  titleDeedNumber: '',
+  listingPrice: '',
+  commissionPct: '2',
+  exclusivity: 'exclusive',
+  validityDays: '90',
 };
 
 export function useFormADigitalGeneratorLogic() {
@@ -20,12 +36,18 @@ export function useFormADigitalGeneratorLogic() {
   const [generated, setGenerated] = useState(false);
 
   function update(field: keyof FormAData, value: string) {
-    setForm((prev) => ({ ...prev, [field]: value }));
+    setForm(prev => ({ ...prev, [field]: value }));
   }
 
   function handleGenerate() {
     if (!form.sellerName || !form.propertyAddress || !form.listingPrice) {
-      alert('Please fill Seller Name, Property Address, and Listing Price.');
+      import('../../../../utils/notifyToast').then(({ notifyToast }) =>
+        notifyToast(
+          'Please fill Seller Name, Property Address, and Listing Price.',
+          'Form A Generator',
+          'warning'
+        )
+      );
       return;
     }
     setGenerated(true);
@@ -38,4 +60,3 @@ export function useFormADigitalGeneratorLogic() {
 
   return { form, update, generated, handleGenerate, handleReset };
 }
-

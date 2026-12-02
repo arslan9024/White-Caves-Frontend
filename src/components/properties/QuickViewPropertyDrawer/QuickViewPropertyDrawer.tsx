@@ -25,7 +25,7 @@ const Drawer = styled.div`
   width: 100%;
   max-width: 440px;
   height: 100%;
-  background: #0F172A;
+  background: #0f172a;
   border-left: 2px solid rgba(239, 68, 68, 0.35);
   box-shadow: -10px 0 40px rgba(0, 0, 0, 0.8);
   padding: 24px;
@@ -45,17 +45,19 @@ const Header = styled.div`
 const CloseBtn = styled.button`
   background: transparent;
   border: none;
-  color: #94A3B8;
+  color: #94a3b8;
   font-size: 1.2rem;
   cursor: pointer;
-  &:hover { color: #FFF; }
+  &:hover {
+    color: #fff;
+  }
 `;
 
 const Photo = styled.div`
   width: 100%;
   height: 200px;
   border-radius: 12px;
-  background: #1E293B;
+  background: #1e293b;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -68,13 +70,13 @@ const PTitle = styled.h3`
   margin: 0;
   font-size: 1.1rem;
   font-weight: 800;
-  color: #FFF;
+  color: #fff;
 `;
 
 const PPrice = styled.div`
   font-size: 1.3rem;
   font-weight: 900;
-  color: #EF4444;
+  color: #ef4444;
   margin-top: 4px;
 `;
 
@@ -83,13 +85,15 @@ const DetailBtn = styled.button`
   padding: 12px;
   border-radius: 10px;
   border: none;
-  background: #EF4444;
-  color: #FFF;
+  background: #ef4444;
+  color: #fff;
   font-size: 0.85rem;
   font-weight: 800;
   cursor: pointer;
   margin-top: 16px;
-  &:hover { background: #DC2626; }
+  &:hover {
+    background: #dc2626;
+  }
 `;
 
 export const QuickViewPropertyDrawer: FC<{
@@ -118,7 +122,11 @@ export const QuickViewPropertyDrawer: FC<{
       <Drawer onClick={e => e.stopPropagation()}>
         <div>
           <Header>
-            <span style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--accent-red, #EF4444)' }}>EXCLUSIVE LISTING</span>
+            <span
+              style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--accent-red, #EF4444)' }}
+            >
+              EXCLUSIVE LISTING
+            </span>
             <CloseBtn onClick={onClose}>✕</CloseBtn>
           </Header>
 
@@ -126,11 +134,30 @@ export const QuickViewPropertyDrawer: FC<{
 
           <PTitle>{property.title}</PTitle>
           <PPrice>{property.price}</PPrice>
-          <div style={{ fontSize: '0.75rem', color: 'var(--color-94a3b8, #94A3B8)', marginTop: '4px' }}>📍 {property.location}</div>
-          <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary, #CBD5E1)', marginTop: '8px', lineHeight: 1.4 }}>{property.specs}</div>
+          <div
+            style={{ fontSize: '0.75rem', color: 'var(--color-94a3b8, #94A3B8)', marginTop: '4px' }}
+          >
+            📍 {property.location}
+          </div>
+          <div
+            style={{
+              fontSize: '0.75rem',
+              color: 'var(--text-secondary, #CBD5E1)',
+              marginTop: '8px',
+              lineHeight: 1.4,
+            }}
+          >
+            {property.specs}
+          </div>
         </div>
 
-        <DetailBtn onClick={() => alert(`Navigating to full property detail view...`)}>
+        <DetailBtn
+          onClick={() => {
+            import('../../../utils/notifyToast').then(({ notifyToast }) =>
+              notifyToast(`Navigating to full property detail view...`, 'Property Detail', 'info')
+            );
+          }}
+        >
           View Full Specifications & 360° VR Tour →
         </DetailBtn>
       </Drawer>
@@ -139,4 +166,3 @@ export const QuickViewPropertyDrawer: FC<{
 };
 
 export default QuickViewPropertyDrawer;
-

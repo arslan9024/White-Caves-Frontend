@@ -25,7 +25,7 @@ const WTitle = styled.h4`
   margin: 0;
   font-size: 0.95rem;
   font-weight: 800;
-  color: #FFF;
+  color: #fff;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -40,7 +40,7 @@ const Field = styled.div`
 const FLabel = styled.label`
   font-size: 0.68rem;
   font-weight: 700;
-  color: #94A3B8;
+  color: #94a3b8;
   text-transform: uppercase;
 `;
 
@@ -49,10 +49,12 @@ const Input = styled.input`
   border-radius: 8px;
   border: 1px solid rgba(100, 116, 139, 0.25);
   background: rgba(7, 11, 20, 0.8);
-  color: #FFF;
+  color: #fff;
   font-size: 0.8rem;
   outline: none;
-  &:focus { border-color: #EF4444; }
+  &:focus {
+    border-color: #ef4444;
+  }
 `;
 
 const Select = styled.select`
@@ -60,23 +62,28 @@ const Select = styled.select`
   border-radius: 8px;
   border: 1px solid rgba(100, 116, 139, 0.25);
   background: rgba(7, 11, 20, 0.8);
-  color: #FFF;
+  color: #fff;
   font-size: 0.8rem;
   outline: none;
-  &:focus { border-color: #EF4444; }
+  &:focus {
+    border-color: #ef4444;
+  }
 `;
 
 const BookBtn = styled.button`
   padding: 12px;
   border-radius: 10px;
   border: none;
-  background: linear-gradient(90deg, #DC2626, #EF4444);
-  color: #FFF;
+  background: linear-gradient(90deg, #dc2626, #ef4444);
+  color: #fff;
   font-size: 0.85rem;
   font-weight: 800;
   cursor: pointer;
   transition: all 0.2s ease;
-  &:hover { filter: brightness(1.1); transform: translateY(-1px); }
+  &:hover {
+    filter: brightness(1.1);
+    transform: translateY(-1px);
+  }
 `;
 
 export const ScheduleViewingSidebarWidget: FC<{ propertyTitle?: string }> = ({
@@ -90,7 +97,13 @@ export const ScheduleViewingSidebarWidget: FC<{ propertyTitle?: string }> = ({
 
   const handleBook = () => {
     if (!name || !phone) {
-      alert('Please enter your name and contact phone number.');
+      import('../../../utils/notifyToast').then(({ notifyToast }) =>
+        notifyToast(
+          'Please enter your name and contact phone number.',
+          'Schedule Viewing',
+          'warning'
+        )
+      );
       return;
     }
     setBooked(true);
@@ -99,7 +112,9 @@ export const ScheduleViewingSidebarWidget: FC<{ propertyTitle?: string }> = ({
   return (
     <WidgetCard data-testid="schedule-viewing-sidebar-widget">
       <WTitle>📅 Schedule Private Viewing</WTitle>
-      <div style={{ fontSize: '0.72rem', color: 'var(--color-94a3b8, #94A3B8)' }}>{propertyTitle}</div>
+      <div style={{ fontSize: '0.72rem', color: 'var(--color-94a3b8, #94A3B8)' }}>
+        {propertyTitle}
+      </div>
 
       <Field>
         <FLabel>Preferred Date</FLabel>
@@ -118,26 +133,42 @@ export const ScheduleViewingSidebarWidget: FC<{ propertyTitle?: string }> = ({
 
       <Field>
         <FLabel>Your Name</FLabel>
-        <Input placeholder="e.g. Lord Harrington" value={name} onChange={e => setName(e.target.value)} />
+        <Input
+          placeholder="e.g. Lord Harrington"
+          value={name}
+          onChange={e => setName(e.target.value)}
+        />
       </Field>
 
       <Field>
         <FLabel>WhatsApp / Mobile Number</FLabel>
-        <Input placeholder="+971 50 000 0000" value={phone} onChange={e => setPhone(e.target.value)} />
+        <Input
+          placeholder="+971 50 000 0000"
+          value={phone}
+          onChange={e => setPhone(e.target.value)}
+        />
       </Field>
 
       {booked ? (
-        <div style={{ padding: '10px', borderRadius: '8px', background: 'rgba(16, 185, 129, 0.15)', border: '1px solid var(--accent-green, #10B981)', color: 'var(--accent-green, #10B981)', fontSize: '0.75rem', fontWeight: 800, textAlign: 'center' }}>
+        <div
+          style={{
+            padding: '10px',
+            borderRadius: '8px',
+            background: 'rgba(16, 185, 129, 0.15)',
+            border: '1px solid var(--accent-green, #10B981)',
+            color: 'var(--accent-green, #10B981)',
+            fontSize: '0.75rem',
+            fontWeight: 800,
+            textAlign: 'center',
+          }}
+        >
           ✓ VIP Viewing Requested for {date} at {slot}! Senior broker assigned.
         </div>
       ) : (
-        <BookBtn onClick={handleBook}>
-          ⚡ Confirm VIP Viewing Request
-        </BookBtn>
+        <BookBtn onClick={handleBook}>⚡ Confirm VIP Viewing Request</BookBtn>
       )}
     </WidgetCard>
   );
 };
 
 export default ScheduleViewingSidebarWidget;
-

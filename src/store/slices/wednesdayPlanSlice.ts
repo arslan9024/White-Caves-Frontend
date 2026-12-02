@@ -1,17 +1,16 @@
-// @ts-nocheck
 /**
  * Wednesday Business & Technology Integrations Plan Redux Slice — Facade
  */
-import { createSlice } from "@reduxjs/toolkit";
-import { fetchMonitoringMetrics, loadWednesdayPlan } from "./wednesdayPlan/thunks";
-import { INITIAL_STATE } from "./wednesdayPlan/initialState";
-import { wednesdayPlanReducers } from "./wednesdayPlan/reducers";
+import { createSlice } from '@reduxjs/toolkit';
+import { fetchMonitoringMetrics, loadWednesdayPlan } from './wednesdayPlan/thunks';
+import { INITIAL_STATE } from './wednesdayPlan/initialState';
+import { wednesdayPlanReducers } from './wednesdayPlan/reducers';
 
-export * from "./wednesdayPlan/thunks";
-export * from "./wednesdayPlan/selectors";
+export * from './wednesdayPlan/thunks';
+export * from './wednesdayPlan/selectors';
 
 const wednesdayPlanSlice = createSlice({
-  name: "wednesday",
+  name: 'wednesday',
   initialState: INITIAL_STATE,
   reducers: wednesdayPlanReducers,
   extraReducers: builder => {
@@ -26,7 +25,7 @@ const wednesdayPlanSlice = createSlice({
       })
       .addCase(fetchMonitoringMetrics.rejected, (state, action) => {
         state.loading.metrics = false;
-        state.error.metrics = action.payload;
+        state.error.metrics = (action.payload as string) ?? 'Failed to fetch monitoring metrics';
       });
 
     // Load Wednesday plan
@@ -40,7 +39,7 @@ const wednesdayPlanSlice = createSlice({
       })
       .addCase(loadWednesdayPlan.rejected, (state, action) => {
         state.loading.plan = false;
-        state.error.plan = action.payload;
+        state.error.plan = (action.payload as string) ?? 'Failed to load Wednesday plan';
       });
   },
 });
@@ -72,4 +71,3 @@ export const {
 } = wednesdayPlanSlice.actions;
 
 export default wednesdayPlanSlice.reducer;
-

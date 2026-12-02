@@ -1,10 +1,9 @@
-// @ts-nocheck
 /**
  * DubizzleAdapter
- * 
+ *
  * Integration adapter for Dubizzle.com API
  * https://www.dubizzle.com/
- * 
+ *
  * Handles:
  * - Property and automotive listing retrieval
  * - Lead management
@@ -18,10 +17,14 @@ import {
   mapEventsToDubizzleFormat,
   mapUpdatesToDubizzleFormat,
   validateDubizzleWebhookSignature,
-  formatDubizzleListingPayload
+  formatDubizzleListingPayload,
 } from './DubizzleAdapter.helpers';
 
 export class DubizzleAdapter extends BasePortalAdapter {
+  clientId?: string;
+  clientSecret?: string;
+  webhookSecret?: string;
+
   constructor() {
     super('dubizzle', 'https://api.dubizzle.com/v1');
   }
@@ -29,7 +32,12 @@ export class DubizzleAdapter extends BasePortalAdapter {
   /**
    * Connect to Dubizzle API
    */
-  async connect(credentials) {
+  async connect(credentials: {
+    apiKey: string;
+    clientId: string;
+    clientSecret: string;
+    webhookSecret?: string;
+  }) {
     if (!credentials.apiKey || !credentials.clientId || !credentials.clientSecret) {
       throw new Error('Dubizzle requires apiKey, clientId, and clientSecret');
     }
@@ -54,7 +62,7 @@ export class DubizzleAdapter extends BasePortalAdapter {
   /**
    * Get property by ID
    */
-  async getProperty(propertyId) {
+  async getProperty(propertyId: string) {
     const response = await this.makeRequest('GET', `/listings/${propertyId}`);
     return response.data ? this.normalizeProperty(response.data) : null;
   }
@@ -62,23 +70,26 @@ export class DubizzleAdapter extends BasePortalAdapter {
   /**
    * Search properties
    */
-  async searchProperties(filters = {}) {
+  async searchProperties(filters: Record<string, any> = {}) {
     const params = new URLSearchParams();
     params.append('category', 'real-estate');
-    
+
     if (filters.location) params.append('location', filters.location);
     if (filters.priceMin) params.append('priceMin', filters.priceMin);
     if (filters.priceMax) params.append('priceMax', filters.priceMax);
     if (filters.type) params.append('subcategory', filters.type);
     if (filters.purpose) params.append('offerType', filters.purpose === 'rent' ? 'rent' : 'sale');
-    if (filters.furnished !== undefined) params.append('furnish', filters.furnished ? 'furnished' : 'unfurnished');
+    if (filters.furnished !== undefined)
+      params.append('furnish', filters.furnished ? 'furnished' : 'unfurnished');
     if (filters.rooms) params.append('rooms', filters.rooms);
 
     params.append('limit', filters.pageSize || 50);
     params.append('offset', ((filters.page || 1) - 1) * (filters.pageSize || 50));
 
     const response = await this.makeRequest('GET', `/listings/search?${params.toString()}`);
-    return (response.data && Array.isArray(response.data)) ? response.data.map(prop => this.normalizeProperty(prop)) : [];
+    return response.data && Array.isArray(response.data)
+      ? response.data.map(prop => this.normalizeProperty(prop))
+      : [];
   }
 
   /**
@@ -86,21 +97,26 @@ export class DubizzleAdapter extends BasePortalAdapter {
    */
   async getAllProperties(page = 1, pageSize = 50) {
     const offset = (page - 1) * pageSize;
-    const response = await this.makeRequest('GET', `/listings?category=real-estate&limit=${pageSize}&offset=${offset}`);
-    return (response.data && Array.isArray(response.data)) ? response.data.map(prop => this.normalizeProperty(prop)) : [];
+    const response = await this.makeRequest(
+      'GET',
+      `/listings?category=real-estate&limit=${pageSize}&offset=${offset}`
+    );
+    return response.data && Array.isArray(response.data)
+      ? response.data.map(prop => this.normalizeProperty(prop))
+      : [];
   }
 
   /**
    * Create a lead/inquiry
    */
-  async createLead(leadData) {
+  async createLead(leadData: Record<string, unknown>) {
     const dubizzleLead = {
       listingId: leadData.propertyId,
       contactName: leadData.name,
       contactEmail: leadData.email,
       contactPhone: leadData.phone,
       message: leadData.message,
-      type: 'inquiry'
+      type: 'inquiry',
     };
 
     const response = await this.makeRequest('POST', '/inquiries', dubizzleLead);
@@ -110,7 +126,7 @@ export class DubizzleAdapter extends BasePortalAdapter {
   /**
    * Get inquiries/leads
    */
-  async getLeads(filters = {}) {
+  async getLeads(filters: Record<string, any> = {}) {
     const params = new URLSearchParams();
     if (filters.listingId) params.append('listingId', filters.listingId);
     if (filters.status) params.append('status', filters.status);
@@ -119,13 +135,15 @@ export class DubizzleAdapter extends BasePortalAdapter {
     params.append('offset', ((filters.page || 1) - 1) * (filters.pageSize || 50));
 
     const response = await this.makeRequest('GET', `/inquiries?${params.toString()}`);
-    return (response.data && Array.isArray(response.data)) ? response.data.map(lead => this.normalizeLead(lead)) : [];
+    return response.data && Array.isArray(response.data)
+      ? response.data.map(lead => this.normalizeLead(lead))
+      : [];
   }
 
   /**
    * Create a listing
    */
-  async createListing(listingData) {
+  async createListing(listingData: Record<string, unknown>) {
     const dubizzleListing = formatDubizzleListingPayload(listingData);
     const response = await this.makeRequest('POST', '/listings', dubizzleListing);
     return response.data ? this.normalizeProperty(response.data) : null;
@@ -134,7 +152,7 @@ export class DubizzleAdapter extends BasePortalAdapter {
   /**
    * Update property/listing
    */
-  async updateProperty(propertyId, updates) {
+  async updateProperty(propertyId: string, updates: Record<string, unknown>) {
     const dubizzleUpdates = this.mapUpdatesToDubizzleFormat(updates);
     const response = await this.makeRequest('PUT', `/listings/${propertyId}`, dubizzleUpdates);
     return response.data ? this.normalizeProperty(response.data) : null;
@@ -143,7 +161,7 @@ export class DubizzleAdapter extends BasePortalAdapter {
   /**
    * Delete listing
    */
-  async deleteProperty(propertyId) {
+  async deleteProperty(propertyId: string) {
     await this.makeRequest('DELETE', `/listings/${propertyId}`);
     return true;
   }
@@ -151,20 +169,23 @@ export class DubizzleAdapter extends BasePortalAdapter {
   /**
    * Map updates to Dubizzle format
    */
-  mapUpdatesToDubizzleFormat(updates) {
+  mapUpdatesToDubizzleFormat(updates: Record<string, unknown>) {
     return mapUpdatesToDubizzleFormat(updates);
   }
 
   /**
    * Setup webhook
    */
-  async setupWebhook(webhookUrl, events = ['listing.created', 'listing.updated', 'inquiry.created']) {
+  async setupWebhook(
+    webhookUrl: string,
+    events: string[] = ['listing.created', 'listing.updated', 'inquiry.created']
+  ) {
     this.webhookUrl = webhookUrl;
     const webhook = {
       url: webhookUrl,
       events: this.mapEventsToDubizzleFormat(events),
       active: true,
-      secret: this.webhookSecret
+      secret: this.webhookSecret,
     };
 
     const response = await this.makeRequest('POST', '/webhooks', webhook);
@@ -174,14 +195,14 @@ export class DubizzleAdapter extends BasePortalAdapter {
   /**
    * Map events to Dubizzle format
    */
-  mapEventsToDubizzleFormat(events) {
+  mapEventsToDubizzleFormat(events: string[]) {
     return mapEventsToDubizzleFormat(events);
   }
 
   /**
    * Handle webhook payload
    */
-  async handleWebhookPayload(payload) {
+  async handleWebhookPayload(payload: Record<string, any>) {
     if (!this.validateWebhookSignature(payload, payload.signature, this.webhookSecret)) {
       throw new Error('Invalid webhook signature');
     }
@@ -189,7 +210,7 @@ export class DubizzleAdapter extends BasePortalAdapter {
     const result = {
       event: payload.event,
       data: null,
-      type: null
+      type: null,
     };
 
     if (payload.event?.includes('listing')) {
@@ -206,14 +227,14 @@ export class DubizzleAdapter extends BasePortalAdapter {
   /**
    * Validate webhook signature
    */
-  validateWebhookSignature(payload, signature, secret) {
+  validateWebhookSignature(payload: unknown, signature: string, secret: string) {
     return validateDubizzleWebhookSignature(payload, signature, secret);
   }
 
   /**
    * Normalize Dubizzle listing
    */
-  normalizeProperty(dubizzleProperty) {
+  normalizeProperty(dubizzleProperty: Record<string, unknown>) {
     return super.normalizeProperty({
       id: dubizzleProperty.id,
       title: dubizzleProperty.title,
@@ -231,8 +252,9 @@ export class DubizzleAdapter extends BasePortalAdapter {
       agent: dubizzleProperty.contact,
       createdAt: dubizzleProperty.createdDate,
       updatedAt: dubizzleProperty.updatedDate,
-      url: dubizzleProperty.externalUrl || `https://www.dubizzle.com/listing/${dubizzleProperty.id}`,
-      postedBy: dubizzleProperty.postedBy
+      url:
+        dubizzleProperty.externalUrl || `https://www.dubizzle.com/listing/${dubizzleProperty.id}`,
+      postedBy: dubizzleProperty.postedBy,
     });
   }
 
@@ -247,7 +269,7 @@ export class DubizzleAdapter extends BasePortalAdapter {
   /**
    * Get listings count
    */
-  async getListingsCount(filters = {}) {
+  async getListingsCount(filters: Record<string, any> = {}) {
     const params = new URLSearchParams();
     params.append('category', 'real-estate');
     if (filters.location) params.append('location', filters.location);
@@ -260,7 +282,10 @@ export class DubizzleAdapter extends BasePortalAdapter {
    * Get trending listings
    */
   async getTrendingListings(limit = 10) {
-    const response = await this.makeRequest('GET', `/listings/trending?category=real-estate&limit=${limit}`);
+    const response = await this.makeRequest(
+      'GET',
+      `/listings/trending?category=real-estate&limit=${limit}`
+    );
     if (response.data && Array.isArray(response.data)) {
       return response.data.map(prop => this.normalizeProperty(prop));
     }
@@ -269,4 +294,3 @@ export class DubizzleAdapter extends BasePortalAdapter {
 }
 
 export default DubizzleAdapter;
-

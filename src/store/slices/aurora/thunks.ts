@@ -1,5 +1,4 @@
-// @ts-nocheck
-import { createAsyncThunk } from "@reduxjs/toolkit";
+import { createAsyncThunk } from '@reduxjs/toolkit';
 
 const API_BASE = '/api/aurora';
 
@@ -12,21 +11,21 @@ export const fetchProviders = createAsyncThunk(
       if (!data.success) throw new Error(data.error);
       return data;
     } catch (error) {
-      return rejectWithValue(error.message);
+      return rejectWithValue(error instanceof Error ? error.message : String(error));
     }
   }
 );
 
 export const fetchAnalysis = createAsyncThunk(
   'aurora/fetchAnalysis',
-  async ({ refresh = false } = {}, { rejectWithValue }) => {
+  async ({ refresh = false }: { refresh?: boolean } = {}, { rejectWithValue }) => {
     try {
       const response = await fetch(`${API_BASE}/analyze?refresh=${refresh}`);
       const data = await response.json();
       if (!data.success) throw new Error(data.error);
       return data.analysis;
     } catch (error) {
-      return rejectWithValue(error.message);
+      return rejectWithValue(error instanceof Error ? error.message : String(error));
     }
   }
 );
@@ -40,7 +39,7 @@ export const fetchAnalysisSummary = createAsyncThunk(
       if (!data.success) throw new Error(data.error);
       return data.summary;
     } catch (error) {
-      return rejectWithValue(error.message);
+      return rejectWithValue(error instanceof Error ? error.message : String(error));
     }
   }
 );
@@ -54,7 +53,7 @@ export const scanComponents = createAsyncThunk(
       if (!data.success) throw new Error(data.error);
       return data;
     } catch (error) {
-      return rejectWithValue(error.message);
+      return rejectWithValue(error instanceof Error ? error.message : String(error));
     }
   }
 );
@@ -68,43 +67,43 @@ export const fetchComponentCompletion = createAsyncThunk(
       if (!data.success) throw new Error(data.error);
       return data;
     } catch (error) {
-      return rejectWithValue(error.message);
+      return rejectWithValue(error instanceof Error ? error.message : String(error));
     }
   }
 );
 
 export const generateSRS = createAsyncThunk(
   'aurora/generateSRS',
-  async (config = {}, { rejectWithValue }) => {
+  async (config: Record<string, unknown> = {}, { rejectWithValue }) => {
     try {
       const response = await fetch(`${API_BASE}/generate-srs`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(config)
+        body: JSON.stringify(config),
       });
       const data = await response.json();
       if (!data.success) throw new Error(data.error);
       return data;
     } catch (error) {
-      return rejectWithValue(error.message);
+      return rejectWithValue(error instanceof Error ? error.message : String(error));
     }
   }
 );
 
 export const fetchSRSDocuments = createAsyncThunk(
   'aurora/fetchSRSDocuments',
-  async ({ status, limit = 20 } = {}, { rejectWithValue }) => {
+  async ({ status, limit = 20 }: { status?: string; limit?: number } = {}, { rejectWithValue }) => {
     try {
       const params = new URLSearchParams();
       if (status) params.append('status', status);
-      params.append('limit', limit);
-      
+      params.append('limit', String(limit));
+
       const response = await fetch(`${API_BASE}/srs?${params}`);
       const data = await response.json();
       if (!data.success) throw new Error(data.error);
       return data.documents;
     } catch (error) {
-      return rejectWithValue(error.message);
+      return rejectWithValue(error instanceof Error ? error.message : String(error));
     }
   }
 );
@@ -118,7 +117,7 @@ export const fetchSRSDocument = createAsyncThunk(
       if (!data.success) throw new Error(data.error);
       return data.document;
     } catch (error) {
-      return rejectWithValue(error.message);
+      return rejectWithValue(error instanceof Error ? error.message : String(error));
     }
   }
 );
@@ -132,7 +131,7 @@ export const fetchLatestSRS = createAsyncThunk(
       if (!data.success) throw new Error(data.error);
       return data.document;
     } catch (error) {
-      return rejectWithValue(error.message);
+      return rejectWithValue(error instanceof Error ? error.message : String(error));
     }
   }
 );
@@ -146,7 +145,7 @@ export const generateAudit = createAsyncThunk(
       if (!data.success) throw new Error(data.error);
       return data;
     } catch (error) {
-      return rejectWithValue(error.message);
+      return rejectWithValue(error instanceof Error ? error.message : String(error));
     }
   }
 );
@@ -160,8 +159,7 @@ export const fetchActionCatalog = createAsyncThunk(
       if (!data.success) throw new Error(data.error);
       return data;
     } catch (error) {
-      return rejectWithValue(error.message);
+      return rejectWithValue(error instanceof Error ? error.message : String(error));
     }
   }
 );
-

@@ -1,8 +1,7 @@
 import fs from 'fs';
 
 // 1. SkyloovAdapter.helpers.ts
-const skyloovHelpers = `// @ts-nocheck
-import crypto from 'crypto';
+const skyloovHelpers = `import crypto from 'crypto';
 
 export function generateSkyloovSignature(method, endpoint, timestamp, data, apiSecret) {
   const message = \`\${method}\${endpoint}\${timestamp}\${data ? JSON.stringify(data) : ''}\`;
@@ -79,9 +78,8 @@ fs.writeFileSync('src/adapters/SkyloovAdapter.helpers.ts', skyloovHelpers);
 let skyloovSrc = fs.readFileSync('src/adapters/SkyloovAdapter.ts', 'utf8');
 
 skyloovSrc = skyloovSrc.replace(
-  "// @ts-nocheck\nimport crypto from 'crypto';\nimport BasePortalAdapter from './BasePortalAdapter';",
-  `// @ts-nocheck
-import BasePortalAdapter from './BasePortalAdapter';
+  "import crypto from 'crypto';\nimport BasePortalAdapter from './BasePortalAdapter';",
+  `import BasePortalAdapter from './BasePortalAdapter';
 import {
   generateSkyloovSignature,
   mapUpdatesToSkyloovFormat,
@@ -130,8 +128,7 @@ fs.writeFileSync('src/adapters/SkyloovAdapter.ts', skyloovSrc);
 console.log('SkyloovAdapter updated');
 
 // 2. PropertyFinderAdapter.helpers.ts
-const pfHelpers = `// @ts-nocheck
-import crypto from 'crypto';
+const pfHelpers = `import crypto from 'crypto';
 
 export function mapUpdatesToPFFormat(updates) {
   const mapped = {};
@@ -199,9 +196,8 @@ fs.writeFileSync('src/adapters/PropertyFinderAdapter.helpers.ts', pfHelpers);
 let pfSrc = fs.readFileSync('src/adapters/PropertyFinderAdapter.ts', 'utf8');
 
 pfSrc = pfSrc.replace(
-  "// @ts-nocheck\nimport crypto from 'crypto';\nimport BasePortalAdapter from './BasePortalAdapter';",
-  `// @ts-nocheck
-import BasePortalAdapter from './BasePortalAdapter';
+  "import crypto from 'crypto';\nimport BasePortalAdapter from './BasePortalAdapter';",
+  `import BasePortalAdapter from './BasePortalAdapter';
 import {
   mapUpdatesToPFFormat,
   mapEventsToPFFormat,

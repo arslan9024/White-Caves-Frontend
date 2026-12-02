@@ -37,14 +37,14 @@ const FabItem = styled.button`
   border: 1px solid rgba(239, 68, 68, 0.4);
   background: rgba(15, 23, 42, 0.95);
   backdrop-filter: blur(10px);
-  color: #FFF;
+  color: #fff;
   font-size: 0.78rem;
   font-weight: 800;
   cursor: pointer;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
   transition: all 0.2s ease;
   &:hover {
-    background: #EF4444;
+    background: #ef4444;
     transform: scale(1.05);
   }
 `;
@@ -53,8 +53,8 @@ const MainFab = styled.button<{ $open: boolean }>`
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #DC2626, #EF4444);
-  color: #FFF;
+  background: linear-gradient(135deg, #dc2626, #ef4444);
+  color: #fff;
   border: 2px solid rgba(255, 255, 255, 0.3);
   box-shadow: 0 10px 30px rgba(239, 68, 68, 0.5);
   font-size: 1.5rem;
@@ -63,8 +63,10 @@ const MainFab = styled.button<{ $open: boolean }>`
   justify-content: center;
   cursor: pointer;
   transition: transform 0.25s ease;
-  transform: ${p => p.$open ? 'rotate(45deg)' : 'rotate(0)'};
-  &:hover { transform: ${p => p.$open ? 'rotate(45deg) scale(1.05)' : 'scale(1.05)'}; }
+  transform: ${p => (p.$open ? 'rotate(45deg)' : 'rotate(0)')};
+  &:hover {
+    transform: ${p => (p.$open ? 'rotate(45deg) scale(1.05)' : 'scale(1.05)')};
+  }
 `;
 
 export const QuickActionFabPanel: FC = () => {
@@ -74,15 +76,36 @@ export const QuickActionFabPanel: FC = () => {
     <Container data-testid="quick-action-fab-panel">
       {open && (
         <FabList>
-          <FabItem onClick={() => { alert('Opening New Inbound Lead Modal...'); setOpen(false); }}>
+          <FabItem
+            onClick={() => {
+              import('../../../utils/notifyToast').then(({ notifyToast }) =>
+                notifyToast('Opening New Inbound Lead Modal...', 'Quick Action', 'info')
+              );
+              setOpen(false);
+            }}
+          >
             <span>👤</span>
             <span>+ Create VIP Lead</span>
           </FabItem>
-          <FabItem onClick={() => { alert('Opening Form A / Listing Creator...'); setOpen(false); }}>
+          <FabItem
+            onClick={() => {
+              import('../../../utils/notifyToast').then(({ notifyToast }) =>
+                notifyToast('Opening Form A / Listing Creator...', 'Quick Action', 'info')
+              );
+              setOpen(false);
+            }}
+          >
             <span>🏠</span>
             <span>+ New Property Listing</span>
           </FabItem>
-          <FabItem onClick={() => { alert('Opening VAT Invoice & Escrow Dispatch...'); setOpen(false); }}>
+          <FabItem
+            onClick={() => {
+              import('../../../utils/notifyToast').then(({ notifyToast }) =>
+                notifyToast('Opening VAT Invoice & Escrow Dispatch...', 'Quick Action', 'info')
+              );
+              setOpen(false);
+            }}
+          >
             <span>💳</span>
             <span>+ Dispatch Tax Invoice</span>
           </FabItem>
@@ -97,4 +120,3 @@ export const QuickActionFabPanel: FC = () => {
 };
 
 export default QuickActionFabPanel;
-

@@ -15,6 +15,8 @@ export type PairingMethod = 'pairingCode' | 'qr';
 // ─── Feature Tab Keys (Stage 2) ──────────────────────────────────────────────
 export type FeatureTabKey =
   | 'autoreply'
+  | 'drafts'
+  | 'fleet'
   | 'engine'
   | 'sessions'
   | 'bots'
@@ -57,4 +59,3 @@ export interface NinaLogicActions {
   initiateDeviceLinkSequence: () => void;
   addHandshakeLog: (msg: string) => void;
 }
-

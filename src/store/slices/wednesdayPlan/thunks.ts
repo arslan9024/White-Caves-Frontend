@@ -1,6 +1,5 @@
-// @ts-nocheck
-import { createAsyncThunk } from "@reduxjs/toolkit";
-import { authFetch } from "../../../utils/authFetch";
+import { createAsyncThunk } from '@reduxjs/toolkit';
+import { authFetch } from '../../../utils/authFetch';
 
 export const fetchMonitoringMetrics = createAsyncThunk(
   'wednesday/fetchMonitoringMetrics',
@@ -11,7 +10,7 @@ export const fetchMonitoringMetrics = createAsyncThunk(
       if (!data.success) throw new Error(data.error);
       return data;
     } catch (error) {
-      return rejectWithValue(error.message);
+      return rejectWithValue(error instanceof Error ? error.message : String(error));
     }
   }
 );
@@ -25,7 +24,7 @@ export const loadWednesdayPlan = createAsyncThunk(
       if (!data.success) throw new Error(data.error);
       return data.plan;
     } catch (error) {
-      return rejectWithValue(error.message);
+      return rejectWithValue(error instanceof Error ? error.message : String(error));
     }
   }
 );

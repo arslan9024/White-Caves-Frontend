@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { createSlice, createSelector } from '@reduxjs/toolkit';
 
 const WORKSPACE_LAYOUTS = {
@@ -6,47 +5,74 @@ const WORKSPACE_LAYOUTS = {
     id: 'executive',
     name: 'Executive Overview',
     gridColumns: 4,
-    widgets: ['kpi-bar', 'lead-funnel', 'agent-performance', 'recent-activity', 'revenue-chart', 'ai-insights']
+    widgets: [
+      'kpi-bar',
+      'lead-funnel',
+      'agent-performance',
+      'recent-activity',
+      'revenue-chart',
+      'ai-insights',
+    ],
   },
   leads: {
     id: 'leads',
     name: 'Lead Management',
     gridColumns: 3,
-    widgets: ['lead-stats', 'lead-pipeline', 'lead-sources', 'recent-leads']
+    widgets: ['lead-stats', 'lead-pipeline', 'lead-sources', 'recent-leads'],
   },
   properties: {
     id: 'properties',
     name: 'Property Inventory',
     gridColumns: 3,
-    widgets: ['property-stats', 'property-grid', 'area-breakdown', 'featured-properties']
+    widgets: ['property-stats', 'property-grid', 'area-breakdown', 'featured-properties'],
   },
   agents: {
     id: 'agents',
     name: 'Team Management',
     gridColumns: 3,
-    widgets: ['team-stats', 'agent-grid', 'performance-chart', 'availability']
+    widgets: ['team-stats', 'agent-grid', 'performance-chart', 'availability'],
   },
   finance: {
     id: 'finance',
     name: 'Financial Overview',
     gridColumns: 4,
-    widgets: ['revenue-stats', 'commission-breakdown', 'pending-payments', 'transaction-history']
+    widgets: ['revenue-stats', 'commission-breakdown', 'pending-payments', 'transaction-history'],
   },
   analytics: {
     id: 'analytics',
     name: 'Analytics & Reports',
     gridColumns: 2,
-    widgets: ['market-trends', 'conversion-funnel', 'source-analysis', 'period-comparison']
+    widgets: ['market-trends', 'conversion-funnel', 'source-analysis', 'period-comparison'],
   },
   'ai-command': {
     id: 'ai-command',
     name: 'AI Command Center',
     gridColumns: 3,
-    widgets: ['assistant-grid', 'activity-feed', 'automation-status', 'suggestion-inbox']
-  }
+    widgets: ['assistant-grid', 'activity-feed', 'automation-status', 'suggestion-inbox'],
+  },
 };
 
-const initialState = {
+interface DashboardViewState {
+  activeWorkspace: string;
+  activeAssistant: unknown | null;
+  activeFeatureTab: unknown | null;
+  workspaceLayouts: Record<
+    string,
+    { id: string; name: string; gridColumns: number; widgets: string[] }
+  >;
+  widgetStates: Record<string, Record<string, unknown>>;
+  refreshTimestamps: Record<string, number>;
+  viewPreferences: {
+    compactMode: boolean;
+    showTimestamps: boolean;
+    autoRefresh: boolean;
+    refreshInterval: number;
+  };
+  breadcrumbs: unknown[];
+  recentWorkspaces: string[];
+}
+
+const initialState: DashboardViewState = {
   activeWorkspace: 'executive',
   activeAssistant: null,
   activeFeatureTab: null,
@@ -57,10 +83,10 @@ const initialState = {
     compactMode: false,
     showTimestamps: true,
     autoRefresh: true,
-    refreshInterval: 30000
+    refreshInterval: 30000,
   },
   breadcrumbs: [],
-  recentWorkspaces: []
+  recentWorkspaces: [],
 };
 
 const dashboardViewSlice = createSlice({
@@ -87,17 +113,20 @@ const dashboardViewSlice = createSlice({
       const { widgetId, widgetState } = action.payload;
       state.widgetStates[widgetId] = {
         ...state.widgetStates[widgetId],
-        ...widgetState
+        ...widgetState,
       };
     },
     updateRefreshTimestamp: (state, action) => {
       const { widgetId } = action.payload;
       state.refreshTimestamps[widgetId] = Date.now();
     },
-    setViewPreference: (state, action) => {
+    setViewPreference: (
+      state,
+      action: { payload: { key: keyof DashboardViewState['viewPreferences']; value: unknown } }
+    ) => {
       const { key, value } = action.payload;
       if (key in state.viewPreferences) {
-        state.viewPreferences[key] = value;
+        (state.viewPreferences as Record<string, unknown>)[key] = value;
       }
     },
     setBreadcrumbs: (state, action) => {
@@ -106,7 +135,7 @@ const dashboardViewSlice = createSlice({
     addBreadcrumb: (state, action) => {
       state.breadcrumbs.push(action.payload);
     },
-    popBreadcrumb: (state) => {
+    popBreadcrumb: state => {
       state.breadcrumbs.pop();
     },
     updateWorkspaceLayout: (state, action) => {
@@ -114,11 +143,11 @@ const dashboardViewSlice = createSlice({
       if (state.workspaceLayouts[workspaceId]) {
         state.workspaceLayouts[workspaceId] = {
           ...state.workspaceLayouts[workspaceId],
-          ...layout
+          ...layout,
         };
       }
-    }
-  }
+    },
+  },
 });
 
 export const {
@@ -131,10 +160,10 @@ export const {
   setBreadcrumbs,
   addBreadcrumb,
   popBreadcrumb,
-  updateWorkspaceLayout
+  updateWorkspaceLayout,
 } = dashboardViewSlice.actions;
 
-const selectDashboardView = state => state.dashboardView;
+const selectDashboardView = (state: { dashboardView?: DashboardViewState }) => state.dashboardView;
 
 export const selectActiveWorkspace = createSelector(
   [selectDashboardView],
@@ -158,20 +187,15 @@ export const selectWorkspaceLayout = createSelector(
   (dv, workspaceId) => dv?.workspaceLayouts?.[workspaceId] || WORKSPACE_LAYOUTS.executive
 );
 
-export const selectWidgetState = (widgetId) => createSelector(
-  [selectDashboardView],
-  dv => dv?.widgetStates?.[widgetId] || {}
-);
+export const selectWidgetState = (widgetId: string) =>
+  createSelector([selectDashboardView], dv => dv?.widgetStates?.[widgetId] || {});
 
 export const selectViewPreferences = createSelector(
   [selectDashboardView],
   dv => dv?.viewPreferences || initialState.viewPreferences
 );
 
-export const selectBreadcrumbs = createSelector(
-  [selectDashboardView],
-  dv => dv?.breadcrumbs || []
-);
+export const selectBreadcrumbs = createSelector([selectDashboardView], dv => dv?.breadcrumbs || []);
 
 export const selectRecentWorkspaces = createSelector(
   [selectDashboardView],
@@ -184,4 +208,3 @@ export const selectAllWorkspaceLayouts = createSelector(
 );
 
 export default dashboardViewSlice.reducer;
-

@@ -219,7 +219,11 @@ export const DocumentDetailModal: FC<DocumentDetailModalProps> = ({
         }}
       >
         <button
-          onClick={() => alert(`Simulating download of ${doc.docCode}`)}
+          onClick={() => {
+            import('../../../utils/notifyToast').then(({ notifyToast }) =>
+              notifyToast(`Simulating download of ${doc.docCode}`, 'Document Download', 'info')
+            );
+          }}
           style={{
             padding: '8px 16px',
             borderRadius: '8px',
@@ -304,4 +308,3 @@ export const DocumentDetailModal: FC<DocumentDetailModalProps> = ({
     </div>
   );
 };
-

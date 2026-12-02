@@ -1,46 +1,74 @@
-// @ts-nocheck
 import { createSlice, createSelector } from '@reduxjs/toolkit';
 
 const BREAKPOINTS = {
   mobile: 768,
   tablet: 1024,
-  desktop: 1440
+  desktop: 1440,
 };
 
-const initialState = {
+interface NavigationUIState {
+  sidebar: {
+    isCollapsed: boolean;
+    activeSection: string | null;
+    activeDepartment: string | null;
+    searchQuery: string;
+    pinnedItems: string[];
+  };
+  topBar: {
+    searchOpen: boolean;
+    searchQuery: string;
+    notificationsOpen: boolean;
+    profileMenuOpen: boolean;
+  };
+  layout: {
+    breakpoint: string;
+    windowWidth: number;
+    isMobileMenuOpen: boolean;
+  };
+  modals: {
+    activeModal: string | null;
+    modalData: unknown;
+  };
+  quickActions: {
+    recentActions: Array<{ id: string; [key: string]: unknown }>;
+    favoriteActions: string[];
+  };
+}
+
+const initialState: NavigationUIState = {
   sidebar: {
     isCollapsed: false,
     activeSection: null,
     activeDepartment: null,
     searchQuery: '',
-    pinnedItems: []
+    pinnedItems: [],
   },
   topBar: {
     searchOpen: false,
     searchQuery: '',
     notificationsOpen: false,
-    profileMenuOpen: false
+    profileMenuOpen: false,
   },
   layout: {
     breakpoint: 'desktop',
     windowWidth: typeof window !== 'undefined' ? window.innerWidth : 1440,
-    isMobileMenuOpen: false
+    isMobileMenuOpen: false,
   },
   modals: {
     activeModal: null,
-    modalData: null
+    modalData: null,
   },
   quickActions: {
     recentActions: [],
-    favoriteActions: []
-  }
+    favoriteActions: [],
+  },
 };
 
 const navigationUISlice = createSlice({
   name: 'navigationUI',
   initialState,
   reducers: {
-    toggleSidebar: (state) => {
+    toggleSidebar: state => {
       state.sidebar.isCollapsed = !state.sidebar.isCollapsed;
     },
     setSidebarCollapsed: (state, action) => {
@@ -68,25 +96,25 @@ const navigationUISlice = createSlice({
       state.topBar.searchQuery = action.payload;
       state.topBar.searchOpen = action.payload.length > 0;
     },
-    toggleSearchOpen: (state) => {
+    toggleSearchOpen: state => {
       state.topBar.searchOpen = !state.topBar.searchOpen;
       if (!state.topBar.searchOpen) {
         state.topBar.searchQuery = '';
       }
     },
-    toggleNotifications: (state) => {
+    toggleNotifications: state => {
       state.topBar.notificationsOpen = !state.topBar.notificationsOpen;
       if (state.topBar.notificationsOpen) {
         state.topBar.profileMenuOpen = false;
       }
     },
-    toggleProfileMenu: (state) => {
+    toggleProfileMenu: state => {
       state.topBar.profileMenuOpen = !state.topBar.profileMenuOpen;
       if (state.topBar.profileMenuOpen) {
         state.topBar.notificationsOpen = false;
       }
     },
-    closeAllDropdowns: (state) => {
+    closeAllDropdowns: state => {
       state.topBar.notificationsOpen = false;
       state.topBar.profileMenuOpen = false;
       state.topBar.searchOpen = false;
@@ -104,24 +132,24 @@ const navigationUISlice = createSlice({
         state.layout.breakpoint = 'wide';
       }
     },
-    toggleMobileMenu: (state) => {
+    toggleMobileMenu: state => {
       state.layout.isMobileMenuOpen = !state.layout.isMobileMenuOpen;
     },
-    closeMobileMenu: (state) => {
+    closeMobileMenu: state => {
       state.layout.isMobileMenuOpen = false;
     },
     openModal: (state, action) => {
       state.modals.activeModal = action.payload.modal;
       state.modals.modalData = action.payload.data || null;
     },
-    closeModal: (state) => {
+    closeModal: state => {
       state.modals.activeModal = null;
       state.modals.modalData = null;
     },
     addRecentAction: (state, action) => {
       state.quickActions.recentActions = [
         action.payload,
-        ...state.quickActions.recentActions.filter(a => a.id !== action.payload.id)
+        ...state.quickActions.recentActions.filter(a => a.id !== action.payload.id),
       ].slice(0, 10);
     },
     toggleFavoriteAction: (state, action) => {
@@ -132,8 +160,8 @@ const navigationUISlice = createSlice({
       } else {
         state.quickActions.favoriteActions.push(id);
       }
-    }
-  }
+    },
+  },
 });
 
 export const {
@@ -154,10 +182,10 @@ export const {
   openModal,
   closeModal,
   addRecentAction,
-  toggleFavoriteAction
+  toggleFavoriteAction,
 } = navigationUISlice.actions;
 
-const selectNavigationUI = state => state.navigationUI;
+const selectNavigationUI = (state: { navigationUI?: NavigationUIState }) => state.navigationUI;
 
 export const selectSidebar = createSelector(
   [selectNavigationUI],
@@ -200,4 +228,3 @@ export const selectIsDesktop = createSelector(
 );
 
 export default navigationUISlice.reducer;
-

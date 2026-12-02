@@ -79,11 +79,15 @@ export const NdaStudioPanel: React.FC<NdaStudioPanelProps> = ({
     </div>
 
     <button
-      onClick={() =>
-        alert(
-          `Generated DIFC-Compliant VIP NDA for ${ndaParty} with AED ${ndaDamages} breach penalty clause.`
-        )
-      }
+      onClick={() => {
+        import('../../../../utils/notifyToast').then(({ notifyToast }) =>
+          notifyToast(
+            `Generated DIFC-Compliant VIP NDA for ${ndaParty} with AED ${ndaDamages} breach penalty clause.`,
+            'VIP NDA Generated',
+            'success'
+          )
+        );
+      }}
       style={primaryBtnStyle}
     >
       Export Signed VIP NDA PDF

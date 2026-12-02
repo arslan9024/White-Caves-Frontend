@@ -29,7 +29,6 @@ function decomposeCompanyServices() {
   fs.writeFileSync(
     path.join(targetDir, 'salesServices.data.ts'),
     [
-      `// @ts-nocheck`,
       `export const salesServices = [`,
       lines.slice(idxSales + 1, idxLeasing - 1).join('\n'),
       `];`,
@@ -42,7 +41,6 @@ function decomposeCompanyServices() {
   fs.writeFileSync(
     path.join(targetDir, 'leasingServices.data.ts'),
     [
-      `// @ts-nocheck`,
       `export const leasingServices = [`,
       lines.slice(idxLeasing + 1, idxOps - 1).join('\n'),
       `];`,
@@ -55,7 +53,6 @@ function decomposeCompanyServices() {
   fs.writeFileSync(
     path.join(targetDir, 'operationsAndFinanceServices.data.ts'),
     [
-      `// @ts-nocheck`,
       `export const operationsServices = [`,
       lines.slice(idxOps + 1, idxFinance - 1).join('\n'),
       `];`,
@@ -72,7 +69,6 @@ function decomposeCompanyServices() {
   fs.writeFileSync(
     path.join(targetDir, 'complianceAndMarketingServices.data.ts'),
     [
-      `// @ts-nocheck`,
       `export const complianceServices = [`,
       lines.slice(idxCompliance + 1, idxMarketing - 1).join('\n'),
       `];`,
@@ -87,7 +83,6 @@ function decomposeCompanyServices() {
 
   // Helpers
   const helpersContent = [
-    `// @ts-nocheck`,
     `import { salesServices } from './salesServices.data';`,
     `import { leasingServices } from './leasingServices.data';`,
     `import { operationsServices, financeServices } from './operationsAndFinanceServices.data';`,
@@ -109,7 +104,6 @@ function decomposeCompanyServices() {
 
   // Facade
   const facade = [
-    `// @ts-nocheck`,
     `export * from './companyServices/companyServices.helpers';`,
     `export { default } from './companyServices/companyServices.helpers';`,
     ``,
@@ -134,7 +128,7 @@ function decomposeDocumentRegistry() {
   // Types
   fs.writeFileSync(
     path.join(targetDir, 'documentRegistry.types.ts'),
-    [`// @ts-nocheck`, lines.slice(idxTypes, idxRegistry).join('\n').trim(), ``].join('\n'),
+    [lines.slice(idxTypes, idxRegistry).join('\n').trim(), ``].join('\n'),
     'utf8'
   );
 
@@ -149,7 +143,6 @@ function decomposeDocumentRegistry() {
   fs.writeFileSync(
     path.join(targetDir, 'auroraTechDocs.data.ts'),
     [
-      `// @ts-nocheck`,
       `import { DOCUMENT_TYPES, DOCUMENT_SOURCES } from './documentRegistry.types';`,
       ``,
       `export const auroraTechDocs = {`,
@@ -164,7 +157,6 @@ function decomposeDocumentRegistry() {
   fs.writeFileSync(
     path.join(targetDir, 'auroraPlatformDocs.data.ts'),
     [
-      `// @ts-nocheck`,
       `import { DOCUMENT_TYPES, DOCUMENT_SOURCES } from './documentRegistry.types';`,
       ``,
       `export const auroraPlatformDocs = {`,
@@ -179,7 +171,6 @@ function decomposeDocumentRegistry() {
   fs.writeFileSync(
     path.join(targetDir, 'companyDocs.data.ts'),
     [
-      `// @ts-nocheck`,
       `import { DOCUMENT_TYPES, DOCUMENT_SOURCES } from './documentRegistry.types';`,
       ``,
       `export const companyDocs = {`,
@@ -192,7 +183,6 @@ function decomposeDocumentRegistry() {
 
   // Helpers
   const helpersContent = [
-    `// @ts-nocheck`,
     `import { DOCUMENT_TYPES, DOCUMENT_SOURCES } from './documentRegistry.types';`,
     `import { auroraTechDocs } from './auroraTechDocs.data';`,
     `import { auroraPlatformDocs } from './auroraPlatformDocs.data';`,
@@ -211,7 +201,6 @@ function decomposeDocumentRegistry() {
 
   // Facade
   const facade = [
-    `// @ts-nocheck`,
     `export { DOCUMENT_TYPES, DOCUMENT_SOURCES } from './documentRegistry/documentRegistry.types';`,
     `export * from './documentRegistry/documentRegistry.helpers';`,
     `export { default } from './documentRegistry/documentRegistry.helpers';`,
@@ -384,7 +373,6 @@ function decomposeKycAmlPolicies() {
 
   // Rules: lines 2 to idxPep
   const rulesContent = [
-    `// @ts-nocheck`,
     `export const kycRules = {`,
     lines.slice(2, idxPep).join('\n'),
     `};`,
@@ -394,7 +382,6 @@ function decomposeKycAmlPolicies() {
 
   // Operations: idxPep to idxHelpers - 1
   const opsContent = [
-    `// @ts-nocheck`,
     `export const kycOperations = {`,
     lines.slice(idxPep, idxHelpers - 1).join('\n'),
     `};`,
@@ -404,7 +391,6 @@ function decomposeKycAmlPolicies() {
 
   // Helpers
   const helpersContent = [
-    `// @ts-nocheck`,
     `import { kycRules } from './kycAmlPolicies.rules';`,
     `import { kycOperations } from './kycAmlPolicies.operations';`,
     ``,
@@ -420,7 +406,6 @@ function decomposeKycAmlPolicies() {
 
   // Facade
   const facade = [
-    `// @ts-nocheck`,
     `export * from './kycAmlPolicies/kycAmlPolicies.helpers';`,
     `export { default } from './kycAmlPolicies/kycAmlPolicies.helpers';`,
     ``,

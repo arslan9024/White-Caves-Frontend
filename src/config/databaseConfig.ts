@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Database Connection Configuration Helper
  * Supports MongoDB Atlas, Local MongoDB, and In-Memory for Testing
@@ -12,6 +11,11 @@ const USE_TESTING_MODE = process.env.NODE_ENV === 'test' || process.env.USE_TEST
  * Database Connection Status
  */
 export class DatabaseConfig {
+  isConnected: boolean;
+  connectionString: string | null;
+  connectionMode: string;
+  lastError: string | null;
+
   constructor() {
     this.isConnected = false;
     this.connectionString = null;
@@ -31,7 +35,9 @@ export class DatabaseConfig {
     }
 
     if (process.env.NODE_ENV === 'production') {
-      throw new Error('MongoDB URI not configured for production. Set MONGODB_URI environment variable.');
+      throw new Error(
+        'MongoDB URI not configured for production. Set MONGODB_URI environment variable.'
+      );
     }
 
     // Try local MongoDB for development
@@ -60,17 +66,19 @@ export class DatabaseConfig {
     return {
       mode: this.connectionMode,
       isConnected: this.isConnected,
-      connectionString: this.connectionString ? this.maskConnectionString(this.connectionString) : null,
+      connectionString: this.connectionString
+        ? this.maskConnectionString(this.connectionString)
+        : null,
       environment: process.env.NODE_ENV || 'development',
       usingTestingMode: this.isMemoryMode(),
-      lastError: this.lastError
+      lastError: this.lastError,
     };
   }
 
   /**
    * Mask sensitive information in connection string
    */
-  maskConnectionString(connStr) {
+  maskConnectionString(connStr: string | null) {
     if (!connStr) return null;
     return connStr.replace(/:[^:@]+@/, ':****@');
   }
@@ -133,7 +141,7 @@ export function getRecommendedConnectionString(environment = 'development') {
     return {
       error: 'MongoDB URI not configured for production',
       suggestion: 'Set MONGODB_URI environment variable',
-      example: 'MONGODB_URI=mongodb+srv://user:password@cluster.mongodb.net/white_caves'
+      example: 'MONGODB_URI=mongodb+srv://user:password@cluster.mongodb.net/white_caves',
     };
   }
 
@@ -142,7 +150,7 @@ export function getRecommendedConnectionString(environment = 'development') {
       type: 'atlas',
       connectionString: MONGO_URI,
       masked: databaseConfig.maskConnectionString(MONGO_URI),
-      description: 'Using MongoDB Atlas'
+      description: 'Using MongoDB Atlas',
     };
   }
 
@@ -157,8 +165,8 @@ export function getRecommendedConnectionString(environment = 'development') {
         '2. Verify connection:',
         '   mongosh mongodb://localhost:27017',
         '3. Run tests:',
-        '   npm test'
-      ]
+        '   npm test',
+      ],
     };
   }
 
@@ -166,7 +174,7 @@ export function getRecommendedConnectionString(environment = 'development') {
     type: 'memory',
     connectionString: null,
     description: 'Using In-Memory Database (Testing Mode)',
-    note: 'Data will not persist. Only for testing purposes.'
+    note: 'Data will not persist. Only for testing purposes.',
   };
 }
 
@@ -180,13 +188,12 @@ export async function initializeDatabaseConnection() {
 
     // In testing mode, use mock models
     if (databaseConfig.isMemoryMode()) {
-      
       const { createMockModels } = await import('../test/utils/mockDatabase.js');
       return {
         success: true,
         mode: 'memory',
         models: createMockModels(),
-        message: 'In-memory database initialized successfully'
+        message: 'In-memory database initialized successfully',
       };
     }
 
@@ -198,19 +205,19 @@ export async function initializeDatabaseConnection() {
         success: true,
         mode: databaseConfig.connectionMode,
         connectionString: databaseConfig.maskConnectionString(connString),
-        message: `Ready to connect to MongoDB (${databaseConfig.connectionMode})`
+        message: `Ready to connect to MongoDB (${databaseConfig.connectionMode})`,
       };
     }
 
     throw new Error('Unable to determine database configuration');
   } catch (error) {
     databaseConfig.lastError = error.message;
-    
+
     return {
       success: false,
       mode: 'error',
       error: error.message,
-      message: 'Database initialization failed'
+      message: 'Database initialization failed',
     };
   }
 }
@@ -220,6 +227,5 @@ export default {
   databaseConfig,
   verifyMongoDBConnection,
   getRecommendedConnectionString,
-  initializeDatabaseConnection
+  initializeDatabaseConnection,
 };
-

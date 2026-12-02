@@ -106,7 +106,15 @@ export const TenantLeaseWidget: FC<TenantLeaseWidgetProps> = ({ lease, onSignLea
               </ActionButton>
             ) : (
               <ActionButton
-                onClick={() => alert('Downloading official DLD attested Ejari certificate...')}
+                onClick={() => {
+                  import('../../../utils/notifyToast').then(({ notifyToast }) =>
+                    notifyToast(
+                      'Downloading official DLD attested Ejari certificate...',
+                      'Ejari Certificate',
+                      'info'
+                    )
+                  );
+                }}
                 data-testid="btn-download-ejari"
               >
                 <Download size={13} /> Download Attested Ejari PDF
@@ -118,4 +126,3 @@ export const TenantLeaseWidget: FC<TenantLeaseWidgetProps> = ({ lease, onSignLea
     </SectionCard>
   );
 };
-

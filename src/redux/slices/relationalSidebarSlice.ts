@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { createSlice } from '@reduxjs/toolkit';
 import {
   fetchDepartmentData,
@@ -6,11 +5,7 @@ import {
   fetchContextualData,
 } from './relationalSidebarThunks';
 
-export {
-  fetchDepartmentData,
-  fetchAssistantData,
-  fetchContextualData,
-};
+export { fetchDepartmentData, fetchAssistantData, fetchContextualData };
 
 export * from './relationalSidebarSelectors';
 
@@ -31,7 +26,7 @@ const initialState = {
   assistantData: null,
   assistantLoading: false,
   assistantError: null,
-  assistantNotifications: {}, // { assistantId: { count, messages: [] } }
+  assistantNotifications: {} as Record<string, { count: number; messages: unknown[] }>, // { assistantId: { count, messages: [] } }
 
   // Context-Specific Sidebar State
   activeContext: null, // 'inventory', 'analytics', 'leasing', etc.
@@ -41,11 +36,21 @@ const initialState = {
   showFeatureSidebar: false,
 
   // Selection History (tracks last 3 for state persistence)
-  selectionHistory: [], // [{ dept, service, subitem, filters, scrollPos, timestamp }]
+  selectionHistory: [] as Array<{
+    dept: unknown;
+    service: unknown;
+    subitem: unknown;
+    filters: unknown;
+    scrollPos: unknown;
+    timestamp: string;
+  }>, // [{ dept, service, subitem, filters, scrollPos, timestamp }]
   maxHistoryLength: 3,
 
   // Service State Cache (for filter/scroll persistence)
-  serviceStateCache: {}, // { "SALES_pipeline": { filters: {...}, scrollPos: 0 } }
+  serviceStateCache: {} as Record<
+    string,
+    { filters: unknown; scrollPos: unknown; timestamp: string }
+  >, // { "SALES_pipeline": { filters: {...}, scrollPos: 0 } }
 
   // Main Content View State
   mainContentLoading: false,
@@ -209,7 +214,7 @@ const relationalSidebarSlice = createSlice({
       })
       .addCase(fetchDepartmentData.rejected, (state, action) => {
         state.departmentLoading = false;
-        state.departmentError = action.payload;
+        state.departmentError = (action.payload ?? null) as never;
       });
 
     builder
@@ -223,7 +228,7 @@ const relationalSidebarSlice = createSlice({
       })
       .addCase(fetchAssistantData.rejected, (state, action) => {
         state.assistantLoading = false;
-        state.assistantError = action.payload;
+        state.assistantError = (action.payload ?? null) as never;
       });
 
     builder
@@ -237,7 +242,7 @@ const relationalSidebarSlice = createSlice({
       })
       .addCase(fetchContextualData.rejected, (state, action) => {
         state.contextLoading = false;
-        state.contextError = action.payload;
+        state.contextError = (action.payload ?? null) as never;
       });
   },
 });
@@ -266,4 +271,3 @@ export const {
 } = relationalSidebarSlice.actions;
 
 export default relationalSidebarSlice.reducer;
-

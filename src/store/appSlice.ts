@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { createSlice } from '@reduxjs/toolkit';
 import { AI_ASSISTANTS } from '../config/assistantRegistry';
 
@@ -17,25 +16,35 @@ const getDefaultAssistant = () => {
       { id: 'dashboard', label: 'Dashboard', component: 'ExecutiveDashboard' },
       { id: 'suggestions', label: 'Suggestions', component: 'SuggestionInbox' },
       { id: 'analytics', label: 'Analytics', component: 'AnalyticsDashboard' },
-      { id: 'reports', label: 'Reports', component: 'ReportGenerator' }
-    ]
+      { id: 'reports', label: 'Reports', component: 'ReportGenerator' },
+    ],
   };
 };
 
-const initialState = {
+interface AppState {
+  activeAssistant: ReturnType<typeof getDefaultAssistant>;
+  mainViewContent: { component: string; props: Record<string, unknown> };
+  sidebarSearchQuery: string;
+  recentAssistants: string[];
+  favoriteAssistants: string[];
+  assistantStatuses: Record<string, string>;
+  notifications: Record<string, unknown[]>;
+}
+
+const initialState: AppState = {
   activeAssistant: getDefaultAssistant(),
   mainViewContent: {
     component: 'ExecutiveDashboard',
-    props: {}
+    props: {},
   },
   sidebarSearchQuery: '',
   recentAssistants: [],
   favoriteAssistants: ['zoe', 'mary', 'clara', 'linda'],
-  assistantStatuses: Object.keys(AI_ASSISTANTS).reduce((acc, id) => {
+  assistantStatuses: Object.keys(AI_ASSISTANTS).reduce<Record<string, string>>((acc, id) => {
     acc[id] = 'online';
     return acc;
   }, {}),
-  notifications: {}
+  notifications: {},
 };
 
 const appSlice = createSlice({
@@ -45,18 +54,18 @@ const appSlice = createSlice({
     setActiveAssistant: (state, action) => {
       const assistant = action.payload;
       state.activeAssistant = assistant;
-      
+
       if (!state.recentAssistants.includes(assistant.id)) {
         state.recentAssistants.unshift(assistant.id);
         if (state.recentAssistants.length > 5) {
           state.recentAssistants = state.recentAssistants.slice(0, 5);
         }
       }
-      
+
       if (assistant.features && assistant.features.length > 0) {
         state.mainViewContent = {
           component: assistant.features[0].component,
-          props: { assistantId: assistant.id }
+          props: { assistantId: assistant.id },
         };
       }
     },
@@ -89,8 +98,8 @@ const appSlice = createSlice({
     clearAssistantNotifications: (state, action) => {
       const assistantId = action.payload;
       state.notifications[assistantId] = [];
-    }
-  }
+    },
+  },
 });
 
 export const {
@@ -100,8 +109,7 @@ export const {
   toggleFavoriteAssistant,
   setAssistantStatus,
   addAssistantNotification,
-  clearAssistantNotifications
+  clearAssistantNotifications,
 } = appSlice.actions;
 
 export default appSlice.reducer;
-

@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import { authFetch } from '../../utils/authFetch';
 
@@ -77,10 +76,10 @@ const contactStatusSlice = createSlice({
   name: 'contactStatus',
   initialState,
   reducers: {
-    setFilter: (state, action) => {
+    setFilter: (state: Record<string, any>, action: { payload: any }) => {
       state.filter = action.payload;
     },
-    setSort: (state, action) => {
+    setSort: (state: Record<string, any>, action: { payload: any }) => {
       state.sort = action.payload;
     },
     clearError: state => {
@@ -93,27 +92,36 @@ const contactStatusSlice = createSlice({
         state.loading = true;
         state.error = null;
       })
-      .addCase(loadContactStatuses.fulfilled, (state, action) => {
-        state.loading = false;
-        const entities = Object.fromEntries(action.payload.map(status => [status._id, status]));
-        state.byId = entities;
-        state.allIds = action.payload.map(status => status._id);
-      })
-      .addCase(loadContactStatuses.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload;
-      })
-      .addCase(updateContactStatus.fulfilled, (state, action) => {
-        const { _id, ...updates } = action.payload;
-        if (state.allIds.includes(_id)) {
-          state.byId = Object.fromEntries(
-            Object.entries(state.byId).map(([entityId, entity]) =>
-              entityId === _id ? [entityId, { ...entity, ...updates }] : [entityId, entity]
-            )
-          );
+      .addCase(
+        loadContactStatuses.fulfilled,
+        (state: Record<string, any>, action: { payload: any }) => {
+          state.loading = false;
+          const entities = Object.fromEntries(action.payload.map(status => [status._id, status]));
+          state.byId = entities;
+          state.allIds = action.payload.map(status => status._id);
         }
-      })
-      .addCase(recordContact.fulfilled, (state, action) => {
+      )
+      .addCase(
+        loadContactStatuses.rejected,
+        (state: Record<string, any>, action: { payload: any }) => {
+          state.loading = false;
+          state.error = action.payload;
+        }
+      )
+      .addCase(
+        updateContactStatus.fulfilled,
+        (state: Record<string, any>, action: { payload: any }) => {
+          const { _id, ...updates } = action.payload;
+          if (state.allIds.includes(_id)) {
+            state.byId = Object.fromEntries(
+              Object.entries(state.byId).map(([entityId, entity]) =>
+                entityId === _id ? [entityId, { ...entity, ...updates }] : [entityId, entity]
+              )
+            );
+          }
+        }
+      )
+      .addCase(recordContact.fulfilled, (state: Record<string, any>, action: { payload: any }) => {
         const { _id, ...updates } = action.payload;
         if (state.allIds.includes(_id)) {
           state.byId = Object.fromEntries(
@@ -155,7 +163,6 @@ export const selectOverdueFollowUps = state => {
 };
 
 export const selectNeverContacted = state =>
-  selectAllContactStatuses(state).filter(s => s.contactStatus === 'never-contacted');
+  selectAllContactStatuses(state).filter((s: any) => s.contactStatus === 'never-contacted');
 
 export default contactStatusSlice.reducer;
-

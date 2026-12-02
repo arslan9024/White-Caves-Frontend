@@ -56,7 +56,14 @@ export const InteractiveMapDrawer: FC = () => {
               borderBottom: '1px solid rgba(239, 68, 68, 0.2)',
             }}
           >
-            <h4 style={{ margin: 0, color: 'var(--accent-red, #EF4444)', fontSize: '1rem', fontWeight: 800 }}>
+            <h4
+              style={{
+                margin: 0,
+                color: 'var(--accent-red, #EF4444)',
+                fontSize: '1rem',
+                fontWeight: 800,
+              }}
+            >
               {MAP_DRAWER_TEXT.drawerTitle}
             </h4>
             <button
@@ -91,13 +98,34 @@ export const InteractiveMapDrawer: FC = () => {
               >
                 {selectedProperty.community} · {selectedProperty.beds} Beds
               </div>
-              <h5 style={{ margin: '0 0 6px', color: 'var(--white, #FFFFFF)', fontSize: '1.1rem', fontWeight: 800 }}>
+              <h5
+                style={{
+                  margin: '0 0 6px',
+                  color: 'var(--white, #FFFFFF)',
+                  fontSize: '1.1rem',
+                  fontWeight: 800,
+                }}
+              >
                 {selectedProperty.name}
               </h5>
-              <div style={{ fontSize: '1.2rem', fontWeight: 900, color: 'var(--accent-red, #EF4444)', margin: '4px 0 10px' }}>
+              <div
+                style={{
+                  fontSize: '1.2rem',
+                  fontWeight: 900,
+                  color: 'var(--accent-red, #EF4444)',
+                  margin: '4px 0 10px',
+                }}
+              >
                 {selectedProperty.priceFormatted}
               </div>
-              <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--color-94a3b8, #94A3B8)', lineHeight: 1.4 }}>
+              <p
+                style={{
+                  margin: 0,
+                  fontSize: '0.8rem',
+                  color: 'var(--color-94a3b8, #94A3B8)',
+                  lineHeight: 1.4,
+                }}
+              >
                 {selectedProperty.specs}
               </p>
             </div>
@@ -105,7 +133,13 @@ export const InteractiveMapDrawer: FC = () => {
         </div>
 
         <div>
-          <DrawerCtaBtn onClick={() => alert(`Inquiring about ${selectedProperty?.name}`)}>
+          <DrawerCtaBtn
+            onClick={() => {
+              import('../../../utils/notifyToast').then(({ notifyToast }) =>
+                notifyToast(`Inquiring about ${selectedProperty?.name}`, 'Property Inquiry', 'info')
+              );
+            }}
+          >
             {MAP_DRAWER_TEXT.ctaAction}
           </DrawerCtaBtn>
         </div>
@@ -115,4 +149,3 @@ export const InteractiveMapDrawer: FC = () => {
 };
 
 export default InteractiveMapDrawer;
-

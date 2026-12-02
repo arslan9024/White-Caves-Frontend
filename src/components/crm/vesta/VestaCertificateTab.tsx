@@ -10,10 +10,9 @@ export const VestaCertificateTab: React.FC<VestaCertificateTabProps> = ({ onDown
     if (onDownload) {
       onDownload();
     } else {
-      // Clean fallback: avoid blocking window.alert in test/production environments
-      if (typeof window !== 'undefined' && typeof window.alert === 'function') {
-        window.alert('Downloaded Official Key Handover Certificate PDF.');
-      }
+      import('../../../utils/notifyToast').then(({ notifyToast }) =>
+        notifyToast('Downloaded Official Key Handover Certificate PDF.', 'Key Handover', 'success')
+      );
     }
   };
 

@@ -18,7 +18,7 @@ const MainHeroImage = styled.div`
   width: 100%;
   height: 380px;
   border-radius: 16px;
-  background: #1E293B;
+  background: #1e293b;
   border: 1px solid rgba(100, 116, 139, 0.2);
   display: flex;
   align-items: center;
@@ -39,7 +39,7 @@ const ViewPhotosPill = styled.div`
   background: rgba(15, 23, 42, 0.85);
   backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.2);
-  color: #FFF;
+  color: #fff;
   font-size: 0.75rem;
   font-weight: 800;
 `;
@@ -53,15 +53,17 @@ const ThumbnailRow = styled.div`
 const Thumbnail = styled.div<{ $active: boolean }>`
   height: 90px;
   border-radius: 10px;
-  background: #0F172A;
-  border: 2px solid ${p => p.$active ? '#EF4444' : 'rgba(100, 116, 139, 0.2)'};
+  background: #0f172a;
+  border: 2px solid ${p => (p.$active ? '#EF4444' : 'rgba(100, 116, 139, 0.2)')};
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.8rem;
   cursor: pointer;
   transition: all 0.2s ease;
-  &:hover { border-color: #EF4444; }
+  &:hover {
+    border-color: #ef4444;
+  }
 `;
 
 export const PropertyHeroGalleryLightbox: FC = () => {
@@ -75,18 +77,24 @@ export const PropertyHeroGalleryLightbox: FC = () => {
 
   return (
     <GalleryContainer data-testid="property-hero-gallery-lightbox">
-      <MainHeroImage onClick={() => alert(`Opening Fullscreen Lightbox for ${photos[activeIdx].title}...`)}>
+      <MainHeroImage
+        onClick={() => {
+          import('../../../utils/notifyToast').then(({ notifyToast }) =>
+            notifyToast(
+              `Opening Fullscreen Lightbox for ${photos[activeIdx].title}...`,
+              'Gallery Lightbox',
+              'info'
+            )
+          );
+        }}
+      >
         <div>{photos[activeIdx].icon}</div>
         <ViewPhotosPill>📷 View All 24 High-Res Photos</ViewPhotosPill>
       </MainHeroImage>
 
       <ThumbnailRow>
         {photos.map((p, idx) => (
-          <Thumbnail 
-            key={idx} 
-            $active={activeIdx === idx}
-            onClick={() => setActiveIdx(idx)}
-          >
+          <Thumbnail key={idx} $active={activeIdx === idx} onClick={() => setActiveIdx(idx)}>
             <span>{p.icon}</span>
           </Thumbnail>
         ))}
@@ -96,4 +104,3 @@ export const PropertyHeroGalleryLightbox: FC = () => {
 };
 
 export default PropertyHeroGalleryLightbox;
-

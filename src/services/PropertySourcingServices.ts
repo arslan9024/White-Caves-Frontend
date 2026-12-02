@@ -1,5 +1,4 @@
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-nocheck
 import PropertyOpportunity from '../../server/models/PropertyOpportunity';
 import OwnerRelationship from '../../server/models/OwnerRelationship';
 import InventoryProperty from '../../server/models/InventoryProperty.js';

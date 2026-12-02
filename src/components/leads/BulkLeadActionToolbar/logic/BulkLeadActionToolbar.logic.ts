@@ -7,7 +7,9 @@ export function useBulkLeadActionToolbarLogic(selectedCount: number) {
   const handleAssign = useCallback(() => setConfirmAction('assign'), []);
   const handleTag = useCallback(() => setConfirmAction('tag'), []);
   const handleExport = useCallback(() => {
-    alert(`Exporting ${selectedCount} leads as CSV…`);
+    import('../../../../utils/notifyToast').then(({ notifyToast }) =>
+      notifyToast(`Exporting ${selectedCount} leads as CSV…`, 'Bulk Lead Export', 'info')
+    );
   }, [selectedCount]);
   const handleDelete = useCallback(() => setConfirmAction('delete'), []);
   const handleConfirm = useCallback(() => {
@@ -15,6 +17,13 @@ export function useBulkLeadActionToolbarLogic(selectedCount: number) {
   }, []);
   const handleCancel = useCallback(() => setConfirmAction(null), []);
 
-  return { confirmAction, handleAssign, handleTag, handleExport, handleDelete, handleConfirm, handleCancel };
+  return {
+    confirmAction,
+    handleAssign,
+    handleTag,
+    handleExport,
+    handleDelete,
+    handleConfirm,
+    handleCancel,
+  };
 }
-

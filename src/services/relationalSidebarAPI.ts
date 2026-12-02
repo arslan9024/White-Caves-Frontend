@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Relational Sidebar API Service
  * Handles all API calls for the relational sidebar system
@@ -13,7 +12,7 @@ import { getApiUrl } from '../config/constants';
 const SIDEBAR_API = getApiUrl('relational-sidebar');
 
 // Response interceptor
-const handleResponse = async response => {
+const handleResponse = async (response: Response) => {
   if (!response.ok) {
     const error = await response.json().catch(() => ({
       message: response.statusText || 'Unknown error',
@@ -24,7 +23,7 @@ const handleResponse = async response => {
 };
 
 // Request wrapper with error handling
-const apiCall = async (endpoint, options = {}) => {
+const apiCall = async (endpoint: string, options: RequestInit = {}) => {
   try {
     const url = `${SIDEBAR_API}${endpoint}`;
     const response = await authFetch(url, {
@@ -49,7 +48,7 @@ const apiCall = async (endpoint, options = {}) => {
 
     return {
       success: false,
-      error: error.message,
+      error: error instanceof Error ? error.message : String(error),
       data: null,
     };
   }
@@ -208,7 +207,7 @@ export const initializeSidebarData = async () => {
   } catch (error) {
     return {
       success: false,
-      error: error.message,
+      error: error instanceof Error ? error.message : String(error),
       data: null,
     };
   }
@@ -261,7 +260,7 @@ export const loadContextFull = async (assistantId, context) => {
   } catch (error) {
     return {
       success: false,
-      error: error.message,
+      error: error instanceof Error ? error.message : String(error),
       data: null,
     };
   }
@@ -323,4 +322,3 @@ export default {
   healthCheck,
   API_CONFIG,
 };
-

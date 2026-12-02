@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { Client, LocalAuth } from 'whatsapp-web.js';
 import qrcode from 'qrcode-terminal';
 import {
@@ -7,13 +6,19 @@ import {
   normalizeWhatsAppMessage,
 } from './whatsAppWebIntegration.helpers';
 
-export {
-  formatWhatsAppPhoneNumber,
-  normalizeWhatsAppChat,
-  normalizeWhatsAppMessage,
-};
+export { formatWhatsAppPhoneNumber, normalizeWhatsAppChat, normalizeWhatsAppMessage };
 
 class WhatsAppWebIntegrationService {
+  client: any;
+  isReady: boolean;
+  conversationCache: Map<string, any>;
+  cacheExpiry: number;
+  currentQRCode: string | null;
+  qrCodeExpiryTime: number | null;
+  eventHandlers: Record<string, ((...args: any[]) => void) | null>;
+  retryAttempts: number;
+  maxRetries: number;
+
   constructor() {
     this.client = null;
     this.isReady = false;
@@ -89,7 +94,7 @@ class WhatsAppWebIntegrationService {
     }
   }
 
-  async getConversations(options = {}) {
+  async getConversations(options: Record<string, any> = {}) {
     if (!this.isReady) {
       throw new Error('WhatsApp client is not ready');
     }
@@ -117,7 +122,7 @@ class WhatsAppWebIntegrationService {
     return filteredChats.map(normalizeWhatsAppChat);
   }
 
-  async getConversationById(chatId, limit = 100) {
+  async getConversationById(chatId: string, limit = 100) {
     const cached = this.conversationCache.get(chatId);
     if (cached && Date.now() - cached.timestamp < this.cacheExpiry) {
       return cached.data;
@@ -152,7 +157,7 @@ class WhatsAppWebIntegrationService {
     return conversationData;
   }
 
-  async searchConversations(keywords, options = {}) {
+  async searchConversations(keywords: string | string[], options: Record<string, any> = {}) {
     const { limit = 20, excludeGroups = true } = options;
 
     const conversations = await this.getConversations({
@@ -189,7 +194,7 @@ class WhatsAppWebIntegrationService {
     return results.sort((a, b) => b.relevanceScore - a.relevanceScore);
   }
 
-  async sendMessage(number, messageText) {
+  async sendMessage(number: string, messageText: string) {
     if (!this.isReady) {
       throw new Error('WhatsApp client is not ready');
     }
@@ -207,7 +212,7 @@ class WhatsAppWebIntegrationService {
     };
   }
 
-  formatPhoneNumber(number) {
+  formatPhoneNumber(number: string) {
     return formatWhatsAppPhoneNumber(number);
   }
 
@@ -229,7 +234,7 @@ class WhatsAppWebIntegrationService {
     }
   }
 
-  on(event, handler) {
+  on(event: string, handler: (...args: any[]) => void) {
     if (Object.prototype.hasOwnProperty.call(this.eventHandlers, event)) {
       this.eventHandlers[event] = handler;
     } else {
@@ -286,4 +291,3 @@ class WhatsAppWebIntegrationService {
 export default WhatsAppWebIntegrationService;
 export { WhatsAppWebIntegrationService };
 export const whatsappWebIntegration = new WhatsAppWebIntegrationService();
-

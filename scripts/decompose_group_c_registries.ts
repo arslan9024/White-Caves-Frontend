@@ -145,20 +145,19 @@ function decomposeOrgAiAssistants() {
 
   fs.writeFileSync(
     path.join(targetDir, 'assistantsPart1.data.ts'),
-    [`// @ts-nocheck`, `export const assistantsPart1 = [`, ...part1Lines, `];`, ``].join('\n'),
+    [`export const assistantsPart1 = [`, ...part1Lines, `];`, ``].join('\n'),
     'utf8'
   );
 
   fs.writeFileSync(
     path.join(targetDir, 'assistantsPart2.data.ts'),
-    [`// @ts-nocheck`, `export const assistantsPart2 = [`, ...part2Lines, `];`, ``].join('\n'),
+    [`export const assistantsPart2 = [`, ...part2Lines, `];`, ``].join('\n'),
     'utf8'
   );
 
   // Helpers
   const helpersLines = lines.slice(idxArrayEnd + 1);
   const helpersContent = [
-    `// @ts-nocheck`,
     `import { assistantsPart1 } from './assistantsPart1.data';`,
     `import { assistantsPart2 } from './assistantsPart2.data';`,
     ``,
@@ -173,7 +172,6 @@ function decomposeOrgAiAssistants() {
 
   // Facade
   const facade = [
-    `// @ts-nocheck`,
     `export * from './aiAssistantsRegistry/aiAssistantsRegistry.helpers';`,
     `export { default } from './aiAssistantsRegistry/aiAssistantsRegistry.helpers';`,
     ``,
@@ -197,20 +195,15 @@ function decomposeOrgStructure() {
   const idxHelpers = lines.findIndex(l => l.includes('export const getExecutiveById ='));
 
   // Leadership (EXECUTIVES + DIRECTORS)
-  const leadership = [`// @ts-nocheck`, lines.slice(idxExec, idxDepts).join('\n').trim(), ``].join(
-    '\n'
-  );
+  const leadership = [lines.slice(idxExec, idxDepts).join('\n').trim(), ``].join('\n');
   fs.writeFileSync(path.join(targetDir, 'leadership.data.ts'), leadership, 'utf8');
 
   // Departments (DEPARTMENTS_CONFIG)
-  const depts = [`// @ts-nocheck`, lines.slice(idxDepts, idxHelpers).join('\n').trim(), ``].join(
-    '\n'
-  );
+  const depts = [lines.slice(idxDepts, idxHelpers).join('\n').trim(), ``].join('\n');
   fs.writeFileSync(path.join(targetDir, 'departments.data.ts'), depts, 'utf8');
 
   // Helpers
   const helpers = [
-    `// @ts-nocheck`,
     `import { EXECUTIVES, DIRECTORS } from './leadership.data';`,
     `import { DEPARTMENTS_CONFIG } from './departments.data';`,
     ``,
@@ -221,7 +214,6 @@ function decomposeOrgStructure() {
 
   // Facade
   const facade = [
-    `// @ts-nocheck`,
     `export { EXECUTIVES, DIRECTORS } from './orgStructure/leadership.data';`,
     `export { DEPARTMENTS_CONFIG } from './orgStructure/departments.data';`,
     `export * from './orgStructure/orgStructure.helpers';`,
@@ -247,24 +239,15 @@ function decomposeZoeKnowledgeBase() {
   const idxHelpers = lines.findIndex(l => l.includes('export const getServicesByDepartment ='));
 
   // Company and Departments
-  const compDepts = [
-    `// @ts-nocheck`,
-    lines.slice(idxInfo, idxServices).join('\n').trim(),
-    ``,
-  ].join('\n');
+  const compDepts = [lines.slice(idxInfo, idxServices).join('\n').trim(), ``].join('\n');
   fs.writeFileSync(path.join(targetDir, 'companyAndDepartments.data.ts'), compDepts, 'utf8');
 
   // Services and Flows
-  const servicesAndFlows = [
-    `// @ts-nocheck`,
-    lines.slice(idxServices, idxHelpers).join('\n').trim(),
-    ``,
-  ].join('\n');
+  const servicesAndFlows = [lines.slice(idxServices, idxHelpers).join('\n').trim(), ``].join('\n');
   fs.writeFileSync(path.join(targetDir, 'services.data.ts'), servicesAndFlows, 'utf8');
 
   // Helpers
   const helpers = [
-    `// @ts-nocheck`,
     `import { COMPANY_INFO, DEPARTMENTS } from './companyAndDepartments.data';`,
     `import { SERVICES, SERVICE_FLOWS } from './services.data';`,
     ``,
@@ -275,7 +258,6 @@ function decomposeZoeKnowledgeBase() {
 
   // Facade
   const facade = [
-    `// @ts-nocheck`,
     `export { COMPANY_INFO, DEPARTMENTS } from './zoeKnowledgeBase/companyAndDepartments.data';`,
     `export { SERVICES, SERVICE_FLOWS } from './zoeKnowledgeBase/services.data';`,
     `export * from './zoeKnowledgeBase/zoeKnowledgeBase.helpers';`,

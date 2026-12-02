@@ -28,6 +28,8 @@ export function shareProperty(property: PropertyData): void {
     navigator.share({ title: property.title, url: window.location.href }).catch(() => {});
   } else if (typeof navigator !== 'undefined' && navigator.clipboard) {
     navigator.clipboard.writeText(window.location.href);
-    alert('Listing link copied to clipboard!');
+    import('../../../utils/notifyToast').then(({ notifyToast }) =>
+      notifyToast('Listing link copied to clipboard!', 'Property Link', 'success')
+    );
   }
 }

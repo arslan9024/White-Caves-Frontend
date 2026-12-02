@@ -1,33 +1,54 @@
-// @ts-nocheck
 import { createSlice, createSelector } from '@reduxjs/toolkit';
 
-const initialState = {
+interface WorkspaceState {
+  leftSidebar: {
+    isOpen: boolean;
+    isCollapsed: boolean;
+    selectedDepartment: unknown | null;
+    selectedPillar: unknown | null;
+    width: number;
+  };
+  rightSidebar: {
+    isOpen: boolean;
+    isCollapsed: boolean;
+    selectedAssistant: unknown | null;
+    width: number;
+  };
+  dashboardMode: string;
+  breadcrumbs: unknown[];
+  recentItems: {
+    departments: unknown[];
+    assistants: unknown[];
+  };
+}
+
+const initialState: WorkspaceState = {
   leftSidebar: {
     isOpen: true,
     isCollapsed: false,
     selectedDepartment: null,
     selectedPillar: null,
-    width: 280
+    width: 280,
   },
   rightSidebar: {
     isOpen: false,
     isCollapsed: true,
     selectedAssistant: null,
-    width: 320
+    width: 320,
   },
   dashboardMode: 'welcome',
   breadcrumbs: [],
   recentItems: {
     departments: [],
-    assistants: []
-  }
+    assistants: [],
+  },
 };
 
 const workspaceSlice = createSlice({
   name: 'workspace',
   initialState,
   reducers: {
-    toggleLeftSidebar: (state) => {
+    toggleLeftSidebar: state => {
       state.leftSidebar.isOpen = !state.leftSidebar.isOpen;
       if (!state.leftSidebar.isOpen) {
         state.leftSidebar.selectedDepartment = null;
@@ -35,7 +56,7 @@ const workspaceSlice = createSlice({
       }
       updateDashboardMode(state);
     },
-    toggleRightSidebar: (state) => {
+    toggleRightSidebar: state => {
       state.rightSidebar.isOpen = !state.rightSidebar.isOpen;
       if (!state.rightSidebar.isOpen) {
         state.rightSidebar.selectedAssistant = null;
@@ -78,16 +99,16 @@ const workspaceSlice = createSlice({
       }
       updateDashboardMode(state);
     },
-    clearLeftSelection: (state) => {
+    clearLeftSelection: state => {
       state.leftSidebar.selectedDepartment = null;
       state.leftSidebar.selectedPillar = null;
       updateDashboardMode(state);
     },
-    clearRightSelection: (state) => {
+    clearRightSelection: state => {
       state.rightSidebar.selectedAssistant = null;
       updateDashboardMode(state);
     },
-    clearAllSelections: (state) => {
+    clearAllSelections: state => {
       state.leftSidebar.selectedDepartment = null;
       state.leftSidebar.selectedPillar = null;
       state.rightSidebar.selectedAssistant = null;
@@ -104,14 +125,14 @@ const workspaceSlice = createSlice({
     },
     setDashboardMode: (state, action) => {
       state.dashboardMode = action.payload;
-    }
-  }
+    },
+  },
 });
 
-function updateDashboardMode(state) {
+function updateDashboardMode(state: WorkspaceState) {
   const hasDept = state.leftSidebar.selectedDepartment || state.leftSidebar.selectedPillar;
   const hasAssistant = state.rightSidebar.selectedAssistant;
-  
+
   if (hasDept && hasAssistant) {
     state.dashboardMode = 'mixed';
   } else if (hasDept) {
@@ -137,34 +158,34 @@ export const {
   setLeftSidebarWidth,
   setRightSidebarWidth,
   setBreadcrumbs,
-  setDashboardMode
+  setDashboardMode,
 } = workspaceSlice.actions;
 
-const selectWorkspace = (state) => state.workspace;
+const selectWorkspace = (state: { workspace?: WorkspaceState }) => state.workspace;
 
 export const selectLeftSidebar = createSelector(
   [selectWorkspace],
-  (workspace) => workspace?.leftSidebar || initialState.leftSidebar
+  workspace => workspace?.leftSidebar || initialState.leftSidebar
 );
 
 export const selectRightSidebar = createSelector(
   [selectWorkspace],
-  (workspace) => workspace?.rightSidebar || initialState.rightSidebar
+  workspace => workspace?.rightSidebar || initialState.rightSidebar
 );
 
 export const selectDashboardMode = createSelector(
   [selectWorkspace],
-  (workspace) => workspace?.dashboardMode || 'welcome'
+  workspace => workspace?.dashboardMode || 'welcome'
 );
 
 export const selectBreadcrumbs = createSelector(
   [selectWorkspace],
-  (workspace) => workspace?.breadcrumbs || []
+  workspace => workspace?.breadcrumbs || []
 );
 
 export const selectRecentItems = createSelector(
   [selectWorkspace],
-  (workspace) => workspace?.recentItems || initialState.recentItems
+  workspace => workspace?.recentItems || initialState.recentItems
 );
 
 export const selectActiveContext = createSelector(
@@ -173,9 +194,8 @@ export const selectActiveContext = createSelector(
     department: leftSidebar.selectedDepartment,
     pillar: leftSidebar.selectedPillar,
     assistant: rightSidebar.selectedAssistant,
-    mode
+    mode,
   })
 );
 
 export default workspaceSlice.reducer;
-
