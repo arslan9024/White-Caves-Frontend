@@ -1,4 +1,4 @@
-import type { RelationalSidebarState } from './relationalSidebarSlice';
+type RelationalSidebarState = Record<string, any>;
 
 type RootStateWithRelationalSidebar = {
   relationalSidebar: RelationalSidebarState;

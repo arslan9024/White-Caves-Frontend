@@ -1,8 +1,7 @@
-// @ts-nocheck
 import crypto from 'crypto';
 
-export function mapUpdatesToPFFormat(updates) {
-  const mapped = {};
+export function mapUpdatesToPFFormat(updates: Record<string, any>) {
+  const mapped: Record<string, unknown> = {};
   if (updates.title) mapped.title = updates.title;
   if (updates.description) mapped.description = updates.description;
   if (updates.price) mapped.price = updates.price;
@@ -15,8 +14,8 @@ export function mapUpdatesToPFFormat(updates) {
   return mapped;
 }
 
-export function mapEventsToPFFormat(events) {
-  const mapping = {
+export function mapEventsToPFFormat(events: string[]) {
+  const mapping: Record<string, string> = {
     'property.created': 'property.created',
     'property.updated': 'property.updated',
     'property.deleted': 'property.deleted',
@@ -26,18 +25,19 @@ export function mapEventsToPFFormat(events) {
   return events.map(event => mapping[event] || event);
 }
 
-export function validatePFWebhookSignature(payload, signature, secret) {
+export function validatePFWebhookSignature(
+  payload: { timestamp?: string | number; event?: string; data?: unknown },
+  signature: string,
+  secret: string
+) {
   if (!signature || !secret) return false;
   const timestamp = payload.timestamp;
   const message = `${payload.event}${JSON.stringify(payload.data)}${timestamp}`;
-  const computed_signature = crypto
-    .createHmac('sha256', secret)
-    .update(message)
-    .digest('hex');
+  const computed_signature = crypto.createHmac('sha256', secret).update(message).digest('hex');
   return computed_signature === signature;
 }
 
-export function formatPFPropertyData(pfProperty) {
+export function formatPFPropertyData(pfProperty: Record<string, any>) {
   return {
     id: pfProperty.id,
     title: pfProperty.title,
@@ -60,4 +60,3 @@ export function formatPFPropertyData(pfProperty) {
     status: pfProperty.status,
   };
 }
-
