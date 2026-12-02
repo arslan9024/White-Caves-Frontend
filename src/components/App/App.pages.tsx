@@ -41,7 +41,9 @@ export const LeasingAcquisition = lazy(() => import('../../pages/LeasingAcquisit
 export const LeasingOperationsHub = lazy(() => import('../../pages/LeasingOperationsHub'));
 export const LindaWhatsAppCRMPage = lazy(() => import('../../components/crm/LindaWhatsAppCRM'));
 export const CRMHubPage = lazy(() => import('../../pages/crm/CRMHubPage'));
-export const ModernDashboardPage = lazy(() => import('../../pages/dashboard/ModernDashboardPage'));
+export const ModernDashboardPage = lazyRetry(
+  () => import('../../pages/dashboard/ModernDashboardPage')
+);
 export const ViewingsPage = lazy(() => import('../../pages/crm/ViewingsPage'));
 export const NadiaPage = lazy(() => import('../../pages/NadiaPage'));
 export const ArgentinaGoalPage = lazy(() => import('../../pages/goals/ArgentinaGoalPage'));
@@ -76,4 +78,3 @@ export const BiometricPrompt = lazy(() =>
     })
 );
 export const WebVitalsTracker = lazy(() => import('../../components/analytics/WebVitalsTracker'));
-
