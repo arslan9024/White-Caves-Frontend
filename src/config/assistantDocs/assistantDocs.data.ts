@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { assistantDocsBatch1 } from './assistantDocsBatch1.data';
 import { assistantDocsBatch2 } from './assistantDocsBatch2.data';
 

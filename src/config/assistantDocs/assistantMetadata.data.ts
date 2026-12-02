@@ -1,4 +1,3 @@
-// @ts-nocheck
 const ASSISTANT_METADATA = {
   zoe: { name: 'Zoe', color: '#EC4899' },
   linda: { name: 'Linda', color: '#06B6D4' },
@@ -23,8 +22,7 @@ const ASSISTANT_METADATA = {
   vesta: { name: 'Vesta', color: '#10B981' },
   juno: { name: 'Juno', color: '#8B5CF6' },
   kairos: { name: 'Kairos', color: '#FFD700' },
-  maven: { name: 'Maven', color: '#059669' }
+  maven: { name: 'Maven', color: '#059669' },
 };
 
 export { ASSISTANT_METADATA };
-

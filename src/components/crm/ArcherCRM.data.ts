@@ -1,4 +1,3 @@
-// @ts-nocheck
 // FILE: src/components/crm/ArcherCRM.data.js
 export const SCORED_LEADS = [
   {
@@ -103,15 +102,14 @@ export const QUEUE_STATS = [
   { label: 'Cold Leads (<60)', value: 2, color: '#6B7280' },
 ];
 
-export const getScoreColor = score => {
+export const getScoreColor = (score: number) => {
   if (score >= 80) return '#E31E24';
   if (score >= 60) return '#F97316';
   return '#6B7280';
 };
 
-export const getVelocityBadge = v => {
-  const map = { High: '#22C55E', Medium: '#F59E0B', Low: '#6B7280' };
+export const getVelocityBadge = (v: string) => {
+  const map: Record<string, string> = { High: '#22C55E', Medium: '#F59E0B', Low: '#6B7280' };
   // eslint-disable-next-line security/detect-object-injection
   return map[v] || '#6B7280';
 };
-
