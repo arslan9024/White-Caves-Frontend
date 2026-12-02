@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ConversationAnalyzer Service
  * Analyzes WhatsApp conversations for property opportunities
@@ -13,19 +12,31 @@ import {
   buildAutoReply,
   buildQuickReplies,
 } from './conversationAnalyzer/extractors';
+import {
+  hasKeywords,
+  calculateConfidence,
+  extractLocationFromText,
+  identifyOwnerFromMessages,
+  extractFurnishingFromText,
+  extractFeaturesFromText,
+} from './conversationAnalyzer/ownerAndProperty.helpers';
+import type {
+  ConfidenceComponents,
+  ConversationAnalysis,
+  ConversationMessage,
+  ExtractedProperty,
+} from './conversationAnalyzer/types';
 
 class ConversationAnalyzer {
-  constructor() {
-    this.keywords = CONVERSATION_KEYWORDS;
-    this.confidenceWeights = CONFIDENCE_WEIGHTS;
-  }
+  keywords = CONVERSATION_KEYWORDS;
+  confidenceWeights = CONFIDENCE_WEIGHTS;
 
-  analyzeConversation(messages) {
+  analyzeConversation(messages: ConversationMessage[]): ConversationAnalysis {
     if (!Array.isArray(messages) || messages.length === 0) {
       return { properties: [], overallConfidence: 0, reasoning: 'No messages provided' };
     }
 
-    const analysis = {
+    const analysis: ConversationAnalysis = {
       properties: [],
       overallConfidence: 0,
       ownerIdentification: null,
@@ -33,8 +44,8 @@ class ConversationAnalyzer {
       reasoning: '',
     };
 
-    let currentProperty = null;
-    const confidenceComponents = {
+    let currentProperty: ExtractedProperty | null = null;
+    const confidenceComponents: ConfidenceComponents = {
       propertyTypeMentioned: false,
       availabilityMentioned: false,
       locationMentioned: false,
@@ -45,7 +56,10 @@ class ConversationAnalyzer {
       featuresCount: 0,
     };
 
-    const fullConversation = messages.map(m => m.content || m.text).join(' ').toLowerCase();
+    const fullConversation = messages
+      .map(m => m.content || m.text || '')
+      .join(' ')
+      .toLowerCase();
 
     for (const [type, keywords] of Object.entries(this.keywords.propertyTypes)) {
       if (this.hasKeywords(fullConversation, keywords)) {
@@ -63,7 +77,7 @@ class ConversationAnalyzer {
       };
     }
 
-    let availabilityType = null;
+    let availabilityType: string | null = null;
     if (this.hasKeywords(fullConversation, this.keywords.availability.forRent)) {
       availabilityType = 'for_rent';
       confidenceComponents.availabilityMentioned = true;
@@ -72,7 +86,6 @@ class ConversationAnalyzer {
       availabilityType = availabilityType ? 'for_both' : 'for_sale';
       confidenceComponents.availabilityMentioned = true;
     }
-
     if (availabilityType) {
       currentProperty.extractedData.availability = availabilityType;
     }
@@ -124,101 +137,47 @@ class ConversationAnalyzer {
     return analysis;
   }
 
-  calculateConfidence(components) {
-    let score = 0;
-    if (components.propertyTypeMentioned) score += this.confidenceWeights.propertyTypeMentioned;
-    if (components.availabilityMentioned) score += this.confidenceWeights.availabilityMentioned;
-    if (components.locationMentioned) score += this.confidenceWeights.locationMentioned;
-    if (components.sizeOrRoomsMentioned) score += this.confidenceWeights.sizeOrRoomsMentioned;
-    if (components.priceMentioned) score += this.confidenceWeights.priceMentioned;
-    if (components.ownerIdentified) score += this.confidenceWeights.ownerIdentified;
-    if (components.furnishingMentioned) score += this.confidenceWeights.furnishingMentioned;
-    score += Math.min(components.featuresCount * this.confidenceWeights.featuresListedCount, 10);
-    return Math.min(score, 100);
+  calculateConfidence(components: ConfidenceComponents): number {
+    return calculateConfidence(components);
   }
 
-  hasKeywords(text, keywords) {
-    return keywords.some(keyword => text.includes(keyword.toLowerCase()));
+  hasKeywords(text: string, keywords: string[]): boolean {
+    return hasKeywords(text, keywords);
   }
 
-  extractLocation(text) {
-    for (const location of this.keywords.locationKeywords) {
-      if (text.includes(location.toLowerCase())) {
-        return location.charAt(0).toUpperCase() + location.slice(1);
-      }
-    }
-    return null;
+  extractLocation(text: string): string | null {
+    return extractLocationFromText(text);
   }
 
-  extractSize(text) {
+  extractSize(text: string) {
     return extractSizeFromText(text);
   }
 
-  extractPrice(text) {
+  extractPrice(text: string) {
     return extractPriceFromText(text);
   }
 
-  identifyOwner(messages, text) {
-    const ownerData = {
-      name: null,
-      phone: null,
-      whatsappNumber: null,
-      ownershipType: 'uncertain',
-    };
-
-    if (messages && messages.length > 0) {
-      const firstMessage = messages[0];
-      if (firstMessage.senderName) ownerData.name = firstMessage.senderName;
-      if (firstMessage.senderPhone) ownerData.whatsappNumber = firstMessage.senderPhone;
-    }
-
-    const phonePattern = /(\+?971\d{9}|0\d{9})/g;
-    const phoneMatch = phonePattern.exec(text);
-    if (phoneMatch && !ownerData.phone) {
-      ownerData.whatsappNumber = phoneMatch[1];
-    }
-
-    if (this.hasKeywords(text, this.keywords.ownershipIndicators.owner)) {
-      ownerData.ownershipType = 'direct_owner';
-    } else if (this.hasKeywords(text, this.keywords.ownershipIndicators.propertyManager)) {
-      ownerData.ownershipType = 'property_manager';
-    } else if (this.hasKeywords(text, this.keywords.ownershipIndicators.broker)) {
-      ownerData.ownershipType = 'broker';
-    }
-
-    return ownerData.name || ownerData.phone ? ownerData : null;
+  identifyOwner(messages: ConversationMessage[], text: string) {
+    return identifyOwnerFromMessages(messages, text);
   }
 
-  extractFurnishing(text) {
-    if (this.hasKeywords(text, this.keywords.furnishingIndicators.furnished)) return 'furnished';
-    if (this.hasKeywords(text, this.keywords.furnishingIndicators.semiFurnished)) {
-      return 'semi_furnished';
-    }
-    if (this.hasKeywords(text, this.keywords.furnishingIndicators.unfurnished)) {
-      return 'unfurnished';
-    }
-    return null;
+  extractFurnishing(text: string): string | null {
+    return extractFurnishingFromText(text);
   }
 
-  extractFeatures(text) {
-    const features = [];
-    for (const feature of this.keywords.featureKeywords) {
-      if (text.includes(feature.toLowerCase())) {
-        features.push(feature);
-      }
-    }
-    return features;
+  extractFeatures(text: string): string[] {
+    return extractFeaturesFromText(text);
   }
 
-  extractEntities(messages) {
+  extractEntities(messages: ConversationMessage[]) {
     return extractNamedEntities(messages);
   }
 
-  generateAutoReply(analysis) {
+  generateAutoReply(analysis: ConversationAnalysis) {
     return buildAutoReply(analysis);
   }
 
-  generateQuickReplies(analysis) {
+  generateQuickReplies(analysis: ConversationAnalysis) {
     return buildQuickReplies(analysis);
   }
 }
