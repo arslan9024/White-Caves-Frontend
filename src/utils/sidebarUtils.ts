@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * sidebarUtils.js
  * Utility functions for sidebar filtering, defaults, and history management
@@ -19,7 +18,12 @@ import {
  * Get default department for user
  * Uses user role to determine default, then falls back to selection history
  */
-export const getDefaultDepartment = (userRole, selectionHistory) => {
+type SelectionHistoryEntry = { dept?: string; service?: string; subitem?: string };
+
+export const getDefaultDepartment = (
+  userRole: string,
+  selectionHistory?: SelectionHistoryEntry[]
+) => {
   // First check if user has recent selection
   if (selectionHistory && selectionHistory.length > 0) {
     const lastEntry = selectionHistory[0];
@@ -36,7 +40,7 @@ export const getDefaultDepartment = (userRole, selectionHistory) => {
  * Get default service for department
  * Uses most common/popular service from that department
  */
-export const getDefaultService = (deptId, selectionHistory) => {
+export const getDefaultService = (deptId: string, selectionHistory?: SelectionHistoryEntry[]) => {
   const dept = getDepartmentById(deptId);
   if (!dept) return null;
 
@@ -57,7 +61,11 @@ export const getDefaultService = (deptId, selectionHistory) => {
  * Get default subitem for service
  * Uses first subitem or based on selection history
  */
-export const getDefaultSubitem = (deptId, serviceId, selectionHistory) => {
+export const getDefaultSubitem = (
+  deptId: string,
+  serviceId: string,
+  selectionHistory?: SelectionHistoryEntry[]
+) => {
   const subitems = getSubitemsByService(deptId, serviceId);
   if (!subitems || subitems.length === 0) return null;
 
@@ -78,12 +86,16 @@ export const getDefaultSubitem = (deptId, serviceId, selectionHistory) => {
  * Get top N most-used services for a department
  * Used in left sidebar to show quick access services
  */
-export const getTopServices = (deptId, selectionHistory, limit = 3) => {
+export const getTopServices = (
+  deptId: string,
+  selectionHistory?: SelectionHistoryEntry[],
+  limit = 3
+) => {
   const services = getServicesByDepartment(deptId);
   if (!services || services.length === 0) return [];
 
   // Count usage of each service from history
-  const usageMap = {};
+  const usageMap: Record<string, number> = {};
   if (selectionHistory && selectionHistory.length > 0) {
     for (const entry of selectionHistory) {
       if (entry.dept === deptId && entry.service) {
@@ -106,11 +118,16 @@ export const getTopServices = (deptId, selectionHistory, limit = 3) => {
  * Generate breadcrumb navigation
  * Shows max 5 items with history navigation
  */
-export const generateBreadcrumbs = (dept, service, subitem, departments) => {
-  const breadcrumbs = [];
+export const generateBreadcrumbs = (
+  dept: string,
+  service: string,
+  subitem: string,
+  _departments?: unknown
+) => {
+  const breadcrumbs: Array<{ label: string; id: string; type: string; active: boolean }> = [];
   const deptObj = getDepartmentById(dept);
   const serviceObj = deptObj?.services?.[service];
-  const subitemObj = serviceObj?.subitems?.find((s) => s.id === subitem);
+  const subitemObj = serviceObj?.subitems?.find((s: { id: string }) => s.id === subitem);
 
   if (deptObj) {
     breadcrumbs.push({
@@ -146,48 +163,63 @@ export const generateBreadcrumbs = (dept, service, subitem, departments) => {
 /**
  * Check if user has permission for department
  */
-export const hasPermissionForDepartment = (deptId, userPermissions) => {
+export const hasPermissionForDepartment = (deptId: string, userPermissions: string[]) => {
   const dept = getDepartmentById(deptId);
   if (!dept) return false;
-  return dept.permissions.some((perm) => userPermissions.includes(perm));
+  return dept.permissions.some((perm: string) => userPermissions.includes(perm));
 };
 
 /**
  * Check if user has permission for service
  */
-export const hasPermissionForService = (deptId, serviceId, userPermissions) => {
+export const hasPermissionForService = (
+  deptId: string,
+  serviceId: string,
+  userPermissions: string[]
+) => {
   const service = getDepartmentById(deptId)?.services?.[serviceId];
   if (!service) return false;
-  return service.permissions.some((perm) => userPermissions.includes(perm));
+  return service.permissions.some((perm: string) => userPermissions.includes(perm));
 };
 
 /**
  * Check if user has permission for subitem
  */
-export const hasPermissionForSubitem = (deptId, serviceId, subitemId, userPermissions) => {
-  const subitem = getSubitemsByService(deptId, serviceId)?.find((s) => s.id === subitemId);
+export const hasPermissionForSubitem = (
+  deptId: string,
+  serviceId: string,
+  subitemId: string,
+  userPermissions: string[]
+) => {
+  const subitem = getSubitemsByService(deptId, serviceId)?.find(
+    (s: { id: string }) => s.id === subitemId
+  );
   if (!subitem) return false;
-  return subitem.permissions.some((perm) => userPermissions.includes(perm));
+  return subitem.permissions.some((perm: string) => userPermissions.includes(perm));
 };
 
 /**
  * Get all available departments for user
  */
-export const getAvailableDepartments = (userPermissions) => {
+export const getAvailableDepartments = (userPermissions: string[]) => {
   return filterDepartmentsByPermissions(userPermissions);
 };
 
 /**
  * Get all available services for department and user
  */
-export const getAvailableServices = (deptId, userPermissions) => {
+export const getAvailableServices = (deptId: string, userPermissions: string[]) => {
   return filterServicesByPermissions(deptId, userPermissions);
 };
 
 /**
  * Get all available subitems for service and user
  */
-export const getAvailableSubitems = (deptId, serviceId, userPermissions) => {
+export const getAvailableSubitems = (
+  deptId: string,
+  serviceId: string,
+  userPermissions: string[]
+) => {
   return filterSubitemsByPermissions(deptId, serviceId, userPermissions);
 };
 
@@ -195,7 +227,12 @@ export const getAvailableSubitems = (deptId, serviceId, userPermissions) => {
  * Validate selection tuple (dept, service, subitem)
  * Ensures all selections are valid and user has permissions
  */
-export const validateSelection = (dept, service, subitem, userPermissions) => {
+export const validateSelection = (
+  dept: string,
+  service: string | null,
+  subitem: string | null,
+  userPermissions: string[]
+) => {
   // Check department
   if (!hasPermissionForDepartment(dept, userPermissions)) {
     return {
@@ -213,7 +250,7 @@ export const validateSelection = (dept, service, subitem, userPermissions) => {
   }
 
   // Check subitem
-  if (subitem && !hasPermissionForSubitem(dept, service, subitem, userPermissions)) {
+  if (subitem && !hasPermissionForSubitem(dept, service ?? '', subitem, userPermissions)) {
     return {
       valid: false,
       error: 'Access denied to this subitem',
@@ -230,7 +267,12 @@ export const validateSelection = (dept, service, subitem, userPermissions) => {
  * Sanitize selection to valid state based on permissions
  * Downgrades to last valid selection if necessary
  */
-export const sanitizeSelection = (dept, service, subitem, userPermissions) => {
+export const sanitizeSelection = (
+  dept: string,
+  service: string | null,
+  subitem: string | null,
+  userPermissions: string[]
+) => {
   const validation = validateSelection(dept, service, subitem, userPermissions);
 
   if (validation.valid) {
@@ -271,4 +313,3 @@ export default {
   validateSelection,
   sanitizeSelection,
 };
-
