@@ -15,7 +15,8 @@ import { test, expect } from '@playwright/test';
  * Total: 17+ test scenarios
  */
 test.describe('Commission Tracking E2E Workflow', () => {
-  const TEST_BASE_URL = 'http://localhost:5000';
+  import { getServiceOrigin } from '../shared/contracts/ports.config';
+  const TEST_BASE_URL = getServiceOrigin('server');
   const COMMISSION_TAB_URL = `${TEST_BASE_URL}/dashboard?tab=commission`;
 
   test.beforeEach(async ({ page }) => {
@@ -27,17 +28,19 @@ test.describe('Commission Tracking E2E Workflow', () => {
   });
 
   // ==================== SECTION 1: Display & Navigation ====================
-  
+
   test.describe('Commission List & Navigation', () => {
     test('should display commission list with pagination', async ({ page }) => {
       // Verify the commission list is visible
-      const commissionList = page.locator('[data-testid="commission-list"], [class*="commission-list"], .commission-manager-content');
+      const commissionList = page.locator(
+        '[data-testid="commission-list"], [class*="commission-list"], .commission-manager-content'
+      );
       await expect(commissionList).toBeVisible({ timeout: 5000 });
 
       // Verify pagination controls exist
       const pagination = page.locator('[data-testid="pagination"], [class*="pagination"]');
       const paginationExists = await pagination.isVisible().catch(() => false);
-      
+
       if (paginationExists) {
         expect(paginationExists).toBeTruthy();
       }
@@ -45,14 +48,16 @@ test.describe('Commission Tracking E2E Workflow', () => {
       // Verify at least one commission row visible
       const commissionRows = page.locator('[data-testid="commission-row"], table tbody tr');
       const rowCount = await commissionRows.count();
-      
+
       // Either has data or shows empty state gracefully
       expect(rowCount >= 0).toBeTruthy();
     });
 
     test('should filter commissions by status', async ({ page }) => {
       // Wait for list to load
-      await page.locator('[data-testid="commission-list"], [class*="commission-list"]').waitFor({ state: 'visible', timeout: 5000 });
+      await page
+        .locator('[data-testid="commission-list"], [class*="commission-list"]')
+        .waitFor({ state: 'visible', timeout: 5000 });
 
       // Find and interact with status filter
       const filterButton = page.locator('button:has-text("Filter"), [data-testid="filter-button"]');
@@ -70,8 +75,8 @@ test.describe('Commission Tracking E2E Workflow', () => {
 
         // Verify filter was applied - only "pending" status shown
         const rows = page.locator('[data-testid="commission-row"], table tbody tr');
-        const hasRows = await rows.count() > 0;
-        
+        const hasRows = (await rows.count()) > 0;
+
         if (hasRows) {
           const firstRow = rows.first();
           const statusText = await firstRow.textContent();
@@ -86,15 +91,21 @@ test.describe('Commission Tracking E2E Workflow', () => {
   test.describe('Commission Creation', () => {
     test('should create new commission successfully', async ({ page }) => {
       // Click "New Commission" button
-      const newCommissionBtn = page.locator('button:has-text("New Commission"), button:has-text("➕")');
+      const newCommissionBtn = page.locator(
+        'button:has-text("New Commission"), button:has-text("➕")'
+      );
       await newCommissionBtn.click();
 
       // Wait for form modal to appear
-      const formModal = page.locator('[data-testid="commission-form"], [role="dialog"], [class*="modal"]');
+      const formModal = page.locator(
+        '[data-testid="commission-form"], [role="dialog"], [class*="modal"]'
+      );
       await formModal.waitFor({ state: 'visible', timeout: 5000 });
 
       // Fill form fields
-      const agentSelect = page.locator('select[name="agentId"], [data-testid="agent-select"], select[name="freelancerId"], [data-testid="freelancer-select"]');
+      const agentSelect = page.locator(
+        'select[name="agentId"], [data-testid="agent-select"], select[name="freelancerId"], [data-testid="freelancer-select"]'
+      );
       const amountInput = page.locator('input[name="amount"], [data-testid="amount-input"]');
       const rateInput = page.locator('input[name="commissionRate"], [data-testid="rate-input"]');
       const dateInput = page.locator('input[name="dueDate"], [data-testid="due-date-input"]');
@@ -124,15 +135,22 @@ test.describe('Commission Tracking E2E Workflow', () => {
       }
 
       // Submit form
-      const submitBtn = page.locator('button:has-text("Create"), button:has-text("Submit"), [data-testid="submit-button"]');
+      const submitBtn = page.locator(
+        'button:has-text("Create"), button:has-text("Submit"), [data-testid="submit-button"]'
+      );
       await submitBtn.click();
 
       // Verify success - check for success message or modal close
-      const successAlert = page.locator('[role="alert"]:has-text("created"), text=/success|created/i');
+      const successAlert = page.locator(
+        '[role="alert"]:has-text("created"), text=/success|created/i'
+      );
       const successVisible = await successAlert.isVisible().catch(() => false);
 
       // Either success message or form close indicates success
-      const formClosed = await formModal.isVisible().then(() => false).catch(() => true);
+      const formClosed = await formModal
+        .isVisible()
+        .then(() => false)
+        .catch(() => true);
       const success = successVisible || formClosed;
 
       expect(success).toBeTruthy();
@@ -143,7 +161,9 @@ test.describe('Commission Tracking E2E Workflow', () => {
       const newBtn = page.locator('button:has-text("New Commission"), button:has-text("➕")');
       await newBtn.click();
 
-      const formModal = page.locator('[data-testid="commission-form"], [role="dialog"], [class*="modal"]');
+      const formModal = page.locator(
+        '[data-testid="commission-form"], [role="dialog"], [class*="modal"]'
+      );
       await formModal.waitFor({ state: 'visible', timeout: 5000 });
 
       // Try to submit empty form
@@ -151,12 +171,14 @@ test.describe('Commission Tracking E2E Workflow', () => {
       await submitBtn.click();
 
       // Should see validation error
-      const errorMsg = page.locator('[role="alert"], [class*="error"], text=/required|please|select/i');
+      const errorMsg = page.locator(
+        '[role="alert"], [class*="error"], text=/required|please|select/i'
+      );
       const hasError = await errorMsg.isVisible().catch(() => false);
 
       // Form should still be open
       await expect(formModal).toBeVisible({ timeout: 3000 });
-      
+
       expect(hasError).toBeTruthy();
     });
 
@@ -199,12 +221,14 @@ test.describe('Commission Tracking E2E Workflow', () => {
 
       // Click first commission
       const firstRow = page.locator('[data-testid="commission-row"], table tbody tr').first();
-      
+
       if (await firstRow.isVisible()) {
         await firstRow.click();
 
         // Wait for detail modal
-        const detailModal = page.locator('[data-testid="commission-detail-modal"], [role="dialog"]');
+        const detailModal = page.locator(
+          '[data-testid="commission-detail-modal"], [role="dialog"]'
+        );
         const isVisible = await detailModal.isVisible().catch(() => false);
 
         if (isVisible) {
@@ -217,13 +241,15 @@ test.describe('Commission Tracking E2E Workflow', () => {
 
     test('should display commission statistics', async ({ page }) => {
       // Look for stats section at top of commission manager
-      const stats = page.locator('[data-testid="commission-stats"], [class*="commission-stats"], [class*="stat-card"]');
-      
+      const stats = page.locator(
+        '[data-testid="commission-stats"], [class*="commission-stats"], [class*="stat-card"]'
+      );
+
       // Stats might be on page
       const statsVisible = await stats.isVisible().catch(() => false);
 
       if (statsVisible) {
-        // Count stat cards  
+        // Count stat cards
         const statCards = page.locator('[class*="stat-item"], [class*="metric"]');
         const cardCount = await statCards.count();
         expect(cardCount).toBeGreaterThan(0);
@@ -236,10 +262,14 @@ test.describe('Commission Tracking E2E Workflow', () => {
   test.describe('Commission Editing', () => {
     test('should edit existing commission', async ({ page }) => {
       // Wait for list
-      await page.locator('[data-testid="commission-list"], [class*="commission-list"]').waitFor({ timeout: 5000 });
+      await page
+        .locator('[data-testid="commission-list"], [class*="commission-list"]')
+        .waitFor({ timeout: 5000 });
 
       // Find edit button on first row
-      const editBtn = page.locator('[data-testid="edit-commission"], button:has-text("Edit")').first();
+      const editBtn = page
+        .locator('[data-testid="edit-commission"], button:has-text("Edit")')
+        .first();
       const editVisible = await editBtn.isVisible().catch(() => false);
 
       if (editVisible) {
@@ -263,7 +293,7 @@ test.describe('Commission Tracking E2E Workflow', () => {
         // Verify success
         const success = page.locator('[role="alert"], text=/updated|success/i');
         const isSuccess = await success.isVisible().catch(() => false);
-        
+
         expect(isSuccess).toBeTruthy();
       }
     });
@@ -303,21 +333,28 @@ test.describe('Commission Tracking E2E Workflow', () => {
   test.describe('Commission Deletion', () => {
     test('should delete commission with confirmation', async ({ page }) => {
       // Wait for list
-      await page.locator('[data-testid="commission-list"]').waitFor({ timeout: 5000 }).catch(() => {});
+      await page
+        .locator('[data-testid="commission-list"]')
+        .waitFor({ timeout: 5000 })
+        .catch(() => {});
 
       // Get initial count
       const rows = page.locator('[data-testid="commission-row"], table tbody tr');
       const initialCount = await rows.count();
 
       // Click delete button
-      const deleteBtn = page.locator('[data-testid="delete-commission"], button:has-text("Delete")').first();
+      const deleteBtn = page
+        .locator('[data-testid="delete-commission"], button:has-text("Delete")')
+        .first();
       const deleteExists = await deleteBtn.isVisible().catch(() => false);
 
       if (deleteExists) {
         await deleteBtn.click();
 
         // Confirm deletion
-        const confirmBtn = page.locator('button:has-text("Yes"), button:has-text("Confirm"), [data-testid="confirm-delete"]');
+        const confirmBtn = page.locator(
+          'button:has-text("Yes"), button:has-text("Confirm"), [data-testid="confirm-delete"]'
+        );
         const confirmExists = await confirmBtn.isVisible().catch(() => false);
 
         if (confirmExists) {
@@ -361,7 +398,10 @@ test.describe('Commission Tracking E2E Workflow', () => {
   test.describe('Pagination & Sorting', () => {
     test('should navigate between pages', async ({ page }) => {
       // Wait for list
-      await page.locator('[data-testid="commission-list"]').waitFor({ timeout: 5000 }).catch(() => {});
+      await page
+        .locator('[data-testid="commission-list"]')
+        .waitFor({ timeout: 5000 })
+        .catch(() => {});
 
       // Check if pagination exists
       const nextBtn = page.locator('button:has-text("Next"), [data-testid="next-page"]');
@@ -412,7 +452,9 @@ test.describe('Commission Tracking E2E Workflow', () => {
       await page.goto(COMMISSION_TAB_URL);
 
       // Check if any error displayed
-      const errorAlert = page.locator('[role="alert"], [class*="error"], text=/error|failed|cannot/i');
+      const errorAlert = page.locator(
+        '[role="alert"], [class*="error"], text=/error|failed|cannot/i'
+      );
       const hasError = await errorAlert.isVisible().catch(() => false);
 
       if (hasError) {
@@ -452,7 +494,7 @@ test.describe('Commission Tracking E2E Workflow', () => {
       const deleteBtn = page.locator('button:has-text("Delete")');
 
       // At least one button should be visible for authorized users
-      const hasButtons = 
+      const hasButtons =
         (await newBtn.isVisible().catch(() => false)) ||
         (await editBtn.isVisible().catch(() => false)) ||
         (await deleteBtn.isVisible().catch(() => false));
@@ -471,7 +513,9 @@ test.describe('Commission Tracking E2E Workflow', () => {
       const isRestricted = await restrictedMsg.isVisible().catch(() => false);
 
       // Or verify buttons are present/absent appropriately
-      const content = page.locator('[data-testid="commission-list"], [class*="commission-manager"]');
+      const content = page.locator(
+        '[data-testid="commission-list"], [class*="commission-manager"]'
+      );
       const hasContent = await content.isVisible().catch(() => false);
 
       // Either shows restriction message or loads normally
@@ -526,4 +570,3 @@ test.describe('Commission Tracking E2E Workflow', () => {
     });
   });
 });
-

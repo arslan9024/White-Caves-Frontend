@@ -4,7 +4,8 @@ import {
   DH2_PART1_PART6_FIXTURE_TARGETS,
 } from '../shared/contracts/campaignExecution.fixture';
 
-const SERVER_URL = process.env.SERVER_BASE_URL || 'http://localhost:5000';
+import { getServiceOrigin } from '../shared/contracts/ports.config';
+const SERVER_URL = getServiceOrigin('server', process.env.SERVER_BASE_URL);
 
 test.describe('WhatsApp Campaigns — DH2 Part 1 & Part 6', () => {
   test('validates DH2 Part 1 & Part 6 dryRun contract and invalid JID filtering', async ({

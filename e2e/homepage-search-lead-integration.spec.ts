@@ -17,7 +17,8 @@ import { test, expect } from '@playwright/test';
  *  6. Accessibility (TASK-015)
  */
 
-const BASE_URL = 'http://localhost:5000';
+import { getServiceOrigin } from '../shared/contracts/ports.config';
+const BASE_URL = getServiceOrigin('server');
 
 test.describe('Phase 27: Homepage Search → CRM Lead Integration', () => {
   // ── Section 1: HeroSearchBar Search Submission ───────────────────────────
@@ -366,4 +367,3 @@ test.describe('Phase 27: Homepage Search → CRM Lead Integration', () => {
     });
   });
 });
-
