@@ -41,6 +41,7 @@
     "aegis:check:book": "node .agents/orchestrator/check-book-links.cjs",
     "dev:precheck": "node -e \"const fs=require('fs');const p=fs.existsSync('.agents/orchestrator/check-node-version.js')?'.agents/orchestrator/check-node-version.js':'../.agents/orchestrator/check-node-version.js';if(fs.existsSync(p))require(require('path').resolve(p));\"",
     "check:limits": "node ../Aegis-Sterling/engines/orchestrator/check-12-way-and-file-limits.ts --target .",
+    "aegis:typegate": "node scripts/aegis-typecheck-gate.ts",
     "audit:architecture": "node ../Aegis-Sterling/engines/orchestrator/check-12-way-and-file-limits.ts",
     "dev:linda": "npm --prefix ../White-Caves-Server run dev:dashboard",
     "dev:henry": "npm --prefix ../White-Caves-Server run dev",

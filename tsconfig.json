@@ -33,7 +33,8 @@
       "@/server/*": ["server/*"],
       "@/lib/*": ["src/lib/*"]
     },
-    "incremental": true
+    "incremental": true,
+    "tsBuildInfoFile": "./node_modules/.cache/tsconfig.tsbuildinfo"
   },
   "include": ["src"],
   "exclude": [

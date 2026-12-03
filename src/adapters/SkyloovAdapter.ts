@@ -13,6 +13,7 @@
  */
 
 import { BasePortalAdapter } from './BasePortalAdapter';
+import type { SkyloovCredentials } from './SkyloovAdapter.types';
 import crypto from 'crypto';
 import {
   generateSkyloovSignature,
@@ -33,11 +34,8 @@ export class SkyloovAdapter extends BasePortalAdapter {
     super('skyloov', 'https://api.skyloov.com/v1');
   }
 
-  /**
-   * Connect to Skyloov API
-   * Requires: apiKey, apiSecret
-   */
-  async connect(credentials: { apiKey: string; apiSecret: string; webhookSecret?: string }) {
+  /** Connect to Skyloov API (requires apiKey, apiSecret). */
+  async connect(credentials: SkyloovCredentials) {
     if (!credentials.apiKey || !credentials.apiSecret) {
       throw new Error('Skyloov requires apiKey and apiSecret');
     }
@@ -305,16 +303,11 @@ export class SkyloovAdapter extends BasePortalAdapter {
     return null;
   }
 
-  /**
-   * Map events to Skyloov format
-   */
+  /** Map events to Skyloov format. */
   mapEventsToSkyloovFormat(events: string[]) {
     return mapEventsToSkyloovFormat(events);
   }
 
-  /**
-   * Handle webhook payload
-   */
   async handleWebhookPayload(payload: Record<string, any>) {
     const isValid = this.validateWebhookSignature(
       payload,
@@ -329,31 +322,19 @@ export class SkyloovAdapter extends BasePortalAdapter {
     );
   }
 
-  /**
-   * Validate webhook signature
-   */
   validateWebhookSignature(payload: unknown, signature: string, secret: string) {
     return validateSkyloovWebhookSignature(payload as any, signature, secret);
   }
 
-  /**
-   * Normalize Skyloov property
-   */
   normalizeProperty(skyloovProperty: Record<string, unknown>) {
     return super.normalizeProperty(formatSkyloovPropertyData(skyloovProperty));
   }
 
-  /**
-   * Get portfolio summary
-   */
   async getPortfolioSummary() {
     const response = await this.makeRequest('GET', '/portfolio/summary');
     return response.data || null;
   }
 
-  /**
-   * Get revenue analytics
-   */
   async getRevenueAnalytics(filters: Record<string, any> = {}) {
     const qs = buildFilterParams(filters, ['dateFrom', 'dateTo']);
     const response = await this.makeRequest('GET', `/portfolio/revenue${qs ? '?' + qs : ''}`);
