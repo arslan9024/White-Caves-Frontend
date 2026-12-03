@@ -15,6 +15,7 @@ import { getLicenseStatuses, hasExpiringLicenses } from '../utils/licenseMonitor
 import { UnifiedWorkspaceSidebar } from './UnifiedWorkspaceSidebar';
 import { UnifiedWorkspaceContentHeader } from './UnifiedWorkspaceContentHeader';
 import { UnifiedWorkspaceDefaultContent } from './UnifiedWorkspaceDefaultContent';
+import { ExecutiveAIVSCodeSidebar } from '../components/dashboard/ExecutiveAIVSCodeSidebar';
 import type { UnifiedWorkspaceLayoutProps } from './UnifiedWorkspaceLayout.types';
 
 export const UnifiedWorkspaceLayout: React.FC<UnifiedWorkspaceLayoutProps> = ({
@@ -159,6 +160,9 @@ export const UnifiedWorkspaceLayout: React.FC<UnifiedWorkspaceLayoutProps> = ({
             )}
           </div>
         </main>
+
+        {/* ── EXECUTIVE AI RIGHT SIDEBAR ─────────────────────────────────────── */}
+        <ExecutiveAIVSCodeSidebar />
       </div>
     </div>
   );
@@ -166,4 +170,3 @@ export const UnifiedWorkspaceLayout: React.FC<UnifiedWorkspaceLayoutProps> = ({
 
 export default UnifiedWorkspaceLayout;
 export type { UnifiedWorkspaceLayoutProps };
-

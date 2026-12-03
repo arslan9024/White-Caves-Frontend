@@ -210,3 +210,6 @@ backups/
 .lighthouseci/
 playwright-report/
 public/data/damacHills2/owners.json
+
+.vercel
+.env*

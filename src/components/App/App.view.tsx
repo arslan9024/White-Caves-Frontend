@@ -267,10 +267,10 @@ export function AppView() {
             {/* Nadia AI CRM — WhatsApp Business API Dashboard */}
             <Route path="/nadia" element={renderProtectedAppPage(<NadiaPage />, 'Nadia AI')} />
 
-            {/* Linda WhatsApp Bot Operations Center & Terminal */}
+            {/* Linda WhatsApp Bot Operations Center & Terminal (unprotected for now) */}
             <Route
               path="/linda"
-              element={renderProtectedAppPage(<LindaWhatsAppCRMPage />, 'AI Linda Operations')}
+              element={renderPublicPage(<LindaWhatsAppCRMPage />, 'AI Linda Operations')}
             />
 
             {/* ==================== OTHER ROUTES ==================== */}
