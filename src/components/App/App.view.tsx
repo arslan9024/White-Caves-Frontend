@@ -113,7 +113,23 @@ export function AppView() {
             />
             <Route
               path="/status"
-              element={renderProtectedAppPage(<ServerStatusPage />, 'Server Status', ['owner'])}
+              element={renderProtectedAppPage(<ServerStatusPage />, 'Server Status', [
+                'owner',
+                'managing_director',
+                'founder',
+                'ceo',
+                'admin',
+              ])}
+            />
+            <Route
+              path="/server-status"
+              element={renderProtectedAppPage(<ServerStatusPage />, 'Server Status', [
+                'owner',
+                'managing_director',
+                'founder',
+                'ceo',
+                'admin',
+              ])}
             />
 
             {/* ==================== AICC-SANCTUM (MANAGING DIRECTOR SOVEREIGN GATE) ==================== */}
