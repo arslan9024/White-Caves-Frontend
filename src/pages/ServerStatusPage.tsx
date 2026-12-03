@@ -16,16 +16,20 @@ import { getApiUrl } from '../config/constants';
 import './ServerStatusPage.css';
 
 interface AegisHealthSnapshot {
-  status: 'OK' | 'DEGRADED' | string;
+  status: 'OK' | 'PASS' | 'DEGRADED' | string;
   service?: string;
   timestamp: string;
   uptimeSeconds: number;
-  memory: {
+  rssMemoryMb?: number;
+  heapUsedMb?: number;
+  memory?: {
     rssMb: number;
     heapUsedMb: number;
     heapTotalMb?: number;
   };
-  database: {
+  dbStatus?: 'CONNECTED' | 'DEGRADED' | string;
+  prismaLatencyMs?: number;
+  database?: {
     status: 'CONNECTED' | 'DEGRADED' | string;
     latencyMs: number;
   };
@@ -39,19 +43,38 @@ interface AegisHealthSnapshot {
     connectedSims: number;
     totalSims: number;
   };
-  dh2?: {
-    activeAvailableUnits: number;
-    campaignQueueCount: number;
+  dh2ActiveUnits?: number;
+  campaignQueue?: {
+    activeCount: number;
     masterCampaignPaused: boolean;
+  };
+  dh2?: {
+    activeAvailableUnits?: number;
+    campaignQueueCount?: number;
+    masterCampaignPaused?: boolean;
   };
 }
 
 interface TelemetryLogEntry {
   id: string;
   source?: string;
+  channel?: string;
   level?: string;
+  severity?: string;
   message: string;
   timestamp: string;
+}
+
+function formatUptime(totalSeconds: number): string {
+  const s = Math.max(0, Math.floor(totalSeconds));
+  const d = Math.floor(s / 86400);
+  const h = Math.floor((s % 86400) / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const rem = s % 60;
+  if (d > 0) return `${d}d ${h}h ${m}m`;
+  if (h > 0) return `${h}h ${m}m ${rem}s`;
+  if (m > 0) return `${m}m ${rem}s`;
+  return `${rem}s`;
 }
 
 const ServerStatusPage: React.FC = () => {
@@ -105,6 +128,18 @@ const ServerStatusPage: React.FC = () => {
     };
     socket.on('log:output', appendLog);
     socket.on('telemetry:log', appendLog);
+    socket.on(
+      'telemetry:heartbeat',
+      (hb: { node?: string; status?: string; timestamp?: string }) => {
+        appendLog({
+          id: `hb-${hb.timestamp ?? Date.now()}`,
+          channel: hb.node ?? 'AICC-Sanctum',
+          severity: 'INFO',
+          message: `Heartbeat: ${hb.status ?? 'ONLINE'}`,
+          timestamp: hb.timestamp ?? new Date().toISOString(),
+        });
+      }
+    );
     return () => {
       socket.disconnect();
     };
@@ -121,10 +156,18 @@ const ServerStatusPage: React.FC = () => {
     );
   }
 
-  const isHealthy = snapshot?.status === 'OK';
-  const dbOk = snapshot?.database?.status === 'CONNECTED';
+  const isHealthy = snapshot?.status === 'OK' || snapshot?.status === 'PASS';
+  const dbStatus = snapshot?.dbStatus ?? snapshot?.database?.status ?? 'UNKNOWN';
+  const dbLatencyMs = snapshot?.prismaLatencyMs ?? snapshot?.database?.latencyMs ?? 0;
+  const dbOk = dbStatus === 'CONNECTED';
   const tunnelOk = Boolean(snapshot?.tunnel?.viaCloudflared);
   const lindaOk = snapshot?.linda?.status === 'CONNECTED';
+  const dh2Units = snapshot?.dh2ActiveUnits ?? snapshot?.dh2?.activeAvailableUnits ?? 0;
+  const dh2Queue = snapshot?.campaignQueue?.activeCount ?? snapshot?.dh2?.campaignQueueCount ?? 0;
+  const dh2Paused =
+    snapshot?.campaignQueue?.masterCampaignPaused ?? snapshot?.dh2?.masterCampaignPaused ?? false;
+  const rssMb = snapshot?.rssMemoryMb ?? snapshot?.memory?.rssMb ?? 0;
+  const heapMb = snapshot?.heapUsedMb ?? snapshot?.memory?.heapUsedMb ?? 0;
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 p-6 md:p-8">
@@ -139,7 +182,7 @@ const ServerStatusPage: React.FC = () => {
                 WHITE CAVES SERVER TELEMETRY
               </h1>
               <p className="text-xs text-slate-400">
-                AEG-043-P privacy-masked · Admin-protected live status
+                AEG-043-P privacy-masked · Public live telemetry
               </p>
             </div>
           </div>
@@ -179,12 +222,8 @@ const ServerStatusPage: React.FC = () => {
               <span>Database</span>
             </div>
             <div className="text-base font-semibold text-white">
-              <span className={dbOk ? 'text-emerald-400' : 'text-red-400'}>
-                {snapshot?.database?.status ?? 'UNKNOWN'}
-              </span>{' '}
-              <span className="text-xs text-slate-400 font-normal">
-                ({snapshot?.database?.latencyMs ?? 0}ms)
-              </span>
+              <span className={dbOk ? 'text-emerald-400' : 'text-red-400'}>{dbStatus}</span>{' '}
+              <span className="text-xs text-slate-400 font-normal">({dbLatencyMs}ms)</span>
             </div>
           </div>
 
@@ -226,14 +265,9 @@ const ServerStatusPage: React.FC = () => {
               <span>DH2 Inventory & Queue</span>
             </div>
             <div className="text-sm font-semibold text-white">
-              {snapshot?.dh2?.activeAvailableUnits ?? 0} units ·{' '}
-              {snapshot?.dh2?.campaignQueueCount ?? 0} queued ·{' '}
-              <span
-                className={
-                  snapshot?.dh2?.masterCampaignPaused ? 'text-amber-400' : 'text-emerald-400'
-                }
-              >
-                {snapshot?.dh2?.masterCampaignPaused ? 'PAUSED' : 'ACTIVE'}
+              {dh2Units} units · {dh2Queue} queued ·{' '}
+              <span className={dh2Paused ? 'text-amber-400' : 'text-emerald-400'}>
+                {dh2Paused ? 'PAUSED' : 'ACTIVE'}
               </span>
             </div>
           </div>
@@ -244,7 +278,7 @@ const ServerStatusPage: React.FC = () => {
               <span>Uptime</span>
             </div>
             <div className="text-base font-semibold text-white">
-              {snapshot?.uptimeSeconds ?? 0}s
+              {formatUptime(snapshot?.uptimeSeconds ?? 0)}
             </div>
           </div>
 
@@ -254,7 +288,7 @@ const ServerStatusPage: React.FC = () => {
               <span>Memory (RSS / Heap)</span>
             </div>
             <div className="text-base font-semibold text-white">
-              {snapshot?.memory?.rssMb ?? 0} MB / {snapshot?.memory?.heapUsedMb ?? 0} MB
+              {rssMb} MB / {heapMb} MB
             </div>
           </div>
         </div>
@@ -279,13 +313,16 @@ const ServerStatusPage: React.FC = () => {
             {logs.length === 0 ? (
               <div className="text-slate-500">Waiting for live telemetry events...</div>
             ) : (
-              logs.map(entry => (
-                <div key={entry.id} className="leading-relaxed">
-                  <span className="text-slate-500">[{entry.timestamp}]</span>{' '}
-                  {entry.source && <span className="text-red-400">[{entry.source}]</span>}{' '}
-                  <span>{entry.message}</span>
-                </div>
-              ))
+              logs.map(entry => {
+                const tag = entry.source ?? entry.channel;
+                return (
+                  <div key={entry.id} className="leading-relaxed">
+                    <span className="text-slate-500">[{entry.timestamp}]</span>{' '}
+                    {tag && <span className="text-red-400">[{tag}]</span>}{' '}
+                    <span>{entry.message}</span>
+                  </div>
+                );
+              })
             )}
           </div>
         </div>
