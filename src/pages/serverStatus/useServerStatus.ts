@@ -67,6 +67,10 @@ export function useServerStatus() {
     };
   }, []);
 
+  const clearLogs = useCallback(() => {
+    setLogs([]);
+  }, []);
+
   return {
     snapshot,
     loading,
@@ -76,5 +80,6 @@ export function useServerStatus() {
     socketConnected,
     logs,
     fetchTelemetry,
+    clearLogs,
   };
 }
