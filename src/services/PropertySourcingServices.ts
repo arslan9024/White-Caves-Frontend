@@ -55,11 +55,16 @@ class PropertySourcingService {
     return opportunity;
   }
 
-  async updateVerificationStatus(opportunityId, newStatus, agentId, _notes = '') {
+  async updateVerificationStatus(
+    opportunityId: string,
+    newStatus: string,
+    agentId: string,
+    _notes = ''
+  ) {
     const opportunity = await PropertyOpportunity.findById(opportunityId);
     if (!opportunity) throw new Error('Opportunity not found');
 
-    if (!VALID_VERIFICATION_STATUSES.includes(newStatus)) {
+    if (!VALID_VERIFICATION_STATUSES.includes(newStatus as any)) {
       throw new Error(`Invalid status: ${newStatus}`);
     }
 
@@ -166,13 +171,13 @@ class PropertySourcingService {
         conversionRate: 20,
         averageConfidenceScore: 0,
       },
-      byStatus: {},
+      byStatus: {} as Record<string, number>,
       topAreas: [],
       ownerMetrics: {},
     };
 
     for (const status of STATS_VERIFICATION_STATUSES) {
-      stats.byStatus[status] = await PropertyOpportunity.countDocuments({
+      (stats.byStatus as Record<string, any>)[status] = await PropertyOpportunity.countDocuments({
         verificationStatus: status,
       });
     }
@@ -194,7 +199,7 @@ class PropertySourcingService {
       { $limit: 5 },
     ]);
 
-    stats.topAreas = areaResults.map(area => ({
+    stats.topAreas = areaResults.map((area: any) => ({
       area: area._id,
       count: area.count,
       avgPrice: Math.round(area.avgPrice),
