@@ -1,3 +1,5 @@
+import { getApiUrl } from '../config/constants';
+
 let bootstrapInFlight: Promise<string> | null = null;
 
 export function readCsrfCookie(): string | null {
@@ -19,7 +21,7 @@ export async function ensureCsrfToken(): Promise<string> {
 
   if (!bootstrapInFlight) {
     bootstrapInFlight = (async () => {
-      const response = await fetch('/api/auth/csrf', {
+      const response = await fetch(getApiUrl('/auth/csrf'), {
         method: 'GET',
         credentials: 'include',
         cache: 'no-store',
@@ -40,4 +42,3 @@ export async function ensureCsrfToken(): Promise<string> {
 
   return bootstrapInFlight;
 }
-

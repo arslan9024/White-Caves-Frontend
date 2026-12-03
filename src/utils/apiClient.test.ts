@@ -69,13 +69,13 @@ describe('ApiClient', () => {
     await apiClient.post('/auth/firebase-sync', { firebaseUid: 'uid-1' });
 
     const callArgs = mockFetch.mock.calls[0];
-    expect(callArgs[0]).toBe('/api/auth/firebase-sync');
+    expect(callArgs[0]).toBe('https://api.example.test/api/auth/firebase-sync');
     expect(callArgs[1].credentials).toBe('include');
   });
 
   it('bootstraps a readable CSRF cookie before the first auth mutation', async () => {
     mockFetch.mockImplementation(async input => {
-      if (input === '/api/auth/csrf') {
+      if (input === 'https://api.example.test/api/auth/csrf') {
         document.cookie = 'csrf_token=bootstrapped-csrf; path=/';
         return new Response(null, { status: 204 });
       }
@@ -87,8 +87,8 @@ describe('ApiClient', () => {
 
     await apiClient.post('/auth/login', { email: 'agent@example.test' });
 
-    expect(mockFetch.mock.calls[0][0]).toBe('/api/auth/csrf');
-    expect(mockFetch.mock.calls[1][0]).toBe('/api/auth/login');
+    expect(mockFetch.mock.calls[0][0]).toBe('https://api.example.test/api/auth/csrf');
+    expect(mockFetch.mock.calls[1][0]).toBe('https://api.example.test/api/auth/login');
     expect(mockFetch.mock.calls[1][1].headers['x-csrf-token']).toBe('bootstrapped-csrf');
   });
 
@@ -103,7 +103,7 @@ describe('ApiClient', () => {
     await apiClient.post('/auth/logout', {});
 
     const callArgs = mockFetch.mock.calls[0];
-    expect(callArgs[0]).toBe('/api/auth/logout');
+    expect(callArgs[0]).toBe('https://api.example.test/api/auth/logout');
     expect(callArgs[1].headers['x-csrf-token']).toBe('test-csrf-token');
   });
 
@@ -166,9 +166,8 @@ describe('ApiClient', () => {
 
     expect(result).toEqual({ success: true, data: { ok: true } });
     expect(mockFetch).toHaveBeenCalledTimes(3);
-    expect(mockFetch.mock.calls[1][0]).toBe('/api/auth/refresh');
+    expect(mockFetch.mock.calls[1][0]).toBe('https://api.example.test/api/auth/refresh');
     expect(mockFetch.mock.calls[1][1].headers['x-csrf-token']).toBe('refresh-csrf');
     expect(mockFetch.mock.calls[2][1].headers['Authorization']).toBe('Bearer fresh-token');
   });
 });
-

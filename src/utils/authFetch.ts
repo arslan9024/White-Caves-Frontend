@@ -96,17 +96,6 @@ function requestPath(input: RequestInfo | URL): string {
   return new URL(value, 'https://relative.invalid').pathname;
 }
 
-function routeAuthInputToSameOrigin(input: RequestInfo | URL): RequestInfo | URL {
-  if (typeof window === 'undefined') return input;
-  if (typeof input === 'string' && input.startsWith('/')) return input;
-
-  const url = input instanceof Request ? new URL(input.url) : new URL(input.toString());
-  if (url.origin === window.location.origin) return input;
-
-  const sameOriginUrl = new URL(`${url.pathname}${url.search}`, window.location.origin);
-  return input instanceof Request ? new Request(sameOriginUrl, input.clone()) : sameOriginUrl;
-}
-
 async function attemptSessionRefresh(): Promise<boolean> {
   if (!refreshInFlight) {
     refreshInFlight = (async () => {
@@ -115,7 +104,7 @@ async function attemptSessionRefresh(): Promise<boolean> {
 
       try {
         headers.set(CSRF_HEADER_NAME, await ensureCsrfToken());
-        const response = await fetchWithRetry('/api/auth/refresh', {
+        const response = await fetchWithRetry(getApiUrl('/auth/refresh'), {
           method: 'POST',
           credentials: 'include',
           headers,
@@ -156,10 +145,8 @@ export async function authFetch(
   init?: RequestInit & { timeout?: number }
 ): Promise<Response> {
   const requestMethod = init?.method ?? (input instanceof Request ? input.method : 'GET');
-  const isAuthEndpoint = requestPath(input).startsWith('/api/auth/');
-  const requestInput = isAuthEndpoint
-    ? routeAuthInputToSameOrigin(input)
-    : typeof input === 'string' && (input === '/api' || input.startsWith('/api/'))
+  const requestInput =
+    typeof input === 'string' && (input === '/api' || input.startsWith('/api/'))
       ? getApiUrl(input.slice(4))
       : input;
   const runRequest = async (): Promise<Response> => {
@@ -287,4 +274,3 @@ export async function extractApiError(response: Response, fallback: string): Pro
 
 // Re-export HttpError so existing consumers can still import from this module
 export { HttpError } from './HttpError';
-

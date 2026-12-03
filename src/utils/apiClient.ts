@@ -50,7 +50,7 @@ class ApiClient {
 
         try {
           headers[CSRF_HEADER_NAME] = await ensureCsrfToken();
-          const response = await fetch(`/api${REFRESH_ENDPOINT}`, {
+          const response = await fetch(getApiUrl(REFRESH_ENDPOINT), {
             method: 'POST',
             credentials: 'include',
             headers,
@@ -84,9 +84,9 @@ class ApiClient {
   }
 
   async request(endpoint: string, options: RequestOptions = {}): Promise<unknown> {
-    const isAuthEndpoint = endpoint.startsWith('/auth/') || endpoint.startsWith('/api/auth/');
-    const authPath = endpoint.startsWith('/api/') ? endpoint : `/api${endpoint}`;
-    const url = isAuthEndpoint ? authPath : `${this.baseURL}${endpoint}`;
+    const url = endpoint.startsWith('/api/')
+      ? getApiUrl(endpoint.slice(4))
+      : `${this.baseURL}${endpoint}`;
     const timeout = options.timeout ?? 30000;
 
     const controller = new AbortController();

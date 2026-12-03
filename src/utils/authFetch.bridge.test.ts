@@ -56,7 +56,7 @@ describe('bridge-aware authenticated clients', () => {
     ).rejects.toMatchObject({ status: 503 });
     expect(fetch).toHaveBeenCalledTimes(1);
     const requestUrl = new URL((fetch.mock.calls[0][0] as Request).url);
-    expect(requestUrl.origin).toBe(window.location.origin);
+    expect(requestUrl.origin).toBe('https://api.example.test');
     expect(requestUrl.pathname).toBe('/api/auth/test');
     const headers = new Headers(fetch.mock.calls[0][1]?.headers);
     expect(headers.get('x-csrf-token')).toBe('test-csrf');
@@ -64,7 +64,7 @@ describe('bridge-aware authenticated clients', () => {
 
   it('bootstraps CSRF before the first same-origin auth mutation', async () => {
     const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async input => {
-      if (input === '/api/auth/csrf') {
+      if (input === 'https://api.example.test/api/auth/csrf') {
         document.cookie = 'csrf_token=bootstrapped-csrf; path=/';
         return new Response(null, { status: 204 });
       }
@@ -73,8 +73,8 @@ describe('bridge-aware authenticated clients', () => {
 
     await authFetch('/api/auth/login', { method: 'POST', body: '{}' });
 
-    expect(fetch.mock.calls[0][0]).toBe('/api/auth/csrf');
-    expect(fetch.mock.calls[1][0]).toBe('/api/auth/login');
+    expect(fetch.mock.calls[0][0]).toBe('https://api.example.test/api/auth/csrf');
+    expect(fetch.mock.calls[1][0]).toBe('https://api.example.test/api/auth/login');
     expect(new Headers(fetch.mock.calls[1][1]?.headers).get('x-csrf-token')).toBe(
       'bootstrapped-csrf'
     );
@@ -90,7 +90,7 @@ describe('bridge-aware authenticated clients', () => {
       )
       .mockResolvedValueOnce(new Response('{}', { status: 403 }));
     await expect(authFetch('/api/private')).rejects.toMatchObject({ status: 403 });
-    expect(fetch.mock.calls[1][0]).toBe('/api/auth/refresh');
+    expect(fetch.mock.calls[1][0]).toBe('https://api.example.test/api/auth/refresh');
     expect(fetch).toHaveBeenCalledTimes(3);
   });
 
@@ -111,4 +111,3 @@ describe('bridge-aware authenticated clients', () => {
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 });
-
