@@ -1,7 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { io } from 'socket.io-client';
 import { getApiUrl } from '../../config/constants';
+import { computeBackoffDelayMs } from '../../hooks/backendResilience.fp';
 import type { AegisHealthSnapshot, TelemetryLogEntry } from './serverStatus.fp';
+
+const NORMAL_POLL_MS = 15_000;
 
 export function useServerStatus() {
   const [snapshot, setSnapshot] = useState<AegisHealthSnapshot | null>(null);
@@ -11,13 +14,19 @@ export function useServerStatus() {
   const [apiLatencyMs, setApiLatencyMs] = useState<number | null>(null);
   const [socketConnected, setSocketConnected] = useState(false);
   const [logs, setLogs] = useState<TelemetryLogEntry[]>([]);
+  const failureCountRef = useRef(0);
+  const timerRef = useRef<number | null>(null);
 
   const fetchTelemetry = useCallback(async (isManual = false) => {
-    if (isManual) setRefreshing(true);
+    if (isManual) {
+      setRefreshing(true);
+      failureCountRef.current = 0;
+    }
     const t0 = performance.now();
     try {
       const res = await fetch(getApiUrl('aegis/health'), {
         credentials: 'include',
+        cache: 'no-store',
       });
       setApiLatencyMs(Math.round(performance.now() - t0));
       if (!res.ok) {
@@ -26,9 +35,13 @@ export function useServerStatus() {
       const data = (await res.json()) as AegisHealthSnapshot;
       setSnapshot(data);
       setError(null);
+      failureCountRef.current = 0;
     } catch (err) {
+      failureCountRef.current += 1;
       setApiLatencyMs(null);
-      setError(err instanceof Error ? err.message : 'Unable to reach White Caves Server');
+      setError(
+        prev => prev ?? (err instanceof Error ? err.message : 'Unable to reach White Caves Server')
+      );
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -36,11 +49,47 @@ export function useServerStatus() {
   }, []);
 
   useEffect(() => {
-    void fetchTelemetry(false);
-    const interval = window.setInterval(() => {
-      void fetchTelemetry(false);
-    }, 15_000);
-    return () => window.clearInterval(interval);
+    let active = true;
+
+    const scheduleNext = () => {
+      if (!active) return;
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      const delay =
+        failureCountRef.current === 0
+          ? NORMAL_POLL_MS
+          : computeBackoffDelayMs(failureCountRef.current - 1);
+      timerRef.current = window.setTimeout(() => {
+        void runPoll();
+      }, delay);
+    };
+
+    const runPoll = async () => {
+      await fetchTelemetry(false);
+      scheduleNext();
+    };
+
+    const handleVisibilityOrFocus = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+        if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+        return;
+      }
+      void runPoll();
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+    window.addEventListener('focus', handleVisibilityOrFocus);
+    window.addEventListener('online', handleVisibilityOrFocus);
+
+    void runPoll();
+
+    return () => {
+      active = false;
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+      window.removeEventListener('focus', handleVisibilityOrFocus);
+      window.removeEventListener('online', handleVisibilityOrFocus);
+    };
   }, [fetchTelemetry]);
 
   useEffect(() => {

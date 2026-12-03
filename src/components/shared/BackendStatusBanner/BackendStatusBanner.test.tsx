@@ -37,5 +37,17 @@ describe('BackendStatusBanner', () => {
     rerender(<BackendStatusBanner />);
     expect(screen.getByRole('status')).toBeInTheDocument();
   });
+  it('triggers retryNow when Retry Now button is clicked', () => {
+    const retryNow = vi.fn();
+    statusMock.mockReturnValue({
+      status: 'offline',
+      lastChecked: new Date(),
+      lastHttpStatus: 503,
+      endpoint: '/api/health',
+      retryNow,
+    });
+    render(<BackendStatusBanner />);
+    fireEvent.click(screen.getByRole('button', { name: 'Retry Now' }));
+    expect(retryNow).toHaveBeenCalledTimes(1);
+  });
 });
-
