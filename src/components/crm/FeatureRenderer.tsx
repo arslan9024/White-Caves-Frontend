@@ -27,7 +27,7 @@ const FeatureRenderer = ({
 
   const feature = useMemo(() => {
     if (!assistantId) return null;
-    return getFeatureById(assistantId, featureId);
+    return getFeatureById(assistantId as string, featureId as string);
   }, [assistantId, featureId]);
 
   const content = useMemo(() => {

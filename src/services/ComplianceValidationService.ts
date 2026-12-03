@@ -261,7 +261,7 @@ class ComplianceValidationService {
    * Group violations by type for analysis
    */
   groupViolationsByType() {
-    const groups = {};
+    const groups: Record<string, number> = {};
 
     this.violationLog.forEach(log => {
       log.violations.forEach((v: any) => {

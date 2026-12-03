@@ -297,7 +297,7 @@ export class PropertyFinderAdapter extends BasePortalAdapter {
    * Validate webhook signature
    */
   validateWebhookSignature(payload: unknown, signature: string, secret: string) {
-    return validatePFWebhookSignature(payload, signature, secret);
+    return validatePFWebhookSignature(payload as any, signature, secret);
   }
 
   /**

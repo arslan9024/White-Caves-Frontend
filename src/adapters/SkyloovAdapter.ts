@@ -333,7 +333,7 @@ export class SkyloovAdapter extends BasePortalAdapter {
    * Validate webhook signature
    */
   validateWebhookSignature(payload: unknown, signature: string, secret: string) {
-    return validateSkyloovWebhookSignature(payload, signature, secret);
+    return validateSkyloovWebhookSignature(payload as any, signature, secret);
   }
 
   /**
