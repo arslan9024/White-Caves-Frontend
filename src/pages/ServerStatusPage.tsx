@@ -126,6 +126,17 @@ const ServerStatusPage: React.FC = () => {
         prev.some(item => item.id === entry.id) ? prev : [...prev.slice(-99), entry]
       );
     };
+    socket.on('telemetry:history', (entries: TelemetryLogEntry[]) => {
+      setLogs(prev => {
+        const merged = [...prev];
+        for (const entry of entries) {
+          if (!merged.some(item => item.id === entry.id)) {
+            merged.push(entry);
+          }
+        }
+        return merged.slice(-100);
+      });
+    });
     socket.on('log:output', appendLog);
     socket.on('telemetry:log', appendLog);
     socket.on(
