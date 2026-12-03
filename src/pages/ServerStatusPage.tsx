@@ -1,5 +1,6 @@
 // src/pages/ServerStatusPage.tsx
 import React, { useCallback, useEffect, useState } from 'react';
+import { io } from 'socket.io-client';
 import {
   Activity,
   Database,
@@ -9,6 +10,7 @@ import {
   Server,
   ShieldCheck,
   Cpu,
+  Terminal,
 } from 'lucide-react';
 import { getApiUrl } from '../config/constants';
 import './ServerStatusPage.css';
@@ -44,11 +46,21 @@ interface AegisHealthSnapshot {
   };
 }
 
+interface TelemetryLogEntry {
+  id: string;
+  source?: string;
+  level?: string;
+  message: string;
+  timestamp: string;
+}
+
 const ServerStatusPage: React.FC = () => {
   const [snapshot, setSnapshot] = useState<AegisHealthSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [socketConnected, setSocketConnected] = useState(false);
+  const [logs, setLogs] = useState<TelemetryLogEntry[]>([]);
 
   const fetchTelemetry = useCallback(async (isManual = false) => {
     if (isManual) setRefreshing(true);
@@ -77,6 +89,26 @@ const ServerStatusPage: React.FC = () => {
     }, 15000);
     return () => window.clearInterval(timer);
   }, [fetchTelemetry]);
+
+  useEffect(() => {
+    const baseUrl = getApiUrl('').replace(/\/api\/?$/, '');
+    const socket = io(`${baseUrl}/telemetry`, {
+      transports: ['websocket', 'polling'],
+      withCredentials: true,
+    });
+    socket.on('connect', () => setSocketConnected(true));
+    socket.on('disconnect', () => setSocketConnected(false));
+    const appendLog = (entry: TelemetryLogEntry) => {
+      setLogs(prev =>
+        prev.some(item => item.id === entry.id) ? prev : [...prev.slice(-99), entry]
+      );
+    };
+    socket.on('log:output', appendLog);
+    socket.on('telemetry:log', appendLog);
+    return () => {
+      socket.disconnect();
+    };
+  }, []);
 
   if (loading && !snapshot) {
     return (
@@ -224,6 +256,37 @@ const ServerStatusPage: React.FC = () => {
             <div className="text-base font-semibold text-white">
               {snapshot?.memory?.rssMb ?? 0} MB / {snapshot?.memory?.heapUsedMb ?? 0} MB
             </div>
+          </div>
+        </div>
+
+        <div className="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 text-xs font-medium text-slate-300">
+              <Terminal className="w-4 h-4 text-red-500" />
+              <span>Live Socket.io Telemetry Stream</span>
+            </div>
+            <span
+              className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${
+                socketConnected
+                  ? 'bg-emerald-950 text-emerald-300 border border-emerald-700/50'
+                  : 'bg-slate-800 text-slate-400 border border-slate-700'
+              }`}
+            >
+              {socketConnected ? 'STREAMING' : 'CONNECTING'}
+            </span>
+          </div>
+          <div className="h-44 overflow-y-auto rounded-xl bg-slate-950 border border-slate-800 p-3 font-mono text-xs text-slate-300 space-y-1">
+            {logs.length === 0 ? (
+              <div className="text-slate-500">Waiting for live telemetry events...</div>
+            ) : (
+              logs.map(entry => (
+                <div key={entry.id} className="leading-relaxed">
+                  <span className="text-slate-500">[{entry.timestamp}]</span>{' '}
+                  {entry.source && <span className="text-red-400">[{entry.source}]</span>}{' '}
+                  <span>{entry.message}</span>
+                </div>
+              ))
+            )}
           </div>
         </div>
 
