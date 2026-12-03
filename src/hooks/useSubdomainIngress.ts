@@ -82,6 +82,10 @@ export function useSubdomainIngress(): void {
 
     // App subdomain (general CRM gateway) — requires auth but no specific role
     if (resolution.subdomain === 'app') {
+      if (location.pathname === '/server-status') {
+        onIngressOutro('skip-public-server-status');
+        return;
+      }
       if (resolution.requiresAuth && !user) {
         hasResolved.current = true;
         const returnTo = encodeURIComponent(location.pathname + location.search);
