@@ -7,13 +7,16 @@
  * Resolution priority:
  *  1. VITE_API_URL (origin only — any path such as `/api` is stripped),
  *     required for production where the API lives on another origin
- *     (e.g. Cloudflare Tunnel / api.whitecaves.com) than the Vercel frontend.
- *  2. Browser origin (development, where Vite proxies to the API).
- *  3. Local API default (http://localhost:5001 — see server/index.ts).
+ *     (e.g. Cloudflare Tunnel / server.whitecaves.com) than the Vercel frontend.
+ *  2. Production canonical backend origin (https://server.whitecaves.com) when
+ *     running a production build without an explicit VITE_API_URL override.
+ *  3. Browser origin (development, where Vite proxies to the API).
+ *  4. Local API default (http://localhost:5001 — see server/index.ts).
  */
 import logger from '../utils/logger';
 
 export const LOCAL_API_ORIGIN = 'http://localhost:5001';
+export const PRODUCTION_API_ORIGIN = 'https://server.whitecaves.com';
 
 export function resolveSocketUrl(): string {
   const raw = (import.meta.env.VITE_API_URL as string | undefined)?.trim();
@@ -31,10 +34,13 @@ export function resolveSocketUrl(): string {
     }
   }
 
+  if (import.meta.env.PROD) {
+    return PRODUCTION_API_ORIGIN;
+  }
+
   if (typeof window !== 'undefined') {
     return window.location.origin;
   }
 
   return LOCAL_API_ORIGIN;
 }
-

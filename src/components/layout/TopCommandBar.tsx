@@ -39,6 +39,7 @@ import { selectActiveWorkspace } from '../../store/slices/dashboardViewSlice';
 import './TopCommandBar.css';
 
 import { MOCK_NOTIFICATIONS } from './topCommandBar.data';
+import { TravelStatusPill } from './TravelStatusPill';
 
 const TopCommandBar = () => {
   const dispatch = useDispatch();
@@ -188,6 +189,7 @@ const TopCommandBar = () => {
       </div>
 
       <div className="tcb-right">
+        <TravelStatusPill />
         {/* 1-Click Role Switcher Pill for Dual-Role Login */}
         {(isManagingDirectorOrOwner || isLeasingAgentActive) && (
           <button

@@ -27,7 +27,11 @@ function normalizeOrigin(raw?: string): string {
   return `${protocol}${trimmed}`.replace(/\/+$/, '');
 }
 
-const resolvedApiUrl = import.meta.env.VITE_API_URL || '/api';
+export const PRODUCTION_SERVER_ORIGIN = 'https://server.whitecaves.com';
+
+const resolvedApiUrl =
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.PROD ? `${PRODUCTION_SERVER_ORIGIN}/api` : '/api');
 const resolvedAppUrl = normalizeOrigin(import.meta.env.VITE_APP_URL);
 const resolvedDomain = normalizeOrigin(import.meta.env.VITE_DOMAIN);
 
@@ -164,4 +168,3 @@ export const getApiUrl = (resourcePath: string): string => {
 };
 
 export default Config;
-

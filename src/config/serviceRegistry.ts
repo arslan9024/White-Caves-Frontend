@@ -4,7 +4,7 @@
  * Handles routing across:
  * - white-caves-web (Dev: localhost:3000 -> Prod: https://whitecaves.com)
  * - white-caves-frontend (Dev: localhost:3001 -> Prod: https://app.whitecaves.com)
- * - white-caves-server (Dev: localhost:5000 -> Prod: https://api.whitecaves.com)
+ * - white-caves-server (Dev: localhost:5000 -> Prod: https://server.whitecaves.com)
  * - whatsapp-bot-linda (Dev: localhost:5001 -> Prod: https://bot.whitecaves.com)
  * - aegis (Dev: localhost:3333 -> Prod: https://aegis.whitecaves.com)
  *
@@ -37,7 +37,7 @@ export const SERVICE_REGISTRY: Record<ServiceName, ServiceDefinition> = {
   },
   server: {
     dev: 'http://localhost:5000',
-    prod: 'https://api.whitecaves.com',
+    prod: 'https://server.whitecaves.com',
   },
   whatsappBot: {
     dev: 'http://localhost:5001',

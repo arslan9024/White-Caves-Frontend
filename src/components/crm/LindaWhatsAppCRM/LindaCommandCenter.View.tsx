@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { Lock, MessageSquare, ShieldAlert, Send, Wifi } from 'lucide-react';
+import { Lock, MessageSquare, QrCode, ShieldAlert, Send, Wifi } from 'lucide-react';
 import {
   formatTakeoverCountdown,
   isThreadIsolatedFromLinda,
   LINDA_SLASH_COMMANDS,
   type LindaThread,
 } from './LindaCommandCenter.logic';
+import { LindaSessionQrPanel } from './LindaSessionQrPanel';
 
 export interface LindaCommandCenterViewProps {
   threads: LindaThread[];
@@ -22,18 +23,34 @@ export const LindaCommandCenterView: React.FC<LindaCommandCenterViewProps> = ({
 }) => {
   const [selectedId, setSelectedId] = useState<string>(threads[0]?.id ?? '');
   const [draft, setDraft] = useState('');
+  const [liveStatus, setLiveStatus] = useState<'Connected' | 'Reconnecting' | 'Token Expiring'>(
+    deviceStatus
+  );
+  const [showQrPanel, setShowQrPanel] = useState(deviceStatus !== 'Connected');
   const active = threads.find(t => t.id === selectedId) ?? threads[0];
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 h-[640px] rounded-xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
       {/* Left: Searchable Conversation List */}
       <aside className="lg:col-span-4 border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-y-auto">
-        <div className="p-3 border-b border-[var(--border-subtle)] flex items-center justify-between">
+        <div className="p-3 border-b border-[var(--border-subtle)] flex items-center justify-between gap-2">
           <span className="font-semibold text-sm text-[var(--text-primary)]">Linda WhatsApp</span>
-          <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600">
-            <Wifi className="w-3 h-3" /> {deviceStatus}
-          </span>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              data-testid="linda-toggle-qr-panel-btn"
+              onClick={() => setShowQrPanel(prev => !prev)}
+              className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-[#0F172A] text-white hover:bg-slate-800 cursor-pointer"
+              title="Show Live QR & Restart Linda Session"
+            >
+              <QrCode className="w-3 h-3" /> QR / Session
+            </button>
+            <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600">
+              <Wifi className="w-3 h-3" /> {liveStatus}
+            </span>
+          </div>
         </div>
+        {showQrPanel && <LindaSessionQrPanel onStatusChange={setLiveStatus} />}
         {threads.map(t => (
           <button
             key={t.id}

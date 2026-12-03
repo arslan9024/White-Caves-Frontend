@@ -1,6 +1,7 @@
 import React from 'react';
 import { Menu, Bot, Search, Sun, Moon, LayoutDashboard } from 'lucide-react';
 import { DashboardHeaderProps } from './DashboardHeader.types';
+import { TravelStatusPill } from '../../layout/TravelStatusPill';
 import { ICON_MAP } from './DashboardHeader.data';
 import { useDashboardHeaderLogic } from './DashboardHeader.logic';
 import { NotificationsDropdownPanel, UserMenuDropdownPanel } from './DashboardHeader.panels';
@@ -97,6 +98,7 @@ export const DashboardHeaderView: React.FC<DashboardHeaderProps> = props => {
       </div>
 
       <div className="header-right">
+        <TravelStatusPill />
         <button
           className="header-icon-btn theme-toggle"
           onClick={handleThemeToggle}
@@ -128,4 +130,3 @@ export const DashboardHeaderView: React.FC<DashboardHeaderProps> = props => {
     </header>
   );
 };
-

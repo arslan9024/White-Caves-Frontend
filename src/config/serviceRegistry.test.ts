@@ -28,7 +28,7 @@ describe('serviceRegistry', () => {
   it('resolves correct production URLs', () => {
     expect(getServiceUrl('web', { env: 'production' })).toBe('https://whitecaves.com');
     expect(getServiceUrl('frontend', { env: 'production' })).toBe('https://app.whitecaves.com');
-    expect(getServiceUrl('server', { env: 'production' })).toBe('https://api.whitecaves.com');
+    expect(getServiceUrl('server', { env: 'production' })).toBe('https://server.whitecaves.com');
     expect(getServiceUrl('whatsappBot', { env: 'production' })).toBe('https://bot.whitecaves.com');
     expect(getServiceUrl('aegis', { env: 'production' })).toBe('https://aegis.whitecaves.com');
   });
@@ -37,7 +37,7 @@ describe('serviceRegistry', () => {
     expect(services.server('/api/health', 'development')).toBe('http://localhost:5000/api/health');
     expect(services.server('api/health', 'development')).toBe('http://localhost:5000/api/health');
     expect(services.server('/api/health', 'production')).toBe(
-      'https://api.whitecaves.com/api/health'
+      'https://server.whitecaves.com/api/health'
     );
   });
 
