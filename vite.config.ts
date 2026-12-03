@@ -29,7 +29,7 @@ function loadCentralFrontendPublicEnv() {
 
 export default defineConfig(async ({ command }) => {
   loadCentralFrontendPublicEnv();
-  const apiPort = process.env.API_PORT || '5001';
+  const apiPort = process.env.API_PORT || '5000';
   if (!/^\d+$/.test(apiPort) || Number(apiPort) < 1 || Number(apiPort) > 65535) {
     throw new Error('API_PORT must be an integer between 1 and 65535.');
   }
@@ -258,6 +258,14 @@ export default defineConfig(async ({ command }) => {
           target: apiTarget,
           changeOrigin: true,
           ws: true,
+          configure: proxy => {
+            proxy.on('error', (err: NodeJS.ErrnoException) => {
+              if (err?.code === 'ECONNABORTED' || err?.code === 'ECONNRESET') {
+                return;
+              }
+              console.warn('[vite] ws proxy error:', err?.message || err);
+            });
+          },
         },
         '/api': {
           target: apiTarget,
@@ -267,6 +275,9 @@ export default defineConfig(async ({ command }) => {
             proxy.emit = (event, ...args) => {
               if (event === 'error') {
                 const [err, _req, res] = args;
+                if (err?.code === 'ECONNABORTED' || err?.code === 'ECONNRESET') {
+                  return true;
+                }
                 const isConnRefused =
                   err &&
                   (err.code === 'ECONNREFUSED' ||

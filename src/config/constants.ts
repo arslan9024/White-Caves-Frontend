@@ -162,7 +162,7 @@ export const Config = {
 export const getApiUrl = (resourcePath: string): string => {
   const configuredBase = Config.API_URL.replace(/\/+$/, '');
   const apiBase = configuredBase.endsWith('/api') ? configuredBase : `${configuredBase}/api`;
-  const resource = resourcePath.replace(/^\/+/, '');
+  const resource = resourcePath.replace(/^\/+/, '').replace(/^api(?:\/+|$)/, '');
 
   return resource ? `${apiBase}/${resource}` : apiBase;
 };
