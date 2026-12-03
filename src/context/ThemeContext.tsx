@@ -13,6 +13,7 @@ import React, {
 import { safeStorage } from '../utils/safeStorage';
 
 export type ThemeMode = 'light' | 'dark' | 'system';
+export type DataClassification = 'PUBLIC' | 'INTERNAL' | 'CONFIDENTIAL';
 
 export interface ThemeContextType {
   isDark: boolean;
@@ -23,6 +24,11 @@ export interface ThemeContextType {
   isLoading: boolean;
   /** @deprecated Use setThemeMode instead */
   setIsDark: Dispatch<SetStateAction<boolean>>;
+  dataClassification: DataClassification;
+  setDataClassification: (tier: DataClassification) => void;
+  resetDataClassification: (tier?: DataClassification) => void;
+  privacyBlur: boolean;
+  togglePrivacyBlur: () => void;
 }
 
 export const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
@@ -51,6 +57,29 @@ export const ThemeProvider: FC<ThemeProviderProps> = ({ children }) => {
 
   const [systemDark, setSystemDark] = useState<boolean>(getSystemDark);
   const [isLoading, setIsLoading] = useState(false);
+  const [dataClassification, setDataClassificationState] = useState<DataClassification>('INTERNAL');
+  const [privacyBlur, setPrivacyBlur] = useState<boolean>(
+    () => safeStorage.get('privacyBlur') === 'true'
+  );
+
+  const setDataClassification = useCallback((tier: DataClassification) => {
+    setDataClassificationState(prev => {
+      const rank: Record<DataClassification, number> = { PUBLIC: 0, INTERNAL: 1, CONFIDENTIAL: 2 };
+      return rank[tier] >= rank[prev] ? tier : prev;
+    });
+  }, []);
+
+  const resetDataClassification = useCallback((tier: DataClassification = 'INTERNAL') => {
+    setDataClassificationState(tier);
+  }, []);
+
+  const togglePrivacyBlur = useCallback(() => {
+    setPrivacyBlur(prev => {
+      const next = !prev;
+      safeStorage.set('privacyBlur', String(next));
+      return next;
+    });
+  }, []);
 
   // Listen to OS preference changes
   useEffect(() => {
@@ -98,6 +127,8 @@ export const ThemeProvider: FC<ThemeProviderProps> = ({ children }) => {
     document.body.className = isDark ? 'dark-mode theme-transition' : 'theme-transition';
     document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
     document.documentElement.setAttribute('data-theme-mode', themeMode);
+    document.documentElement.setAttribute('data-classification', dataClassification);
+    document.documentElement.setAttribute('data-privacy-blur', String(privacyBlur));
 
     const timer = setTimeout(() => {
       document.body.classList.remove('theme-transition');
@@ -115,8 +146,25 @@ export const ThemeProvider: FC<ThemeProviderProps> = ({ children }) => {
       updateTheme: setThemeMode,
       isLoading,
       setIsDark,
+      dataClassification,
+      setDataClassification,
+      resetDataClassification,
+      privacyBlur,
+      togglePrivacyBlur,
     }),
-    [isDark, themeMode, setThemeMode, toggleTheme, isLoading, setIsDark]
+    [
+      isDark,
+      themeMode,
+      setThemeMode,
+      toggleTheme,
+      isLoading,
+      setIsDark,
+      dataClassification,
+      setDataClassification,
+      resetDataClassification,
+      privacyBlur,
+      togglePrivacyBlur,
+    ]
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
@@ -134,10 +182,14 @@ export const useTheme = (): ThemeContextType => {
       updateTheme: () => {},
       isLoading: false,
       setIsDark: () => {},
+      dataClassification: 'INTERNAL',
+      setDataClassification: () => {},
+      resetDataClassification: () => {},
+      privacyBlur: false,
+      togglePrivacyBlur: () => {},
     };
   }
   return context;
 };
 
 export default ThemeProvider;
-

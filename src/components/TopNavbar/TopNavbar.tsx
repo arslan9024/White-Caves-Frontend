@@ -13,6 +13,7 @@ import { useTopNavbarLogic, TopNavbarProps } from './TopNavbar.logic';
 import { UserPreferencesDropdown } from '../layout/PublicNavbar/UserPreferencesDropdown';
 import { NotificationsDropdown } from './NotificationsDropdown';
 import ThemeToggle from '../ThemeToggle';
+import { ClearancePill } from './ClearancePill';
 import { SocketHealthBadge } from './SocketHealthBadge';
 
 export type { TopNavbarProps };
@@ -128,6 +129,7 @@ export const TopNavbar: FC<TopNavbarProps> = props => {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <ClearancePill />
           <ThemeToggle compact={true} />
 
           <div style={{ position: 'relative' }}>
@@ -228,7 +230,8 @@ export const TopNavbar: FC<TopNavbarProps> = props => {
 
       {/* ── Right Wing: Notifications & Centralized Profile Menu ── */}
       <NavWing $align="right">
-        {/* Light / Dark Mode Toggle */}
+        {/* Clearance Pill & Light / Dark Mode Toggle */}
+        <ClearancePill />
         <ThemeToggle compact={true} />
 
         {/* Notifications & Escalations */}
