@@ -25,20 +25,7 @@ export const CANONICAL_108_DIVISIONS_MATRIX: Canonical108DivisionsMatrix = {
 };
 
 export const getDivisionDepartmentByCode = (code: string) =>
-  CANONICAL_108_DIVISIONS_MATRIX.departments?.find(
-    d => d.code === code || d.deptCode === code
-  );
-
-export {
-  BHAKTI_PROTOCOL_FORMULA as MESH_TOPOLOGY_PROTOCOL_FORMULA,
-  BHAKTI_TIER_SPECS as MESH_TOPOLOGY_TIER_SPECS,
-  computeFixedOrgMatrix,
-  computeTierCapacity,
-  rollUpBottomToTop,
-  computeTierRankings,
-  evaluatePromotion,
-  evaluateDemotion,
-} from '../../../../Aegis-Sterling/protocols/bhakti/index.ts';
+  CANONICAL_108_DIVISIONS_MATRIX.departments?.find(d => d.code === code || d.deptCode === code);
 
 export { validateCanonical108MatrixIntegrity };
 export default CANONICAL_108_DIVISIONS_MATRIX;
