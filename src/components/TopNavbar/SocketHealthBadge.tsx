@@ -1,5 +1,6 @@
 import React, { FC, useEffect, useState } from 'react';
 import socketService, { SocketStatus } from '../../services/socketService';
+import { PORTS } from '../../../shared/contracts/ports.config';
 
 export const SocketHealthBadge: FC = () => {
   const [status, setStatus] = useState<SocketStatus>(() => socketService.getStatus());
@@ -12,12 +13,12 @@ export const SocketHealthBadge: FC = () => {
   const isConnecting = status === 'connecting';
 
   const dotColor = isConnected ? '#10B981' : isConnecting ? '#F59E0B' : '#E31E24';
-  const label = isConnected ? 'Live :5000' : isConnecting ? 'Syncing…' : 'Offline';
+  const label = isConnected ? `Live :${PORTS.SERVER}` : isConnecting ? 'Syncing…' : 'Offline';
 
   return (
     <span
       data-testid="socket-health-badge"
-      title={`Socket.IO (:5000): ${status}`}
+      title={`Socket.IO (:${PORTS.SERVER}): ${status}`}
       style={{
         display: 'inline-flex',
         alignItems: 'center',

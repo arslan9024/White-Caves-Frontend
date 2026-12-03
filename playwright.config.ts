@@ -1,8 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
+import { getServiceOrigin } from './shared/contracts/ports.config';
 
-const FRONTEND_URL = process.env.TEST_BASE_URL || 'http://localhost:5173';
-const WEB_URL = process.env.WEB_BASE_URL || 'http://localhost:3001';
-const SERVER_URL = process.env.SERVER_BASE_URL || 'http://localhost:5000';
+const FRONTEND_URL = getServiceOrigin('frontend', process.env.TEST_BASE_URL);
+const WEB_URL = getServiceOrigin('web', process.env.WEB_BASE_URL);
+const SERVER_URL = getServiceOrigin('server', process.env.SERVER_BASE_URL);
 
 export default defineConfig({
   testDir: './e2e',
