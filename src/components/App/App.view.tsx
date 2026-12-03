@@ -13,6 +13,7 @@ import { RoleGateway } from './App.pages';
 import { PendingApprovalPage } from './App.pages';
 import { SignInPage } from './App.pages';
 import { ServerStatusPage } from './App.pages';
+import { BuildStatusBadge } from '../BuildStatusBadge';
 import { LindaWhatsAppCRMPage } from './App.pages';
 import { ModernDashboardPage } from './App.pages';
 import { NadiaPage } from './App.pages';
@@ -283,6 +284,7 @@ export function AppView() {
           </Routes>
         </LocationKeyWrapper>
       </main>
+      <BuildStatusBadge />
     </AppProviders>
   );
 }

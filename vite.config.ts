@@ -1,4 +1,5 @@
 import fs from 'fs';
+import { execSync } from 'child_process';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
@@ -33,7 +34,35 @@ export default defineConfig(async ({ command }) => {
     throw new Error('API_PORT must be an integer between 1 and 65535.');
   }
   const apiTarget = `http://127.0.0.1:${Number(apiPort)}`;
-  const plugins = [react()];
+  const pkg = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'package.json'), 'utf8'));
+  const appVersion: string = pkg.version || '0.0.0';
+  let gitSha = (process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7);
+  if (!gitSha) {
+    try {
+      gitSha = execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] })
+        .toString()
+        .trim();
+    } catch {
+      gitSha = 'unknown';
+    }
+  }
+  const builtAt = new Date().toISOString();
+  const apiUrl = process.env.VITE_API_URL || 'https://api.whitecaves.com';
+  const plugins = [
+    react(),
+    {
+      name: 'write-version-json',
+      closeBundle() {
+        const distDir = path.resolve(__dirname, 'dist');
+        if (fs.existsSync(distDir)) {
+          fs.writeFileSync(
+            path.join(distDir, 'version.json'),
+            JSON.stringify({ version: appVersion, commitSha: gitSha, builtAt, apiUrl }, null, 2)
+          );
+        }
+      },
+    },
+  ];
 
   if (command === 'build') {
     plugins.push(
@@ -305,6 +334,11 @@ export default defineConfig(async ({ command }) => {
       logOverride: {
         'css-syntax-error': 'silent',
       },
+    },
+    define: {
+      __APP_VERSION__: JSON.stringify(appVersion),
+      __GIT_SHA__: JSON.stringify(gitSha),
+      __BUILD_TIME__: JSON.stringify(builtAt),
     },
     optimizeDeps: {
       entries: ['index.html'],

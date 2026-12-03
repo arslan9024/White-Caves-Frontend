@@ -1,5 +1,9 @@
 // Self-contained Vite client ambient types (immune to node_modules/vite rebuilds across parallel chats)
 
+declare const __APP_VERSION__: string;
+declare const __GIT_SHA__: string;
+declare const __BUILD_TIME__: string;
+
 interface ImportMetaEnv {
   readonly MODE: string;
   readonly BASE_URL: string;
@@ -99,6 +103,3 @@ declare module '*/DynamicAssistantCRM' {
   export default DynamicAssistantCRM;
   export { DynamicAssistantCRM };
 }
-
-
-
