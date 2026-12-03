@@ -259,12 +259,26 @@ export default defineConfig(async ({ command }) => {
           changeOrigin: true,
           ws: true,
           configure: proxy => {
-            proxy.on('error', (err: NodeJS.ErrnoException) => {
-              if (err?.code === 'ECONNABORTED' || err?.code === 'ECONNRESET') {
-                return;
+            const origEmit = proxy.emit.bind(proxy);
+            proxy.emit = (event, ...args) => {
+              if (event === 'error') {
+                const [err] = args as [
+                  NodeJS.ErrnoException & { errors?: NodeJS.ErrnoException[] },
+                ];
+                const isTransient =
+                  err &&
+                  (err.code === 'ECONNABORTED' ||
+                    err.code === 'ECONNRESET' ||
+                    err.code === 'ECONNREFUSED' ||
+                    err.name === 'AggregateError' ||
+                    (Array.isArray(err.errors) &&
+                      err.errors.some(e => e && e.code === 'ECONNREFUSED')));
+                if (isTransient) {
+                  return true;
+                }
               }
-              console.warn('[vite] ws proxy error:', err?.message || err);
-            });
+              return origEmit(event, ...args);
+            };
           },
         },
         '/api': {
