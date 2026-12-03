@@ -36,7 +36,7 @@ export function useAuroraAnalysisLogic() {
   useEffect(() => {
     dispatch(fetchProviders());
     dispatch(fetchAnalysisSummary());
-    dispatch(fetchSRSDocuments() as any);
+    dispatch(fetchSRSDocuments({}) as any);
   }, [dispatch]);
 
   const handleTabChange = (tabId: AuroraTabId) => {

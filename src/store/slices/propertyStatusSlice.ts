@@ -128,7 +128,9 @@ const propertyStatusSlice = createSlice({
           if (state.allIds.includes(_id)) {
             state.byId = Object.fromEntries(
               Object.entries(state.byId).map(([entityId, entity]) =>
-                entityId === _id ? [entityId, { ...entity, ...updates }] : [entityId, entity]
+                entityId === _id
+                  ? [entityId, { ...(entity as Record<string, any>), ...updates }]
+                  : [entityId, entity]
               )
             );
           }
