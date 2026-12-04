@@ -33,7 +33,7 @@ export default defineConfig(async ({ command }) => {
   if (!/^\d+$/.test(apiPort) || Number(apiPort) < 1 || Number(apiPort) > 65535) {
     throw new Error('API_PORT must be an integer between 1 and 65535.');
   }
-  const apiTarget = `http://127.0.0.1:${Number(apiPort)}`;
+  const apiTarget = `http://localhost:${Number(apiPort)}`;
   const pkg = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'package.json'), 'utf8'));
   const appVersion: string = pkg.version || '0.0.0';
   let gitSha = (process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7);
