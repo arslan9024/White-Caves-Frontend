@@ -1,0 +1,128 @@
+/**
+ * Token-Driven Utilities & RTL Logical CSS Utilities
+ * Consumes CSS custom properties from shared/styles/tokens.css
+ */
+
+/* Token-driven Surfaces & Brand */
+.bg-surface {
+  background-color: var(--bg-surface);
+}
+.bg-surface-elevated {
+  background-color: var(--bg-surface-elevated);
+}
+.bg-surface-subtle {
+  background-color: var(--bg-surface-subtle);
+}
+.bg-brand-red {
+  background-color: var(--color-brand-red);
+}
+.bg-brand-slate {
+  background-color: var(--color-brand-slate);
+}
+
+/* Token-driven Text */
+.text-primary {
+  color: var(--text-primary);
+}
+.text-secondary {
+  color: var(--text-secondary);
+}
+.text-muted {
+  color: var(--text-muted);
+}
+.text-on-brand {
+  color: var(--text-on-brand);
+}
+.text-brand-red {
+  color: var(--color-brand-red);
+}
+
+/* Token-driven Borders */
+.border-subtle {
+  border-color: var(--border-subtle);
+}
+.border-default {
+  border-color: var(--border-default);
+}
+.border-strong {
+  border-color: var(--border-strong);
+}
+
+/* Logical Margin & Padding Utilities (RTL-safe) */
+.ms-1 {
+  margin-inline-start: var(--space-1);
+}
+.ms-2 {
+  margin-inline-start: var(--space-2);
+}
+.ms-3 {
+  margin-inline-start: var(--space-3);
+}
+.ms-4 {
+  margin-inline-start: var(--space-4);
+}
+.ms-6 {
+  margin-inline-start: var(--space-6);
+}
+
+.me-1 {
+  margin-inline-end: var(--space-1);
+}
+.me-2 {
+  margin-inline-end: var(--space-2);
+}
+.me-3 {
+  margin-inline-end: var(--space-3);
+}
+.me-4 {
+  margin-inline-end: var(--space-4);
+}
+.me-6 {
+  margin-inline-end: var(--space-6);
+}
+
+.ps-1 {
+  padding-inline-start: var(--space-1);
+}
+.ps-2 {
+  padding-inline-start: var(--space-2);
+}
+.ps-3 {
+  padding-inline-start: var(--space-3);
+}
+.ps-4 {
+  padding-inline-start: var(--space-4);
+}
+.ps-6 {
+  padding-inline-start: var(--space-6);
+}
+
+.pe-1 {
+  padding-inline-end: var(--space-1);
+}
+.pe-2 {
+  padding-inline-end: var(--space-2);
+}
+.pe-3 {
+  padding-inline-end: var(--space-3);
+}
+.pe-4 {
+  padding-inline-end: var(--space-4);
+}
+.pe-6 {
+  padding-inline-end: var(--space-6);
+}
+
+/* Logical Positioning & Alignment */
+.start-0 {
+  inset-inline-start: 0;
+}
+.end-0 {
+  inset-inline-end: 0;
+}
+.text-start {
+  text-align: start;
+}
+.text-end {
+  text-align: end;
+}

@@ -1,4 +1,5 @@
 import './critical.css';
+import '../shared/styles/tokens.css';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
@@ -20,6 +21,7 @@ import './styles/brand-tokens.css';
 import './styles/tailwind-utilities.css';
 // RTL utility overrides — applied automatically when dir="rtl" is set on <html>
 import './styles/rtl.css';
+import './styles/logical-tokens.css';
 import { createLogger } from './utils/logger';
 import { restoreAuthToken } from './services/authService';
 import { registerServiceWorker } from './utils/registerServiceWorker';

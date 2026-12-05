@@ -71,6 +71,17 @@ export default [
       'react/display-name': 'off',
       'react/no-unescaped-entities': 'off',
       'react/no-children-prop': 'off',
+      'react/forbid-dom-props': [
+        'warn',
+        {
+          forbid: [
+            {
+              propName: 'style',
+              message: 'Use universal design tokens and CSS classes instead of inline style={{}}.',
+            },
+          ],
+        },
+      ],
 
       // React Hooks rules
       ...reactHooks.configs.recommended.rules,
