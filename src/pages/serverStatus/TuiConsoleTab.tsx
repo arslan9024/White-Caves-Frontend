@@ -18,6 +18,7 @@ interface TuiConsoleTabProps {
   logs: TelemetryLogEntry[];
   onClearLogs: () => void;
   onRefreshTelemetry: () => Promise<void>;
+  selectedServiceId?: string | null;
 }
 
 export const TuiConsoleTab: React.FC<TuiConsoleTabProps> = ({
@@ -28,16 +29,21 @@ export const TuiConsoleTab: React.FC<TuiConsoleTabProps> = ({
   logs,
   onClearLogs,
   onRefreshTelemetry,
+  selectedServiceId = null,
 }) => {
   const { dataClassification } = useTheme();
   const isConfidential = dataClassification === 'CONFIDENTIAL';
   const [executing, setExecuting] = useState(false);
   const [historyEntries, setHistoryEntries] = useState<TuiCommandEntry[]>([]);
 
-  const serviceMatrix = useMemo(
-    () => deriveServiceMatrix(snapshot, apiLatencyMs, loading),
-    [snapshot, apiLatencyMs, loading]
-  );
+  const serviceMatrix = useMemo(() => {
+    const all = deriveServiceMatrix(snapshot, apiLatencyMs, loading);
+    if (!selectedServiceId) return all;
+    const filtered = all.filter(
+      s => s.id === selectedServiceId || `tui-${s.id}` === selectedServiceId
+    );
+    return filtered.length > 0 ? filtered : all;
+  }, [snapshot, apiLatencyMs, loading, selectedServiceId]);
 
   const handleExecuteCommand = async (command: string) => {
     if (!isConfidential) {

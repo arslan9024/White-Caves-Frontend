@@ -6,7 +6,7 @@
  * Palette: var(--primary-red, #EF4444) | var(--white, #FFFFFF) | var(--card-dark, #1E293B)
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useReducer, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import TopNavbar from '../components/TopNavbar/TopNavbar';
 import { useWorkspaceLayoutLogic } from './UnifiedWorkspaceLayout.logic';
@@ -16,6 +16,10 @@ import { UnifiedWorkspaceSidebar } from './UnifiedWorkspaceSidebar';
 import { UnifiedWorkspaceContentHeader } from './UnifiedWorkspaceContentHeader';
 import { UnifiedWorkspaceDefaultContent } from './UnifiedWorkspaceDefaultContent';
 import { ExecutiveAIVSCodeSidebar } from '../components/dashboard/ExecutiveAIVSCodeSidebar';
+import { HierarchyDrawer } from './HierarchyDrawer';
+import { computeNextNavState, createInitialNavState } from '../../shared/contracts/navigation.fp';
+import { RESPONSIVE_NAV_RULES } from '../../shared/contracts/navigation.constants';
+import { resolveInitialSidebarState } from '../../shared/contracts/layoutShell.fp';
 import type { UnifiedWorkspaceLayoutProps } from './UnifiedWorkspaceLayout.types';
 
 export const UnifiedWorkspaceLayout: React.FC<UnifiedWorkspaceLayoutProps> = ({
@@ -25,9 +29,46 @@ export const UnifiedWorkspaceLayout: React.FC<UnifiedWorkspaceLayoutProps> = ({
   children,
 }) => {
   const navigate = useNavigate();
+  const [navState, dispatchNav] = useReducer(
+    computeNextNavState,
+    typeof window !== 'undefined'
+      ? window.innerWidth < RESPONSIVE_NAV_RULES.TABLET_MAX_WIDTH_PX
+      : false,
+    isMobile => {
+      const base = createInitialNavState(isMobile);
+      if (typeof window === 'undefined') return base;
+      const pathname = window.location.pathname;
+      if (pathname.includes('/aiams') || pathname.includes('/aicc-sanctum')) {
+        return computeNextNavState(base, {
+          type: 'SELECT_ROOT_WORKSPACE',
+          workspaceId: 'AICC_SANCTUM',
+        });
+      }
+      const resolved = resolveInitialSidebarState(pathname, isMobile);
+      return {
+        ...base,
+        ...resolved,
+      };
+    }
+  );
   const [isMdHubOpen, setIsMdHubOpen] = useState(defaultSidebarOpen);
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(!defaultSidebarOpen);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(!navState.isLeftSidebarOpen);
   const [activeSubItemId, setActiveSubItemId] = useState<string | null>(null);
+
+  useEffect(() => {
+    setIsSidebarCollapsed(!navState.isLeftSidebarOpen);
+  }, [navState.isLeftSidebarOpen]);
+
+  useEffect(() => {
+    const handleResize = () => {
+      dispatchNav({
+        type: 'SET_VIEWPORT_MOBILE_OR_TABLET',
+        isMobileOrTablet: window.innerWidth < RESPONSIVE_NAV_RULES.TABLET_MAX_WIDTH_PX,
+      });
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   const {
     userProfile,
@@ -84,11 +125,43 @@ export const UnifiedWorkspaceLayout: React.FC<UnifiedWorkspaceLayoutProps> = ({
       {/* ── FIXED TOP NAVBAR ────────────────────────────────────────────────── */}
       <TopNavbar
         isMDMode={isLevel5}
+        activeWorkspace={navState.activeWorkspace}
+        isLeftSidebarOpen={navState.isLeftSidebarOpen}
+        isRightSidebarOpen={navState.isRightSidebarOpen}
+        onSelectWorkspace={workspaceId => {
+          dispatchNav({ type: 'SELECT_ROOT_WORKSPACE', workspaceId });
+          if (workspaceId === 'WHITE_CAVES_HQ') {
+            setIsSidebarCollapsed(false);
+            setIsSidebarOpen(true);
+          }
+        }}
+        onToggleLeftSidebar={() => {
+          dispatchNav({ type: 'TOGGLE_SIDEBAR', side: 'LEFT' });
+          setIsSidebarCollapsed(prev => !prev);
+          setIsSidebarOpen(!isSidebarOpen);
+        }}
+        onToggleRightSidebar={() => {
+          dispatchNav({ type: 'TOGGLE_SIDEBAR', side: 'RIGHT' });
+        }}
         onToggleSidebar={() => {
+          dispatchNav({ type: 'TOGGLE_SIDEBAR', side: 'LEFT' });
           setIsSidebarCollapsed(prev => !prev);
           setIsSidebarOpen(!isSidebarOpen);
         }}
       />
+
+      {/* ── MOBILE/TABLET BACKDROP OVERLAY (< 1024px) ───────────────────────── */}
+      {navState.isMobileOrTablet &&
+        (navState.isLeftSidebarOpen ||
+          navState.isRightSidebarOpen ||
+          navState.activeDrawerNodeId !== null) && (
+          <div
+            data-testid="mobile-sidebar-backdrop"
+            onClick={() => dispatchNav({ type: 'CLOSE_ALL_MOBILE_DRAWERS' })}
+            className="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-[990]"
+            aria-hidden="true"
+          />
+        )}
 
       {/* ── MAIN WORKSPACE BODY ─────────────────────────────────────────────── */}
       <div
@@ -101,25 +174,48 @@ export const UnifiedWorkspaceLayout: React.FC<UnifiedWorkspaceLayoutProps> = ({
         }}
       >
         {/* ── UNIFIED RECURSIVE LEFT SIDEBAR ─────────────────────────────────── */}
-        <UnifiedWorkspaceSidebar
-          isSidebarCollapsed={isSidebarCollapsed}
-          setIsSidebarCollapsed={setIsSidebarCollapsed}
-          isLevel5={isLevel5}
-          userProfile={userProfile}
-          isMdHubOpen={isMdHubOpen}
-          setIsMdHubOpen={setIsMdHubOpen}
-          alertBadge={alertBadge}
-          searchTerm={searchTerm}
-          setSearchTerm={setSearchTerm}
-          categories={categories}
-          activeCategory={activeCategory}
-          setActiveCategory={setActiveCategory}
-          filteredViews={filteredViews}
-          activeViewCode={activeViewCode}
-          setActiveViewCode={setActiveViewCode}
-          activeSubItemId={activeSubItemId}
-          setActiveSubItemId={setActiveSubItemId}
-          onNavigate={navigate}
+        {navState.isLeftSidebarOpen && (
+          <UnifiedWorkspaceSidebar
+            isSidebarCollapsed={isSidebarCollapsed}
+            setIsSidebarCollapsed={setIsSidebarCollapsed}
+            isLevel5={isLevel5}
+            userProfile={userProfile}
+            isMdHubOpen={isMdHubOpen}
+            setIsMdHubOpen={setIsMdHubOpen}
+            alertBadge={alertBadge}
+            searchTerm={searchTerm}
+            setSearchTerm={setSearchTerm}
+            categories={categories}
+            activeCategory={activeCategory}
+            setActiveCategory={setActiveCategory}
+            filteredViews={filteredViews}
+            activeViewCode={activeViewCode}
+            setActiveViewCode={code => {
+              setActiveViewCode(code);
+              dispatchNav({
+                type: 'OPEN_HIERARCHY_DRAWER',
+                nodeId: code,
+                hierarchyPath: ['HQ', code],
+              });
+            }}
+            activeSubItemId={activeSubItemId}
+            setActiveSubItemId={setActiveSubItemId}
+            onNavigate={navigate}
+          />
+        )}
+
+        {/* ── HIERARCHICAL DRILL-DOWN DRAWER ─────────────────────────────────── */}
+        <HierarchyDrawer
+          activeNodeId={navState.activeDrawerNodeId}
+          hierarchyPath={navState.activeDrawerPath}
+          isMobileOrTablet={navState.isMobileOrTablet}
+          onClose={() => dispatchNav({ type: 'CLOSE_HIERARCHY_DRAWER' })}
+          onNavigate={route => {
+            navigate(route);
+            if (navState.isMobileOrTablet) {
+              dispatchNav({ type: 'CLOSE_ALL_MOBILE_DRAWERS' });
+            }
+          }}
         />
 
         {/* ── MAIN CONTENT CANVAS ───────────────────────────────────────────── */}
@@ -162,7 +258,7 @@ export const UnifiedWorkspaceLayout: React.FC<UnifiedWorkspaceLayoutProps> = ({
         </main>
 
         {/* ── EXECUTIVE AI RIGHT SIDEBAR ─────────────────────────────────────── */}
-        <ExecutiveAIVSCodeSidebar />
+        {navState.isRightSidebarOpen && <ExecutiveAIVSCodeSidebar />}
       </div>
     </div>
   );

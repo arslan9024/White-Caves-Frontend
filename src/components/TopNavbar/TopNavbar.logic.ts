@@ -2,11 +2,19 @@ import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useTheme } from '../../context/ThemeContext';
 import { useUserRole } from '../../context/UserRoleContext';
+import { ROOT_WORKSPACES, RootWorkspaceId } from '../../../shared/contracts/navigation.constants';
+import { isUtilityRoutePath } from '../../../shared/contracts/layoutShell.fp';
 
 export interface TopNavbarProps {
   isMDMode?: boolean; // Managing Director Mode
   sticky?: boolean;
   onToggleSidebar?: () => void;
+  onToggleLeftSidebar?: () => void;
+  onToggleRightSidebar?: () => void;
+  onSelectWorkspace?: (workspaceId: RootWorkspaceId) => void;
+  activeWorkspace?: RootWorkspaceId;
+  isLeftSidebarOpen?: boolean;
+  isRightSidebarOpen?: boolean;
   onOpenDeptManager?: () => void;
   homeRoute?: string;
   isZenMode?: boolean;
@@ -20,6 +28,12 @@ export const useTopNavbarLogic = (props: TopNavbarProps = {}) => {
   const [scrolled, setScrolled] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const [isRootDropdownOpen, setIsRootDropdownOpen] = useState(false);
+  const [localWorkspace, setLocalWorkspace] = useState<RootWorkspaceId>(
+    props.activeWorkspace ?? 'WHITE_CAVES_HQ'
+  );
+
+  const activeWorkspace = props.activeWorkspace ?? localWorkspace;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -33,6 +47,7 @@ export const useTopNavbarLogic = (props: TopNavbarProps = {}) => {
     (path: string) => {
       setIsProfileOpen(false);
       setIsNotificationsOpen(false);
+      setIsRootDropdownOpen(false);
       navigate(path);
     },
     [navigate]
@@ -40,13 +55,35 @@ export const useTopNavbarLogic = (props: TopNavbarProps = {}) => {
 
   const toggleProfile = useCallback(() => {
     setIsNotificationsOpen(false);
+    setIsRootDropdownOpen(false);
     setIsProfileOpen(prev => !prev);
   }, []);
 
   const toggleNotifications = useCallback(() => {
     setIsProfileOpen(false);
+    setIsRootDropdownOpen(false);
     setIsNotificationsOpen(prev => !prev);
   }, []);
+
+  const toggleRootDropdown = useCallback(() => {
+    setIsProfileOpen(false);
+    setIsNotificationsOpen(false);
+    setIsRootDropdownOpen(prev => !prev);
+  }, []);
+
+  const handleSelectWorkspace = useCallback(
+    (workspaceId: RootWorkspaceId) => {
+      const target = ROOT_WORKSPACES[workspaceId];
+      if (!target) return;
+      setLocalWorkspace(workspaceId);
+      setIsRootDropdownOpen(false);
+      props.onSelectWorkspace?.(workspaceId);
+      if (!isUtilityRoutePath(location.pathname)) {
+        navigate(target.defaultRoute);
+      }
+    },
+    [location.pathname, navigate, props.onSelectWorkspace]
+  );
 
   const displayName = user?.name || 'Executive Owner';
   const initial = user?.name ? user.name.charAt(0).toUpperCase() : 'W';
@@ -71,6 +108,11 @@ export const useTopNavbarLogic = (props: TopNavbarProps = {}) => {
     isNotificationsOpen,
     setIsNotificationsOpen,
     toggleNotifications,
+    isRootDropdownOpen,
+    setIsRootDropdownOpen,
+    toggleRootDropdown,
+    activeWorkspace,
+    handleSelectWorkspace,
     loginAsRole,
     handleNavigate,
   };

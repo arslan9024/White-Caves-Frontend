@@ -8,6 +8,7 @@
 
 import React, { FC } from 'react';
 import { Search, Building, Plus, PanelLeftClose, PanelLeft } from 'lucide-react';
+import { PublicOfficeDrawer, type PublicDrawerItem } from './PublicOfficeDrawer';
 import { useExecutiveVSCodeSidebarLogic, ActivityTab } from './ExecutiveVSCodeSidebar.logic';
 import { UserRoleContext } from '../../../context/UserRoleContext';
 import { SidebarActivityBar } from './SidebarActivityBar';
@@ -33,6 +34,8 @@ import {
 } from './ExecutiveVSCodeSidebar.styles';
 import { TAB_HEADER_MAP, SEARCH_PLACEHOLDER_MAP } from './ExecutiveVSCodeSidebar.data';
 
+export type { PublicDrawerItem };
+
 export interface ExecutiveVSCodeSidebarProps {
   activeTab?: ActivityTab;
   onSelectTab?: (tab: ActivityTab) => void;
@@ -40,6 +43,10 @@ export interface ExecutiveVSCodeSidebarProps {
   onOpenDeptManager?: () => void;
   isCollapsed?: boolean;
   onToggleCollapse?: () => void;
+  publicOfficeOnly?: boolean;
+  publicDrawerItems?: readonly PublicDrawerItem[];
+  activePublicItemId?: string;
+  onSelectPublicItem?: (id: string) => void;
 }
 
 export const ExecutiveVSCodeSidebar: FC<ExecutiveVSCodeSidebarProps> = ({
@@ -49,7 +56,12 @@ export const ExecutiveVSCodeSidebar: FC<ExecutiveVSCodeSidebarProps> = ({
   onOpenDeptManager,
   isCollapsed: controlledCollapsed,
   onToggleCollapse,
+  publicOfficeOnly = false,
+  publicDrawerItems = [],
+  activePublicItemId,
+  onSelectPublicItem,
 }) => {
+  const [isPublicDrawerOpen, setIsPublicDrawerOpen] = React.useState(false);
   const {
     activeTab,
     isCollapsed,
@@ -91,18 +103,28 @@ export const ExecutiveVSCodeSidebar: FC<ExecutiveVSCodeSidebarProps> = ({
 
   return (
     <SidebarLayoutContainer
-      $isCollapsed={isCollapsed}
+      $isCollapsed={publicOfficeOnly ? !isPublicDrawerOpen : isCollapsed}
       $width={width}
       data-testid="executive-vscode-sidebar"
     >
       {/* ── 1. Vertical Activity Bar (48px) ────────────────────────── */}
-      <SidebarActivityBar
-        activeTab={activeTab}
-        onSelectTab={handleSelectTab}
-        onToggleDrawerForTab={handleToggleDrawerForTab}
-        role={role}
-        isDirectorate={isDirectorate}
-      />
+      {publicOfficeOnly ? (
+        <PublicOfficeDrawer
+          isOpen={isPublicDrawerOpen}
+          onToggleOpen={() => setIsPublicDrawerOpen(prev => !prev)}
+          items={publicDrawerItems}
+          activeItemId={activePublicItemId}
+          onSelectItem={onSelectPublicItem}
+        />
+      ) : (
+        <SidebarActivityBar
+          activeTab={activeTab}
+          onSelectTab={handleSelectTab}
+          onToggleDrawerForTab={handleToggleDrawerForTab}
+          role={role}
+          isDirectorate={isDirectorate}
+        />
+      )}
 
       {/* ── 2. Collapsible Explorer Drawer ─────────────────────────── */}
       <ExplorerDrawer $isCollapsed={isCollapsed}>
@@ -290,7 +312,9 @@ export const ExecutiveVSCodeSidebar: FC<ExecutiveVSCodeSidebarProps> = ({
       </ExplorerDrawer>
 
       {/* ── 3. Draggable Resizing Splitter on the Right Edge ───────── */}
-      {!isCollapsed && <ResizeHandle onMouseDown={handleMouseDown} />}
+      {(publicOfficeOnly ? isPublicDrawerOpen : !isCollapsed) && (
+        <ResizeHandle onMouseDown={handleMouseDown} />
+      )}
     </SidebarLayoutContainer>
   );
 };

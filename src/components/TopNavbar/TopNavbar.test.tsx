@@ -50,9 +50,15 @@ describe('Unified Merged TopNavbar (Consolidation & Even Wings)', () => {
     expect(logoImg.getAttribute('src')).toBe('/company-logo.jpg');
   });
 
-  it('renders left navigation wing with single White Caves HQ anchor', () => {
+  it('renders left navigation wing with root White Caves dropdown and sidebar toggles', () => {
     renderNavbar(<TopNavbar />);
-    expect(screen.getByText(/White Caves HQ/i)).toBeDefined();
+    expect(screen.getByTestId('navbar-toggle-left-sidebar')).toBeDefined();
+    expect(screen.getByTestId('navbar-toggle-right-sidebar')).toBeDefined();
+    const rootBtn = screen.getByTestId('navbar-root-white-caves');
+    expect(rootBtn.textContent).toContain('White Caves');
+    fireEvent.click(rootBtn);
+    expect(screen.getByTestId('root-option-hq')).toBeDefined();
+    expect(screen.getByTestId('root-option-sanctum')).toBeDefined();
   });
 
   it('renders right navigation wing with notifications and profile trigger', () => {

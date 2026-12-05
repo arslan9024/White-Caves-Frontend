@@ -176,7 +176,22 @@ export const ModernDashboardPage: FC = () => {
       <CorporateDepartmentsProvider>
         <ErmsProvider>
           <div style={{ position: 'relative' }}>
-            <ExecutiveTopNavbar sticky={true} homeRoute="/dashboard" isZenMode={isZenWorkspace} />
+            <ExecutiveTopNavbar
+              sticky={true}
+              homeRoute="/dashboard"
+              isZenMode={isZenWorkspace}
+              isLeftSidebarOpen={!isLeftCollapsed}
+              isRightSidebarOpen={!isRightCollapsed}
+              onToggleLeftSidebar={toggleLeftSidebar}
+              onToggleRightSidebar={toggleRightSidebar}
+              onSelectWorkspace={workspaceId => {
+                if (workspaceId === 'WHITE_CAVES_HQ' && isLeftCollapsed) {
+                  toggleLeftSidebar();
+                } else if (workspaceId === 'AICC_SANCTUM' && isRightCollapsed) {
+                  toggleRightSidebar();
+                }
+              }}
+            />
             {!isZenWorkspace && (
               <button
                 type="button"
