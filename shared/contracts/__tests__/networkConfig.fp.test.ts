@@ -19,7 +19,7 @@ describe('networkConfig.fp', () => {
 
   it('builds local origin from canonical ports', () => {
     expect(buildLocalOrigin('server')).toBe('http://localhost:5000');
-    expect(buildLocalOrigin('frontend')).toBe('http://localhost:5173');
+    expect(buildLocalOrigin('frontend')).toBe('http://localhost:3000');
     expect(buildLocalOrigin('server', '5009')).toBe('http://localhost:5009');
   });
 
@@ -36,9 +36,9 @@ describe('networkConfig.fp', () => {
 
   it('derives allowed local CORS origins strictly from CANONICAL_PORTS', () => {
     expect(getAllowedLocalOrigins()).toEqual([
-      'http://localhost:5173',
+      'http://localhost:3000',
       'http://localhost:3001',
-      'http://127.0.0.1:5173',
+      'http://127.0.0.1:3000',
       'http://127.0.0.1:3001',
     ]);
   });
