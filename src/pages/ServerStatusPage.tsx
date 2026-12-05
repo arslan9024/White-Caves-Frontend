@@ -1,6 +1,6 @@
 // src/pages/ServerStatusPage.tsx
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Activity,
   Cpu,
@@ -16,6 +16,7 @@ import {
 import { ExecutiveTopNavbar } from '../components/dashboard/ExecutiveTopNavbar';
 import { ExecutiveVSCodeSidebar } from '../components/dashboard/ExecutiveVSCodeSidebar';
 import { ExecutiveAIVSCodeSidebar } from '../components/dashboard/ExecutiveAIVSCodeSidebar';
+import { GlobalBreadcrumbBar } from '../components/navigation/GlobalBreadcrumbBar';
 import { useSidebarToggles } from './dashboard/ModernDashboardPage.logic';
 import { CANONICAL_PORTS } from '../../shared/contracts/ports.constants';
 import { deriveTelemetrySummary } from './serverStatus/serverStatus.fp';
@@ -41,9 +42,24 @@ const ServerStatusPage: React.FC = () => {
     fetchTelemetry,
     clearLogs,
   } = useServerStatus();
-  const [activeTab, setActiveTab] = useState<ServerStatusTab | 'stream'>('overview');
-  const [selectedMetricId, setSelectedMetricId] = useState<string | null>(null);
-  const [selectedServiceId, setSelectedServiceId] = useState<string | null>(null);
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const segments = location.pathname
+    .replace(/^\/(server-status|status-server)\/?/, '')
+    .split('/')
+    .filter(Boolean);
+  const section = segments[0] ?? 'overview';
+  const subId = segments[1] ?? null;
+
+  const activeTab: ServerStatusTab | 'stream' =
+    section === 'tui-console' || section === 'tui'
+      ? 'tui'
+      : section === 'stream'
+        ? 'stream'
+        : 'overview';
+  const selectedMetricId = activeTab === 'overview' ? subId : null;
+  const selectedServiceId = activeTab === 'tui' ? subId : null;
 
   const { isLeftCollapsed, isRightCollapsed, toggleLeftSidebar, toggleRightSidebar } =
     useSidebarToggles();
@@ -69,6 +85,7 @@ const ServerStatusPage: React.FC = () => {
           }
         }}
       />
+      <GlobalBreadcrumbBar onNavigate={navigate} />
       <div className="flex flex-1 min-h-0">
         {!isLeftCollapsed && (
           <ExecutiveVSCodeSidebar
@@ -83,25 +100,15 @@ const ServerStatusPage: React.FC = () => {
             }
             onSelectPublicItem={id => {
               if (id === 'tui') {
-                setActiveTab('tui');
-                setSelectedServiceId(null);
-                setSelectedMetricId(null);
+                navigate('/server-status/tui-console');
               } else if (id === 'stream') {
-                setActiveTab('stream');
-                setSelectedServiceId(null);
-                setSelectedMetricId(null);
+                navigate('/server-status/stream');
               } else if (id.startsWith('tui-')) {
-                setActiveTab('tui');
-                setSelectedServiceId(id);
-                setSelectedMetricId(null);
+                navigate(`/server-status/tui-console/${id}`);
               } else if (id === 'overview') {
-                setActiveTab('overview');
-                setSelectedMetricId(null);
-                setSelectedServiceId(null);
+                navigate('/server-status/overview');
               } else {
-                setActiveTab('overview');
-                setSelectedMetricId(id);
-                setSelectedServiceId(null);
+                navigate(`/server-status/overview/${id}`);
               }
             }}
             publicDrawerItems={[
@@ -148,6 +155,21 @@ const ServerStatusPage: React.FC = () => {
                 icon: <Terminal className="w-4 h-4" />,
                 children: [
                   {
+                    id: 'tui-workbench',
+                    label: 'Split Workbench',
+                    icon: <Terminal className="w-3.5 h-3.5 text-emerald-500" />,
+                  },
+                  {
+                    id: 'tui-logs',
+                    label: 'Nodemon & Runtime Logs',
+                    icon: <Activity className="w-3.5 h-3.5 text-sky-500" />,
+                  },
+                  {
+                    id: 'tui-campaigns',
+                    label: 'Campaign & Linda Feed',
+                    icon: <MessageSquare className="w-3.5 h-3.5 text-purple-500" />,
+                  },
+                  {
                     id: 'tui-server',
                     label: 'White Caves Server (:5001)',
                     icon: <Activity className="w-3.5 h-3.5 text-emerald-500" />,
@@ -171,6 +193,11 @@ const ServerStatusPage: React.FC = () => {
                     id: 'tui-tunnel',
                     label: 'Cloudflare Tunnel',
                     icon: <Globe className="w-3.5 h-3.5 text-amber-500" />,
+                  },
+                  {
+                    id: 'tui-command-bar',
+                    label: 'Sovereign Command Bar',
+                    icon: <Terminal className="w-3.5 h-3.5 text-red-500" />,
                   },
                 ],
               },

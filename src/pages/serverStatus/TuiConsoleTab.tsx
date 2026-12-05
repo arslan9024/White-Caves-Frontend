@@ -4,9 +4,11 @@ import { ShieldCheck } from 'lucide-react';
 import { getApiUrl } from '../../config/constants';
 import { useTheme } from '../../context/ThemeContext';
 import type { AegisHealthSnapshot, TelemetryLogEntry } from './serverStatus.fp';
+import { TuiCampaignsView } from './TuiCampaignsView';
 import { TuiCommandBar } from './TuiCommandBar';
 import { TuiLogViewer } from './TuiLogViewer';
 import { TuiServiceMatrix } from './TuiServiceMatrix';
+import { TuiWorkbenchView } from './TuiWorkbenchView';
 import { deriveServiceMatrix } from './tuiConsole.fp';
 import type { TuiCommandEntry } from './tuiConsole.types';
 
@@ -123,16 +125,44 @@ export const TuiConsoleTab: React.FC<TuiConsoleTabProps> = ({
         </span>
       </div>
 
-      <TuiServiceMatrix items={serviceMatrix} />
-
-      <TuiLogViewer logs={logs} socketConnected={socketConnected} onClearLogs={onClearLogs} />
-
-      <TuiCommandBar
-        isConfidential={isConfidential}
-        executing={executing}
-        historyEntries={historyEntries}
-        onExecuteCommand={cmd => void handleExecuteCommand(cmd)}
-      />
+      {selectedServiceId === null || selectedServiceId === 'tui-workbench' ? (
+        <TuiWorkbenchView
+          isConfidential={isConfidential}
+          executing={executing}
+          historyEntries={historyEntries}
+          logs={logs}
+          socketConnected={socketConnected}
+          onClearLogs={onClearLogs}
+          onExecuteCommand={cmd => void handleExecuteCommand(cmd)}
+        />
+      ) : selectedServiceId === 'tui-logs' ? (
+        <TuiLogViewer logs={logs} socketConnected={socketConnected} onClearLogs={onClearLogs} />
+      ) : selectedServiceId === 'tui-campaigns' ? (
+        <TuiCampaignsView
+          snapshot={snapshot}
+          isConfidential={isConfidential}
+          executing={executing}
+          onExecuteCommand={cmd => void handleExecuteCommand(cmd)}
+        />
+      ) : selectedServiceId === 'tui-command-bar' ? (
+        <TuiCommandBar
+          isConfidential={isConfidential}
+          executing={executing}
+          historyEntries={historyEntries}
+          onExecuteCommand={cmd => void handleExecuteCommand(cmd)}
+        />
+      ) : (
+        <>
+          <TuiServiceMatrix items={serviceMatrix} />
+          <TuiLogViewer logs={logs} socketConnected={socketConnected} onClearLogs={onClearLogs} />
+          <TuiCommandBar
+            isConfidential={isConfidential}
+            executing={executing}
+            historyEntries={historyEntries}
+            onExecuteCommand={cmd => void handleExecuteCommand(cmd)}
+          />
+        </>
+      )}
     </div>
   );
 };

@@ -122,7 +122,7 @@ export function AppView() {
                 'admin',
               ])}
             />
-            <Route path="/server-status" element={<ServerStatusPage />} />
+            <Route path="/server-status/*" element={<ServerStatusPage />} />
             <Route path="/status-server" element={<ServerStatusPage />} />
 
             {/* ==================== AICC-SANCTUM (MANAGING DIRECTOR SOVEREIGN GATE) ==================== */}
