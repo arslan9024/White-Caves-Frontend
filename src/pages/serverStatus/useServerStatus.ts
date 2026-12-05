@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { io } from 'socket.io-client';
 import { getApiUrl } from '../../config/constants';
+import { API_ENDPOINTS } from '../../../shared/contracts/ports.constants';
+import { buildApiEndpointUrl, resolveApiBaseUrl } from '../../../shared/contracts/networkConfig.fp';
 import { computeBackoffDelayMs } from '../../hooks/backendResilience.fp';
 import type { AegisHealthSnapshot, TelemetryLogEntry } from './serverStatus.fp';
 
@@ -24,7 +26,11 @@ export function useServerStatus() {
     }
     const t0 = performance.now();
     try {
-      const res = await fetch(getApiUrl('aegis/health'), {
+      const healthUrl = buildApiEndpointUrl(
+        API_ENDPOINTS.health,
+        resolveApiBaseUrl(import.meta.env.VITE_API_URL)
+      );
+      const res = await fetch(healthUrl, {
         credentials: 'include',
         cache: 'no-store',
       });

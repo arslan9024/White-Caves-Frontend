@@ -4,6 +4,8 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import federation from '@originjs/vite-plugin-federation';
+import { CANONICAL_PORTS } from './shared/contracts/ports.constants';
+import { buildLocalOrigin } from './shared/contracts/networkConfig.fp';
 
 function loadCentralFrontendPublicEnv() {
   const filePath = path.resolve(__dirname, '../secrets/frontend-public.env');
@@ -29,11 +31,7 @@ function loadCentralFrontendPublicEnv() {
 
 export default defineConfig(async ({ command }) => {
   loadCentralFrontendPublicEnv();
-  const apiPort = process.env.API_PORT || '5000';
-  if (!/^\d+$/.test(apiPort) || Number(apiPort) < 1 || Number(apiPort) > 65535) {
-    throw new Error('API_PORT must be an integer between 1 and 65535.');
-  }
-  const apiTarget = `http://localhost:${Number(apiPort)}`;
+  const apiTarget = buildLocalOrigin('server', process.env.API_PORT);
   const pkg = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'package.json'), 'utf8'));
   const appVersion: string = pkg.version || '0.0.0';
   let gitSha = (process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7);
@@ -232,7 +230,7 @@ export default defineConfig(async ({ command }) => {
     base: '/',
     server: {
       host: '0.0.0.0',
-      port: 3000,
+      port: CANONICAL_PORTS.frontend,
       strictPort: false,
       allowedHosts: ['.localhost', 'localhost', '.whitecaves.com', 'whitecaves.com'],
       watch: {

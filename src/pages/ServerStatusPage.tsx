@@ -14,6 +14,7 @@ import {
   Terminal,
 } from 'lucide-react';
 import { ExecutiveTopNavbar } from '../components/dashboard/ExecutiveTopNavbar';
+import { CANONICAL_PORTS } from '../../shared/contracts/ports.constants';
 import { deriveTelemetrySummary, formatUptime } from './serverStatus/serverStatus.fp';
 import { TuiConsoleTab } from './serverStatus/TuiConsoleTab';
 import { useServerStatus } from './serverStatus/useServerStatus';
@@ -79,7 +80,7 @@ const ServerStatusPage: React.FC = () => {
                   : 'bg-red-500/10 text-red-600 dark:text-red-400'
               }`}
             >
-              :5001 {snapshot?.status ?? (loading ? 'CHECKING' : 'OFFLINE')}
+              :{CANONICAL_PORTS.server} {snapshot?.status ?? (loading ? 'CHECKING' : 'OFFLINE')}
             </span>
             <span className="text-slate-500 dark:text-slate-400">
               v{appVersion} · {commitSha}
