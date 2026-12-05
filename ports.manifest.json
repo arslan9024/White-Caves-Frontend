@@ -2,8 +2,8 @@
   "version": "6.0.0",
   "description": "Canonical FIXED Dev Port Registry & Preflight Config",
   "ports": {
-    "server": 5000,
-    "apiPort": 5000,
+    "server": 5001,
+    "apiPort": 5001,
     "frontend": 5173,
     "crmPort": 3000,
     "web": 3001,
