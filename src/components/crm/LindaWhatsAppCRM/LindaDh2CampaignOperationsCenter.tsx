@@ -17,6 +17,7 @@ import { LindaMdFollowUpQueuePanel } from './LindaMdFollowUpQueuePanel';
 import { LindaWarmContactsPanel } from './LindaWarmContactsPanel';
 
 import { DH2_38_CLUSTERS, CAMPAIGN_TEMPLATES, LindaDh2FleetBanner } from './LindaDh2CampaignConfig';
+import { Part7ConversionCard } from './Part7ConversionCard';
 export { DH2_38_CLUSTERS, CAMPAIGN_TEMPLATES };
 
 interface Props {
@@ -120,6 +121,7 @@ export const LindaDh2CampaignOperationsCenter: FC<Props> = ({ apiBaseUrl = '', a
     >
       {/* ── 1. 10-SIM FLEET STATUS & ANTI-BAN BANNER ── */}
       <LindaDh2FleetBanner />
+      <Part7ConversionCard />
 
       {/* ── 2. CAMPAIGN BUILDER: 38 CLUSTERS & TEMPLATES ── */}
       <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-5 rounded-xl border border-white/5 bg-white/[0.02] p-4">
