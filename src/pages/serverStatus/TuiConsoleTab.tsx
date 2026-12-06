@@ -39,9 +39,7 @@ export const TuiConsoleTab: React.FC<TuiConsoleTabProps> = ({
   const userRole = useAppSelector(state => state.auth?.user?.role);
   const normalizedRole = typeof userRole === 'string' ? userRole.toUpperCase() : '';
   const isMdRole =
-    normalizedRole === 'MANAGING_DIRECTOR' ||
-    normalizedRole === 'MD' ||
-    normalizedRole === 'ADMIN';
+    normalizedRole === 'MANAGING_DIRECTOR' || normalizedRole === 'MD' || normalizedRole === 'ADMIN';
   const isConfidential =
     dataClassification === 'CONFIDENTIAL' ||
     isMdRole ||
@@ -118,24 +116,24 @@ export const TuiConsoleTab: React.FC<TuiConsoleTabProps> = ({
   return (
     <div className="space-y-5">
       {selectedServiceId !== 'tui-command-bar' && (
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-mono text-slate-800 shadow-sm">
-        <div className="flex items-center gap-2">
-          <ShieldCheck
-            className={`w-4 h-4 ${isConfidential ? 'text-emerald-600' : 'text-amber-600'}`}
-          />
-          <span>
-            AEG-051 Clearance:{' '}
-            <strong className={isConfidential ? 'text-emerald-600' : 'text-amber-600'}>
-              {dataClassification}
-            </strong>
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-mono text-slate-800 shadow-sm">
+          <div className="flex items-center gap-2">
+            <ShieldCheck
+              className={`w-4 h-4 ${isConfidential ? 'text-emerald-600' : 'text-amber-600'}`}
+            />
+            <span>
+              AEG-051 Clearance:{' '}
+              <strong className={isConfidential ? 'text-emerald-600' : 'text-amber-600'}>
+                {dataClassification}
+              </strong>
+            </span>
+          </div>
+          <span className="text-slate-500">
+            {isConfidential
+              ? 'MD Floor 13 Sovereign TUI Unlocked'
+              : 'Read-only telemetry mode (CONFIDENTIAL required for commands)'}
           </span>
         </div>
-        <span className="text-slate-500">
-          {isConfidential
-            ? 'MD Floor 13 Sovereign TUI Unlocked'
-            : 'Read-only telemetry mode (CONFIDENTIAL required for commands)'}
-        </span>
-      </div>
       )}
 
       {selectedServiceId === null || selectedServiceId === 'tui-workbench' ? (
@@ -158,12 +156,15 @@ export const TuiConsoleTab: React.FC<TuiConsoleTabProps> = ({
           onExecuteCommand={cmd => void handleExecuteCommand(cmd)}
         />
       ) : selectedServiceId === 'tui-command-bar' ? (
-        <TuiTerminalInterface
-          isConfidential={isConfidential}
-          executing={executing}
-          historyEntries={historyEntries}
-          onExecuteCommand={cmd => void handleExecuteCommand(cmd)}
-        />
+        <>
+          <TuiTerminalInterface
+            isConfidential={isConfidential}
+            executing={executing}
+            historyEntries={historyEntries}
+            onExecuteCommand={cmd => void handleExecuteCommand(cmd)}
+          />
+          <TuiLogViewer logs={logs} socketConnected={socketConnected} onClearLogs={onClearLogs} />
+        </>
       ) : (
         <>
           <TuiServiceMatrix items={serviceMatrix} />

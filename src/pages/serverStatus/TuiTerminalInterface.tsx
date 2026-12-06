@@ -1,5 +1,5 @@
 // src/pages/serverStatus/TuiTerminalInterface.tsx
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Terminal } from 'lucide-react';
 import type { TuiCommandEntry } from './tuiConsole.types';
 
@@ -10,13 +10,14 @@ interface TuiTerminalInterfaceProps {
   onExecuteCommand: (command: string) => void;
 }
 
-const QUICK_KEYS = ['9', '1', '2', '3', '0', '00', 'status', 'help'] as const;
+const QUICK_KEYS = ['9', '1', '2', '3', '4', '5', '0', '00', 'status', 'help'] as const;
 
 export const TuiTerminalInterface: React.FC<TuiTerminalInterfaceProps> = React.memo(
   ({ isConfidential, executing, historyEntries, onExecuteCommand }) => {
     const [input, setInput] = useState('');
     const [cmdHistory, setCmdHistory] = useState<string[]>([]);
     const [historyIdx, setHistoryIdx] = useState(-1);
+    const inputRef = useRef<HTMLInputElement | null>(null);
 
     const submit = (raw: string) => {
       const cmd = raw.trim();
@@ -73,10 +74,11 @@ export const TuiTerminalInterface: React.FC<TuiTerminalInterfaceProps> = React.m
                 ┌─ WHITE CAVES REAL ESTATE LLC — AEGIS V6.0 SOVEREIGN TUI ─────────────────────────┐
               </div>
               <div className="text-sky-700">
-                │ KEYPAD [HOME]: [1] WhatsApp [2] Campaigns [3] Server | [4] Reconnect [5] Pause [6] Resume [7] Retry [8] ErrLogs [9] White Caves │
+                │ KEYPAD [HOME]: [1] WhatsApp [2] Campaigns [3] Server | [4] Reconnect [5] Pause [6]
+                Resume [7] Retry [8] ErrLogs [9] White Caves │
               </div>
               <div className="text-slate-500">
-                │ NAV: [0] Back  [00] Home  |  Type digit(s) or command (status, help) + Enter     │
+                │ NAV: [0] Back [00] Home | Type digit(s) or command (status, help) + Enter │
               </div>
               <div className="font-bold text-[#EF4444]">
                 └──────────────────────────────────────────────────────────────────────────────────┘
@@ -85,7 +87,8 @@ export const TuiTerminalInterface: React.FC<TuiTerminalInterfaceProps> = React.m
           ) : (
             <div className="space-y-2">
               <div className="text-slate-900 font-semibold">
-                <span className="text-emerald-600">PS C:\WhiteCaves\Server&gt;</span> {historyEntries[0].command}
+                <span className="text-emerald-600">PS C:\WhiteCaves\Server&gt;</span>{' '}
+                {historyEntries[0].command}
               </div>
               <pre className="whitespace-pre-wrap text-slate-800 p-3 rounded-lg border border-slate-200 bg-slate-50">
                 {historyEntries[0].output}
@@ -94,15 +97,23 @@ export const TuiTerminalInterface: React.FC<TuiTerminalInterfaceProps> = React.m
           )}
         </div>
 
-        <div className="flex items-center gap-2 border-t border-slate-200 bg-slate-50 px-4 py-2.5 font-mono text-xs">
+        <div
+          className="flex items-center gap-2 border-t border-slate-200 bg-slate-50 px-4 py-2.5 font-mono text-xs cursor-text"
+          onClick={() => inputRef.current?.focus()}
+        >
           <span className="text-[#EF4444] font-semibold shrink-0">PS C:\WhiteCaves\Server&gt;</span>
           <input
+            ref={inputRef}
             type="text"
             value={input}
             onChange={e => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            disabled={!isConfidential || executing}
-            placeholder={isConfidential ? 'Enter command or keypad digit (e.g. 9)...' : 'Locked (MD clearance required)'}
+            disabled={!isConfidential}
+            placeholder={
+              isConfidential
+                ? 'Enter command or keypad digit (e.g. 9)...'
+                : 'Locked (MD clearance required)'
+            }
             className="flex-1 bg-transparent text-slate-900 placeholder:text-slate-400 focus:outline-none"
           />
         </div>
