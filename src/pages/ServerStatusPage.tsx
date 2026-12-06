@@ -103,6 +103,8 @@ const ServerStatusPage: React.FC = () => {
               navigate('/server-status/tui-console');
             } else if (id === 'stream') {
               navigate('/server-status/stream');
+            } else if (id === 'whatsapp-fleet' || id === 'linda-campaigns') {
+              navigate(`/server-status/tui-console/tui-campaigns/${id}`);
             } else if (id.startsWith('tui-')) {
               navigate(`/server-status/tui-console/${id}`);
             } else if (id === 'overview') {
