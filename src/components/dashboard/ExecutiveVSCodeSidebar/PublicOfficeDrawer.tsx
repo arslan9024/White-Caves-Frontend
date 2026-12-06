@@ -94,21 +94,64 @@ export const PublicOfficeDrawer: FC<PublicOfficeDrawerProps> = ({
                   <div className="pl-4 space-y-0.5 border-l border-slate-200 dark:border-slate-800 ml-3">
                     {item.children!.map(child => {
                       const isChildActive = child.id === activeItemId;
+                      const hasGrandChildren = Boolean(child.children && child.children.length > 0);
+                      const isChildExpanded = Boolean(expandedGroups[child.id]);
                       return (
-                        <button
-                          key={child.id}
-                          type="button"
-                          data-testid={`public-drawer-item-${child.id}`}
-                          onClick={() => onSelectItem?.(child.id)}
-                          className={`w-full min-h-[36px] flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-medium transition-colors cursor-pointer ${
-                            isChildActive
-                              ? 'bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 font-semibold'
-                              : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                          }`}
-                        >
-                          {child.icon}
-                          <span className="truncate">{child.label}</span>
-                        </button>
+                        <div key={child.id} className="space-y-0.5">
+                          <button
+                            type="button"
+                            data-testid={`public-drawer-item-${child.id}`}
+                            aria-expanded={hasGrandChildren ? isChildExpanded : undefined}
+                            onClick={() => {
+                              if (hasGrandChildren) {
+                                setExpandedGroups(prev => ({
+                                  ...prev,
+                                  [child.id]: !prev[child.id],
+                                }));
+                              }
+                              onSelectItem?.(child.id);
+                            }}
+                            className={`w-full min-h-[36px] flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-left text-[11px] font-medium transition-colors cursor-pointer ${
+                              isChildActive
+                                ? 'bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 font-semibold'
+                                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                            }`}
+                          >
+                            <span className="flex items-center gap-2 min-w-0">
+                              {child.icon}
+                              <span className="truncate">{child.label}</span>
+                            </span>
+                            {hasGrandChildren &&
+                              (isChildExpanded ? (
+                                <ChevronDown size={12} className="shrink-0 opacity-75" />
+                              ) : (
+                                <ChevronRight size={12} className="shrink-0 opacity-75" />
+                              ))}
+                          </button>
+                          {hasGrandChildren && isChildExpanded && (
+                            <div className="pl-3 space-y-0.5 border-l border-slate-200 dark:border-slate-800 ml-2.5">
+                              {child.children!.map(grandChild => {
+                                const isGrandChildActive = grandChild.id === activeItemId;
+                                return (
+                                  <button
+                                    key={grandChild.id}
+                                    type="button"
+                                    data-testid={`public-drawer-item-${grandChild.id}`}
+                                    onClick={() => onSelectItem?.(grandChild.id)}
+                                    className={`w-full min-h-[32px] flex items-center gap-2 px-2 py-1 rounded-md text-left text-[11px] font-medium transition-colors cursor-pointer ${
+                                      isGrandChildActive
+                                        ? 'bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 font-semibold'
+                                        : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                                    }`}
+                                  >
+                                    {grandChild.icon}
+                                    <span className="truncate">{grandChild.label}</span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
                       );
                     })}
                   </div>
