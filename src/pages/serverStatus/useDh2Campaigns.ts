@@ -1,0 +1,194 @@
+// src/pages/serverStatus/useDh2Campaigns.ts
+import { useCallback, useEffect, useState } from 'react';
+import { authFetch } from '../../utils/authFetch';
+import { loadDh2Parts, saveDh2Parts, type Dh2CampaignPart } from './tuiCampaigns.fp';
+import type { Dh2DiagnoseResponse } from './TuiCampaignResultsCard';
+
+export function useDh2Campaigns() {
+  const [parts, setParts] = useState<Dh2CampaignPart[]>(() => loadDh2Parts());
+  const [apiCampaigns, setApiCampaigns] = useState<
+    Array<{ id: string; name: string; status: string }>
+  >([]);
+  const [diagnose, setDiagnose] = useState<Dh2DiagnoseResponse | null>(null);
+  const [busyPartId, setBusyPartId] = useState<string | null>(null);
+  const [actionFeedback, setActionFeedback] = useState<string | null>(null);
+
+  const refreshDiagnose = useCallback(async () => {
+    try {
+      const res = await authFetch('/api/campaigns/dh2/diagnose?parts=1,6,7');
+      if (!res.ok) return;
+      const json = (await res.json()) as { success?: boolean; data?: Dh2DiagnoseResponse };
+      if (!json?.data) return;
+      setDiagnose(json.data);
+      setParts(prev => {
+        const next = prev.map(p => {
+          const diag =
+            p.partNumber === 1
+              ? json.data?.parts?.part1
+              : p.partNumber === 6
+                ? json.data?.parts?.part6
+                : p.partNumber === 7
+                  ? json.data?.parts?.part7
+                  : undefined;
+          if (!diag) return p;
+          const mappedStatus: Dh2CampaignPart['status'] =
+            diag.status === 'active'
+              ? 'RUNNING'
+              : diag.status === 'paused' || diag.status === 'stalled'
+                ? 'PAUSED'
+                : 'DRAFT';
+          return {
+            ...p,
+            status: mappedStatus,
+            sentCount: diag.sent,
+            totalCount: Math.max(p.totalCount, diag.sent + diag.queued + diag.failed),
+          };
+        });
+        saveDh2Parts(next);
+        return next;
+      });
+    } catch {
+      // ignore if endpoint unavailable
+    }
+  }, []);
+
+  useEffect(() => {
+    let mounted = true;
+    void (async () => {
+      if (mounted) await refreshDiagnose();
+      try {
+        const res = await authFetch('/api/linda/campaigns');
+        if (!res.ok) return;
+        const json = (await res.json()) as {
+          data?: Array<{ id?: string; name?: string; status?: string }>;
+        };
+        if (mounted && Array.isArray(json?.data)) {
+          setApiCampaigns(
+            json.data.map((c, i) => ({
+              id: c.id || `camp-${i}`,
+              name: c.name || `Campaign ${i + 1}`,
+              status: c.status || 'ACTIVE',
+            }))
+          );
+        }
+      } catch {
+        // ignore if endpoint unavailable
+      }
+    })();
+    return () => {
+      mounted = false;
+    };
+  }, [refreshDiagnose]);
+
+  const updateParts = useCallback((next: Dh2CampaignPart[]) => {
+    setParts(next);
+    saveDh2Parts(next);
+  }, []);
+
+  const togglePauseResume = useCallback(
+    async (part: Dh2CampaignPart) => {
+      const nextStatus = part.status === 'RUNNING' ? 'PAUSED' : 'RUNNING';
+      if (part.partNumber === 1 || part.partNumber === 6 || part.partNumber === 7) {
+        setBusyPartId(part.id);
+        setActionFeedback(null);
+        try {
+          const endpoint =
+            nextStatus === 'PAUSED'
+              ? `/api/campaigns/dh2/${part.partNumber}/pause`
+              : `/api/campaigns/dh2/${part.partNumber}/resume`;
+          const res = await authFetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(nextStatus === 'RUNNING' ? { dryRun: false, limit: 50 } : {}),
+          });
+          if (res.ok) {
+            updateParts(parts.map(p => (p.id === part.id ? { ...p, status: nextStatus } : p)));
+            setActionFeedback(
+              `Part ${part.partNumber} ${nextStatus === 'RUNNING' ? 'resumed' : 'paused'} via backend.`
+            );
+            await refreshDiagnose();
+          } else {
+            setActionFeedback(
+              `Part ${part.partNumber} ${nextStatus.toLowerCase()} failed (${res.status}).`
+            );
+          }
+        } catch {
+          setActionFeedback(`Network error updating Part ${part.partNumber}.`);
+        } finally {
+          setBusyPartId(null);
+        }
+        return;
+      }
+      updateParts(parts.map(p => (p.id === part.id ? { ...p, status: nextStatus } : p)));
+    },
+    [parts, refreshDiagnose, updateParts]
+  );
+
+  const handleRunPart7Sync = useCallback(
+    async (partId: string) => {
+      setBusyPartId(partId);
+      setActionFeedback(null);
+      try {
+        const res = await authFetch('/api/campaigns/dh2/part7/analyze-and-dispatch', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ dryRun: false, limit: 50 }),
+        });
+        if (res.ok) {
+          const json = (await res.json()) as {
+            data?: { extractedCount?: number; dispatchedCount?: number; messagesAnalyzed?: number };
+          };
+          setActionFeedback(
+            `Part 7 Imran Sync: analyzed ${json.data?.messagesAnalyzed ?? 0} msgs, extracted ${json.data?.extractedCount ?? 0} owners, dispatched ${json.data?.dispatchedCount ?? 0}.`
+          );
+          await refreshDiagnose();
+        } else {
+          setActionFeedback(`Part 7 Imran Sync failed (${res.status}).`);
+        }
+      } catch {
+        setActionFeedback('Network error running Part 7 Imran Sync.');
+      } finally {
+        setBusyPartId(null);
+      }
+    },
+    [refreshDiagnose]
+  );
+
+  const handleRetryFailed = useCallback(
+    async (partNumber: number, partId: string) => {
+      setBusyPartId(partId);
+      setActionFeedback(null);
+      try {
+        const res = await authFetch(`/api/campaigns/dh2/${partNumber}/retry-failed`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ dryRun: false, limit: 20 }),
+        });
+        if (res.ok) {
+          setActionFeedback(`Part ${partNumber} failed recipients re-queued.`);
+          await refreshDiagnose();
+        } else {
+          setActionFeedback(`Part ${partNumber} retry failed (${res.status}).`);
+        }
+      } catch {
+        setActionFeedback(`Network error retrying Part ${partNumber}.`);
+      } finally {
+        setBusyPartId(null);
+      }
+    },
+    [refreshDiagnose]
+  );
+
+  return {
+    parts,
+    apiCampaigns,
+    diagnose,
+    busyPartId,
+    actionFeedback,
+    refreshDiagnose,
+    updateParts,
+    togglePauseResume,
+    handleRunPart7Sync,
+    handleRetryFailed,
+  };
+}

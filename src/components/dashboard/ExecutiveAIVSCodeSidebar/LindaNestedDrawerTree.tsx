@@ -20,7 +20,13 @@ export const LINDA_DRAWER_GROUPS: ReadonlyArray<LindaSubGroup> = [
     items: [
       { id: 'linda-inbox', label: 'Inbox & Live Chat', badge: '1', tab: 'whatsapp_web' },
       { id: 'linda-hot-leads', label: 'Hot Leads Queue', badge: '2', tab: 'all' },
-      { id: 'linda-campaigns', label: 'Campaigns & Outreach', badge: '3', tab: 'outreach' },
+      {
+        id: 'linda-campaigns',
+        label: 'Campaigns & Outreach (P1/P6/P7)',
+        badge: '3',
+        tab: 'outreach',
+      },
+      { id: 'linda-part7-imran', label: 'Part 7 — Imran & Master', badge: '7', tab: 'outreach' },
     ],
   },
   {
@@ -91,9 +97,7 @@ export const LindaNestedDrawerTree: React.FC<LindaNestedDrawerTreeProps> = memo(
                         <span className="truncate">{item.label}</span>
                         <span
                           className={`shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-bold ${
-                            isActive
-                              ? 'bg-red-500 text-white'
-                              : 'bg-slate-400/20 text-slate-400'
+                            isActive ? 'bg-red-500 text-white' : 'bg-slate-400/20 text-slate-400'
                           }`}
                         >
                           {item.badge}

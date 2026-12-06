@@ -1,0 +1,76 @@
+// src/pages/serverStatus/TuiCampaignResultsCard.tsx
+import React from 'react';
+import { Activity } from 'lucide-react';
+
+export interface Dh2PartDiagnosticDto {
+  part: '1' | '6' | '7';
+  campaignId: string;
+  partId: string;
+  status: 'active' | 'paused' | 'stalled' | 'idle';
+  queued: number;
+  sent: number;
+  failed: number;
+  skippedInvalidJid: number;
+  lastSentAt: string | null;
+  nextSendEta: string | null;
+  lastError: string | null;
+}
+
+export interface Dh2DiagnoseResponse {
+  todayGst: string;
+  withinDubaiQuietHours: boolean;
+  globalOutreachPaused: boolean;
+  connectedSimsCount: number;
+  totalSimsCount: number;
+  parts: Record<string, Dh2PartDiagnosticDto>;
+}
+
+interface TuiCampaignResultsCardProps {
+  diagnose: Dh2DiagnoseResponse | null;
+}
+
+export const TuiCampaignResultsCard: React.FC<TuiCampaignResultsCardProps> = React.memo(
+  ({ diagnose }) => (
+    <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3 shadow-sm">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2 text-xs font-mono font-semibold">
+          <Activity className="w-4 h-4 text-emerald-500" />
+          <span>CAMPAIGN RESULTS (PART 1 · PART 6 · PART 7)</span>
+        </div>
+        <span className="text-[11px] font-mono text-slate-500">
+          {diagnose?.todayGst ? `GST ${diagnose.todayGst}` : 'Live Telemetry'}
+        </span>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        {(['part1', 'part6', 'part7'] as const).map(key => {
+          const d = diagnose?.parts?.[key];
+          const label =
+            key === 'part1'
+              ? 'Part 1 — Discovery'
+              : key === 'part6'
+                ? 'Part 6 — Follow-Up'
+                : 'Part 7 — Imran & Master';
+          return (
+            <div
+              key={key}
+              className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-2.5 space-y-1"
+            >
+              <div className="flex items-center justify-between text-xs font-mono font-semibold">
+                <span>{label}</span>
+                <span className="text-[10px] uppercase text-slate-500">{d?.status ?? 'idle'}</span>
+              </div>
+              <div className="text-[11px] font-mono text-slate-600 dark:text-slate-300">
+                Sent: {d?.sent ?? 0} · Queued: {d?.queued ?? 0} · Failed: {d?.failed ?? 0}
+              </div>
+              {d?.lastError && (
+                <div className="text-[10px] font-mono text-amber-600 dark:text-amber-400 truncate">
+                  {d.lastError}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  )
+);

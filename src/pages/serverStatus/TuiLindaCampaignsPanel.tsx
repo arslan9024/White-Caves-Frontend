@@ -1,9 +1,22 @@
 // src/pages/serverStatus/TuiLindaCampaignsPanel.tsx
-import React, { useCallback, useEffect, useState } from 'react';
-import { Pause, Play, Plus, Pencil, Trash2, Radio, MapPin, Check, X } from 'lucide-react';
-import { authFetch } from '../../utils/authFetch';
+import React, { useCallback, useState } from 'react';
+import {
+  Pause,
+  Play,
+  Plus,
+  Pencil,
+  Trash2,
+  Radio,
+  MapPin,
+  Check,
+  X,
+  RefreshCw,
+  Activity,
+} from 'lucide-react';
 import type { AegisHealthSnapshot } from './serverStatus.fp';
-import { loadDh2Parts, saveDh2Parts, type Dh2CampaignPart } from './tuiCampaigns.fp';
+import type { Dh2CampaignPart } from './tuiCampaigns.fp';
+import { TuiCampaignResultsCard } from './TuiCampaignResultsCard';
+import { useDh2Campaigns } from './useDh2Campaigns';
 
 interface TuiLindaCampaignsPanelProps {
   snapshot: AegisHealthSnapshot | null;
@@ -14,55 +27,25 @@ interface TuiLindaCampaignsPanelProps {
 
 export const TuiLindaCampaignsPanel: React.FC<TuiLindaCampaignsPanelProps> = React.memo(
   ({ snapshot, isConfidential, executing, onExecuteCommand }) => {
-    const [parts, setParts] = useState<Dh2CampaignPart[]>(() => loadDh2Parts());
-    const [apiCampaigns, setApiCampaigns] = useState<
-      Array<{ id: string; name: string; status: string }>
-    >([]);
+    const {
+      parts,
+      apiCampaigns,
+      diagnose,
+      busyPartId,
+      actionFeedback,
+      refreshDiagnose,
+      updateParts,
+      togglePauseResume,
+      handleRunPart7Sync,
+      handleRetryFailed,
+    } = useDh2Campaigns();
     const [showForm, setShowForm] = useState(false);
     const [editingId, setEditingId] = useState<string | null>(null);
     const [formPartNum, setFormPartNum] = useState('4');
     const [formTitle, setFormTitle] = useState('');
     const [formClusters, setFormClusters] = useState('All 38 DH2 Clusters');
 
-    useEffect(() => {
-      let mounted = true;
-      void (async () => {
-        try {
-          const res = await authFetch('/api/linda/campaigns');
-          if (!res.ok) return;
-          const json = (await res.json()) as {
-            data?: Array<{ id?: string; name?: string; status?: string }>;
-          };
-          if (mounted && Array.isArray(json?.data)) {
-            setApiCampaigns(
-              json.data.map((c, i) => ({
-                id: c.id || `camp-${i}`,
-                name: c.name || `Campaign ${i + 1}`,
-                status: c.status || 'ACTIVE',
-              }))
-            );
-          }
-        } catch {
-          // ignore if endpoint unavailable
-        }
-      })();
-      return () => {
-        mounted = false;
-      };
-    }, []);
-
-    const updateParts = useCallback((next: Dh2CampaignPart[]) => {
-      setParts(next);
-      saveDh2Parts(next);
-    }, []);
-
-    const togglePauseResume = useCallback(
-      (part: Dh2CampaignPart) => {
-        const nextStatus = part.status === 'RUNNING' ? 'PAUSED' : 'RUNNING';
-        updateParts(parts.map(p => (p.id === part.id ? { ...p, status: nextStatus } : p)));
-      },
-      [parts, updateParts]
-    );
+    // form handlers below
 
     const handleSavePart = useCallback(
       (e: React.FormEvent) => {
@@ -116,9 +99,23 @@ export const TuiLindaCampaignsPanel: React.FC<TuiLindaCampaignsPanelProps> = Rea
               <span>ALL LINDA CAMPAIGNS</span>
             </div>
             <div className="flex items-center gap-2">
+              {diagnose && (
+                <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800">
+                  SIMs: {diagnose.connectedSimsCount}/{diagnose.totalSimsCount}
+                  {diagnose.withinDubaiQuietHours ? ' · Quiet Hours' : ''}
+                </span>
+              )}
               <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800">
                 DH2 Queued: {dh2Queued}
               </span>
+              <button
+                type="button"
+                onClick={() => void refreshDiagnose()}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-mono border border-slate-200 dark:border-slate-700 hover:border-sky-500"
+              >
+                <Activity className="w-3 h-3 text-sky-500" />
+                <span>Diagnose P1/P6</span>
+              </button>
               <button
                 type="button"
                 disabled={!isConfidential || executing}
@@ -130,6 +127,11 @@ export const TuiLindaCampaignsPanel: React.FC<TuiLindaCampaignsPanelProps> = Rea
               </button>
             </div>
           </div>
+          {actionFeedback && (
+            <div className="text-[11px] font-mono px-2.5 py-1.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+              {actionFeedback}
+            </div>
+          )}
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-2.5">
@@ -251,10 +253,35 @@ export const TuiLindaCampaignsPanel: React.FC<TuiLindaCampaignsPanelProps> = Rea
                   </div>
 
                   <div className="flex items-center gap-1.5">
+                    {part.partNumber === 7 && (
+                      <button
+                        type="button"
+                        disabled={busyPartId === part.id}
+                        onClick={() => void handleRunPart7Sync(part.id)}
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-mono border border-purple-500/40 text-purple-600 dark:text-purple-400 hover:bg-purple-500/10 disabled:opacity-45"
+                        title="Analyze Imran (+971554206562) & Master (+971589969886) chat and dispatch"
+                      >
+                        <Activity className="w-3 h-3" />
+                        <span>Sync Imran</span>
+                      </button>
+                    )}
+                    {(part.partNumber === 1 || part.partNumber === 6 || part.partNumber === 7) && (
+                      <button
+                        type="button"
+                        disabled={busyPartId === part.id}
+                        onClick={() => void handleRetryFailed(part.partNumber, part.id)}
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-mono border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-sky-500 disabled:opacity-45"
+                        title="Retry failed recipients"
+                      >
+                        <RefreshCw className="w-3 h-3" />
+                        <span>Retry</span>
+                      </button>
+                    )}
                     <button
                       type="button"
-                      onClick={() => togglePauseResume(part)}
-                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-mono border ${
+                      disabled={busyPartId === part.id}
+                      onClick={() => void togglePauseResume(part)}
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-mono border disabled:opacity-45 ${
                         isRunning
                           ? 'border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10'
                           : 'border-emerald-500/40 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10'
@@ -291,6 +318,9 @@ export const TuiLindaCampaignsPanel: React.FC<TuiLindaCampaignsPanelProps> = Rea
             })}
           </div>
         </section>
+
+        {/* Campaign Results */}
+        <TuiCampaignResultsCard diagnose={diagnose} />
       </div>
     );
   }

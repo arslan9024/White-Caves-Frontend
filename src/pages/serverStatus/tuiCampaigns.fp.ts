@@ -72,6 +72,16 @@ export const INITIAL_DH2_PARTS: Dh2CampaignPart[] = [
     sentCount: 89,
     totalCount: 150,
   },
+  {
+    id: 'dh2-part-7',
+    partNumber: 7,
+    title: 'Part 7 — Imran (0554206562) & Master (+971589969886) DH2 Owner Outreach',
+    area: 'DAMAC Hills 2',
+    clusters: 'All 38 DH2 Clusters · Imran Chat Sync',
+    status: 'RUNNING',
+    sentCount: 0,
+    totalCount: 100,
+  },
 ];
 
 export function mapPoolStatus(acc: PoolAccountDto): 'ONLINE' | 'PAIRING' | 'OFFLINE' {
