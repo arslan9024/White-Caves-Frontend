@@ -18,6 +18,17 @@ export const TuiCampaignsView: React.FC<TuiCampaignsViewProps> = React.memo(
     const lindaStatus = snapshot?.linda?.status ?? 'UNKNOWN';
     const dh2Queued = snapshot?.dh2?.campaignQueueCount ?? 0;
 
+    if (activeSubView === 'whatsapp-fleet') {
+      return (
+        <TuiWhatsAppFleetCard
+          snapshot={snapshot}
+          isConfidential={isConfidential}
+          executing={executing}
+          onExecuteCommand={onExecuteCommand}
+        />
+      );
+    }
+
     if (activeSubView === 'linda-campaigns') {
       return (
         <TuiLindaCampaignsPanel
@@ -30,12 +41,20 @@ export const TuiCampaignsView: React.FC<TuiCampaignsViewProps> = React.memo(
     }
 
     return (
-      <TuiWhatsAppFleetCard
-        snapshot={snapshot}
-        isConfidential={isConfidential}
-        executing={executing}
-        onExecuteCommand={onExecuteCommand}
-      />
+      <div className="space-y-4">
+        <TuiWhatsAppFleetCard
+          snapshot={snapshot}
+          isConfidential={isConfidential}
+          executing={executing}
+          onExecuteCommand={onExecuteCommand}
+        />
+        <TuiLindaCampaignsPanel
+          snapshot={snapshot}
+          isConfidential={isConfidential}
+          executing={executing}
+          onExecuteCommand={onExecuteCommand}
+        />
+      </div>
     );
   }
 );
