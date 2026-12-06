@@ -58,7 +58,7 @@ export const TuiCommandBar: React.FC<TuiCommandBarProps> = ({
   };
 
   return (
-    <section className="rounded-xl border border-slate-800 bg-slate-900 text-slate-100 p-4 space-y-3 shadow-sm">
+    <section className="rounded-xl border border-slate-200 bg-white text-slate-900 p-4 space-y-3 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs font-mono font-semibold">
           <Terminal className="w-4 h-4 text-red-500" />
@@ -95,7 +95,7 @@ export const TuiCommandBar: React.FC<TuiCommandBarProps> = ({
         </div>
       )}
 
-      <div className="flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 focus-within:border-red-500">
+      <div className="flex items-center gap-2 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 focus-within:border-red-500">
         {isConfidential ? (
           <span className="text-red-500 font-mono text-xs font-bold shrink-0">aegis&gt;</span>
         ) : (
@@ -126,7 +126,7 @@ export const TuiCommandBar: React.FC<TuiCommandBarProps> = ({
       </div>
 
       {historyEntries.length > 0 && (
-        <div className="max-h-40 overflow-y-auto space-y-1.5 rounded-lg border border-slate-800 bg-slate-950 p-2.5 font-mono text-xs">
+        <div className="max-h-40 overflow-y-auto space-y-1.5 rounded-lg border border-slate-200 bg-slate-50 p-2.5 font-mono text-xs text-slate-800">
           {historyEntries.map(item => (
             <div key={item.id} className="border-b border-slate-900 pb-1.5 last:border-none">
               <div className="flex items-center justify-between text-slate-400">

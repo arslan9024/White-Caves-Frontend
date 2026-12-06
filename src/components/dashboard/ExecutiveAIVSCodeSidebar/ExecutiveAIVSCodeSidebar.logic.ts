@@ -22,31 +22,21 @@ export interface UseExecutiveAIVSCodeSidebarProps {
 
 export function useExecutiveAIVSCodeSidebarLogic(props?: UseExecutiveAIVSCodeSidebarProps) {
   const [activeTab, setActiveTab] = useState<AIActivityTab>(props?.initialTab || 'ai-command');
-  const [internalCollapsed, setInternalCollapsed] = useState(true);
-  const isCollapsed = props?.isCollapsed !== undefined ? props.isCollapsed : internalCollapsed;
+  const isCollapsed = false;
   const [width, setWidth] = useState(320);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedAgentId, setSelectedAgentId] = useState<string>('linda');
   const [directiveInput, setDirectiveInput] = useState('');
 
   const toggleCollapse = useCallback(() => {
-    if (props?.onToggleCollapse) {
-      props.onToggleCollapse();
-    } else {
-      setInternalCollapsed(prev => !prev);
-    }
+    props?.onToggleCollapse?.();
   }, [props]);
 
   const handleSelectTab = useCallback(
     (tab: AIActivityTab) => {
       setActiveTab(tab);
-      if (props?.onToggleCollapse && isCollapsed) {
-        props.onToggleCollapse();
-      } else {
-        setInternalCollapsed(false);
-      }
     },
-    [props, isCollapsed]
+    []
   );
 
   // Drag-to-resize from the left edge of the right sidebar

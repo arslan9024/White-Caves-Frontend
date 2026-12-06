@@ -124,9 +124,10 @@ export const ThemeProvider: FC<ThemeProviderProps> = ({ children }) => {
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
-    document.body.className = isDark ? 'dark-mode theme-transition' : 'theme-transition';
-    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-    document.documentElement.setAttribute('data-theme-mode', themeMode);
+    document.body.className = 'theme-transition';
+    document.documentElement.classList.remove('dark');
+    document.documentElement.setAttribute('data-theme', 'light');
+    document.documentElement.setAttribute('data-theme-mode', 'light');
     document.documentElement.setAttribute('data-classification', dataClassification);
     document.documentElement.setAttribute('data-privacy-blur', String(privacyBlur));
 
@@ -135,7 +136,7 @@ export const ThemeProvider: FC<ThemeProviderProps> = ({ children }) => {
     }, 400);
 
     return () => clearTimeout(timer);
-  }, [isDark, themeMode]);
+  }, [dataClassification, privacyBlur]);
 
   const value = useMemo(
     () => ({

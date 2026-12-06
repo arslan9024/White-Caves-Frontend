@@ -87,10 +87,8 @@ const ServerStatusPage: React.FC = () => {
       />
       <GlobalBreadcrumbBar onNavigate={navigate} />
       <div className="flex flex-1 min-h-0">
-        {!isLeftCollapsed && (
-          <ExecutiveVSCodeSidebar
-            onToggleCollapse={toggleLeftSidebar}
-            publicOfficeOnly={true}
+        <ExecutiveVSCodeSidebar
+          publicOfficeOnly={true}
             activePublicItemId={
               activeTab === 'tui'
                 ? (selectedServiceId ?? 'tui')
@@ -99,7 +97,9 @@ const ServerStatusPage: React.FC = () => {
                   : (selectedMetricId ?? 'overview')
             }
             onSelectPublicItem={id => {
-              if (id === 'tui') {
+              if (id === 'aicc-sanctum') {
+                navigate('/aicc-sanctum');
+              } else if (id === 'tui') {
                 navigate('/server-status/tui-console');
               } else if (id === 'stream') {
                 navigate('/server-status/stream');
@@ -117,6 +117,11 @@ const ServerStatusPage: React.FC = () => {
                 label: 'Overview & Telemetry',
                 icon: <Activity className="w-4 h-4" />,
                 children: [
+                  {
+                    id: 'aicc-sanctum',
+                    label: 'AICC-Sanctum',
+                    icon: <ShieldCheck className="w-3.5 h-3.5 text-[#E31E24]" />,
+                  },
                   {
                     id: 'overall',
                     label: 'Overall Health',
@@ -208,7 +213,6 @@ const ServerStatusPage: React.FC = () => {
               },
             ]}
           />
-        )}
         <div className="flex-1 min-w-0">
           <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
             {error && (
@@ -228,7 +232,19 @@ const ServerStatusPage: React.FC = () => {
                 selectedServiceId={selectedServiceId}
               />
             ) : activeTab === 'stream' ? (
-              <ServerStatusStreamSection socketConnected={socketConnected} logs={logs} />
+              <div className="space-y-6">
+                <ServerStatusStreamSection socketConnected={socketConnected} logs={logs} />
+                <TuiConsoleTab
+                  snapshot={snapshot}
+                  apiLatencyMs={apiLatencyMs}
+                  loading={loading}
+                  socketConnected={socketConnected}
+                  logs={logs}
+                  onClearLogs={clearLogs}
+                  onRefreshTelemetry={() => fetchTelemetry(true)}
+                  selectedServiceId="tui-command-bar"
+                />
+              </div>
             ) : (
               <ServerStatusOverviewSection
                 snapshot={snapshot}
@@ -239,7 +255,6 @@ const ServerStatusPage: React.FC = () => {
             )}
           </main>
         </div>
-        {!isRightCollapsed && <ExecutiveAIVSCodeSidebar onToggleCollapse={toggleRightSidebar} />}
       </div>
     </div>
   );

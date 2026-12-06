@@ -11,6 +11,7 @@ import {
   Mic,
 } from 'lucide-react';
 import { useExecutiveAIVSCodeSidebarLogic } from './ExecutiveAIVSCodeSidebar.logic';
+import { RightSidebarSanctumTree } from './RightSidebarSanctumTree';
 import { SidebarRightExplorerTree } from './SidebarRightExplorerTree';
 import { ExecutiveZoeCard } from './ExecutiveZoeCard';
 import { LiveVoiceDispatchDrawer } from './LiveVoiceDispatch';
@@ -103,6 +104,11 @@ export const ExecutiveAIVSCodeSidebar: FC<ExecutiveAIVSCodeSidebarProps> = ({
                 <Mic size={14} color="#EF4444" />
                 <span>Voice & Live Dispatch</span>
               </>
+            ) : activeTab === 'organogram' ? (
+              <>
+                <FolderTree size={14} color="#EF4444" />
+                <span>AICC-Sanctum Hierarchy</span>
+              </>
             ) : (
               <>
                 <Cpu size={14} color="#EF4444" />
@@ -132,6 +138,12 @@ export const ExecutiveAIVSCodeSidebar: FC<ExecutiveAIVSCodeSidebarProps> = ({
             selectedAgentId={selectedAgentId}
             onDispatchTask={(agentId, instruction) => {
               if (onSelectItem) onSelectItem(`dispatch-${agentId}`, instruction);
+            }}
+          />
+        ) : activeTab === 'organogram' ? (
+          <RightSidebarSanctumTree
+            onSelectRoute={(route, label) => {
+              if (onSelectItem) onSelectItem(`route-${route}`, label);
             }}
           />
         ) : (

@@ -19,12 +19,15 @@ interface TuiWorkbenchViewProps {
 }
 
 const KEYPAD_SHORTCUTS = [
-  { key: '1', label: 'Health', command: 'aegis health' },
-  { key: '2', label: 'Gates', command: 'aegis gates' },
-  { key: '3', label: 'Scan', command: 'aegis scan' },
-  { key: '4', label: 'Restart (rs)', command: 'pm2 restart all --update-env' },
-  { key: '5', label: 'Linda Status', command: 'linda status' },
-  { key: '6', label: 'DH2 Queue', command: 'dh2 queue' },
+  { key: '1', label: 'WhatsApp', command: '1' },
+  { key: '2', label: 'Campaigns', command: '2' },
+  { key: '3', label: 'Server', command: '3' },
+  { key: '4', label: 'Reconnect WA', command: '4' },
+  { key: '5', label: 'Pause All', command: '5' },
+  { key: '6', label: 'Resume All', command: '6' },
+  { key: '7', label: 'Retry', command: '7' },
+  { key: '8', label: 'ErrLogs', command: '8' },
+  { key: '9', label: 'White Caves', command: '9' },
 ] as const;
 
 export const TuiWorkbenchView: React.FC<TuiWorkbenchViewProps> = React.memo(

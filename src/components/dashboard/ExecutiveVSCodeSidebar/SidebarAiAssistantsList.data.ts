@@ -70,7 +70,6 @@ export const PORTAL_LINKS = [
 
 export const OPERATIONAL_SUPERVISOR_SHORTCUTS = [
   { route: '/dashboard/inventory', label: 'Mary', code: 'SUP-06-1-01-1', color: '#38BDF8' },
-  { route: '/dashboard/linda', label: 'Linda', code: 'SUP-08-1-01-1', color: '#4ADE80' },
   { route: '/dashboard/diana', label: 'Diana', code: 'SUP-02-6-01-1', color: '#FBBF24' },
   { route: '/dashboard/leasing', label: 'Daisy', code: 'SUP-05-2-01-1', color: '#2DD4BF' },
   { route: '/dashboard/henry', label: 'Henry', code: 'SUP-11-1-01-1', color: '#F87171' },

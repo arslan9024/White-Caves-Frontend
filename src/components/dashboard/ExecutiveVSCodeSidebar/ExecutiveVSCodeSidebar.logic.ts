@@ -53,7 +53,7 @@ export interface UseExecutiveVSCodeSidebarProps {
 export function useExecutiveVSCodeSidebarLogic(props?: UseExecutiveVSCodeSidebarProps) {
   const [internalTab, setInternalTab] = useState<ActivityTab>('departments');
   const activeTab = props?.activeTab !== undefined ? props.activeTab : internalTab;
-  const [internalCollapsed, setInternalCollapsed] = useState(true);
+  const [internalCollapsed, setInternalCollapsed] = useState(false);
   const isCollapsed = props?.isCollapsed !== undefined ? props.isCollapsed : internalCollapsed;
   const [width, setWidth] = useState(280);
   const [filterQuery, setFilterQuery] = useState('');

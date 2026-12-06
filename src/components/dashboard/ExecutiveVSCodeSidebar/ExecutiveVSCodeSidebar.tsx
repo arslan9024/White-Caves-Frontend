@@ -11,6 +11,7 @@ import { Search, Building, Plus, PanelLeftClose, PanelLeft } from 'lucide-react'
 import { PublicOfficeDrawer, type PublicDrawerItem } from './PublicOfficeDrawer';
 import { useExecutiveVSCodeSidebarLogic, ActivityTab } from './ExecutiveVSCodeSidebar.logic';
 import { UserRoleContext } from '../../../context/UserRoleContext';
+import { SidebarSovereignAISection } from './SidebarSovereignAISection';
 import { SidebarActivityBar } from './SidebarActivityBar';
 import { SidebarDepartmentsList } from './SidebarDepartmentsList';
 import { ContextualHierarchyTree } from './ContextualHierarchyTree';
@@ -61,7 +62,7 @@ export const ExecutiveVSCodeSidebar: FC<ExecutiveVSCodeSidebarProps> = ({
   activePublicItemId,
   onSelectPublicItem,
 }) => {
-  const [isPublicDrawerOpen, setIsPublicDrawerOpen] = React.useState(false);
+  const [isPublicDrawerOpen, setIsPublicDrawerOpen] = React.useState(true);
   const {
     activeTab,
     isCollapsed,
@@ -127,6 +128,7 @@ export const ExecutiveVSCodeSidebar: FC<ExecutiveVSCodeSidebarProps> = ({
       )}
 
       {/* ── 2. Collapsible Explorer Drawer ─────────────────────────── */}
+      {!publicOfficeOnly && (
       <ExplorerDrawer $isCollapsed={isCollapsed}>
         <ExplorerHeader>
           <div className="title-wrap">
@@ -309,7 +311,12 @@ export const ExecutiveVSCodeSidebar: FC<ExecutiveVSCodeSidebarProps> = ({
             onNavigateToView={route => handleLeafClick(`route-${route}`, route)}
           />
         )}
+        <SidebarSovereignAISection
+          onNavigate={route => handleLeafClick(`route-${route}`, route)}
+          currentPath={typeof window !== 'undefined' ? window.location.pathname : ''}
+        />
       </ExplorerDrawer>
+      )}
 
       {/* ── 3. Draggable Resizing Splitter on the Right Edge ───────── */}
       {(publicOfficeOnly ? isPublicDrawerOpen : !isCollapsed) && (

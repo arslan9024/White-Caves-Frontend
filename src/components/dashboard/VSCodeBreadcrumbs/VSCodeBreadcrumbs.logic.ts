@@ -8,6 +8,7 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { BreadcrumbSegment, VSCodeBreadcrumbsProps } from './VSCodeBreadcrumbs.types';
+import { getLindaLeafById, LINDA_ALL_LEAVES } from '../../linda/lindaNav.data';
 import {
   SUBSYSTEM_TAXONOMY,
   normalizeDashboardRoute,
@@ -237,12 +238,33 @@ export function useVSCodeBreadcrumbsLogic(props: VSCodeBreadcrumbsProps) {
       const supInfo = SUPERVISOR_WORKBENCH_LABELS[rawParts[0]];
       if (supInfo) {
         segs.push({
+          id: 'AICC-SANCTUM',
+          label: 'AICC-Sanctum',
+          route: '/aicc-sanctum',
+          level: 'SYSTEM',
+        });
+        segs.push({
           id: rawParts[0].toUpperCase(),
           label: supInfo.label,
           route: supInfo.route,
-          level: 'SYSTEM',
+          level: 'CATEGORY',
           siblings: SUPERVISOR_SIBLINGS,
         });
+        if (rawParts[0] === 'linda' && typeof window !== 'undefined') {
+          const tab = new URLSearchParams(window.location.search).get('tab');
+          const leaf = getLindaLeafById(tab);
+          segs.push({
+            id: `LINDA-${leaf.id.toUpperCase()}`,
+            label: leaf.label,
+            route: leaf.route,
+            level: 'ENTITY',
+            siblings: LINDA_ALL_LEAVES.map(l => ({
+              id: l.id.toUpperCase(),
+              label: l.label,
+              route: l.route,
+            })),
+          });
+        }
         return segs;
       }
       // Unmapped or standalone portal

@@ -249,7 +249,7 @@ export const ModernDashboardPage: FC = () => {
               onSelectTab={handleSelectSidebarTab}
               onSelectItem={handleSelectSidebarItem}
               onOpenDeptManager={() => navigate('/dashboard/departments/slots')}
-              isCollapsed={isZenWorkspace ? true : isLeftCollapsed}
+              isCollapsed={isLeftCollapsed}
               onToggleCollapse={toggleLeftSidebar}
             />
 
@@ -312,7 +312,7 @@ export const ModernDashboardPage: FC = () => {
                 }
               }}
               onSelectItem={handleSelectRightExplorerItem}
-              isCollapsed={isZenWorkspace ? true : isRightCollapsed}
+              isCollapsed={isRightCollapsed}
               onToggleCollapse={toggleRightSidebar}
             />
           </div>
