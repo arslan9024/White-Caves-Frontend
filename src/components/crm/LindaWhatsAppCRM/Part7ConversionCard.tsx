@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { Flame, RefreshCw, Smartphone, TrendingUp } from 'lucide-react';
+import { Flame, Gauge, RefreshCw, Send, ShieldCheck, Smartphone, TrendingUp } from 'lucide-react';
 import { apiClient } from '../../../utils/apiClient';
 
 interface Part7Metrics {
@@ -22,10 +22,21 @@ interface Part7Metrics {
   ninaStyleUpdatedAt?: string;
 }
 
+type SpeedPreset = 'safe' | 'balanced' | 'fast';
+
+const SPEED_PRESETS: Record<SpeedPreset, { label: string; delaySec: string; avgSec: number }> = {
+  safe: { label: 'Safe', delaySec: '45-75s', avgSec: 60 },
+  balanced: { label: 'Balanced', delaySec: '25-45s', avgSec: 35 },
+  fast: { label: 'Fast (Max Safe)', delaySec: '15-25s', avgSec: 20 },
+};
+
 export const Part7ConversionCard: React.FC = () => {
   const [metrics, setMetrics] = useState<Part7Metrics | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshingStyle, setRefreshingStyle] = useState(false);
+  const [speedPreset, setSpeedPreset] = useState<SpeedPreset>('balanced');
+  const [dispatching, setDispatching] = useState(false);
+  const [dispatchNotice, setDispatchNotice] = useState<string | null>(null);
 
   const loadMetrics = useCallback(async () => {
     try {
@@ -54,6 +65,30 @@ export const Part7ConversionCard: React.FC = () => {
       await loadMetrics();
     } finally {
       setRefreshingStyle(false);
+    }
+  };
+
+  const handleDispatchBatch = async () => {
+    setDispatching(true);
+    setDispatchNotice(null);
+    try {
+      const res = (await apiClient.post('/api/campaigns/dh2/part7/analyze-and-dispatch', {
+        dryRun: false,
+        limit: 200,
+        speedPreset,
+      })) as { success?: boolean; data?: { dispatchedCount?: number; extractedCount?: number } };
+      if (res?.success) {
+        const count = res.data?.dispatchedCount ?? 0;
+        const extracted = res.data?.extractedCount ?? 0;
+        setDispatchNotice(
+          `Queued/dispatched ${count} of ${extracted} extracted leads (${SPEED_PRESETS[speedPreset].label}).`
+        );
+        await loadMetrics();
+      }
+    } catch {
+      setDispatchNotice('Dispatch request failed. Check server logs.');
+    } finally {
+      setDispatching(false);
     }
   };
 
@@ -148,6 +183,50 @@ export const Part7ConversionCard: React.FC = () => {
               {sim.label} ({sim.isConnected ? 'Online' : 'Offline'})
             </span>
           ))}
+        </div>
+      )}
+
+      <div className="border-t border-slate-200 dark:border-slate-800 pt-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-700 dark:text-slate-300">
+            <Gauge className="w-3.5 h-3.5 text-red-500" /> Speed Meter:
+          </span>
+          {(Object.keys(SPEED_PRESETS) as SpeedPreset[]).map(preset => (
+            <button
+              key={preset}
+              type="button"
+              onClick={() => setSpeedPreset(preset)}
+              className={`text-xs px-2.5 py-1 rounded-lg border transition-colors ${
+                speedPreset === preset
+                  ? 'border-red-500 bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300 font-medium'
+                  : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
+              }`}
+            >
+              {SPEED_PRESETS[preset].label} ({SPEED_PRESETS[preset].delaySec})
+            </button>
+          ))}
+          <span className="inline-flex items-center gap-1 text-[11px] text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full">
+            <ShieldCheck className="w-3 h-3" /> Anti-Ban Protected · ~
+            {Math.max(1, simHealth.connectedCount) *
+              Math.round(3600 / SPEED_PRESETS[speedPreset].avgSec)}{' '}
+            msgs/hr
+          </span>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => void handleDispatchBatch()}
+          disabled={dispatching}
+          className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white disabled:opacity-50"
+        >
+          <Send className="w-3.5 h-3.5" />
+          {dispatching ? 'Dispatching...' : 'Dispatch Part 7 (Max 200)'}
+        </button>
+      </div>
+
+      {dispatchNotice && (
+        <div className="text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 px-3 py-1.5 rounded-lg">
+          {dispatchNotice}
         </div>
       )}
     </div>
