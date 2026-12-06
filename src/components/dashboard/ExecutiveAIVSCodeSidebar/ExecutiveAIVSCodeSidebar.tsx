@@ -15,6 +15,7 @@ import { SidebarRightExplorerTree } from './SidebarRightExplorerTree';
 import { ExecutiveZoeCard } from './ExecutiveZoeCard';
 import { LiveVoiceDispatchDrawer } from './LiveVoiceDispatch';
 import { RightSidebarSupervisorQuickLaunch } from './RightSidebarSupervisorQuickLaunch';
+import { LindaNestedDrawerTree } from './LindaNestedDrawerTree';
 import {
   AISidebarLayoutContainer,
   AIActivityBar,
@@ -211,24 +212,35 @@ export const ExecutiveAIVSCodeSidebar: FC<ExecutiveAIVSCodeSidebarProps> = ({
                       {managers.map(mgr => {
                         const isSelected = selectedAgentId === mgr.id;
                         return (
-                          <AgentTile
-                            key={mgr.id}
-                            data-testid={`right-sidebar-agent-${mgr.id}`}
-                            $accentColor={mgr.color}
-                            $isSelected={isSelected}
-                            onClick={() => handleTileClick(mgr.id, `${mgr.name} · ${mgr.title}`)}
-                          >
-                            <div className="agent-header">
-                              <div className="name-title">
-                                <span className="agent-name">{mgr.name}</span>
-                                <span className="agent-code">{mgr.deptCode}</span>
+                          <React.Fragment key={mgr.id}>
+                            <AgentTile
+                              data-testid={`right-sidebar-agent-${mgr.id}`}
+                              $accentColor={mgr.color}
+                              $isSelected={isSelected}
+                              onClick={() => handleTileClick(mgr.id, `${mgr.name} · ${mgr.title}`)}
+                            >
+                              <div className="agent-header">
+                                <div className="name-title">
+                                  <span className="agent-name">{mgr.name}</span>
+                                  <span className="agent-code">{mgr.deptCode}</span>
+                                </div>
+                                <span className="sla-rate">99.8% SLA</span>
                               </div>
-                              <span className="sla-rate">99.8% SLA</span>
-                            </div>
-                            <div className="agent-desc">
-                              {mgr.title} · {mgr.deptName}
-                            </div>
-                          </AgentTile>
+                              <div className="agent-desc">
+                                {mgr.title} · {mgr.deptName}
+                              </div>
+                            </AgentTile>
+                            {mgr.id === 'linda' && (
+                              <LindaNestedDrawerTree
+                                onSelectSubView={(tab, label) => {
+                                  handleTileClick('linda', `AI Linda · ${label}`);
+                                  window.dispatchEvent(
+                                    new CustomEvent('linda:select-subview', { detail: { tab } })
+                                  );
+                                }}
+                              />
+                            )}
+                          </React.Fragment>
                         );
                       })}
                     </AgentMeshList>

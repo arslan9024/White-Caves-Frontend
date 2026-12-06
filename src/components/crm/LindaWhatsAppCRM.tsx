@@ -43,6 +43,15 @@ const LindaWhatsAppCRM = memo<LindaWhatsAppCRMProps>(
   ({ initialTab = 'whatsapp_web', initialOpsOpen = false }) => {
     const { isDark } = useTheme();
     const [activeViewTab, setActiveViewTab] = useState<LindaViewTab>(initialTab);
+
+    React.useEffect(() => {
+      const handler = (e: Event) => {
+        const tab = (e as CustomEvent<{ tab?: LindaViewTab }>).detail?.tab;
+        if (tab) setActiveViewTab(tab);
+      };
+      window.addEventListener('linda:select-subview', handler);
+      return () => window.removeEventListener('linda:select-subview', handler);
+    }, []);
     const [opsDrawerOpen, setOpsDrawerOpen] = useState<boolean>(initialOpsOpen);
     const [activeNodeId, setActiveNodeId] = useState<LindaTreeNodeId>('inbox');
     const [leafLabel, setLeafLabel] = useState<string | null>(null);

@@ -1,6 +1,6 @@
 import React, { FC } from 'react';
 import { Sparkles, X } from 'lucide-react';
-import { LindaViewTabs } from './LindaViewTabs';
+
 import { LindaExecutiveBrandBadge } from './LindaExecutiveBrandBadge';
 import { LindaExecutiveControls } from './LindaExecutiveControls';
 import type { LindaViewTab } from './LindaWhatsAppCRM.types';
@@ -145,12 +145,6 @@ export const LindaExecutiveHeader: React.FC<LindaExecutiveHeaderProps> = ({
         <p style={{ margin: '8px 0 0 0', color: '#FCA5A5', fontSize: 12 }}>{controlError}</p>
       )}
 
-      {/* View Tabs */}
-      <LindaViewTabs
-        isDark={isDark}
-        activeViewTab={activeViewTab}
-        setActiveViewTab={setActiveViewTab}
-      />
     </header>
   );
 };
