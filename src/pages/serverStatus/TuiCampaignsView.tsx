@@ -2,18 +2,43 @@
 import React from 'react';
 import { MessageSquare, Play, Radio, RefreshCw } from 'lucide-react';
 import type { AegisHealthSnapshot } from './serverStatus.fp';
+import { TuiWhatsAppFleetCard } from './TuiWhatsAppFleetCard';
+import { TuiLindaCampaignsPanel } from './TuiLindaCampaignsPanel';
 
 interface TuiCampaignsViewProps {
   snapshot: AegisHealthSnapshot | null;
   isConfidential: boolean;
   executing: boolean;
+  activeSubView?: string;
   onExecuteCommand: (command: string) => void;
 }
 
 export const TuiCampaignsView: React.FC<TuiCampaignsViewProps> = React.memo(
-  ({ snapshot, isConfidential, executing, onExecuteCommand }) => {
+  ({ snapshot, isConfidential, executing, activeSubView = 'tui-campaigns', onExecuteCommand }) => {
     const lindaStatus = snapshot?.linda?.status ?? 'UNKNOWN';
     const dh2Queued = snapshot?.dh2?.campaignQueueCount ?? 0;
+
+    if (activeSubView === 'whatsapp-fleet') {
+      return (
+        <TuiWhatsAppFleetCard
+          snapshot={snapshot}
+          isConfidential={isConfidential}
+          executing={executing}
+          onExecuteCommand={onExecuteCommand}
+        />
+      );
+    }
+
+    if (activeSubView === 'linda-campaigns') {
+      return (
+        <TuiLindaCampaignsPanel
+          snapshot={snapshot}
+          isConfidential={isConfidential}
+          executing={executing}
+          onExecuteCommand={onExecuteCommand}
+        />
+      );
+    }
 
     return (
       <div className="space-y-4">
@@ -70,6 +95,20 @@ export const TuiCampaignsView: React.FC<TuiCampaignsViewProps> = React.memo(
             </div>
           </section>
         </div>
+
+        <TuiWhatsAppFleetCard
+          snapshot={snapshot}
+          isConfidential={isConfidential}
+          executing={executing}
+          onExecuteCommand={onExecuteCommand}
+        />
+
+        <TuiLindaCampaignsPanel
+          snapshot={snapshot}
+          isConfidential={isConfidential}
+          executing={executing}
+          onExecuteCommand={onExecuteCommand}
+        />
       </div>
     );
   }

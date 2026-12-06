@@ -1,0 +1,123 @@
+// src/pages/serverStatus/tuiCampaigns.fp.ts
+export interface WhatsAppFleetAccount {
+  id: string;
+  label: string;
+  phone: string;
+  role: string;
+  status: 'ONLINE' | 'PAIRING' | 'OFFLINE';
+  isCustom?: boolean;
+}
+
+export interface PoolAccountDto {
+  id?: string;
+  displayName?: string;
+  phoneNumber?: string;
+  role?: string;
+  isConnected?: boolean;
+  engineStatus?: string;
+}
+
+export interface Dh2CampaignPart {
+  id: string;
+  partNumber: number;
+  title: string;
+  area: string;
+  clusters: string;
+  status: 'RUNNING' | 'PAUSED' | 'DRAFT';
+  sentCount: number;
+  totalCount: number;
+}
+
+const CUSTOM_HUNTERS_KEY = 'wc_custom_whatsapp_hunters';
+const DH2_PARTS_KEY = 'wc_dh2_campaign_parts';
+
+export const INITIAL_DH2_PARTS: Dh2CampaignPart[] = [
+  {
+    id: 'dh2-part-1',
+    partNumber: 1,
+    title: 'Part 1 — Landlord Availability & Renewal Outreach',
+    area: 'DAMAC Hills 2',
+    clusters: 'Akoya Oxygen · Claret · Basswood · Coursetia',
+    status: 'RUNNING',
+    sentCount: 142,
+    totalCount: 320,
+  },
+  {
+    id: 'dh2-part-2',
+    partNumber: 2,
+    title: 'Part 2 — Vacant Villa Leasing Follow-Up',
+    area: 'DAMAC Hills 2',
+    clusters: 'Vardon · Juniper · Mimosa',
+    status: 'PAUSED',
+    sentCount: 48,
+    totalCount: 180,
+  },
+  {
+    id: 'dh2-part-3',
+    partNumber: 3,
+    title: 'Part 3 — Distressed & Off-Market Owner Ping',
+    area: 'DAMAC Hills 2',
+    clusters: 'Albizia · Amargo · Aster',
+    status: 'DRAFT',
+    sentCount: 0,
+    totalCount: 210,
+  },
+  {
+    id: 'dh2-part-6',
+    partNumber: 6,
+    title: 'Part 6 — Warm Tenant-to-Landlord Viewing Sync',
+    area: 'DAMAC Hills 2',
+    clusters: 'All 38 DH2 Clusters',
+    status: 'RUNNING',
+    sentCount: 89,
+    totalCount: 150,
+  },
+];
+
+export function mapPoolStatus(acc: PoolAccountDto): 'ONLINE' | 'PAIRING' | 'OFFLINE' {
+  if (acc.isConnected || acc.engineStatus === 'CONNECTED' || acc.engineStatus === 'READY') {
+    return 'ONLINE';
+  }
+  if (acc.engineStatus === 'QR_PENDING' || acc.engineStatus === 'AUTHENTICATING') {
+    return 'PAIRING';
+  }
+  return 'OFFLINE';
+}
+
+export function loadCustomHunters(): WhatsAppFleetAccount[] {
+  try {
+    const raw = localStorage.getItem(CUSTOM_HUNTERS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as WhatsAppFleetAccount[];
+    return Array.isArray(parsed) ? parsed.map(h => ({ ...h, isCustom: true })) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveCustomHunters(hunters: WhatsAppFleetAccount[]): void {
+  try {
+    localStorage.setItem(CUSTOM_HUNTERS_KEY, JSON.stringify(hunters.filter(h => h.isCustom)));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function loadDh2Parts(): Dh2CampaignPart[] {
+  try {
+    const raw = localStorage.getItem(DH2_PARTS_KEY);
+    if (!raw) return INITIAL_DH2_PARTS;
+    const parsed = JSON.parse(raw) as Dh2CampaignPart[];
+    return Array.isArray(parsed) && parsed.length > 0 ? parsed : INITIAL_DH2_PARTS;
+  } catch {
+    return INITIAL_DH2_PARTS;
+  }
+}
+
+export function saveDh2Parts(parts: Dh2CampaignPart[]): void {
+  try {
+    localStorage.setItem(DH2_PARTS_KEY, JSON.stringify(parts));
+  } catch {
+    // ignore storage errors
+  }
+}

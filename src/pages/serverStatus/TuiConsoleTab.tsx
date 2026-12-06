@@ -148,11 +148,14 @@ export const TuiConsoleTab: React.FC<TuiConsoleTabProps> = ({
         />
       ) : selectedServiceId === 'tui-logs' ? (
         <TuiLogViewer logs={logs} socketConnected={socketConnected} onClearLogs={onClearLogs} />
-      ) : selectedServiceId === 'tui-campaigns' ? (
+      ) : selectedServiceId === 'tui-campaigns' ||
+        selectedServiceId === 'whatsapp-fleet' ||
+        selectedServiceId === 'linda-campaigns' ? (
         <TuiCampaignsView
           snapshot={snapshot}
           isConfidential={isConfidential}
           executing={executing}
+          activeSubView={selectedServiceId}
           onExecuteCommand={cmd => void handleExecuteCommand(cmd)}
         />
       ) : selectedServiceId === 'tui-command-bar' ? (

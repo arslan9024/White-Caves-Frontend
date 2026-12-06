@@ -1,0 +1,85 @@
+// src/pages/serverStatus/TuiWhatsAppAccountItem.tsx
+import React from 'react';
+import { Wifi, WifiOff, QrCode, PlugZap, Pencil, Trash2 } from 'lucide-react';
+import type { WhatsAppFleetAccount } from './tuiCampaigns.fp';
+
+interface TuiWhatsAppAccountItemProps {
+  acc: WhatsAppFleetAccount;
+  isReconnecting: boolean;
+  reconnectingAll: boolean;
+  onReconnect: (acc: WhatsAppFleetAccount) => void;
+  onEdit: (acc: WhatsAppFleetAccount) => void;
+  onDelete: (id: string) => void;
+}
+
+export const TuiWhatsAppAccountItem: React.FC<TuiWhatsAppAccountItemProps> = React.memo(
+  ({ acc, isReconnecting, reconnectingAll, onReconnect, onEdit, onDelete }) => {
+    const isOnline = acc.status === 'ONLINE';
+    const isPairing = acc.status === 'PAIRING';
+
+    return (
+      <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-2.5 space-y-1.5">
+        <div className="flex items-center justify-between gap-1">
+          <span className="text-xs font-mono font-semibold truncate">{acc.label}</span>
+          <span
+            className={`inline-flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.5 rounded ${
+              isOnline
+                ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                : isPairing
+                  ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                  : 'bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+            }`}
+          >
+            {isOnline ? (
+              <Wifi className="w-2.5 h-2.5" />
+            ) : isPairing ? (
+              <QrCode className="w-2.5 h-2.5" />
+            ) : (
+              <WifiOff className="w-2.5 h-2.5" />
+            )}
+            {acc.status}
+          </span>
+        </div>
+        <div className="text-[11px] font-mono text-slate-600 dark:text-slate-300">{acc.phone}</div>
+        <div className="flex items-center justify-between gap-1">
+          <span className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+            {acc.role}
+          </span>
+          <div className="flex items-center gap-1 shrink-0">
+            {acc.isCustom && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => onEdit(acc)}
+                  className="p-0.5 text-slate-400 hover:text-sky-500"
+                  title="Edit Hunter"
+                >
+                  <Pencil className="w-3 h-3" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onDelete(acc.id)}
+                  className="p-0.5 text-slate-400 hover:text-[#E31E24]"
+                  title="Remove Hunter"
+                >
+                  <Trash2 className="w-3 h-3" />
+                </button>
+              </>
+            )}
+            {!isOnline && (
+              <button
+                type="button"
+                disabled={isReconnecting || reconnectingAll}
+                onClick={() => onReconnect(acc)}
+                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono border border-[#E31E24]/40 text-[#E31E24] hover:bg-[#E31E24]/10 disabled:opacity-45"
+              >
+                <PlugZap className="w-2.5 h-2.5" />
+                <span>{isReconnecting ? '...' : 'Reconnect'}</span>
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+);

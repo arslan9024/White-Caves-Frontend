@@ -89,130 +89,142 @@ const ServerStatusPage: React.FC = () => {
       <div className="flex flex-1 min-h-0">
         <ExecutiveVSCodeSidebar
           publicOfficeOnly={true}
-            activePublicItemId={
-              activeTab === 'tui'
-                ? (selectedServiceId ?? 'tui')
-                : activeTab === 'stream'
-                  ? 'stream'
-                  : (selectedMetricId ?? 'overview')
+          activePublicItemId={
+            activeTab === 'tui'
+              ? (selectedServiceId ?? 'tui')
+              : activeTab === 'stream'
+                ? 'stream'
+                : (selectedMetricId ?? 'overview')
+          }
+          onSelectPublicItem={id => {
+            if (id === 'aicc-sanctum') {
+              navigate('/aicc-sanctum');
+            } else if (id === 'tui') {
+              navigate('/server-status/tui-console');
+            } else if (id === 'stream') {
+              navigate('/server-status/stream');
+            } else if (id.startsWith('tui-')) {
+              navigate(`/server-status/tui-console/${id}`);
+            } else if (id === 'overview') {
+              navigate('/server-status/overview');
+            } else {
+              navigate(`/server-status/overview/${id}`);
             }
-            onSelectPublicItem={id => {
-              if (id === 'aicc-sanctum') {
-                navigate('/aicc-sanctum');
-              } else if (id === 'tui') {
-                navigate('/server-status/tui-console');
-              } else if (id === 'stream') {
-                navigate('/server-status/stream');
-              } else if (id.startsWith('tui-')) {
-                navigate(`/server-status/tui-console/${id}`);
-              } else if (id === 'overview') {
-                navigate('/server-status/overview');
-              } else {
-                navigate(`/server-status/overview/${id}`);
-              }
-            }}
-            publicDrawerItems={[
-              {
-                id: 'overview',
-                label: 'Overview & Telemetry',
-                icon: <Activity className="w-4 h-4" />,
-                children: [
-                  {
-                    id: 'aicc-sanctum',
-                    label: 'AICC-Sanctum',
-                    icon: <ShieldCheck className="w-3.5 h-3.5 text-[#E31E24]" />,
-                  },
-                  {
-                    id: 'overall',
-                    label: 'Overall Health',
-                    icon: <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />,
-                  },
-                  {
-                    id: 'database',
-                    label: 'Database (Prisma)',
-                    icon: <Database className="w-3.5 h-3.5 text-sky-500" />,
-                  },
-                  {
-                    id: 'tunnel',
-                    label: 'Cloudflare Tunnel',
-                    icon: <Globe className="w-3.5 h-3.5 text-amber-500" />,
-                  },
-                  {
-                    id: 'linda',
-                    label: 'Linda WhatsApp',
-                    icon: <MessageSquare className="w-3.5 h-3.5 text-emerald-500" />,
-                  },
-                  {
-                    id: 'dh2',
-                    label: 'DH2 Inventory & Queue',
-                    icon: <Activity className="w-3.5 h-3.5 text-red-500" />,
-                  },
-                  {
-                    id: 'memory',
-                    label: 'Memory (RSS / Heap)',
-                    icon: <Cpu className="w-3.5 h-3.5 text-purple-500" />,
-                  },
-                ],
-              },
-              {
-                id: 'tui',
-                label: 'TUI Console',
-                icon: <Terminal className="w-4 h-4" />,
-                children: [
-                  {
-                    id: 'tui-workbench',
-                    label: 'Split Workbench',
-                    icon: <Terminal className="w-3.5 h-3.5 text-emerald-500" />,
-                  },
-                  {
-                    id: 'tui-logs',
-                    label: 'Nodemon & Runtime Logs',
-                    icon: <Activity className="w-3.5 h-3.5 text-sky-500" />,
-                  },
-                  {
-                    id: 'tui-campaigns',
-                    label: 'Campaign & Linda Feed',
-                    icon: <MessageSquare className="w-3.5 h-3.5 text-purple-500" />,
-                  },
-                  {
-                    id: 'tui-server',
-                    label: 'White Caves Server (:5001)',
-                    icon: <Activity className="w-3.5 h-3.5 text-emerald-500" />,
-                  },
-                  {
-                    id: 'tui-crm',
-                    label: 'CRM Frontend (:3000)',
-                    icon: <Activity className="w-3.5 h-3.5 text-sky-500" />,
-                  },
-                  {
-                    id: 'tui-web',
-                    label: 'Public Web Portal (:3001)',
-                    icon: <Globe className="w-3.5 h-3.5 text-indigo-500" />,
-                  },
-                  {
-                    id: 'tui-aegis',
-                    label: 'Aegis Control UI (:3333)',
-                    icon: <Cpu className="w-3.5 h-3.5 text-purple-500" />,
-                  },
-                  {
-                    id: 'tui-tunnel',
-                    label: 'Cloudflare Tunnel',
-                    icon: <Globe className="w-3.5 h-3.5 text-amber-500" />,
-                  },
-                  {
-                    id: 'tui-command-bar',
-                    label: 'Sovereign Command Bar',
-                    icon: <Terminal className="w-3.5 h-3.5 text-red-500" />,
-                  },
-                ],
-              },
-              {
-                id: 'stream',
-                label: 'Live Socket.io Telemetry Stream',
-                icon: <Server className="w-4 h-4" />,
-              },
-            ]}
-          />
+          }}
+          publicDrawerItems={[
+            {
+              id: 'overview',
+              label: 'Overview & Telemetry',
+              icon: <Activity className="w-4 h-4" />,
+              children: [
+                {
+                  id: 'aicc-sanctum',
+                  label: 'AICC-Sanctum',
+                  icon: <ShieldCheck className="w-3.5 h-3.5 text-[#E31E24]" />,
+                },
+                {
+                  id: 'overall',
+                  label: 'Overall Health',
+                  icon: <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />,
+                },
+                {
+                  id: 'database',
+                  label: 'Database (Prisma)',
+                  icon: <Database className="w-3.5 h-3.5 text-sky-500" />,
+                },
+                {
+                  id: 'tunnel',
+                  label: 'Cloudflare Tunnel',
+                  icon: <Globe className="w-3.5 h-3.5 text-amber-500" />,
+                },
+                {
+                  id: 'linda',
+                  label: 'Linda WhatsApp',
+                  icon: <MessageSquare className="w-3.5 h-3.5 text-emerald-500" />,
+                },
+                {
+                  id: 'dh2',
+                  label: 'DH2 Inventory & Queue',
+                  icon: <Activity className="w-3.5 h-3.5 text-red-500" />,
+                },
+                {
+                  id: 'memory',
+                  label: 'Memory (RSS / Heap)',
+                  icon: <Cpu className="w-3.5 h-3.5 text-purple-500" />,
+                },
+              ],
+            },
+            {
+              id: 'tui',
+              label: 'TUI Console',
+              icon: <Terminal className="w-4 h-4" />,
+              children: [
+                {
+                  id: 'tui-workbench',
+                  label: 'Split Workbench',
+                  icon: <Terminal className="w-3.5 h-3.5 text-emerald-500" />,
+                },
+                {
+                  id: 'tui-logs',
+                  label: 'Nodemon & Runtime Logs',
+                  icon: <Activity className="w-3.5 h-3.5 text-sky-500" />,
+                },
+                {
+                  id: 'tui-campaigns',
+                  label: 'Campaign & Linda Feed',
+                  icon: <MessageSquare className="w-3.5 h-3.5 text-purple-500" />,
+                  children: [
+                    {
+                      id: 'whatsapp-fleet',
+                      label: 'WhatsApp Fleet Live',
+                      icon: <MessageSquare className="w-3.5 h-3.5 text-emerald-500" />,
+                    },
+                    {
+                      id: 'linda-campaigns',
+                      label: 'Linda & DH2 Campaigns',
+                      icon: <Activity className="w-3.5 h-3.5 text-amber-500" />,
+                    },
+                  ],
+                },
+                {
+                  id: 'tui-server',
+                  label: 'White Caves Server (:5001)',
+                  icon: <Activity className="w-3.5 h-3.5 text-emerald-500" />,
+                },
+                {
+                  id: 'tui-crm',
+                  label: 'CRM Frontend (:3000)',
+                  icon: <Activity className="w-3.5 h-3.5 text-sky-500" />,
+                },
+                {
+                  id: 'tui-web',
+                  label: 'Public Web Portal (:3001)',
+                  icon: <Globe className="w-3.5 h-3.5 text-indigo-500" />,
+                },
+                {
+                  id: 'tui-aegis',
+                  label: 'Aegis Control UI (:3333)',
+                  icon: <Cpu className="w-3.5 h-3.5 text-purple-500" />,
+                },
+                {
+                  id: 'tui-tunnel',
+                  label: 'Cloudflare Tunnel',
+                  icon: <Globe className="w-3.5 h-3.5 text-amber-500" />,
+                },
+                {
+                  id: 'tui-command-bar',
+                  label: 'Sovereign Command Bar',
+                  icon: <Terminal className="w-3.5 h-3.5 text-red-500" />,
+                },
+              ],
+            },
+            {
+              id: 'stream',
+              label: 'Live Socket.io Telemetry Stream',
+              icon: <Server className="w-4 h-4" />,
+            },
+          ]}
+        />
         <div className="flex-1 min-w-0">
           <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
             {error && (
