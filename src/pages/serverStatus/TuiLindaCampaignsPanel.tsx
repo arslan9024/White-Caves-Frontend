@@ -155,16 +155,18 @@ export const TuiLindaCampaignsPanel: React.FC<TuiLindaCampaignsPanelProps> = Rea
               {actionFeedback}
             </div>
           )}
-          {diagnose && (diagnose.withinDubaiQuietHours || diagnose.connectedSimsCount === 0) && (
-            <div className="flex items-center gap-2 text-[11px] font-mono px-3 py-2 rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300">
-              <AlertTriangle className="w-4 h-4 shrink-0 text-amber-500" />
-              <span>
-                {diagnose.connectedSimsCount === 0
-                  ? 'No WhatsApp SIMs connected — outbound messages are queued until a SIM is online.'
-                  : 'Dubai Quiet Hours active — outbound campaign dispatches are paused until morning.'}
-              </span>
-            </div>
-          )}
+          {diagnose &&
+            ((!overrideQuietHours && diagnose.withinDubaiQuietHours) ||
+              diagnose.connectedSimsCount === 0) && (
+              <div className="flex items-center gap-2 text-[11px] font-mono px-3 py-2 rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300">
+                <AlertTriangle className="w-4 h-4 shrink-0 text-amber-500" />
+                <span>
+                  {diagnose.connectedSimsCount === 0
+                    ? 'No WhatsApp SIMs connected — outbound messages are queued until a SIM is online.'
+                    : 'Dubai Quiet Hours active — outbound campaign dispatches are paused until morning.'}
+                </span>
+              </div>
+            )}
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-2.5">
