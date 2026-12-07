@@ -19,16 +19,12 @@ export const AgentViewingsTab: React.FC<AgentViewingsTabProps> = React.memo(
       return (
         <div
           data-testid="agent-viewings-tab"
-          style={{
-            padding: 32,
-            textAlign: 'center',
-            borderRadius: 10,
-            border: `1px dashed ${border}`,
-            color: muted,
-          }}
+          className={`p-8 text-center rounded-[10px] border border-dashed ${
+            isDark ? 'border-slate-800 text-slate-400' : 'border-slate-200 text-slate-500'
+          }`}
         >
-          <Calendar size={24} style={{ margin: '0 auto 8px', opacity: 0.6 }} />
-          <div style={{ fontSize: 14, fontWeight: 600 }}>No DH2 viewings scheduled</div>
+          <Calendar size={24} className="mx-auto mb-2 opacity-60" />
+          <div className="text-sm font-semibold">No DH2 viewings scheduled</div>
         </div>
       );
     }
@@ -36,70 +32,44 @@ export const AgentViewingsTab: React.FC<AgentViewingsTabProps> = React.memo(
     return (
       <div
         data-testid="agent-viewings-tab"
-        style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 12 }}
+        className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-3"
       >
-        {viewings.map((v) => (
+        {viewings.map(v => (
           <div
             key={v.id}
-            style={{
-              padding: 16,
-              borderRadius: 10,
-              backgroundColor: cardBg,
-              border: `1px solid ${border}`,
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 8,
-            }}
+            className={`p-4 rounded-[10px] border flex flex-col gap-2 ${
+              isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
+            }`}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontWeight: 700, fontSize: 14 }}>{v.propertyTitle}</span>
-              <span style={{ fontSize: 11, fontWeight: 700, color: muted, textTransform: 'uppercase' }}>
+            <div className="flex justify-between items-center">
+              <span className="font-bold text-sm">{v.propertyTitle}</span>
+              <span
+                className={`text-[11px] font-bold uppercase ${isDark ? 'text-slate-400' : 'text-slate-500'}`}
+              >
                 {v.status}
               </span>
             </div>
-            <div style={{ fontSize: 12, color: muted }}>
+            <div className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
               Client: {v.clientName} · {v.community || 'Dubai Hills 2'}
             </div>
-            <div style={{ fontSize: 12, color: muted }}>
+            <div className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
               {new Date(v.scheduledAt).toLocaleString()}
             </div>
             {v.status === 'scheduled' && (
-              <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
+              <div className="flex gap-2 mt-1">
                 <button
                   type="button"
                   onClick={() => void onUpdateStatus(v.id, 'completed')}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 4,
-                    padding: '5px 10px',
-                    borderRadius: 6,
-                    border: 'none',
-                    backgroundColor: '#10B981',
-                    color: '#FFFFFF',
-                    fontSize: 11,
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                  }}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border-none bg-emerald-500 text-white text-[11px] font-semibold cursor-pointer"
                 >
                   <CheckCircle2 size={12} /> Complete
                 </button>
                 <button
                   type="button"
                   onClick={() => void onUpdateStatus(v.id, 'cancelled')}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 4,
-                    padding: '5px 10px',
-                    borderRadius: 6,
-                    border: `1px solid ${border}`,
-                    backgroundColor: 'transparent',
-                    color: '#EF4444',
-                    fontSize: 11,
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                  }}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md border bg-transparent text-red-500 text-[11px] font-semibold cursor-pointer ${
+                    isDark ? 'border-slate-800' : 'border-slate-200'
+                  }`}
                 >
                   <XCircle size={12} /> Cancel
                 </button>

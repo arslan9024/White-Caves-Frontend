@@ -83,12 +83,14 @@ export const TuiDispatchInspectorModal: React.FC<TuiDispatchInspectorModalProps>
               <strong>{lead.senderSimPhone || '—'}</strong>
             </div>
             <div>
-              <span className="text-slate-500">Waiting / Scheduled Time:</span>{' '}
+              <span className="text-slate-500">
+                {lead.sentAt ? 'Sent Time:' : 'Dispatch Status:'}
+              </span>{' '}
               <strong>
                 {lead.sentAt
                   ? `Sent at ${new Date(lead.sentAt).toLocaleTimeString()}`
                   : lead.scheduledAt
-                    ? `Scheduled for ${new Date(lead.scheduledAt).toLocaleTimeString()}`
+                    ? `Dispatched / ETA ${new Date(lead.scheduledAt).toLocaleTimeString()}`
                     : nextQueueContactLabel}
               </strong>
             </div>
@@ -101,7 +103,7 @@ export const TuiDispatchInspectorModal: React.FC<TuiDispatchInspectorModalProps>
                     : 'text-emerald-600 dark:text-emerald-400'
                 }
               >
-                {lead.lastError || 'None — ready / dispatching'}
+                {lead.lastError || 'None — active dispatch'}
               </span>
             </div>
             <div className="pt-1">
@@ -112,7 +114,7 @@ export const TuiDispatchInspectorModal: React.FC<TuiDispatchInspectorModalProps>
                     ? '✓ Sent'
                     : typedLength < inspectedMessage.length
                       ? 'Typing...'
-                      : 'Ready / Sending via SIM...'}
+                      : 'Sending via Hunter SIM...'}
                 </span>
               </div>
               <div className="rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-2 text-slate-700 dark:text-slate-300 italic min-h-[48px]">

@@ -6,15 +6,7 @@
 
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  Briefcase,
-  Building2,
-  Calendar,
-  LogOut,
-  RefreshCw,
-  User,
-  Users,
-} from 'lucide-react';
+import { Briefcase, Building2, Calendar, LogOut, RefreshCw, User, Users } from 'lucide-react';
 import { useTheme } from '../../../context/ThemeContext';
 import { useUserRole } from '../../../context/UserRoleContext';
 import { AgentDealsTab } from './AgentDealsTab';
@@ -63,59 +55,39 @@ export const AgentDashboard: React.FC = React.memo(() => {
     { id: 'leads', label: 'My Leads', count: leads.length, icon: <Users size={15} /> },
     { id: 'deals', label: 'My Deals', count: deals.length, icon: <Briefcase size={15} /> },
     { id: 'viewings', label: 'My Viewings', count: viewings.length, icon: <Calendar size={15} /> },
-    { id: 'inventory', label: 'DH2 Inventory', count: properties.length, icon: <Building2 size={15} /> },
+    {
+      id: 'inventory',
+      label: 'DH2 Inventory',
+      count: properties.length,
+      icon: <Building2 size={15} />,
+    },
   ];
 
   return (
     <div
       data-testid="agent-dashboard"
-      style={{
-        flex: 1,
-        padding: '24px 28px',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 20,
-        maxWidth: 1280,
-        width: '100%',
-        margin: '0 auto',
-      }}
+      className="flex-1 px-7 py-6 flex flex-col gap-5 max-w-[1280px] w-full mx-auto"
     >
       <header
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: 12,
-          paddingBottom: 16,
-          borderBottom: `1px solid ${border}`,
-        }}
+        className={`flex flex-wrap justify-between items-center gap-3 pb-4 border-b ${
+          isDark ? 'border-slate-800' : 'border-slate-200'
+        }`}
       >
         <div>
-          <h1 style={{ margin: 0, fontSize: 20, fontWeight: 800 }}>Agent Workspace</h1>
-          <div style={{ fontSize: 12, color: muted, marginTop: 2 }}>
+          <h1 className="m-0 text-xl font-extrabold">Agent Workspace</h1>
+          <div className={`text-xs mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
             {agentName} {agentId ? `· ID: ${agentId}` : ''}
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={() => void refresh()}
             disabled={loading}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              padding: '7px 12px',
-              borderRadius: 8,
-              border: `1px solid ${border}`,
-              backgroundColor: cardBg,
-              color: 'inherit',
-              fontSize: 12,
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer ${
+              isDark ? 'border-slate-800 bg-slate-900' : 'border-slate-200 bg-white'
+            }`}
           >
             <RefreshCw size={14} /> Refresh
           </button>
@@ -123,19 +95,9 @@ export const AgentDashboard: React.FC = React.memo(() => {
             type="button"
             data-testid="agent-profile-link"
             onClick={() => navigate('/dashboard/profile')}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              padding: '7px 12px',
-              borderRadius: 8,
-              border: `1px solid ${border}`,
-              backgroundColor: cardBg,
-              color: 'inherit',
-              fontSize: 12,
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer ${
+              isDark ? 'border-slate-800 bg-slate-900' : 'border-slate-200 bg-white'
+            }`}
           >
             <User size={14} /> Profile
           </button>
@@ -143,27 +105,15 @@ export const AgentDashboard: React.FC = React.memo(() => {
             type="button"
             data-testid="agent-signout-btn"
             onClick={handleSignOut}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              padding: '7px 12px',
-              borderRadius: 8,
-              border: 'none',
-              backgroundColor: '#EF4444',
-              color: '#FFFFFF',
-              fontSize: 12,
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-none bg-red-500 text-white text-xs font-semibold cursor-pointer"
           >
             <LogOut size={14} /> Sign Out
           </button>
         </div>
       </header>
 
-      <nav style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-        {tabs.map((tab) => {
+      <nav className="flex flex-wrap gap-2">
+        {tabs.map(tab => {
           const active = activeTab === tab.id;
           return (
             <button
@@ -171,30 +121,20 @@ export const AgentDashboard: React.FC = React.memo(() => {
               type="button"
               data-testid={`agent-tab-${tab.id}`}
               onClick={() => setActiveTab(tab.id)}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-                padding: '9px 14px',
-                borderRadius: 8,
-                border: `1px solid ${active ? '#EF4444' : border}`,
-                backgroundColor: active ? 'rgba(239,68,68,0.12)' : cardBg,
-                color: active ? '#EF4444' : 'inherit',
-                fontSize: 13,
-                fontWeight: 700,
-                cursor: 'pointer',
-              }}
+              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border text-[13px] font-bold cursor-pointer ${
+                active
+                  ? 'border-red-500 bg-red-500/10 text-red-500'
+                  : isDark
+                    ? 'border-slate-800 bg-slate-900'
+                    : 'border-slate-200 bg-white'
+              }`}
             >
               {tab.icon}
               <span>{tab.label}</span>
               <span
-                style={{
-                  fontSize: 11,
-                  padding: '1px 7px',
-                  borderRadius: 999,
-                  backgroundColor: isDark ? '#1E293B' : '#F1F5F9',
-                  color: muted,
-                }}
+                className={`text-[11px] px-1.5 py-0.5 rounded-full ${
+                  isDark ? 'bg-slate-800 text-slate-400' : 'bg-slate-100 text-slate-500'
+                }`}
               >
                 {tab.count}
               </span>
@@ -204,21 +144,13 @@ export const AgentDashboard: React.FC = React.memo(() => {
       </nav>
 
       {error ? (
-        <div
-          style={{
-            padding: 12,
-            borderRadius: 8,
-            backgroundColor: 'rgba(239,68,68,0.1)',
-            color: '#EF4444',
-            fontSize: 13,
-          }}
-        >
-          {error}
-        </div>
+        <div className="p-3 rounded-lg bg-red-500/10 text-red-500 text-[13px]">{error}</div>
       ) : null}
 
       {loading ? (
-        <div style={{ padding: 32, textAlign: 'center', color: muted, fontSize: 13 }}>
+        <div
+          className={`p-8 text-center text-[13px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}
+        >
           Loading your workspace...
         </div>
       ) : (

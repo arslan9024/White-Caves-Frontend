@@ -13,7 +13,7 @@ export const AgentDealsTab: React.FC<AgentDealsTabProps> = React.memo(({ deals, 
   const [pipeline, setPipeline] = useState<DealPipelineType | 'all'>('all');
 
   const filtered = useMemo(
-    () => (pipeline === 'all' ? deals : deals.filter((d) => d.pipeline === pipeline)),
+    () => (pipeline === 'all' ? deals : deals.filter(d => d.pipeline === pipeline)),
     [deals, pipeline]
   );
 
@@ -22,24 +22,20 @@ export const AgentDealsTab: React.FC<AgentDealsTabProps> = React.memo(({ deals, 
   const muted = isDark ? '#94A3B8' : '#64748B';
 
   return (
-    <div data-testid="agent-deals-tab" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <div style={{ display: 'flex', gap: 8 }}>
-        {(['all', 'leasing', 'sales'] as const).map((p) => (
+    <div data-testid="agent-deals-tab" className="flex flex-col gap-4">
+      <div className="flex gap-2">
+        {(['all', 'leasing', 'sales'] as const).map(p => (
           <button
             key={p}
             type="button"
             onClick={() => setPipeline(p)}
-            style={{
-              padding: '6px 12px',
-              borderRadius: 6,
-              border: `1px solid ${pipeline === p ? '#EF4444' : border}`,
-              backgroundColor: pipeline === p ? 'rgba(239,68,68,0.12)' : cardBg,
-              color: pipeline === p ? '#EF4444' : 'inherit',
-              fontSize: 12,
-              fontWeight: 600,
-              textTransform: 'capitalize',
-              cursor: 'pointer',
-            }}
+            className={`px-3 py-1.5 rounded-md border text-xs font-semibold capitalize cursor-pointer ${
+              pipeline === p
+                ? 'border-red-500 bg-red-500/10 text-red-500'
+                : isDark
+                  ? 'border-slate-800 bg-slate-900'
+                  : 'border-slate-200 bg-white'
+            }`}
           >
             {p === 'all' ? 'All Pipelines' : `${p} Pipeline`}
           </button>
@@ -48,54 +44,44 @@ export const AgentDealsTab: React.FC<AgentDealsTabProps> = React.memo(({ deals, 
 
       {filtered.length === 0 ? (
         <div
-          style={{
-            padding: 32,
-            textAlign: 'center',
-            borderRadius: 10,
-            border: `1px dashed ${border}`,
-            color: muted,
-          }}
+          className={`p-8 text-center rounded-[10px] border border-dashed ${
+            isDark ? 'border-slate-800 text-slate-400' : 'border-slate-200 text-slate-500'
+          }`}
         >
-          <Briefcase size={24} style={{ margin: '0 auto 8px', opacity: 0.6 }} />
-          <div style={{ fontSize: 14, fontWeight: 600 }}>No deals scoped to your broker ID</div>
+          <Briefcase size={24} className="mx-auto mb-2 opacity-60" />
+          <div className="text-sm font-semibold">No deals scoped to your broker ID</div>
         </div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 12 }}>
-          {filtered.map((deal) => (
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-3">
+          {filtered.map(deal => (
             <div
               key={deal.id}
-              style={{
-                padding: 16,
-                borderRadius: 10,
-                backgroundColor: cardBg,
-                border: `1px solid ${border}`,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 6,
-              }}
+              className={`p-4 rounded-[10px] border flex flex-col gap-1.5 ${
+                isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
+              }`}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontWeight: 700, fontSize: 14 }}>{deal.title}</span>
+              <div className="flex justify-between items-center">
+                <span className="font-bold text-sm">{deal.title}</span>
                 <span
-                  style={{
-                    fontSize: 11,
-                    fontWeight: 700,
-                    padding: '2px 8px',
-                    borderRadius: 999,
-                    backgroundColor: deal.pipeline === 'sales' ? 'rgba(239,68,68,0.12)' : 'rgba(59,130,246,0.12)',
-                    color: deal.pipeline === 'sales' ? '#EF4444' : '#3B82F6',
-                    textTransform: 'uppercase',
-                  }}
+                  className={`text-[11px] font-bold px-2 py-0.5 rounded-full uppercase ${
+                    deal.pipeline === 'sales'
+                      ? 'bg-red-500/10 text-red-500'
+                      : 'bg-blue-500/10 text-blue-500'
+                  }`}
                 >
                   {deal.pipeline}
                 </span>
               </div>
-              <div style={{ fontSize: 12, color: muted }}>
+              <div className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
                 {deal.propertyTitle || 'DH2 Unit'} {deal.clientName ? `· ${deal.clientName}` : ''}
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 }}>
-                <span style={{ fontSize: 13, fontWeight: 700 }}>{formatAed(deal.amountAed)}</span>
-                <span style={{ fontSize: 11, color: muted, textTransform: 'uppercase' }}>{deal.status}</span>
+              <div className="flex justify-between items-center mt-1">
+                <span className="text-[13px] font-bold">{formatAed(deal.amountAed)}</span>
+                <span
+                  className={`text-[11px] uppercase ${isDark ? 'text-slate-400' : 'text-slate-500'}`}
+                >
+                  {deal.status}
+                </span>
               </div>
             </div>
           ))}

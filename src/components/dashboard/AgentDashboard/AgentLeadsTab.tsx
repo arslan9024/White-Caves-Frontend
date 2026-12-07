@@ -38,43 +38,39 @@ export const AgentLeadsTab: React.FC<AgentLeadsTabProps> = React.memo(
     const muted = isDark ? '#94A3B8' : '#64748B';
 
     return (
-      <div data-testid="agent-leads-tab" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-          {(['All', ...LEAD_TYPES] as const).map((t) => (
+      <div data-testid="agent-leads-tab" className="flex flex-col gap-4">
+        <div className="flex flex-wrap gap-2 items-center">
+          {(['All', ...LEAD_TYPES] as const).map(t => (
             <button
               key={t}
               type="button"
               onClick={() => setTypeFilter(t)}
-              style={{
-                padding: '6px 12px',
-                borderRadius: 6,
-                border: `1px solid ${typeFilter === t ? '#EF4444' : border}`,
-                backgroundColor: typeFilter === t ? 'rgba(239,68,68,0.12)' : cardBg,
-                color: typeFilter === t ? '#EF4444' : 'inherit',
-                fontSize: 12,
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
+              className={`px-3 py-1.5 rounded-md border text-xs font-semibold cursor-pointer ${
+                typeFilter === t
+                  ? 'border-red-500 bg-red-500/10 text-red-500'
+                  : isDark
+                    ? 'border-slate-800 bg-slate-900'
+                    : 'border-slate-200 bg-white'
+              }`}
             >
               {t}
             </button>
           ))}
-          <span style={{ width: 1, height: 20, backgroundColor: border, margin: '0 4px' }} />
-          {(['All', ...LEAD_STAGES] as const).map((s) => (
+          <span className={`w-px h-5 mx-1 ${isDark ? 'bg-slate-800' : 'bg-slate-200'}`} />
+          {(['All', ...LEAD_STAGES] as const).map(s => (
             <button
               key={s}
               type="button"
               onClick={() => setStageFilter(s)}
-              style={{
-                padding: '6px 12px',
-                borderRadius: 6,
-                border: `1px solid ${stageFilter === s ? '#0F172A' : border}`,
-                backgroundColor: stageFilter === s ? (isDark ? '#1E293B' : '#0F172A') : cardBg,
-                color: stageFilter === s ? '#FFFFFF' : 'inherit',
-                fontSize: 12,
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
+              className={`px-3 py-1.5 rounded-md border text-xs font-semibold cursor-pointer ${
+                stageFilter === s
+                  ? isDark
+                    ? 'border-slate-900 bg-slate-800 text-white'
+                    : 'border-slate-900 bg-slate-900 text-white'
+                  : isDark
+                    ? 'border-slate-800 bg-slate-900'
+                    : 'border-slate-200 bg-white'
+              }`}
             >
               {s}
             </button>
@@ -83,76 +79,49 @@ export const AgentLeadsTab: React.FC<AgentLeadsTabProps> = React.memo(
 
         {filtered.length === 0 ? (
           <div
-            style={{
-              padding: 32,
-              textAlign: 'center',
-              borderRadius: 10,
-              border: `1px dashed ${border}`,
-              color: muted,
-            }}
+            className={`p-8 text-center rounded-[10px] border border-dashed ${
+              isDark ? 'border-slate-800 text-slate-400' : 'border-slate-200 text-slate-500'
+            }`}
           >
-            <Users size={24} style={{ margin: '0 auto 8px', opacity: 0.6 }} />
-            <div style={{ fontSize: 14, fontWeight: 600 }}>No assigned leads match this filter</div>
+            <Users size={24} className="mx-auto mb-2 opacity-60" />
+            <div className="text-sm font-semibold">No assigned leads match this filter</div>
           </div>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 12 }}>
-            {filtered.map((lead) => {
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-3">
+            {filtered.map(lead => {
               const nextStage = getNextLeadStage(lead.stage);
               return (
                 <div
                   key={lead.id}
-                  style={{
-                    padding: 16,
-                    borderRadius: 10,
-                    backgroundColor: cardBg,
-                    border: `1px solid ${border}`,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 8,
-                  }}
+                  className={`p-4 rounded-[10px] border flex flex-col gap-2 ${
+                    isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
+                  }`}
                 >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontWeight: 700, fontSize: 14 }}>{lead.name}</span>
-                    <span
-                      style={{
-                        fontSize: 11,
-                        fontWeight: 700,
-                        padding: '2px 8px',
-                        borderRadius: 999,
-                        backgroundColor: `${STAGE_COLORS[lead.stage]}20`,
-                        color: STAGE_COLORS[lead.stage],
-                      }}
-                    >
+                  <div className="flex justify-between items-center">
+                    <span className="font-bold text-sm">{lead.name}</span>
+                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-500/15 text-slate-400">
                       {lead.stage}
                     </span>
                   </div>
-                  <div style={{ fontSize: 12, color: muted }}>
+                  <div className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
                     {lead.leadType} {lead.community ? `· ${lead.community}` : ''}
                   </div>
                   {lead.budgetAed ? (
-                    <div style={{ fontSize: 13, fontWeight: 600 }}>{formatAed(lead.budgetAed)}</div>
+                    <div className="text-[13px] font-semibold">{formatAed(lead.budgetAed)}</div>
                   ) : null}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 }}>
-                    <span style={{ fontSize: 12, color: muted, display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <div className="flex justify-between items-center mt-1">
+                    <span
+                      className={`text-xs flex items-center gap-1 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}
+                    >
                       <Phone size={12} /> {lead.phone || 'No phone'}
                     </span>
                     {nextStage && (
                       <button
                         type="button"
                         onClick={() => void onAdvanceStage(lead.id, nextStage)}
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 4,
-                          padding: '4px 10px',
-                          borderRadius: 6,
-                          border: `1px solid ${border}`,
-                          backgroundColor: 'transparent',
-                          color: 'inherit',
-                          fontSize: 11,
-                          fontWeight: 600,
-                          cursor: 'pointer',
-                        }}
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md border bg-transparent text-[11px] font-semibold cursor-pointer ${
+                          isDark ? 'border-slate-800' : 'border-slate-200'
+                        }`}
                       >
                         Move to {nextStage} <ArrowRight size={12} />
                       </button>

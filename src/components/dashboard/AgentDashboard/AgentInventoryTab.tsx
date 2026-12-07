@@ -17,14 +17,11 @@ export const AgentInventoryTab: React.FC<AgentInventoryTabProps> = React.memo(
     const maskedList = useMemo(
       () =>
         properties
-          .map((p) => maskDh2Property(p, agentId))
-          .filter((p) => {
+          .map(p => maskDh2Property(p, agentId))
+          .filter(p => {
             if (!search.trim()) return true;
             const q = search.toLowerCase();
-            return (
-              p.title.toLowerCase().includes(q) ||
-              p.community.toLowerCase().includes(q)
-            );
+            return p.title.toLowerCase().includes(q) || p.community.toLowerCase().includes(q);
           }),
       [properties, agentId, search]
     );
@@ -34,75 +31,59 @@ export const AgentInventoryTab: React.FC<AgentInventoryTabProps> = React.memo(
     const muted = isDark ? '#94A3B8' : '#64748B';
 
     return (
-      <div data-testid="agent-inventory-tab" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div data-testid="agent-inventory-tab" className="flex flex-col gap-4">
         <input
           type="text"
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={e => setSearch(e.target.value)}
           placeholder="Search DH2 inventory by title or community..."
-          style={{
-            padding: '8px 12px',
-            borderRadius: 8,
-            border: `1px solid ${border}`,
-            backgroundColor: cardBg,
-            color: 'inherit',
-            fontSize: 13,
-            maxWidth: 360,
-          }}
+          className={`px-3 py-2 rounded-lg border text-[13px] max-w-[360px] ${
+            isDark ? 'border-slate-800 bg-slate-900' : 'border-slate-200 bg-white'
+          }`}
         />
 
         {maskedList.length === 0 ? (
           <div
-            style={{
-              padding: 32,
-              textAlign: 'center',
-              borderRadius: 10,
-              border: `1px dashed ${border}`,
-              color: muted,
-            }}
+            className={`p-8 text-center rounded-[10px] border border-dashed ${
+              isDark ? 'border-slate-800 text-slate-400' : 'border-slate-200 text-slate-500'
+            }`}
           >
-            <Building2 size={24} style={{ margin: '0 auto 8px', opacity: 0.6 }} />
-            <div style={{ fontSize: 14, fontWeight: 600 }}>No DH2 listings available</div>
+            <Building2 size={24} className="mx-auto mb-2 opacity-60" />
+            <div className="text-sm font-semibold">No DH2 listings available</div>
           </div>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))', gap: 12 }}>
-            {maskedList.map((item) => (
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(290px,1fr))] gap-3">
+            {maskedList.map(item => (
               <div
                 key={item.id}
-                style={{
-                  padding: 16,
-                  borderRadius: 10,
-                  backgroundColor: cardBg,
-                  border: `1px solid ${border}`,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 6,
-                }}
+                className={`p-4 rounded-[10px] border flex flex-col gap-1.5 ${
+                  isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
+                }`}
               >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                  <span style={{ fontWeight: 700, fontSize: 14 }}>{item.title}</span>
+                <div className="flex justify-between items-center gap-2">
+                  <span className="font-bold text-sm">{item.title}</span>
                   <span
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 4,
-                      fontSize: 11,
-                      fontWeight: 700,
-                      padding: '2px 8px',
-                      borderRadius: 999,
-                      backgroundColor: item.isAssignedToMe ? 'rgba(16,185,129,0.12)' : 'rgba(100,116,139,0.15)',
-                      color: item.isAssignedToMe ? '#10B981' : muted,
-                    }}
+                    className={`inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                      item.isAssignedToMe
+                        ? 'bg-emerald-500/10 text-emerald-500'
+                        : isDark
+                          ? 'bg-slate-500/15 text-slate-400'
+                          : 'bg-slate-500/15 text-slate-500'
+                    }`}
                   >
                     {item.isAssignedToMe ? <Unlock size={11} /> : <Lock size={11} />}
                     {item.isAssignedToMe ? 'Assigned' : 'AEG-043-P'}
                   </span>
                 </div>
-                <div style={{ fontSize: 12, color: muted }}>
+                <div className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
                   {item.community} · {item.bedrooms ?? '-'} BR · {item.sqft ?? '-'} sqft
                 </div>
-                <div style={{ fontSize: 14, fontWeight: 700 }}>{formatAed(item.price)}</div>
-                <div style={{ fontSize: 12, color: muted, borderTop: `1px solid ${border}`, paddingTop: 6, marginTop: 2 }}>
+                <div className="text-sm font-bold">{formatAed(item.price)}</div>
+                <div
+                  className={`text-xs border-t pt-1.5 mt-0.5 ${
+                    isDark ? 'text-slate-400 border-slate-800' : 'text-slate-500 border-slate-200'
+                  }`}
+                >
                   <div>Owner: {item.ownerDisplay}</div>
                   <div>Contact: {item.ownerPhoneDisplay}</div>
                   <div>Permit/Deed: {item.permitDisplay}</div>

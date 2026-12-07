@@ -17,7 +17,10 @@ import { AgentDashboard } from '../../components/dashboard/AgentDashboard/AgentD
 import { RoleConfirmationModal } from '../../components/auth/RoleConfirmationModal';
 import { useUserRole } from '../../context/UserRoleContext';
 import {
-  VALID_DASHBOARD_TABS, useSidebarToggles, resolveSidebarItemRoute, normalizeDashboardRoute,
+  VALID_DASHBOARD_TABS,
+  useSidebarToggles,
+  resolveSidebarItemRoute,
+  normalizeDashboardRoute,
 } from './ModernDashboardPage.logic';
 import type { ActivityTab } from '../../components/dashboard/ExecutiveVSCodeSidebar/ExecutiveVSCodeSidebar.logic';
 
@@ -106,7 +109,12 @@ export const ModernDashboardPage: FC = () => {
       setIsRoleModalOpen(true);
       return;
     }
-    if (roleContext?.isRoleConfirmed && roleContext.role === 'agent' && !roleContext.isManagingDirector && !roleContext.isFounder) {
+    if (
+      roleContext?.isRoleConfirmed &&
+      roleContext.role === 'agent' &&
+      !roleContext.isManagingDirector &&
+      !roleContext.isFounder
+    ) {
       const topSegment = pathParts[0] || '';
       if (topSegment !== 'broker' && topSegment !== 'profile') {
         navigate('/dashboard/broker', { replace: true });
@@ -164,18 +172,13 @@ export const ModernDashboardPage: FC = () => {
 
   return (
     <div
-      style={{
-        height: '100vh',
-        width: '100vw',
-        display: 'flex',
-        flexDirection: 'column',
-        backgroundColor: isDark ? '#020617' : '#FFFFFF',
-        overflow: 'hidden',
-      }}
+      className={`h-screen w-screen flex flex-col overflow-hidden ${
+        isDark ? 'bg-slate-950' : 'bg-white'
+      }`}
     >
       <CorporateDepartmentsProvider>
         <ErmsProvider>
-          <div style={{ position: 'relative' }}>
+          <div className="relative">
             <ExecutiveTopNavbar
               sticky={true}
               homeRoute="/dashboard"
@@ -197,36 +200,10 @@ export const ModernDashboardPage: FC = () => {
                 type="button"
                 onClick={() => setIsCommandPaletteOpen(true)}
                 data-testid="quick-command-palette-btn"
-                style={{
-                  position: 'absolute',
-                  right: '260px',
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                  zIndex: 10,
-                  background: 'rgba(239, 68, 68, 0.1)',
-                  border: '1px solid rgba(239, 68, 68, 0.3)',
-                  borderRadius: '6px',
-                  padding: '4px 10px',
-                  color: '#EF4444',
-                  fontSize: '0.72rem',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                }}
+                className="absolute right-[260px] top-1/2 -translate-y-1/2 z-10 bg-red-500/10 border border-red-500/30 rounded-md px-2.5 py-1 text-red-500 text-[0.72rem] font-bold cursor-pointer flex items-center gap-1.5"
               >
                 <span>⌘ Quick Find</span>
-                <kbd
-                  style={{
-                    background: 'rgba(0, 0, 0, 0.3)',
-                    padding: '1px 5px',
-                    borderRadius: '4px',
-                    fontSize: '0.65rem',
-                  }}
-                >
-                  Ctrl+K
-                </kbd>
+                <kbd className="bg-black/30 px-1.5 py-0.5 rounded text-[0.65rem]">Ctrl+K</kbd>
               </button>
             )}
           </div>
@@ -243,7 +220,7 @@ export const ModernDashboardPage: FC = () => {
             />
           )}
 
-          <div style={{ display: 'flex', flex: 1, overflow: 'hidden', position: 'relative' }}>
+          <div className="flex flex-1 overflow-hidden relative">
             {!(roleContext?.role === 'agent' && !isMdOrFounder) && (
               <ExecutiveVSCodeSidebar
                 activeTab={activeTab}
@@ -256,21 +233,13 @@ export const ModernDashboardPage: FC = () => {
             )}
 
             <main
-              style={{
-                flex: 1,
-                height: '100%',
-                overflowY: 'auto',
-                backgroundColor: isDark ? '#020617' : '#F8FAFC',
-                color: isDark ? '#F8FAFC' : '#0F172A',
-                position: 'relative',
-                display: 'flex',
-                flexDirection: 'column',
-              }}
+              className={`flex-1 h-full overflow-y-auto relative flex flex-col ${
+                isDark ? 'bg-slate-950 text-slate-50' : 'bg-slate-50 text-slate-900'
+              }`}
               data-testid="viewport-main-area"
             >
-              {!(roleContext?.role === 'agent' && !isMdOrFounder) && (isRootOverview || isZenWorkspace) && (
-                <GoLiveLeasingCommandStrip />
-              )}
+              {!(roleContext?.role === 'agent' && !isMdOrFounder) &&
+                (isRootOverview || isZenWorkspace) && <GoLiveLeasingCommandStrip />}
               {roleContext?.role === 'agent' && !isMdOrFounder && pathParts[0] !== 'profile' ? (
                 <AgentDashboard />
               ) : (
@@ -295,32 +264,32 @@ export const ModernDashboardPage: FC = () => {
                 activeDomain={activeTab}
                 activeEntityId={activeItemId || undefined}
                 onSelectAgent={(agentId, agentName) => {
-                setActiveAgent({ id: agentId, name: agentName });
-                const normalized = agentId.toLowerCase();
-                if (normalized === 'zoe') {
-                  navigate('/dashboard/zoe');
-                } else if (normalized === 'linda') {
-                  navigate('/dashboard/linda');
-                } else if (normalized === 'diana' || normalized === 'diana-email') {
-                  navigate('/dashboard/diana');
-                } else if (normalized === 'daisy' || normalized === 'daisy-leasing') {
-                  navigate('/dashboard/leasing');
-                } else if (normalized === 'mary' || normalized === 'mary-inventory') {
-                  navigate('/dashboard/inventory');
-                } else if (normalized === 'henry') {
-                  navigate('/dashboard/henry');
-                } else if (normalized === 'leasing-cockpit') {
-                  navigate('/dashboard/leasing-cockpit');
-                } else if (normalized === 'aicc-sanctum') {
-                  navigate('/aicc-sanctum');
-                } else if (normalized === 'ai-command') {
-                  navigate('/dashboard/aiams');
-                } else {
-                  setActiveAgent(null);
-                  navigate(`/dashboard/aiams/${agentId}`);
-                }
-              }}
-              onSelectItem={handleSelectRightExplorerItem}
+                  setActiveAgent({ id: agentId, name: agentName });
+                  const normalized = agentId.toLowerCase();
+                  if (normalized === 'zoe') {
+                    navigate('/dashboard/zoe');
+                  } else if (normalized === 'linda') {
+                    navigate('/dashboard/linda');
+                  } else if (normalized === 'diana' || normalized === 'diana-email') {
+                    navigate('/dashboard/diana');
+                  } else if (normalized === 'daisy' || normalized === 'daisy-leasing') {
+                    navigate('/dashboard/leasing');
+                  } else if (normalized === 'mary' || normalized === 'mary-inventory') {
+                    navigate('/dashboard/inventory');
+                  } else if (normalized === 'henry') {
+                    navigate('/dashboard/henry');
+                  } else if (normalized === 'leasing-cockpit') {
+                    navigate('/dashboard/leasing-cockpit');
+                  } else if (normalized === 'aicc-sanctum') {
+                    navigate('/aicc-sanctum');
+                  } else if (normalized === 'ai-command') {
+                    navigate('/dashboard/aiams');
+                  } else {
+                    setActiveAgent(null);
+                    navigate(`/dashboard/aiams/${agentId}`);
+                  }
+                }}
+                onSelectItem={handleSelectRightExplorerItem}
                 isCollapsed={isRightCollapsed}
                 onToggleCollapse={toggleRightSidebar}
               />
