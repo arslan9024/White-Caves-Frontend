@@ -113,6 +113,13 @@ export const ModernDashboardPage: FC = () => {
       setIsRoleModalOpen(true);
       return;
     }
+    if (roleContext?.isRoleConfirmed && roleContext.role === 'agent' && !roleContext.isManagingDirector && !roleContext.isFounder) {
+      const topSegment = pathParts[0] || '';
+      if (topSegment !== 'broker' && topSegment !== 'profile') {
+        navigate('/dashboard/broker', { replace: true });
+        return;
+      }
+    }
     if (pathParts.length === 0 && roleContext?.isRoleConfirmed) {
       if (roleContext.role === 'landlord') navigate('/dashboard/landlord', { replace: true });
       else if (roleContext.role === 'tenant') navigate('/dashboard/tenant', { replace: true });
@@ -244,14 +251,16 @@ export const ModernDashboardPage: FC = () => {
           )}
 
           <div style={{ display: 'flex', flex: 1, overflow: 'hidden', position: 'relative' }}>
-            <ExecutiveVSCodeSidebar
-              activeTab={activeTab}
-              onSelectTab={handleSelectSidebarTab}
-              onSelectItem={handleSelectSidebarItem}
-              onOpenDeptManager={() => navigate('/dashboard/departments/slots')}
-              isCollapsed={isLeftCollapsed}
-              onToggleCollapse={toggleLeftSidebar}
-            />
+            {!(roleContext?.role === 'agent' && !isMdOrFounder) && (
+              <ExecutiveVSCodeSidebar
+                activeTab={activeTab}
+                onSelectTab={handleSelectSidebarTab}
+                onSelectItem={handleSelectSidebarItem}
+                onOpenDeptManager={() => navigate('/dashboard/departments/slots')}
+                isCollapsed={isLeftCollapsed}
+                onToggleCollapse={toggleLeftSidebar}
+              />
+            )}
 
             <main
               style={{
@@ -266,26 +275,33 @@ export const ModernDashboardPage: FC = () => {
               }}
               data-testid="viewport-main-area"
             >
-              {(isRootOverview || isZenWorkspace) && <GoLiveLeasingCommandStrip />}
-              <DashboardContentRouter
-                activeTab={activeTab}
-                isRootOverview={isRootOverview}
-                activeItemId={activeItemId}
-                isReadOnly={isReadOnly}
-                isErmsRootOverview={isErmsRootOverview}
-                ermsSubTab={ermsSubTab}
-                ermsEntityId={ermsEntityId}
-                ermsRelationshipId={ermsRelationshipId}
-                activeAgent={activeAgent}
-                navigate={navigate}
-                onOpenRoleModal={() => setIsRoleModalOpen(true)}
-              />
+              {!(roleContext?.role === 'agent' && !isMdOrFounder) && (isRootOverview || isZenWorkspace) && (
+                <GoLiveLeasingCommandStrip />
+              )}
+              {roleContext?.role === 'agent' && !isMdOrFounder && pathParts[0] !== 'profile' ? (
+                <div data-testid="agent-empty-dashboard" style={{ flex: 1 }} />
+              ) : (
+                <DashboardContentRouter
+                  activeTab={activeTab}
+                  isRootOverview={isRootOverview}
+                  activeItemId={activeItemId}
+                  isReadOnly={isReadOnly}
+                  isErmsRootOverview={isErmsRootOverview}
+                  ermsSubTab={ermsSubTab}
+                  ermsEntityId={ermsEntityId}
+                  ermsRelationshipId={ermsRelationshipId}
+                  activeAgent={activeAgent}
+                  navigate={navigate}
+                  onOpenRoleModal={() => setIsRoleModalOpen(true)}
+                />
+              )}
             </main>
 
-            <ExecutiveAIVSCodeSidebar
-              activeDomain={activeTab}
-              activeEntityId={activeItemId || undefined}
-              onSelectAgent={(agentId, agentName) => {
+            {!(roleContext?.role === 'agent' && !isMdOrFounder) && (
+              <ExecutiveAIVSCodeSidebar
+                activeDomain={activeTab}
+                activeEntityId={activeItemId || undefined}
+                onSelectAgent={(agentId, agentName) => {
                 setActiveAgent({ id: agentId, name: agentName });
                 const normalized = agentId.toLowerCase();
                 if (normalized === 'zoe') {
@@ -312,13 +328,19 @@ export const ModernDashboardPage: FC = () => {
                 }
               }}
               onSelectItem={handleSelectRightExplorerItem}
-              isCollapsed={isRightCollapsed}
-              onToggleCollapse={toggleRightSidebar}
-            />
+                isCollapsed={isRightCollapsed}
+                onToggleCollapse={toggleRightSidebar}
+              />
+            )}
           </div>
 
           <RoleConfirmationModal
-            isOpen={isRoleModalOpen && !roleContext?.isManagingDirector && !roleContext?.isFounder}
+            isOpen={
+              isRoleModalOpen &&
+              !roleContext?.isManagingDirector &&
+              !roleContext?.isFounder &&
+              roleContext?.role !== 'agent'
+            }
             onClose={() => setIsRoleModalOpen(false)}
             onRoleConfirmed={confirmed =>
               navigate(`/dashboard/${confirmed === 'agent' ? 'broker' : confirmed}`)
