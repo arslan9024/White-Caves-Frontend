@@ -29,6 +29,7 @@ interface TuiLindaCampaignsPanelProps {
 
 export const TuiLindaCampaignsPanel: React.FC<TuiLindaCampaignsPanelProps> = React.memo(
   ({ snapshot, isConfidential, executing, onExecuteCommand }) => {
+    const [overrideQuietHours, setOverrideQuietHours] = React.useState(true);
     const {
       parts,
       apiCampaigns,
@@ -124,6 +125,19 @@ export const TuiLindaCampaignsPanel: React.FC<TuiLindaCampaignsPanelProps> = Rea
               >
                 <Activity className="w-3 h-3 text-sky-500" />
                 <span>Diagnose P1/P6</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setOverrideQuietHours(prev => !prev)}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-mono border ${
+                  overrideQuietHours
+                    ? 'border-emerald-500/60 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                    : 'border-amber-500/60 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                }`}
+              >
+                <span>
+                  {overrideQuietHours ? 'Quiet Hours: OFF (24/7)' : 'Quiet Hours: ON (09-20)'}
+                </span>
               </button>
               <button
                 type="button"
