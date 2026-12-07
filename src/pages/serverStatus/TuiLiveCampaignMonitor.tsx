@@ -22,9 +22,21 @@ export const TuiLiveCampaignMonitor: React.FC<TuiLiveCampaignMonitorProps> = Rea
         ownerName?: string;
         cluster?: string;
         leadType?: string;
+        status?: 'QUEUED' | 'SUCCESS' | 'FAILED';
+        lastError?: string | null;
       }>
     >([]);
-    const nextLead = queuedLeads[0] ?? null;
+    const nextLead =
+      queuedLeads.find(l => (l.status ?? 'QUEUED') === 'QUEUED') ?? queuedLeads[0] ?? null;
+    const activeEtaPart =
+      selectedPart === 'ALL'
+        ? parts.find(p => Boolean(p.nextSendEta))
+        : parts.find(p => String(p.partNumber) === selectedPart);
+    const nextQueueContactLabel = diagnose?.withinDubaiQuietHours
+      ? 'Paused until 09:00 Dubai time'
+      : activeEtaPart?.nextSendEta
+        ? activeEtaPart.nextSendEta
+        : 'Ready now (active Dubai hours)';
 
     useEffect(() => {
       if (!autoRefresh) return;
@@ -61,6 +73,8 @@ export const TuiLiveCampaignMonitor: React.FC<TuiLiveCampaignMonitorProps> = Rea
               ownerName: r.ownerName,
               cluster: r.cluster,
               leadType: r.leadType,
+              status: r.status === 'SUCCESS' || r.status === 'FAILED' ? r.status : 'QUEUED',
+              lastError: r.lastError ?? null,
             }))
           );
         })
@@ -117,6 +131,13 @@ export const TuiLiveCampaignMonitor: React.FC<TuiLiveCampaignMonitorProps> = Rea
           </div>
         </div>
 
+        <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 px-3 py-2 text-[11px] font-mono flex flex-wrap items-center justify-between gap-2">
+          <span className="text-slate-500">Next Queue Contact:</span>
+          <span className="text-slate-800 dark:text-slate-200 font-semibold">
+            {nextQueueContactLabel}
+          </span>
+        </div>
+
         {selectedPart === '7' && (
           <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 px-3 py-2 text-[11px] font-mono flex flex-wrap items-center justify-between gap-2">
             <span className="text-slate-500">Next Lead to Send:</span>
@@ -150,22 +171,43 @@ export const TuiLiveCampaignMonitor: React.FC<TuiLiveCampaignMonitorProps> = Rea
                     <th className="py-1.5 px-3">Email</th>
                     <th className="py-1.5 px-3">Cluster</th>
                     <th className="py-1.5 px-3">Type</th>
+                    <th className="py-1.5 px-3">Status</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
-                  {queuedLeads.map((lead, idx) => (
-                    <tr
-                      key={`${lead.phone || lead.email || idx}`}
-                      className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40"
-                    >
-                      <td className="py-1.5 px-3 text-slate-400">{idx + 1}</td>
-                      <td className="py-1.5 px-3">{lead.ownerName || 'Property Owner'}</td>
-                      <td className="py-1.5 px-3 font-semibold">{lead.phone || '—'}</td>
-                      <td className="py-1.5 px-3">{lead.email || '—'}</td>
-                      <td className="py-1.5 px-3">{lead.cluster || 'DAMAC Hills 2'}</td>
-                      <td className="py-1.5 px-3">{lead.leadType || 'LANDLORD'}</td>
-                    </tr>
-                  ))}
+                  {queuedLeads.map((lead, idx) => {
+                    const leadStatus = lead.status ?? 'QUEUED';
+                    return (
+                      <tr
+                        key={`${lead.phone || lead.email || idx}`}
+                        className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40"
+                      >
+                        <td className="py-1.5 px-3 text-slate-400">{idx + 1}</td>
+                        <td className="py-1.5 px-3">{lead.ownerName || 'Property Owner'}</td>
+                        <td className="py-1.5 px-3 font-semibold">{lead.phone || '—'}</td>
+                        <td className="py-1.5 px-3">{lead.email || '—'}</td>
+                        <td className="py-1.5 px-3">{lead.cluster || 'DAMAC Hills 2'}</td>
+                        <td className="py-1.5 px-3">{lead.leadType || 'LANDLORD'}</td>
+                        <td className="py-1.5 px-3">
+                          <span
+                            title={lead.lastError || undefined}
+                            className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] ${
+                              leadStatus === 'SUCCESS'
+                                ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                                : leadStatus === 'FAILED'
+                                  ? 'bg-[#E31E24]/15 text-[#E31E24]'
+                                  : 'bg-sky-500/15 text-sky-600 dark:text-sky-400'
+                            }`}
+                          >
+                            {leadStatus === 'SUCCESS' && <CheckCircle2 className="w-3 h-3" />}
+                            {leadStatus === 'FAILED' && <XCircle className="w-3 h-3" />}
+                            {leadStatus === 'QUEUED' && <Clock className="w-3 h-3" />}
+                            {leadStatus}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
