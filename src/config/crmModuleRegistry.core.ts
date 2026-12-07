@@ -37,8 +37,20 @@ const FounderExecutiveDashboard = lazy(
 );
 const CommandCenter = lazy(() => import('../components/dashboard/command-center/CommandCenter'));
 const JourneyHubView = lazy(() => import('../features/journeys/JourneyHubView'));
+const RoleApprovalQueue = lazy(
+  () => import('../features/admin/components/approvals/RoleApprovalQueue')
+);
 
 export const CORE_CRM_MODULES: Record<string, CRMModuleDefinition> = {
+  role_approvals: {
+    id: 'role_approvals',
+    label: 'Role Approvals & Staff Verification',
+    icon: '🛡️',
+    description: 'Review, approve, or reject pending employee and licensed broker role requests.',
+    color: '#F59E0B',
+    zone: 'executive',
+    Component: RoleApprovalQueue,
+  },
   overview: {
     id: 'overview',
     label: '1.1 Executive Overview & Live Audit',
@@ -315,4 +327,3 @@ export const CORE_CRM_MODULES: Record<string, CRMModuleDefinition> = {
     Component: LindaWhatsAppCRM,
   },
 };
-

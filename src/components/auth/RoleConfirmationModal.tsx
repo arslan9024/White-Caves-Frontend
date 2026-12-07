@@ -7,7 +7,7 @@
  */
 
 import React, { FC, useState } from 'react';
-import { Shield, Building2, Key, Briefcase, Search, CheckCircle2, X, Clock } from 'lucide-react';
+import { Shield, X, Clock } from 'lucide-react';
 import { useUserRole, UserRole, ROLE_LABELS } from '../../context/UserRoleContext';
 import { completeSocialRegistration } from '../../services/authService';
 import { safeStorage } from '../../utils/safeStorage';
@@ -20,16 +20,10 @@ import {
   ModalSubtitle,
   UserHighlight,
   CloseBtn,
-  NoticeBox,
   StatusBanner,
-  RolesGrid,
-  RoleCard,
-  RoleCardTop,
-  IconWrapper,
-  RoleBadge,
-  RoleCardTitle,
-  RoleCardDesc,
-  SelectedIndicator,
+  FormGroup,
+  FieldLabel,
+  SelectInput,
   FooterRow,
   CancelBtn,
   ConfirmBtn,
@@ -41,49 +35,21 @@ export interface RoleConfirmationModalProps {
   onRoleConfirmed?: (role: UserRole) => void;
 }
 
+type AccountCategory = 'client' | 'staff';
+
 interface RoleOption {
   role: UserRole;
-  category: 'client' | 'staff';
-  title: string;
-  badge: string;
-  desc: string;
-  icon: React.ReactNode;
+  label: string;
 }
 
-const ROLE_OPTIONS: RoleOption[] = [
-  {
-    role: 'landlord',
-    category: 'client',
-    title: 'Property Landlord (Asset Owner)',
-    badge: 'Tier 2 • Owner',
-    desc: 'Access net rental yield statements, PDC escrow cheques, and approve tenant maintenance requests.',
-    icon: <Building2 size={24} color="#EF4444" />,
-  },
-  {
-    role: 'tenant',
-    category: 'client',
-    title: 'Leasing Tenant (Resident)',
-    badge: 'Tier 2 • Resident',
-    desc: 'Review official DLD Ejari contracts, UAE PASS digital signatures, rental receipts, and move-in snags.',
-    icon: <Key size={24} color="#10B981" />,
-  },
-  {
-    role: 'agent',
-    category: 'staff',
-    title: 'Licensed Broker (Requires Approval)',
-    badge: 'Tier 1 • Admin Approval',
-    desc: 'Request broker access for gross commissions, 5% UAE VAT, RERA BRN verification, and 15-min leads.',
-    icon: <Briefcase size={24} color="#3B82F6" />,
-  },
-  {
-    role: 'buyer',
-    category: 'client',
-    title: 'Property Buyer / Investor',
-    badge: 'Tier 2 • Investor',
-    desc: 'Explore curated Palm Jumeirah & Downtown luxury villas, schedule private viewings, and sign Form B.',
-    icon: <Search size={24} color="#F59E0B" />,
-  },
-];
+const ROLE_COLLECTIONS: Record<AccountCategory, RoleOption[]> = {
+  client: [
+    { role: 'landlord', label: 'Property Landlord (Asset Owner)' },
+    { role: 'tenant', label: 'Leasing Tenant (Resident)' },
+    { role: 'buyer', label: 'Property Buyer / Investor' },
+  ],
+  staff: [{ role: 'agent', label: 'Leasing Agent / Licensed Broker (Requires Approval)' }],
+};
 
 const BROKER_PENDING_MESSAGE =
   'Broker access pending admin approval — your request has been submitted for Managing Director & RERA BRN verification.';
@@ -94,6 +60,7 @@ export const RoleConfirmationModal: FC<RoleConfirmationModalProps> = ({
   onRoleConfirmed,
 }) => {
   const { user, confirmRole } = useUserRole();
+  const [selectedCategory, setSelectedCategory] = useState<AccountCategory>('client');
   const [selectedRole, setSelectedRole] = useState<UserRole>('landlord');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [pendingNotice, setPendingNotice] = useState<string | null>(null);
@@ -101,12 +68,27 @@ export const RoleConfirmationModal: FC<RoleConfirmationModalProps> = ({
 
   if (!isOpen) return null;
 
+  const availableRoles = ROLE_COLLECTIONS[selectedCategory];
+
+  const handleCategoryChange = (category: AccountCategory) => {
+    setSelectedCategory(category);
+    setSelectedRole(ROLE_COLLECTIONS[category][0].role);
+    setPendingNotice(null);
+    setErrorNotice(null);
+  };
+
+  const handleRoleChange = (role: UserRole) => {
+    setSelectedRole(role);
+    setPendingNotice(null);
+    setErrorNotice(null);
+  };
+
   const handleConfirm = async () => {
     setIsSubmitting(true);
     setErrorNotice(null);
     setPendingNotice(null);
 
-    const category = selectedRole === 'agent' ? 'staff' : 'client';
+    const category = selectedCategory;
     const hasServerToken = Boolean(safeStorage.get('token'));
 
     try {
@@ -175,11 +157,6 @@ export const RoleConfirmationModal: FC<RoleConfirmationModalProps> = ({
           </CloseBtn>
         </HeaderRow>
 
-        <NoticeBox>
-          White Caves requires server-verified role assignment to protect Dubai Land Department
-          (DLD) escrow data, title deeds, and lease records under UAE PDPL regulations.
-        </NoticeBox>
-
         {pendingNotice && (
           <StatusBanner $tone="pending" data-testid="broker-pending-approval-banner">
             <Clock size={16} />
@@ -193,36 +170,34 @@ export const RoleConfirmationModal: FC<RoleConfirmationModalProps> = ({
           </StatusBanner>
         )}
 
-        <RolesGrid>
-          {ROLE_OPTIONS.map(opt => {
-            const isSelected = selectedRole === opt.role;
-            return (
-              <RoleCard
-                key={opt.role}
-                $isSelected={isSelected}
-                onClick={() => {
-                  setSelectedRole(opt.role);
-                  setPendingNotice(null);
-                  setErrorNotice(null);
-                }}
-                data-testid={`role-card-${opt.role}`}
-              >
-                <RoleCardTop>
-                  <IconWrapper>{opt.icon}</IconWrapper>
-                  <RoleBadge>{opt.badge}</RoleBadge>
-                </RoleCardTop>
-                <RoleCardTitle>{opt.title}</RoleCardTitle>
-                <RoleCardDesc>{opt.desc}</RoleCardDesc>
-                {isSelected && (
-                  <SelectedIndicator>
-                    <CheckCircle2 size={16} color="#EF4444" />
-                    <span>Selected Workspace</span>
-                  </SelectedIndicator>
-                )}
-              </RoleCard>
-            );
-          })}
-        </RolesGrid>
+        <FormGroup>
+          <FieldLabel htmlFor="account-category-select">Account Type</FieldLabel>
+          <SelectInput
+            id="account-category-select"
+            data-testid="account-category-select"
+            value={selectedCategory}
+            onChange={e => handleCategoryChange(e.target.value as AccountCategory)}
+          >
+            <option value="client">Client</option>
+            <option value="staff">Employee</option>
+          </SelectInput>
+        </FormGroup>
+
+        <FormGroup>
+          <FieldLabel htmlFor="account-role-select">Role</FieldLabel>
+          <SelectInput
+            id="account-role-select"
+            data-testid="account-role-select"
+            value={selectedRole}
+            onChange={e => handleRoleChange(e.target.value as UserRole)}
+          >
+            {availableRoles.map(opt => (
+              <option key={opt.role} value={opt.role}>
+                {opt.label}
+              </option>
+            ))}
+          </SelectInput>
+        </FormGroup>
 
         <FooterRow>
           <CancelBtn onClick={onClose}>Cancel</CancelBtn>
@@ -233,7 +208,7 @@ export const RoleConfirmationModal: FC<RoleConfirmationModalProps> = ({
           >
             {isSubmitting
               ? 'Verifying Role...'
-              : selectedRole === 'agent'
+              : selectedCategory === 'staff'
                 ? 'Request Broker Approval'
                 : `Confirm as ${(ROLE_LABELS[selectedRole] || 'Role').split(' ')[0]}`}
           </ConfirmBtn>
@@ -242,4 +217,3 @@ export const RoleConfirmationModal: FC<RoleConfirmationModalProps> = ({
     </OverlayBackdrop>
   );
 };
-

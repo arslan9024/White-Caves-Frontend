@@ -24,12 +24,12 @@ export const ModalCard = styled.div`
   border: 1px solid rgba(239, 68, 68, 0.3);
   border-radius: 14px;
   width: 100%;
-  max-width: 680px;
-  padding: 24px;
+  max-width: 460px;
+  padding: 22px;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 `;
 
 export const HeaderRow = styled.div`
@@ -98,12 +98,36 @@ export const StatusBanner = styled.div<{ $tone: 'pending' | 'error' }>`
   color: ${p => (p.$tone === 'pending' ? '#93C5FD' : '#FCA5A5')};
 `;
 
-export const RolesGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-  @media (max-width: 600px) {
-    grid-template-columns: 1fr;
+export const FormGroup = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+`;
+
+export const FieldLabel = styled.label`
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #cbd5e1;
+`;
+
+export const SelectInput = styled.select`
+  width: 100%;
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 0.86rem;
+  padding: 10px 12px;
+  outline: none;
+  cursor: pointer;
+
+  &:focus {
+    border-color: #ef4444;
+  }
+
+  option {
+    background: #0f172a;
+    color: #ffffff;
   }
 `;
 
@@ -199,4 +223,3 @@ export const ConfirmBtn = styled.button`
     cursor: not-allowed;
   }
 `;
-

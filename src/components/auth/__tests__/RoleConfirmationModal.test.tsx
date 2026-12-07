@@ -49,10 +49,8 @@ describe('RoleConfirmationModal Suite', () => {
 
     expect(screen.getByTestId('role-confirmation-modal')).toBeInTheDocument();
     expect(screen.getByText(/Confirm Your Sovereign Account Role/i)).toBeInTheDocument();
-    expect(screen.getByTestId('role-card-landlord')).toBeInTheDocument();
-    expect(screen.getByTestId('role-card-tenant')).toBeInTheDocument();
-    expect(screen.getByTestId('role-card-agent')).toBeInTheDocument();
-    expect(screen.getByTestId('role-card-buyer')).toBeInTheDocument();
+    expect(screen.getByTestId('account-category-select')).toBeInTheDocument();
+    expect(screen.getByTestId('account-role-select')).toBeInTheDocument();
   });
 
   it('allows selecting the Tenant role and confirms via server endpoint', async () => {
@@ -84,7 +82,7 @@ describe('RoleConfirmationModal Suite', () => {
       </UserRoleProvider>
     );
 
-    fireEvent.click(screen.getByTestId('role-card-tenant'));
+    fireEvent.change(screen.getByTestId('account-role-select'), { target: { value: 'tenant' } });
     fireEvent.click(screen.getByTestId('confirm-role-submit-btn'));
 
     await waitFor(() => {
@@ -123,7 +121,7 @@ describe('RoleConfirmationModal Suite', () => {
       </UserRoleProvider>
     );
 
-    fireEvent.click(screen.getByTestId('role-card-landlord'));
+    fireEvent.change(screen.getByTestId('account-role-select'), { target: { value: 'landlord' } });
     fireEvent.click(screen.getByTestId('confirm-role-submit-btn'));
 
     await waitFor(() => {
@@ -164,7 +162,7 @@ describe('RoleConfirmationModal Suite', () => {
       </UserRoleProvider>
     );
 
-    fireEvent.click(screen.getByTestId('role-card-agent'));
+    fireEvent.change(screen.getByTestId('account-category-select'), { target: { value: 'staff' } });
     fireEvent.click(screen.getByTestId('confirm-role-submit-btn'));
 
     await waitFor(() => {
@@ -189,4 +187,3 @@ describe('RoleConfirmationModal Suite', () => {
     expect(handleClose).toHaveBeenCalledTimes(1);
   });
 });
-

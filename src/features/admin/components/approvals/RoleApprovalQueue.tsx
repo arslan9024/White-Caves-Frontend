@@ -33,8 +33,23 @@ const RoleApprovalQueue = () => {
     try {
       setFetchError(null);
       apiClient.setAuthToken(token);
-      const data = (await apiClient.get('/admin/role-requests')) as { requests?: RoleRequest[] };
-      dispatch(setPendingRequests(data.requests || []));
+      const res = (await apiClient.get('/admin/role-requests')) as {
+        data?: { requests?: RoleRequest[] };
+        requests?: RoleRequest[];
+      };
+      const rawRequests = (res.data?.requests ?? res.requests ?? []) as Array<
+        RoleRequest & {
+          user?: { name?: string | null; email?: string | null } | null;
+          createdAt?: string;
+        }
+      >;
+      const normalized = rawRequests.map(r => ({
+        ...r,
+        userName: r.userName || r.user?.name || r.user?.email || 'Unknown User',
+        userEmail: r.userEmail || r.user?.email || r.userId,
+        requestedAt: r.requestedAt || r.createdAt || new Date().toISOString(),
+      }));
+      dispatch(setPendingRequests(normalized));
     } catch (error) {
       const err = error as { message?: string };
 
@@ -289,4 +304,3 @@ const RoleApprovalQueue = () => {
 };
 
 export default RoleApprovalQueue;
-

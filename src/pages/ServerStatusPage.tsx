@@ -1,5 +1,5 @@
 // src/pages/ServerStatusPage.tsx
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Activity,
@@ -28,6 +28,10 @@ import {
 import { useServerStatus } from './serverStatus/useServerStatus';
 import './ServerStatusPage.css';
 
+const RoleApprovalQueue = lazy(
+  () => import('../features/admin/components/approvals/RoleApprovalQueue')
+);
+
 type ServerStatusTab = 'overview' | 'tui';
 
 const ServerStatusPage: React.FC = () => {
@@ -53,12 +57,14 @@ const ServerStatusPage: React.FC = () => {
   const subId = segments[1] ?? null;
   const childId = segments[2] ?? null;
 
-  const activeTab: ServerStatusTab | 'stream' =
+  const activeTab: ServerStatusTab | 'stream' | 'role-approvals' =
     section === 'tui-console' || section === 'tui'
       ? 'tui'
       : section === 'stream'
         ? 'stream'
-        : 'overview';
+        : section === 'role-approvals'
+          ? 'role-approvals'
+          : 'overview';
   const selectedMetricId = activeTab === 'overview' ? subId : null;
   const selectedServiceId = activeTab === 'tui' ? (childId ?? subId) : null;
 
@@ -95,7 +101,9 @@ const ServerStatusPage: React.FC = () => {
               ? (selectedServiceId ?? 'tui')
               : activeTab === 'stream'
                 ? 'stream'
-                : (selectedMetricId ?? 'overview')
+                : activeTab === 'role-approvals'
+                  ? 'role-approvals'
+                  : (selectedMetricId ?? 'overview')
           }
           onSelectPublicItem={id => {
             if (id === 'aicc-sanctum') {
@@ -104,6 +112,8 @@ const ServerStatusPage: React.FC = () => {
               navigate('/server-status/tui-console');
             } else if (id === 'stream') {
               navigate('/server-status/stream');
+            } else if (id === 'role-approvals') {
+              navigate('/server-status/role-approvals');
             } else if (
               id === 'whatsapp-fleet' ||
               id === 'linda-campaigns' ||
@@ -241,6 +251,11 @@ const ServerStatusPage: React.FC = () => {
               label: 'Live Socket.io Telemetry Stream',
               icon: <Server className="w-4 h-4" />,
             },
+            {
+              id: 'role-approvals',
+              label: 'Role Approvals',
+              icon: <ShieldCheck className="w-4 h-4 text-amber-500" />,
+            },
           ]}
         />
         <div className="flex-1 min-w-0">
@@ -275,6 +290,16 @@ const ServerStatusPage: React.FC = () => {
                   selectedServiceId="tui-command-bar"
                 />
               </div>
+            ) : activeTab === 'role-approvals' ? (
+              <Suspense
+                fallback={
+                  <div className="p-6 text-sm text-slate-500 dark:text-slate-400">
+                    Loading role approval queue...
+                  </div>
+                }
+              >
+                <RoleApprovalQueue />
+              </Suspense>
             ) : (
               <ServerStatusOverviewSection
                 snapshot={snapshot}
