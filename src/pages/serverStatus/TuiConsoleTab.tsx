@@ -150,7 +150,9 @@ export const TuiConsoleTab: React.FC<TuiConsoleTabProps> = ({
         <TuiLogViewer logs={logs} socketConnected={socketConnected} onClearLogs={onClearLogs} />
       ) : selectedServiceId === 'tui-campaigns' ||
         selectedServiceId === 'whatsapp-fleet' ||
-        selectedServiceId === 'linda-campaigns' ? (
+        selectedServiceId === 'linda-campaigns' ||
+        selectedServiceId === 'live-campaign-monitor' ||
+        selectedServiceId === 'campaign-results' ? (
         <TuiCampaignsView
           snapshot={snapshot}
           isConfidential={isConfidential}

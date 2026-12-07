@@ -4,6 +4,9 @@ import { MessageSquare, Play, Radio, RefreshCw } from 'lucide-react';
 import type { AegisHealthSnapshot } from './serverStatus.fp';
 import { TuiWhatsAppFleetCard } from './TuiWhatsAppFleetCard';
 import { TuiLindaCampaignsPanel } from './TuiLindaCampaignsPanel';
+import { TuiLiveCampaignMonitor } from './TuiLiveCampaignMonitor';
+import { TuiCampaignResultsCard } from './TuiCampaignResultsCard';
+import { useDh2Campaigns } from './useDh2Campaigns';
 
 interface TuiCampaignsViewProps {
   snapshot: AegisHealthSnapshot | null;
@@ -17,6 +20,7 @@ export const TuiCampaignsView: React.FC<TuiCampaignsViewProps> = React.memo(
   ({ snapshot, isConfidential, executing, activeSubView = 'tui-campaigns', onExecuteCommand }) => {
     const lindaStatus = snapshot?.linda?.status ?? 'UNKNOWN';
     const dh2Queued = snapshot?.dh2?.campaignQueueCount ?? 0;
+    const { parts, diagnose, refreshDiagnose } = useDh2Campaigns();
 
     if (activeSubView === 'whatsapp-fleet') {
       return (
@@ -26,6 +30,16 @@ export const TuiCampaignsView: React.FC<TuiCampaignsViewProps> = React.memo(
           executing={executing}
           onExecuteCommand={onExecuteCommand}
         />
+      );
+    }
+
+    if (activeSubView === 'campaign-results') {
+      return <TuiCampaignResultsCard diagnose={diagnose} />;
+    }
+
+    if (activeSubView === 'live-campaign-monitor') {
+      return (
+        <TuiLiveCampaignMonitor parts={parts} diagnose={diagnose} onRefresh={refreshDiagnose} />
       );
     }
 

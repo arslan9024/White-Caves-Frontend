@@ -50,7 +50,9 @@ export const TuiLindaCampaignsPanel: React.FC<TuiLindaCampaignsPanelProps> = Rea
     const [formTitle, setFormTitle] = useState('');
     const [formArea, setFormArea] = useState('DAMAC Hills 2');
     const [formClusters, setFormClusters] = useState('All 38 DH2 Clusters');
-    const [statusFilter, setStatusFilter] = useState<'ALL' | 'RUNNING' | 'PAUSED' | 'DRAFT'>('ALL');
+    const [statusFilter, setStatusFilter] = useState<
+      'ALL' | 'RUNNING' | 'PAUSED' | 'READY' | 'DRAFT'
+    >('ALL');
     const [areaFilter, setAreaFilter] = useState<string>('ALL');
     const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
@@ -191,7 +193,7 @@ export const TuiLindaCampaignsPanel: React.FC<TuiLindaCampaignsPanelProps> = Rea
               </select>
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
-              {(['ALL', 'RUNNING', 'PAUSED', 'DRAFT'] as const).map(status => (
+              {(['ALL', 'RUNNING', 'PAUSED', 'READY', 'DRAFT'] as const).map(status => (
                 <button
                   key={status}
                   type="button"
@@ -312,12 +314,6 @@ export const TuiLindaCampaignsPanel: React.FC<TuiLindaCampaignsPanelProps> = Rea
             onConfirmDelete={id => void handleDeletePart(id)}
           />
         </section>
-
-        {/* Live Campaign Monitor */}
-        <TuiLiveCampaignMonitor parts={parts} diagnose={diagnose} onRefresh={refreshDiagnose} />
-
-        {/* Campaign Results */}
-        <TuiCampaignResultsCard diagnose={diagnose} />
       </div>
     );
   }

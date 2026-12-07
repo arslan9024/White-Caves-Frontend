@@ -104,7 +104,12 @@ const ServerStatusPage: React.FC = () => {
               navigate('/server-status/tui-console');
             } else if (id === 'stream') {
               navigate('/server-status/stream');
-            } else if (id === 'whatsapp-fleet' || id === 'linda-campaigns') {
+            } else if (
+              id === 'whatsapp-fleet' ||
+              id === 'linda-campaigns' ||
+              id === 'live-campaign-monitor' ||
+              id === 'campaign-results'
+            ) {
               navigate(`/server-status/tui-console/tui-campaigns/${id}`);
             } else if (id.startsWith('tui-')) {
               navigate(`/server-status/tui-console/${id}`);
@@ -186,6 +191,16 @@ const ServerStatusPage: React.FC = () => {
                       id: 'linda-campaigns',
                       label: 'Linda & DH2 Campaigns',
                       icon: <Activity className="w-3.5 h-3.5 text-amber-500" />,
+                    },
+                    {
+                      id: 'live-campaign-monitor',
+                      label: 'Live Campaign Monitor',
+                      icon: <Activity className="w-3.5 h-3.5 text-emerald-500" />,
+                    },
+                    {
+                      id: 'campaign-results',
+                      label: 'Campaign Results',
+                      icon: <Activity className="w-3.5 h-3.5 text-sky-500" />,
                     },
                   ],
                 },

@@ -23,11 +23,12 @@ export interface Dh2CampaignPart {
   title: string;
   area: string;
   clusters: string;
-  status: 'RUNNING' | 'PAUSED' | 'DRAFT';
+  status: 'RUNNING' | 'PAUSED' | 'READY' | 'DRAFT';
   sentCount: number;
   queuedCount?: number;
   failedCount?: number;
   totalCount: number;
+  nextSendEta?: string | null;
 }
 
 const CUSTOM_HUNTERS_KEY = 'wc_custom_whatsapp_hunters';

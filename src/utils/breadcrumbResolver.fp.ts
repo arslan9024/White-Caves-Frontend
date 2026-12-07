@@ -20,6 +20,8 @@ const SEGMENT_LABELS: Record<string, string> = {
   'tui-campaigns': 'Campaign & Linda Feed',
   'whatsapp-fleet': 'WhatsApp Fleet Live',
   'linda-campaigns': 'Linda & DH2 Campaigns',
+  'live-campaign-monitor': 'Live Campaign Monitor',
+  'campaign-results': 'Campaign Results',
   'tui-command-bar': 'Sovereign Command Bar',
   'tui-server': 'White Caves Server (:5001)',
   'tui-crm': 'CRM Frontend (:3000)',

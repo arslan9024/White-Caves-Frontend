@@ -38,7 +38,9 @@ export function useDh2Campaigns() {
               ? 'RUNNING'
               : diag.status === 'paused' || diag.status === 'stalled'
                 ? 'PAUSED'
-                : 'DRAFT';
+                : diag.queued > 0
+                  ? 'READY'
+                  : 'DRAFT';
           return {
             ...p,
             status: mappedStatus,
@@ -46,6 +48,7 @@ export function useDh2Campaigns() {
             queuedCount: diag.queued,
             failedCount: diag.failed,
             totalCount: Math.max(p.totalCount, diag.sent + diag.queued + diag.failed),
+            nextSendEta: diag.nextSendEta ?? null,
           };
         });
         saveDh2Parts(next);
@@ -247,7 +250,9 @@ export function useDh2Campaigns() {
 
   const bulkToggleStatus = useCallback(
     async (targetStatus: 'RUNNING' | 'PAUSED') => {
-      const candidates = parts.filter(p => p.status !== targetStatus && p.status !== 'DRAFT');
+      const candidates = parts.filter(
+        p => p.status !== targetStatus && (targetStatus === 'RUNNING' || p.status !== 'DRAFT')
+      );
       if (candidates.length === 0) return;
       for (const part of candidates) {
         await togglePauseResume(part);

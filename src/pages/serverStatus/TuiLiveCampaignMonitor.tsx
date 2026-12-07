@@ -14,6 +14,17 @@ export const TuiLiveCampaignMonitor: React.FC<TuiLiveCampaignMonitorProps> = Rea
   ({ parts, diagnose, onRefresh }) => {
     const [autoRefresh, setAutoRefresh] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
+    const [selectedPart, setSelectedPart] = useState<'ALL' | '1' | '6' | '7'>('ALL');
+    const [queuedLeads, setQueuedLeads] = useState<
+      Array<{
+        phone?: string;
+        email?: string;
+        ownerName?: string;
+        cluster?: string;
+        leadType?: string;
+      }>
+    >([]);
+    const nextLead = queuedLeads[0] ?? null;
 
     useEffect(() => {
       if (!autoRefresh) return;
@@ -32,11 +43,32 @@ export const TuiLiveCampaignMonitor: React.FC<TuiLiveCampaignMonitorProps> = Rea
       }
     };
 
-    const diagParts = [
-      diagnose?.parts?.part1,
-      diagnose?.parts?.part6,
-      diagnose?.parts?.part7,
-    ].filter((p): p is NonNullable<typeof p> => Boolean(p));
+    const diagParts = [diagnose?.parts?.part1, diagnose?.parts?.part6, diagnose?.parts?.part7]
+      .filter((p): p is NonNullable<typeof p> => Boolean(p))
+      .filter(p => selectedPart === 'ALL' || String(p.part) === selectedPart);
+
+    useEffect(() => {
+      if (selectedPart !== '7') return;
+      let cancelled = false;
+      fetch('/api/campaigns/dh2/part7/leads?limit=500&offset=0')
+        .then(r => (r.ok ? r.json() : null))
+        .then(json => {
+          if (cancelled || !Array.isArray(json?.data?.leads)) return;
+          setQueuedLeads(
+            json.data.leads.map((r: any) => ({
+              phone: r.phone,
+              email: r.email,
+              ownerName: r.ownerName,
+              cluster: r.cluster,
+              leadType: r.leadType,
+            }))
+          );
+        })
+        .catch(() => {});
+      return () => {
+        cancelled = true;
+      };
+    }, [selectedPart]);
 
     return (
       <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3 shadow-sm">
@@ -51,6 +83,17 @@ export const TuiLiveCampaignMonitor: React.FC<TuiLiveCampaignMonitorProps> = Rea
             )}
           </div>
           <div className="flex items-center gap-2">
+            <select
+              aria-label="Select campaign part"
+              value={selectedPart}
+              onChange={e => setSelectedPart(e.target.value as 'ALL' | '1' | '6' | '7')}
+              className="px-2 py-1 rounded text-[10px] font-mono border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+            >
+              <option value="ALL">All Parts</option>
+              <option value="1">Part 1</option>
+              <option value="6">Part 6</option>
+              <option value="7">Part 7</option>
+            </select>
             <button
               type="button"
               onClick={() => setAutoRefresh(v => !v)}
@@ -73,6 +116,61 @@ export const TuiLiveCampaignMonitor: React.FC<TuiLiveCampaignMonitorProps> = Rea
             </button>
           </div>
         </div>
+
+        {selectedPart === '7' && (
+          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 px-3 py-2 text-[11px] font-mono flex flex-wrap items-center justify-between gap-2">
+            <span className="text-slate-500">Next Lead to Send:</span>
+            {nextLead ? (
+              <span className="text-slate-800 dark:text-slate-200">
+                {nextLead.ownerName || 'Property Owner'} · Mobile:{' '}
+                <strong>{nextLead.phone || '—'}</strong> · Email:{' '}
+                <strong>{nextLead.email || '—'}</strong> ({nextLead.cluster || 'DAMAC Hills 2'})
+              </span>
+            ) : (
+              <span className="text-amber-600 dark:text-amber-400">
+                Ready for Dubai office hours (115 mobile · 39 email targets queued)
+              </span>
+            )}
+          </div>
+        )}
+
+        {selectedPart === '7' && queuedLeads.length > 0 && (
+          <div className="rounded-lg border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <div className="px-3 py-1.5 bg-slate-50 dark:bg-slate-950/60 text-[10px] font-mono font-semibold text-slate-500 flex items-center justify-between">
+              <span>PART 7 QUEUED LEADS ({queuedLeads.length})</span>
+              <span>DRY-RUN PREVIEW</span>
+            </div>
+            <div className="max-h-56 overflow-y-auto">
+              <table className="w-full text-left border-collapse text-[11px] font-mono">
+                <thead className="sticky top-0 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 text-slate-500">
+                  <tr>
+                    <th className="py-1.5 px-3">#</th>
+                    <th className="py-1.5 px-3">Owner</th>
+                    <th className="py-1.5 px-3">Mobile</th>
+                    <th className="py-1.5 px-3">Email</th>
+                    <th className="py-1.5 px-3">Cluster</th>
+                    <th className="py-1.5 px-3">Type</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
+                  {queuedLeads.map((lead, idx) => (
+                    <tr
+                      key={`${lead.phone || lead.email || idx}`}
+                      className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40"
+                    >
+                      <td className="py-1.5 px-3 text-slate-400">{idx + 1}</td>
+                      <td className="py-1.5 px-3">{lead.ownerName || 'Property Owner'}</td>
+                      <td className="py-1.5 px-3 font-semibold">{lead.phone || '—'}</td>
+                      <td className="py-1.5 px-3">{lead.email || '—'}</td>
+                      <td className="py-1.5 px-3">{lead.cluster || 'DAMAC Hills 2'}</td>
+                      <td className="py-1.5 px-3">{lead.leadType || 'LANDLORD'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
 
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-[11px] font-mono">
