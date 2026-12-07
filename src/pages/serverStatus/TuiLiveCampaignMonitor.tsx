@@ -177,7 +177,9 @@ export const TuiLiveCampaignMonitor: React.FC<TuiLiveCampaignMonitorProps> = Rea
           <div className="rounded-lg border border-slate-200 dark:border-slate-800 overflow-hidden">
             <div className="px-3 py-1.5 bg-slate-50 dark:bg-slate-950/60 text-[10px] font-mono font-semibold text-slate-500 flex items-center justify-between">
               <span>PART 7 QUEUED LEADS ({queuedLeads.length})</span>
-              <span>DRY-RUN PREVIEW</span>
+              <span>
+                {diagnose?.parts?.part7?.status === 'active' ? 'LIVE DISPATCH QUEUE' : 'QUEUE PREVIEW'}
+              </span>
             </div>
             <div className="max-h-56 overflow-y-auto">
               <table className="w-full text-left border-collapse text-[11px] font-mono">
