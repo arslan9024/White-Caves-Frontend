@@ -1,10 +1,5 @@
 // FILE: src/pages/dashboard/ModernDashboardPage.tsx
-/**
- * White Caves Real Estate LLC - Sovereign Executive Dashboard Page
- * Standard: AEGIS Canonical 12-Way Architecture Standard (Page Orchestrator)
- * Single Purpose File Law: < 350 lines
- * Protocol: Turing Protocol Deep URL Routing & MESH_TOPOLOGY Protocol Anchors
- */
+/** White Caves Real Estate LLC — Sovereign Executive Dashboard (AEG-042 <350 lines) */
 
 import React, { FC, useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -18,13 +13,11 @@ import { ErmsProvider } from '../../context/ErmsContext';
 import { VSCodeBreadcrumbs } from '../../components/dashboard/VSCodeBreadcrumbs';
 import { DashboardContentRouter } from './DashboardContentRouter';
 import { GoLiveLeasingCommandStrip } from '../../components/dashboard/GoLiveLeasingCommandStrip';
+import { AgentDashboard } from '../../components/dashboard/AgentDashboard/AgentDashboard';
 import { RoleConfirmationModal } from '../../components/auth/RoleConfirmationModal';
 import { useUserRole } from '../../context/UserRoleContext';
 import {
-  VALID_DASHBOARD_TABS,
-  useSidebarToggles,
-  resolveSidebarItemRoute,
-  normalizeDashboardRoute,
+  VALID_DASHBOARD_TABS, useSidebarToggles, resolveSidebarItemRoute, normalizeDashboardRoute,
 } from './ModernDashboardPage.logic';
 import type { ActivityTab } from '../../components/dashboard/ExecutiveVSCodeSidebar/ExecutiveVSCodeSidebar.logic';
 
@@ -279,7 +272,7 @@ export const ModernDashboardPage: FC = () => {
                 <GoLiveLeasingCommandStrip />
               )}
               {roleContext?.role === 'agent' && !isMdOrFounder && pathParts[0] !== 'profile' ? (
-                <div data-testid="agent-empty-dashboard" style={{ flex: 1 }} />
+                <AgentDashboard />
               ) : (
                 <DashboardContentRouter
                   activeTab={activeTab}

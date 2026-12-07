@@ -78,12 +78,22 @@ export const INITIAL_DH2_PARTS: Dh2CampaignPart[] = [
   {
     id: 'dh2-part-7',
     partNumber: 7,
-    title: 'Part 7 — Imran (0554206562) & Master (+971589969886) DH2 Owner Outreach',
+    title: 'Part 7 — Lead Gen (Imran 0554206562 & Master +971589969886 Sync)',
     area: 'DAMAC Hills 2',
     clusters: 'All 38 DH2 Clusters · Imran Chat Sync',
     status: 'RUNNING',
     sentCount: 0,
-    totalCount: 100,
+    totalCount: 148,
+  },
+  {
+    id: 'dh2-part-8',
+    partNumber: 8,
+    title: 'Part 8 — Outreach Dispatch (148 Pending DH2 Owner Leads)',
+    area: 'DAMAC Hills 2',
+    clusters: 'All 38 DH2 Clusters · Hunter SIM Dispatch',
+    status: 'RUNNING',
+    sentCount: 0,
+    totalCount: 148,
   },
 ];
 

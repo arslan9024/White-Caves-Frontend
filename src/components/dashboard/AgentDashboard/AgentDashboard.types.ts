@@ -2,9 +2,12 @@
 export interface AgentMetrics {
   totalLeads: number;
   hotLeads: number;
-  conversionRate: number;
+  warmLeads: number;
+  coldLeads: number;
+  conversionRate: string;
+  closureRate: string;
   avgResponseTime: string;
-  weeklyTarget: string;
+  weeklyTarget: number;
   weeklyAchieved: number;
 }
 
@@ -23,9 +26,10 @@ export interface FunnelStageItem {
 export interface DailyActivityItem {
   day: string;
   calls: number;
-  viewings: number;
+  viewings?: number;
   messages: number;
   emails: number;
+  meetings: number;
 }
 
 export interface TopLeadItem {
