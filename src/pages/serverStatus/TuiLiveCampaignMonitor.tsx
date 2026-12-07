@@ -3,6 +3,8 @@ import React, { useEffect, useState } from 'react';
 import { Activity, CheckCircle2, Clock, RefreshCw, XCircle } from 'lucide-react';
 import type { Dh2CampaignPart } from './tuiCampaigns.fp';
 import type { Dh2DiagnoseResponse } from './TuiCampaignResultsCard';
+import { TuiMonitorPartsTable } from './TuiMonitorPartsTable';
+import { TuiDispatchInspectorModal, type InspectedLead } from './TuiDispatchInspectorModal';
 
 interface TuiLiveCampaignMonitorProps {
   parts: Dh2CampaignPart[];
@@ -14,7 +16,8 @@ export const TuiLiveCampaignMonitor: React.FC<TuiLiveCampaignMonitorProps> = Rea
   ({ parts, diagnose, onRefresh }) => {
     const [autoRefresh, setAutoRefresh] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
-    const [selectedPart, setSelectedPart] = useState<'ALL' | '1' | '6' | '7'>('ALL');
+    const [selectedPart, setSelectedPart] = useState<'ALL' | '1' | '6' | '7' | '8'>('ALL');
+    const [inspectedLead, setInspectedLead] = useState<InspectedLead | null>(null);
     const [queuedLeads, setQueuedLeads] = useState<
       Array<{
         phone?: string;
@@ -22,6 +25,10 @@ export const TuiLiveCampaignMonitor: React.FC<TuiLiveCampaignMonitorProps> = Rea
         ownerName?: string;
         cluster?: string;
         leadType?: string;
+        senderSimPhone?: string | null;
+        scheduledAt?: string | null;
+        nextSendEta?: string | null;
+        sentAt?: string | null;
         status?: 'QUEUED' | 'SUCCESS' | 'FAILED';
         lastError?: string | null;
       }>
@@ -55,34 +62,48 @@ export const TuiLiveCampaignMonitor: React.FC<TuiLiveCampaignMonitorProps> = Rea
       }
     };
 
-    const diagParts = [diagnose?.parts?.part1, diagnose?.parts?.part6, diagnose?.parts?.part7]
+    const diagParts = [
+      diagnose?.parts?.part1,
+      diagnose?.parts?.part6,
+      diagnose?.parts?.part7,
+      diagnose?.parts?.part8,
+    ]
       .filter((p): p is NonNullable<typeof p> => Boolean(p))
       .filter(p => selectedPart === 'ALL' || String(p.part) === selectedPart);
 
     useEffect(() => {
-      if (selectedPart !== '7') return;
+      if (selectedPart !== '7' && selectedPart !== '8') return;
       let cancelled = false;
-      fetch('/api/campaigns/dh2/part7/leads?limit=500&offset=0')
-        .then(r => (r.ok ? r.json() : null))
-        .then(json => {
-          if (cancelled || !Array.isArray(json?.data?.leads)) return;
-          setQueuedLeads(
-            json.data.leads.map((r: any) => ({
-              phone: r.phone,
-              email: r.email,
-              ownerName: r.ownerName,
-              cluster: r.cluster,
-              leadType: r.leadType,
-              status: r.status === 'SUCCESS' || r.status === 'FAILED' ? r.status : 'QUEUED',
-              lastError: r.lastError ?? null,
-            }))
-          );
-        })
-        .catch(() => {});
+      const loadLeads = () => {
+        fetch('/api/campaigns/dh2/part7/leads?limit=500&offset=0')
+          .then(r => (r.ok ? r.json() : null))
+          .then(json => {
+            if (cancelled || !Array.isArray(json?.data?.leads)) return;
+            setQueuedLeads(
+              json.data.leads.map((r: any) => ({
+                phone: r.phone,
+                email: r.email,
+                ownerName: r.ownerName,
+                cluster: r.cluster,
+                leadType: r.leadType,
+                senderSimPhone: r.senderSimPhone ?? null,
+                scheduledAt: r.scheduledAt ?? null,
+                nextSendEta: r.nextSendEta ?? null,
+                sentAt: r.sentAt ?? null,
+                status: r.status === 'SUCCESS' || r.status === 'FAILED' ? r.status : 'QUEUED',
+                lastError: r.lastError ?? null,
+              }))
+            );
+          })
+          .catch(() => {});
+      };
+      loadLeads();
+      const timer = autoRefresh ? window.setInterval(loadLeads, 10000) : null;
       return () => {
         cancelled = true;
+        if (timer) window.clearInterval(timer);
       };
-    }, [selectedPart]);
+    }, [selectedPart, autoRefresh]);
 
     return (
       <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3 shadow-sm">
@@ -100,13 +121,14 @@ export const TuiLiveCampaignMonitor: React.FC<TuiLiveCampaignMonitorProps> = Rea
             <select
               aria-label="Select campaign part"
               value={selectedPart}
-              onChange={e => setSelectedPart(e.target.value as 'ALL' | '1' | '6' | '7')}
+              onChange={e => setSelectedPart(e.target.value as 'ALL' | '1' | '6' | '7' | '8')}
               className="px-2 py-1 rounded text-[10px] font-mono border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
             >
               <option value="ALL">All Parts</option>
               <option value="1">Part 1</option>
               <option value="6">Part 6</option>
-              <option value="7">Part 7</option>
+              <option value="7">Part 7 — Lead Gen</option>
+              <option value="8">Part 8 — Outreach</option>
             </select>
             <button
               type="button"
@@ -138,7 +160,7 @@ export const TuiLiveCampaignMonitor: React.FC<TuiLiveCampaignMonitorProps> = Rea
           </span>
         </div>
 
-        {selectedPart === '7' && (
+        {(selectedPart === '7' || selectedPart === '8') && (
           <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 px-3 py-2 text-[11px] font-mono space-y-1.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-slate-500">Next Lead to Contact:</span>
@@ -173,12 +195,14 @@ export const TuiLiveCampaignMonitor: React.FC<TuiLiveCampaignMonitorProps> = Rea
           </div>
         )}
 
-        {selectedPart === '7' && queuedLeads.length > 0 && (
+        {(selectedPart === '7' || selectedPart === '8') && queuedLeads.length > 0 && (
           <div className="rounded-lg border border-slate-200 dark:border-slate-800 overflow-hidden">
             <div className="px-3 py-1.5 bg-slate-50 dark:bg-slate-950/60 text-[10px] font-mono font-semibold text-slate-500 flex items-center justify-between">
               <span>PART 7 QUEUED LEADS ({queuedLeads.length})</span>
               <span>
-                {diagnose?.parts?.part7?.status === 'active' ? 'LIVE DISPATCH QUEUE' : 'QUEUE PREVIEW'}
+                {diagnose?.parts?.part7?.status === 'active'
+                  ? 'LIVE DISPATCH QUEUE'
+                  : 'QUEUE PREVIEW'}
               </span>
             </div>
             <div className="max-h-56 overflow-y-auto">
@@ -191,12 +215,24 @@ export const TuiLiveCampaignMonitor: React.FC<TuiLiveCampaignMonitorProps> = Rea
                     <th className="py-1.5 px-3">Email</th>
                     <th className="py-1.5 px-3">Cluster</th>
                     <th className="py-1.5 px-3">Type</th>
+                    <th className="py-1.5 px-3">Sender SIM</th>
+                    <th className="py-1.5 px-3">Scheduled / Sent</th>
                     <th className="py-1.5 px-3">Status</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
                   {queuedLeads.map((lead, idx) => {
-                    const leadStatus = lead.status ?? 'QUEUED';
+                    const firstQueuedIdx = queuedLeads.findIndex(
+                      l => (l.status ?? 'QUEUED') === 'QUEUED'
+                    );
+                    const isPart8Active = diagnose?.parts?.part8?.status === 'active';
+                    const rawStatus = lead.status ?? 'QUEUED';
+                    const displayStatus =
+                      selectedPart === '7'
+                        ? 'SAVED TO DB · ICE COLD'
+                        : rawStatus === 'QUEUED' && isPart8Active && idx === firstQueuedIdx
+                          ? 'IN PROCESS'
+                          : rawStatus;
                     return (
                       <tr
                         key={`${lead.phone || lead.email || idx}`}
@@ -208,22 +244,54 @@ export const TuiLiveCampaignMonitor: React.FC<TuiLiveCampaignMonitorProps> = Rea
                         <td className="py-1.5 px-3">{lead.email || '—'}</td>
                         <td className="py-1.5 px-3">{lead.cluster || 'DAMAC Hills 2'}</td>
                         <td className="py-1.5 px-3">{lead.leadType || 'LANDLORD'}</td>
+                        <td className="py-1.5 px-3">{lead.senderSimPhone || '—'}</td>
                         <td className="py-1.5 px-3">
-                          <span
-                            title={lead.lastError || undefined}
-                            className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] ${
-                              leadStatus === 'SUCCESS'
+                          {lead.sentAt
+                            ? new Date(lead.sentAt).toLocaleTimeString()
+                            : lead.scheduledAt
+                              ? new Date(lead.scheduledAt).toLocaleTimeString()
+                              : '—'}
+                        </td>
+                        <td className="py-1.5 px-3">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setInspectedLead({
+                                ownerName: lead.ownerName,
+                                phone: lead.phone,
+                                email: lead.email,
+                                cluster: lead.cluster,
+                                leadType: lead.leadType,
+                                senderSimPhone: lead.senderSimPhone,
+                                scheduledAt: lead.scheduledAt,
+                                sentAt: lead.sentAt,
+                                status: displayStatus,
+                                lastError:
+                                  lead.lastError ||
+                                  (displayStatus === 'IN PROCESS'
+                                    ? (diagnose?.parts?.part7?.lastError ?? null)
+                                    : null),
+                              })
+                            }
+                            title={lead.lastError || 'Click to inspect dispatch status'}
+                            className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] cursor-pointer hover:opacity-85 ${
+                              displayStatus === 'SUCCESS'
                                 ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                                : leadStatus === 'FAILED'
+                                : displayStatus === 'FAILED'
                                   ? 'bg-[#E31E24]/15 text-[#E31E24]'
-                                  : 'bg-sky-500/15 text-sky-600 dark:text-sky-400'
+                                  : displayStatus === 'IN PROCESS'
+                                    ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                                    : 'bg-sky-500/15 text-sky-600 dark:text-sky-400'
                             }`}
                           >
-                            {leadStatus === 'SUCCESS' && <CheckCircle2 className="w-3 h-3" />}
-                            {leadStatus === 'FAILED' && <XCircle className="w-3 h-3" />}
-                            {leadStatus === 'QUEUED' && <Clock className="w-3 h-3" />}
-                            {leadStatus}
-                          </span>
+                            {displayStatus === 'SUCCESS' && <CheckCircle2 className="w-3 h-3" />}
+                            {displayStatus === 'FAILED' && <XCircle className="w-3 h-3" />}
+                            {displayStatus === 'IN PROCESS' && (
+                              <RefreshCw className="w-3 h-3 animate-spin" />
+                            )}
+                            {displayStatus === 'QUEUED' && <Clock className="w-3 h-3" />}
+                            {displayStatus}
+                          </button>
                         </td>
                       </tr>
                     );
@@ -234,81 +302,12 @@ export const TuiLiveCampaignMonitor: React.FC<TuiLiveCampaignMonitorProps> = Rea
           </div>
         )}
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-[11px] font-mono">
-            <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
-                <th className="py-2 pr-3">Part</th>
-                <th className="py-2 pr-3">State</th>
-                <th className="py-2 pr-3">Sent</th>
-                <th className="py-2 pr-3">Queued</th>
-                <th className="py-2 pr-3">Failed</th>
-                <th className="py-2 pr-3">Last Sent</th>
-                <th className="py-2">Last Error</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
-              {diagParts.length > 0
-                ? diagParts.map(dp => (
-                    <tr key={dp.part}>
-                      <td className="py-2 pr-3 font-semibold">Part {dp.part}</td>
-                      <td className="py-2 pr-3">
-                        <span
-                          className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] ${
-                            dp.status === 'active'
-                              ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                              : dp.status === 'paused' || dp.status === 'stalled'
-                                ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
-                                : 'bg-slate-200 dark:bg-slate-800 text-slate-500'
-                          }`}
-                        >
-                          {dp.status.toUpperCase()}
-                        </span>
-                      </td>
-                      <td className="py-2 pr-3 text-emerald-600 dark:text-emerald-400">
-                        <span className="inline-flex items-center gap-1">
-                          <CheckCircle2 className="w-3 h-3" />
-                          {dp.sent}
-                        </span>
-                      </td>
-                      <td className="py-2 pr-3 text-sky-600 dark:text-sky-400">
-                        <span className="inline-flex items-center gap-1">
-                          <Clock className="w-3 h-3" />
-                          {dp.queued}
-                        </span>
-                      </td>
-                      <td className="py-2 pr-3 text-[#E31E24]">
-                        <span className="inline-flex items-center gap-1">
-                          <XCircle className="w-3 h-3" />
-                          {dp.failed}
-                        </span>
-                      </td>
-                      <td className="py-2 pr-3 text-slate-500">
-                        {dp.lastSentAt ? new Date(dp.lastSentAt).toLocaleTimeString() : '—'}
-                      </td>
-                      <td className="py-2 text-slate-500 truncate max-w-[220px]">
-                        {dp.lastError || 'None'}
-                      </td>
-                    </tr>
-                  ))
-                : parts.map(p => (
-                    <tr key={p.id}>
-                      <td className="py-2 pr-3 font-semibold">Part {p.partNumber}</td>
-                      <td className="py-2 pr-3">{p.status}</td>
-                      <td className="py-2 pr-3 text-emerald-600 dark:text-emerald-400">
-                        {p.sentCount}
-                      </td>
-                      <td className="py-2 pr-3 text-sky-600 dark:text-sky-400">
-                        {p.queuedCount ?? 0}
-                      </td>
-                      <td className="py-2 pr-3 text-[#E31E24]">{p.failedCount ?? 0}</td>
-                      <td className="py-2 pr-3 text-slate-500">—</td>
-                      <td className="py-2 text-slate-500">None</td>
-                    </tr>
-                  ))}
-            </tbody>
-          </table>
-        </div>
+        <TuiMonitorPartsTable diagParts={diagParts} parts={parts} />
+        <TuiDispatchInspectorModal
+          lead={inspectedLead}
+          nextQueueContactLabel={nextQueueContactLabel}
+          onClose={() => setInspectedLead(null)}
+        />
       </section>
     );
   }

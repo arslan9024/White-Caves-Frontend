@@ -1,17 +1,10 @@
-/**
- * Agent Dashboard — Types Layer (Mary Allen Wilkes Architecture)
- * Single-purpose type definitions strictly < 350 lines
- */
-
+// FILE: src/components/dashboard/AgentDashboard/AgentDashboard.types.ts
 export interface AgentMetrics {
   totalLeads: number;
   hotLeads: number;
-  warmLeads: number;
-  coldLeads: number;
-  conversionRate: string;
+  conversionRate: number;
   avgResponseTime: string;
-  closureRate: string;
-  weeklyTarget: number;
+  weeklyTarget: string;
   weeklyAchieved: number;
 }
 
@@ -30,9 +23,9 @@ export interface FunnelStageItem {
 export interface DailyActivityItem {
   day: string;
   calls: number;
+  viewings: number;
   messages: number;
   emails: number;
-  meetings: number;
 }
 
 export interface TopLeadItem {
@@ -46,6 +39,7 @@ export interface TopLeadItem {
 }
 
 export interface AgentDashboardProps {
-  user?: unknown;
+  agentId?: string;
 }
 
+export * from './AgentWorkspace.types';
