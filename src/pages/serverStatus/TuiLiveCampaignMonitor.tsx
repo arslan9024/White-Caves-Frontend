@@ -10,10 +10,11 @@ interface TuiLiveCampaignMonitorProps {
   parts: Dh2CampaignPart[];
   diagnose: Dh2DiagnoseResponse | null;
   onRefresh: () => Promise<void>;
+  overrideQuietHours?: boolean;
 }
 
 export const TuiLiveCampaignMonitor: React.FC<TuiLiveCampaignMonitorProps> = React.memo(
-  ({ parts, diagnose, onRefresh }) => {
+  ({ parts, diagnose, onRefresh, overrideQuietHours = true }) => {
     const [autoRefresh, setAutoRefresh] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
     const [selectedPart, setSelectedPart] = useState<'ALL' | '1' | '6' | '7' | '8'>('ALL');
@@ -39,11 +40,12 @@ export const TuiLiveCampaignMonitor: React.FC<TuiLiveCampaignMonitorProps> = Rea
       selectedPart === 'ALL'
         ? parts.find(p => Boolean(p.nextSendEta))
         : parts.find(p => String(p.partNumber) === selectedPart);
-    const nextQueueContactLabel = diagnose?.withinDubaiQuietHours
-      ? 'Paused until 09:00 Dubai time'
-      : activeEtaPart?.nextSendEta
-        ? activeEtaPart.nextSendEta
-        : 'Ready now (active Dubai hours)';
+    const nextQueueContactLabel =
+      !overrideQuietHours && diagnose?.withinDubaiQuietHours
+        ? 'Paused until 09:00 Dubai time'
+        : activeEtaPart?.nextSendEta
+          ? activeEtaPart.nextSendEta
+          : 'Ready now (active Dubai hours)';
 
     useEffect(() => {
       if (!autoRefresh) return;

@@ -93,9 +93,14 @@ export function useDh2Campaigns() {
   }, []);
 
   const togglePauseResume = useCallback(
-    async (part: Dh2CampaignPart) => {
+    async (part: Dh2CampaignPart, overrideQuietHours = true) => {
       const nextStatus = part.status === 'RUNNING' ? 'PAUSED' : 'RUNNING';
-      if (part.partNumber === 1 || part.partNumber === 6 || part.partNumber === 7) {
+      if (
+        part.partNumber === 1 ||
+        part.partNumber === 6 ||
+        part.partNumber === 7 ||
+        part.partNumber === 8
+      ) {
         setBusyPartId(part.id);
         setActionFeedback(null);
         try {
@@ -106,7 +111,9 @@ export function useDh2Campaigns() {
           const res = await authFetch(endpoint, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(nextStatus === 'RUNNING' ? { dryRun: false, limit: 50 } : {}),
+            body: JSON.stringify(
+              nextStatus === 'RUNNING' ? { dryRun: false, overrideQuietHours, limit: 50 } : {}
+            ),
           });
           if (res.ok) {
             updateParts(parts.map(p => (p.id === part.id ? { ...p, status: nextStatus } : p)));
@@ -132,14 +139,14 @@ export function useDh2Campaigns() {
   );
 
   const handleRunPart7Sync = useCallback(
-    async (partId: string) => {
+    async (partId: string, overrideQuietHours = true) => {
       setBusyPartId(partId);
       setActionFeedback(null);
       try {
         const res = await authFetch('/api/campaigns/dh2/part7/analyze-and-dispatch', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ dryRun: false, limit: 50 }),
+          body: JSON.stringify({ dryRun: false, overrideQuietHours, limit: 50 }),
         });
         if (res.ok) {
           const json = (await res.json()) as {
@@ -162,14 +169,14 @@ export function useDh2Campaigns() {
   );
 
   const handleRetryFailed = useCallback(
-    async (partNumber: number, partId: string) => {
+    async (partNumber: number, partId: string, overrideQuietHours = true) => {
       setBusyPartId(partId);
       setActionFeedback(null);
       try {
         const res = await authFetch(`/api/campaigns/dh2/${partNumber}/retry-failed`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ dryRun: false, limit: 20 }),
+          body: JSON.stringify({ dryRun: false, overrideQuietHours, limit: 50 }),
         });
         if (res.ok) {
           setActionFeedback(`Part ${partNumber} failed recipients re-queued.`);

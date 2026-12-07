@@ -315,9 +315,9 @@ export const TuiLindaCampaignsPanel: React.FC<TuiLindaCampaignsPanelProps> = Rea
             parts={filteredParts}
             busyPartId={busyPartId}
             confirmDeleteId={confirmDeleteId}
-            onSyncPart7={id => void handleRunPart7Sync(id)}
-            onRetryFailed={(partNum, id) => void handleRetryFailed(partNum, id)}
-            onTogglePauseResume={part => void togglePauseResume(part)}
+            onSyncPart7={id => void handleRunPart7Sync(id, overrideQuietHours)}
+            onRetryFailed={(partNum, id) => void handleRetryFailed(partNum, id, overrideQuietHours)}
+            onTogglePauseResume={part => void togglePauseResume(part, overrideQuietHours)}
             onEdit={part => {
               setEditingId(part.id);
               setFormPartNum(String(part.partNumber));
