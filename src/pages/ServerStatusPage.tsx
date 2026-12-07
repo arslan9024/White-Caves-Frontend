@@ -51,6 +51,7 @@ const ServerStatusPage: React.FC = () => {
     .filter(Boolean);
   const section = segments[0] ?? 'overview';
   const subId = segments[1] ?? null;
+  const childId = segments[2] ?? null;
 
   const activeTab: ServerStatusTab | 'stream' =
     section === 'tui-console' || section === 'tui'
@@ -59,7 +60,7 @@ const ServerStatusPage: React.FC = () => {
         ? 'stream'
         : 'overview';
   const selectedMetricId = activeTab === 'overview' ? subId : null;
-  const selectedServiceId = activeTab === 'tui' ? subId : null;
+  const selectedServiceId = activeTab === 'tui' ? (childId ?? subId) : null;
 
   const { isLeftCollapsed, isRightCollapsed, toggleLeftSidebar, toggleRightSidebar } =
     useSidebarToggles();
