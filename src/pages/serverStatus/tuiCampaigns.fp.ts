@@ -25,6 +25,8 @@ export interface Dh2CampaignPart {
   clusters: string;
   status: 'RUNNING' | 'PAUSED' | 'DRAFT';
   sentCount: number;
+  queuedCount?: number;
+  failedCount?: number;
   totalCount: number;
 }
 
@@ -118,7 +120,10 @@ export function loadDh2Parts(): Dh2CampaignPart[] {
     const raw = localStorage.getItem(DH2_PARTS_KEY);
     if (!raw) return INITIAL_DH2_PARTS;
     const parsed = JSON.parse(raw) as Dh2CampaignPart[];
-    return Array.isArray(parsed) && parsed.length > 0 ? parsed : INITIAL_DH2_PARTS;
+    if (!Array.isArray(parsed) || parsed.length === 0) return INITIAL_DH2_PARTS;
+    const existingIds = new Set(parsed.map(p => p.id));
+    const missing = INITIAL_DH2_PARTS.filter(p => !existingIds.has(p.id));
+    return [...parsed, ...missing].sort((a, b) => a.partNumber - b.partNumber);
   } catch {
     return INITIAL_DH2_PARTS;
   }

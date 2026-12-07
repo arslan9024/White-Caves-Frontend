@@ -12,6 +12,7 @@ export function useDh2Campaigns() {
   const [diagnose, setDiagnose] = useState<Dh2DiagnoseResponse | null>(null);
   const [busyPartId, setBusyPartId] = useState<string | null>(null);
   const [actionFeedback, setActionFeedback] = useState<string | null>(null);
+  const [lastRefreshedAt, setLastRefreshedAt] = useState<string | null>(null);
 
   const refreshDiagnose = useCallback(async () => {
     try {
@@ -20,6 +21,7 @@ export function useDh2Campaigns() {
       const json = (await res.json()) as { success?: boolean; data?: Dh2DiagnoseResponse };
       if (!json?.data) return;
       setDiagnose(json.data);
+      setLastRefreshedAt(new Date().toLocaleTimeString());
       setParts(prev => {
         const next = prev.map(p => {
           const diag =
@@ -41,6 +43,8 @@ export function useDh2Campaigns() {
             ...p,
             status: mappedStatus,
             sentCount: diag.sent,
+            queuedCount: diag.queued,
+            failedCount: diag.failed,
             totalCount: Math.max(p.totalCount, diag.sent + diag.queued + diag.failed),
           };
         });
@@ -179,14 +183,91 @@ export function useDh2Campaigns() {
     [refreshDiagnose]
   );
 
+  const savePart = useCallback(
+    async (
+      editingId: string | null,
+      payload: { partNumber: number; title: string; area: string; clusters: string }
+    ) => {
+      const nextParts = editingId
+        ? parts.map(p => (p.id === editingId ? { ...p, ...payload } : p))
+        : [
+            ...parts,
+            {
+              id: `dh2-part-${Date.now()}`,
+              partNumber: payload.partNumber,
+              title: payload.title,
+              area: payload.area || 'DAMAC Hills 2',
+              clusters: payload.clusters || 'All Clusters',
+              status: 'DRAFT' as const,
+              sentCount: 0,
+              totalCount: 100,
+            },
+          ].sort((a, b) => a.partNumber - b.partNumber);
+      updateParts(nextParts);
+
+      try {
+        const endpoint = editingId
+          ? `/api/campaigns/dh2/parts/${encodeURIComponent(editingId)}`
+          : '/api/campaigns/dh2/parts';
+        const res = await authFetch(endpoint, {
+          method: editingId ? 'PUT' : 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        setActionFeedback(
+          res.ok
+            ? `Part ${payload.partNumber} ${editingId ? 'updated' : 'created'} and synced.`
+            : `Part ${payload.partNumber} saved locally (backend returned ${res.status}).`
+        );
+      } catch {
+        setActionFeedback(`Part ${payload.partNumber} saved locally (offline).`);
+      }
+    },
+    [parts, updateParts]
+  );
+
+  const deletePart = useCallback(
+    async (id: string) => {
+      updateParts(parts.filter(p => p.id !== id));
+      try {
+        const res = await authFetch(`/api/campaigns/dh2/parts/${encodeURIComponent(id)}`, {
+          method: 'DELETE',
+        });
+        setActionFeedback(
+          res.ok
+            ? 'Campaign part deleted.'
+            : `Part removed locally (backend returned ${res.status}).`
+        );
+      } catch {
+        setActionFeedback('Part removed locally (offline).');
+      }
+    },
+    [parts, updateParts]
+  );
+
+  const bulkToggleStatus = useCallback(
+    async (targetStatus: 'RUNNING' | 'PAUSED') => {
+      const candidates = parts.filter(p => p.status !== targetStatus && p.status !== 'DRAFT');
+      if (candidates.length === 0) return;
+      for (const part of candidates) {
+        await togglePauseResume(part);
+      }
+    },
+    [parts, togglePauseResume]
+  );
+
   return {
     parts,
     apiCampaigns,
     diagnose,
     busyPartId,
     actionFeedback,
+    lastRefreshedAt,
     refreshDiagnose,
     updateParts,
+    savePart,
+    deletePart,
+    bulkToggleStatus,
     togglePauseResume,
     handleRunPart7Sync,
     handleRetryFailed,

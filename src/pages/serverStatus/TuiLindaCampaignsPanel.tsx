@@ -12,10 +12,12 @@ import {
   X,
   RefreshCw,
   Activity,
+  AlertTriangle,
 } from 'lucide-react';
 import type { AegisHealthSnapshot } from './serverStatus.fp';
-import type { Dh2CampaignPart } from './tuiCampaigns.fp';
 import { TuiCampaignResultsCard } from './TuiCampaignResultsCard';
+import { TuiCampaignPartsTable } from './TuiCampaignPartsTable';
+import { TuiLiveCampaignMonitor } from './TuiLiveCampaignMonitor';
 import { useDh2Campaigns } from './useDh2Campaigns';
 
 interface TuiLindaCampaignsPanelProps {
@@ -33,8 +35,11 @@ export const TuiLindaCampaignsPanel: React.FC<TuiLindaCampaignsPanelProps> = Rea
       diagnose,
       busyPartId,
       actionFeedback,
+      lastRefreshedAt,
       refreshDiagnose,
-      updateParts,
+      savePart,
+      deletePart,
+      bulkToggleStatus,
       togglePauseResume,
       handleRunPart7Sync,
       handleRetryFailed,
@@ -43,49 +48,46 @@ export const TuiLindaCampaignsPanel: React.FC<TuiLindaCampaignsPanelProps> = Rea
     const [editingId, setEditingId] = useState<string | null>(null);
     const [formPartNum, setFormPartNum] = useState('4');
     const [formTitle, setFormTitle] = useState('');
+    const [formArea, setFormArea] = useState('DAMAC Hills 2');
     const [formClusters, setFormClusters] = useState('All 38 DH2 Clusters');
+    const [statusFilter, setStatusFilter] = useState<'ALL' | 'RUNNING' | 'PAUSED' | 'DRAFT'>('ALL');
+    const [areaFilter, setAreaFilter] = useState<string>('ALL');
+    const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
     // form handlers below
 
     const handleSavePart = useCallback(
-      (e: React.FormEvent) => {
+      async (e: React.FormEvent) => {
         e.preventDefault();
         if (!formTitle.trim()) return;
         const partNumber = Number(formPartNum) || parts.length + 1;
-        if (editingId) {
-          updateParts(
-            parts.map(p =>
-              p.id === editingId
-                ? { ...p, partNumber, title: formTitle.trim(), clusters: formClusters.trim() }
-                : p
-            )
-          );
-        } else {
-          const created: Dh2CampaignPart = {
-            id: `dh2-part-${Date.now()}`,
-            partNumber,
-            title: formTitle.trim(),
-            area: 'DAMAC Hills 2',
-            clusters: formClusters.trim() || 'All 38 DH2 Clusters',
-            status: 'DRAFT',
-            sentCount: 0,
-            totalCount: 100,
-          };
-          updateParts([...parts, created].sort((a, b) => a.partNumber - b.partNumber));
-        }
+        await savePart(editingId, {
+          partNumber,
+          title: formTitle.trim(),
+          area: formArea.trim() || 'DAMAC Hills 2',
+          clusters: formClusters.trim() || 'All Clusters',
+        });
         setShowForm(false);
         setEditingId(null);
         setFormTitle('');
       },
-      [editingId, formClusters, formPartNum, formTitle, parts, updateParts]
+      [editingId, formArea, formClusters, formPartNum, formTitle, parts.length, savePart]
     );
 
     const handleDeletePart = useCallback(
-      (id: string) => {
-        updateParts(parts.filter(p => p.id !== id));
+      async (id: string) => {
+        await deletePart(id);
+        setConfirmDeleteId(null);
       },
-      [parts, updateParts]
+      [deletePart]
     );
+
+    const availableAreas = Array.from(new Set(parts.map(p => p.area || 'DAMAC Hills 2')));
+    const filteredParts = parts.filter(p => {
+      const matchesStatus = statusFilter === 'ALL' || p.status === statusFilter;
+      const matchesArea = areaFilter === 'ALL' || (p.area || 'DAMAC Hills 2') === areaFilter;
+      return matchesStatus && matchesArea;
+    });
 
     const dh2Queued = snapshot?.dh2?.campaignQueueCount ?? 0;
 
@@ -108,6 +110,11 @@ export const TuiLindaCampaignsPanel: React.FC<TuiLindaCampaignsPanelProps> = Rea
               <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800">
                 DH2 Queued: {dh2Queued}
               </span>
+              {lastRefreshedAt && (
+                <span className="text-[11px] font-mono text-slate-400">
+                  Synced {lastRefreshedAt}
+                </span>
+              )}
               <button
                 type="button"
                 onClick={() => void refreshDiagnose()}
@@ -130,6 +137,16 @@ export const TuiLindaCampaignsPanel: React.FC<TuiLindaCampaignsPanelProps> = Rea
           {actionFeedback && (
             <div className="text-[11px] font-mono px-2.5 py-1.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
               {actionFeedback}
+            </div>
+          )}
+          {diagnose && (diagnose.withinDubaiQuietHours || diagnose.connectedSimsCount === 0) && (
+            <div className="flex items-center gap-2 text-[11px] font-mono px-3 py-2 rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300">
+              <AlertTriangle className="w-4 h-4 shrink-0 text-amber-500" />
+              <span>
+                {diagnose.connectedSimsCount === 0
+                  ? 'No WhatsApp SIMs connected — outbound messages are queued until a SIM is online.'
+                  : 'Dubai Quiet Hours active — outbound campaign dispatches are paused until morning.'}
+              </span>
             </div>
           )}
 
@@ -158,28 +175,72 @@ export const TuiLindaCampaignsPanel: React.FC<TuiLindaCampaignsPanelProps> = Rea
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-xs font-mono font-semibold">
               <MapPin className="w-4 h-4 text-[#E31E24]" />
-              <span>DAMAC HILLS 2 — CAMPAIGN PARTS</span>
+              <span>CAMPAIGN PARTS</span>
+              <select
+                value={areaFilter}
+                onChange={e => setAreaFilter(e.target.value)}
+                aria-label="Filter by Area"
+                className="px-2 py-1 rounded text-[11px] font-mono border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+              >
+                <option value="ALL">All Areas</option>
+                {availableAreas.map(area => (
+                  <option key={area} value={area}>
+                    {area}
+                  </option>
+                ))}
+              </select>
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                setEditingId(null);
-                setFormPartNum(String(parts.length + 1));
-                setFormTitle('');
-                setFormClusters('All 38 DH2 Clusters');
-                setShowForm(v => !v);
-              }}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-mono border border-slate-200 dark:border-slate-700 hover:border-emerald-500"
-            >
-              <Plus className="w-3 h-3 text-emerald-500" />
-              <span>Add DH2 Part</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(['ALL', 'RUNNING', 'PAUSED', 'DRAFT'] as const).map(status => (
+                <button
+                  key={status}
+                  type="button"
+                  onClick={() => setStatusFilter(status)}
+                  className={`px-2 py-1 rounded text-[10px] font-mono border ${
+                    statusFilter === status
+                      ? 'border-[#E31E24] bg-[#E31E24]/10 text-[#E31E24]'
+                      : 'border-slate-200 dark:border-slate-700 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+                  }`}
+                >
+                  {status}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => void bulkToggleStatus('PAUSED')}
+                className="px-2 py-1 rounded text-[10px] font-mono border border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10"
+              >
+                Pause All
+              </button>
+              <button
+                type="button"
+                onClick={() => void bulkToggleStatus('RUNNING')}
+                className="px-2 py-1 rounded text-[10px] font-mono border border-emerald-500/40 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10"
+              >
+                Resume All
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingId(null);
+                  setFormPartNum(String(parts.length + 1));
+                  setFormTitle('');
+                  setFormArea(areaFilter === 'ALL' ? 'DAMAC Hills 2' : areaFilter);
+                  setFormClusters('All Clusters');
+                  setShowForm(v => !v);
+                }}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-mono border border-slate-200 dark:border-slate-700 hover:border-emerald-500"
+              >
+                <Plus className="w-3 h-3 text-emerald-500" />
+                <span>Add Part</span>
+              </button>
+            </div>
           </div>
 
           {showForm && (
             <form
               onSubmit={handleSavePart}
-              className="grid grid-cols-1 sm:grid-cols-4 gap-2 p-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+              className="grid grid-cols-1 sm:grid-cols-5 gap-2 p-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
             >
               <input
                 type="number"
@@ -195,6 +256,14 @@ export const TuiLindaCampaignsPanel: React.FC<TuiLindaCampaignsPanelProps> = Rea
                 placeholder="Part Title"
                 value={formTitle}
                 onChange={e => setFormTitle(e.target.value)}
+                className="px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-mono"
+                required
+              />
+              <input
+                type="text"
+                placeholder="Area (e.g. DAMAC Hills 2)"
+                value={formArea}
+                onChange={e => setFormArea(e.target.value)}
                 className="px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-mono"
                 required
               />
@@ -224,100 +293,28 @@ export const TuiLindaCampaignsPanel: React.FC<TuiLindaCampaignsPanelProps> = Rea
             </form>
           )}
 
-          <div className="space-y-2">
-            {parts.map(part => {
-              const isRunning = part.status === 'RUNNING';
-              return (
-                <div
-                  key={part.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-3"
-                >
-                  <div className="space-y-0.5 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-mono font-semibold">{part.title}</span>
-                      <span
-                        className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
-                          isRunning
-                            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                            : part.status === 'PAUSED'
-                              ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
-                              : 'bg-slate-200 dark:bg-slate-800 text-slate-500'
-                        }`}
-                      >
-                        {part.status}
-                      </span>
-                    </div>
-                    <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                      {part.clusters} · Sent {part.sentCount}/{part.totalCount}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-1.5">
-                    {part.partNumber === 7 && (
-                      <button
-                        type="button"
-                        disabled={busyPartId === part.id}
-                        onClick={() => void handleRunPart7Sync(part.id)}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-mono border border-purple-500/40 text-purple-600 dark:text-purple-400 hover:bg-purple-500/10 disabled:opacity-45"
-                        title="Analyze Imran (+971554206562) & Master (+971589969886) chat and dispatch"
-                      >
-                        <Activity className="w-3 h-3" />
-                        <span>Sync Imran</span>
-                      </button>
-                    )}
-                    {(part.partNumber === 1 || part.partNumber === 6 || part.partNumber === 7) && (
-                      <button
-                        type="button"
-                        disabled={busyPartId === part.id}
-                        onClick={() => void handleRetryFailed(part.partNumber, part.id)}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-mono border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-sky-500 disabled:opacity-45"
-                        title="Retry failed recipients"
-                      >
-                        <RefreshCw className="w-3 h-3" />
-                        <span>Retry</span>
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      disabled={busyPartId === part.id}
-                      onClick={() => void togglePauseResume(part)}
-                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-mono border disabled:opacity-45 ${
-                        isRunning
-                          ? 'border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10'
-                          : 'border-emerald-500/40 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10'
-                      }`}
-                    >
-                      {isRunning ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
-                      <span>{isRunning ? 'Pause' : 'Resume'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditingId(part.id);
-                        setFormPartNum(String(part.partNumber));
-                        setFormTitle(part.title);
-                        setFormClusters(part.clusters);
-                        setShowForm(true);
-                      }}
-                      className="p-1.5 rounded border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-sky-500"
-                      title="Edit Part"
-                    >
-                      <Pencil className="w-3 h-3" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDeletePart(part.id)}
-                      className="p-1.5 rounded border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-[#E31E24]"
-                      title="Delete Part"
-                    >
-                      <Trash2 className="w-3 h-3" />
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          <TuiCampaignPartsTable
+            parts={filteredParts}
+            busyPartId={busyPartId}
+            confirmDeleteId={confirmDeleteId}
+            onSyncPart7={id => void handleRunPart7Sync(id)}
+            onRetryFailed={(partNum, id) => void handleRetryFailed(partNum, id)}
+            onTogglePauseResume={part => void togglePauseResume(part)}
+            onEdit={part => {
+              setEditingId(part.id);
+              setFormPartNum(String(part.partNumber));
+              setFormTitle(part.title);
+              setFormArea(part.area || 'DAMAC Hills 2');
+              setFormClusters(part.clusters);
+              setShowForm(true);
+            }}
+            onRequestDelete={setConfirmDeleteId}
+            onConfirmDelete={id => void handleDeletePart(id)}
+          />
         </section>
+
+        {/* Live Campaign Monitor */}
+        <TuiLiveCampaignMonitor parts={parts} diagnose={diagnose} onRefresh={refreshDiagnose} />
 
         {/* Campaign Results */}
         <TuiCampaignResultsCard diagnose={diagnose} />
