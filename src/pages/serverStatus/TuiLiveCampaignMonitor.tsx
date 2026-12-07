@@ -139,19 +139,37 @@ export const TuiLiveCampaignMonitor: React.FC<TuiLiveCampaignMonitorProps> = Rea
         </div>
 
         {selectedPart === '7' && (
-          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 px-3 py-2 text-[11px] font-mono flex flex-wrap items-center justify-between gap-2">
-            <span className="text-slate-500">Next Lead to Send:</span>
-            {nextLead ? (
-              <span className="text-slate-800 dark:text-slate-200">
-                {nextLead.ownerName || 'Property Owner'} · Mobile:{' '}
-                <strong>{nextLead.phone || '—'}</strong> · Email:{' '}
-                <strong>{nextLead.email || '—'}</strong> ({nextLead.cluster || 'DAMAC Hills 2'})
+          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 px-3 py-2 text-[11px] font-mono space-y-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-slate-500">Next Lead to Contact:</span>
+              {nextLead ? (
+                <span className="text-slate-800 dark:text-slate-200">
+                  {nextLead.ownerName || 'Property Owner'} · Mobile:{' '}
+                  <strong>{nextLead.phone || '—'}</strong> · Email:{' '}
+                  <strong>{nextLead.email || '—'}</strong> ({nextLead.cluster || 'DAMAC Hills 2'})
+                </span>
+              ) : (
+                <span className="text-amber-600 dark:text-amber-400">
+                  Ready for Dubai office hours (115 mobile · 39 email targets queued)
+                </span>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-500">
+              <span>
+                When:{' '}
+                <strong className="text-slate-700 dark:text-slate-300">
+                  {nextQueueContactLabel}
+                </strong>
               </span>
-            ) : (
-              <span className="text-amber-600 dark:text-amber-400">
-                Ready for Dubai office hours (115 mobile · 39 email targets queued)
+              <span>
+                Message Preview:{' '}
+                <em className="text-slate-700 dark:text-slate-300">
+                  &ldquo;Hi {nextLead?.ownerName || 'there'}, White Caves Real Estate has verified
+                  buyer/tenant demand in {nextLead?.cluster || 'DAMAC Hills 2'}. Are you open to an
+                  updated valuation or offer?&rdquo;
+                </em>
               </span>
-            )}
+            </div>
           </div>
         )}
 
