@@ -99,7 +99,10 @@ export const TuiCampaignPartsTable: React.FC<TuiCampaignPartsTableProps> = React
                         <span>Sync Imran</span>
                       </button>
                     )}
-                    {(part.partNumber === 1 || part.partNumber === 6 || part.partNumber === 7) && (
+                    {(part.partNumber === 1 ||
+                      part.partNumber === 6 ||
+                      part.partNumber === 7 ||
+                      part.partNumber === 8) && (
                       <button
                         type="button"
                         disabled={busyPartId === part.id}
