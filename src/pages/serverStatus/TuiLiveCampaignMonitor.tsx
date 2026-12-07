@@ -164,9 +164,9 @@ export const TuiLiveCampaignMonitor: React.FC<TuiLiveCampaignMonitorProps> = Rea
               <span>
                 Message Preview:{' '}
                 <em className="text-slate-700 dark:text-slate-300">
-                  &ldquo;Hi {nextLead?.ownerName || 'there'}, White Caves Real Estate has verified
-                  buyer/tenant demand in {nextLead?.cluster || 'DAMAC Hills 2'}. Are you open to an
-                  updated valuation or offer?&rdquo;
+                  &ldquo;Hi {nextLead?.ownerName || 'there'}, hope you&apos;re doing well. Is your
+                  property in {nextLead?.cluster || 'DAMAC Hills 2'} currently available for rent or
+                  sale?&rdquo;
                 </em>
               </span>
             </div>
