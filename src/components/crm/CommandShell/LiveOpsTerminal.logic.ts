@@ -52,6 +52,35 @@ export function useLiveOpsTerminal() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    const pollHealth = async () => {
+      try {
+        const res = await fetch('/api/aegis/health');
+        if (!res.ok || !active) return;
+        const data = await res.json();
+        const p1 = data?.dh2?.part1;
+        if (p1) {
+          const total = (p1.sent ?? 0) + (p1.failed ?? 0) + (p1.queued ?? 0);
+          setCampaign(prev => ({
+            ...prev,
+            sent: p1.sent ?? prev.sent,
+            total: total > 0 ? total : prev.total,
+            paused: p1.status === 'paused',
+          }));
+        }
+      } catch {
+        // Non-blocking telemetry poll
+      }
+    };
+    void pollHealth();
+    const timer = isOpen ? setInterval(() => void pollHealth(), 10000) : undefined;
+    return () => {
+      active = false;
+      if (timer) clearInterval(timer);
+    };
+  }, [isOpen]);
+
   const toggleSeverity = (sev: TelemetrySeverity) => {
     setSeverities(prev => {
       const next = new Set(prev);
