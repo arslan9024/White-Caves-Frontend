@@ -318,3 +318,10 @@ export {
   ASSISTANT_MANAGER_JOB_RESPONSIBILITIES,
   getAssistantManagerJobResponsibilities,
 } from './amJobResponsibilities.data.ts';
+
+export {
+  type SupervisorJobResponsibilities,
+  SUPERVISOR_JOB_RESPONSIBILITIES,
+  getSupervisorJobResponsibilities,
+  getSupervisorsForAssistantManager,
+} from './supJobResponsibilities.data.ts';

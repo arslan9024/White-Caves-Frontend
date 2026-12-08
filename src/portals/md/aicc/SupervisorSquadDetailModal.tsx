@@ -5,6 +5,7 @@
 import React, { FC } from 'react';
 import { X, ShieldCheck, Zap, Activity, Users, CheckCircle2 } from 'lucide-react';
 import type { OperationalAiSupervisorChain } from './formulas/aiAssistantSupervisorHierarchy.formula';
+import { SupervisorResponsibilitiesCard } from './SupervisorResponsibilitiesCard';
 
 export interface SupervisorSquadDetailModalProps {
   chain: OperationalAiSupervisorChain | null;
@@ -115,6 +116,10 @@ export const SupervisorSquadDetailModal: FC<SupervisorSquadDetailModalProps> = (
             </span>
             <strong className="text-sm font-black text-sky-300 mt-1 block">Fixed Stop</strong>
           </div>
+        </div>
+
+        <div className="my-3">
+          <SupervisorResponsibilitiesCard supCode={supervisor.code} />
         </div>
 
         <div className="flex items-center justify-end gap-2 mt-5 pt-3 border-t border-slate-800">

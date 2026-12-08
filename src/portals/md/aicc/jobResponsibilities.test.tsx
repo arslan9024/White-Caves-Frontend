@@ -11,7 +11,11 @@ import {
   ASSISTANT_MANAGER_JOB_RESPONSIBILITIES,
   getManagerJobResponsibilities,
   getAssistantManagerJobResponsibilities,
+  SUPERVISOR_JOB_RESPONSIBILITIES,
+  getSupervisorJobResponsibilities,
+  getSupervisorsForAssistantManager,
 } from './sanctum-data/jobResponsibilities.data';
+import { SupervisorResponsibilitiesCard } from './SupervisorResponsibilitiesCard';
 
 describe('AICC-Sanctum Job Responsibilities UI', () => {
   it('renders AI Zoe (COO) responsibilities card', () => {
@@ -57,5 +61,34 @@ describe('AICC-Sanctum Job Responsibilities UI', () => {
     render(<AssistantManagerResponsibilitiesCard amgrCode="AMGR-05-2-01" />);
     expect(screen.getByTestId('am-responsibilities-AMGR-05-2-01')).toBeTruthy();
     expect(screen.getAllByText(/AI Amina Leasing/i).length).toBeGreaterThan(0);
+  });
+
+  it('defines all 11,664 Supervisors (SUP-01-1-01-1..SUP-12-9-12-9) and renders SupervisorResponsibilitiesCard', () => {
+    const entries = Object.values(SUPERVISOR_JOB_RESPONSIBILITIES);
+    expect(entries).toHaveLength(11664);
+
+    const namedExpectations: Array<[string, string]> = [
+      ['SUP-02-6-01-1', 'AI Diana'],
+      ['SUP-05-2-01-1', 'AI Daisy'],
+      ['SUP-06-1-01-1', 'AI Mary'],
+      ['SUP-08-1-01-1', 'AI Linda'],
+      ['SUP-11-1-01-1', 'AI Henry'],
+      ['SUP-12-1-01-1', 'AI Mary Wilkes'],
+    ];
+
+    for (const [code, expectedName] of namedExpectations) {
+      const sup = getSupervisorJobResponsibilities(code);
+      expect(sup).toBeDefined();
+      expect(sup?.supervisorName).toBe(expectedName);
+    }
+
+    const lastSup = getSupervisorJobResponsibilities('SUP-12-9-12-9');
+    expect(lastSup).toBeDefined();
+    expect(lastSup?.amgrCode).toBe('AMGR-12-9-12');
+    expect(getSupervisorsForAssistantManager('DEPT-05', 2, 1)).toHaveLength(9);
+
+    render(<SupervisorResponsibilitiesCard supCode="SUP-05-2-01-1" />);
+    expect(screen.getByTestId('sup-responsibilities-SUP-05-2-01-1')).toBeTruthy();
+    expect(screen.getAllByText(/AI Daisy/i).length).toBeGreaterThan(0);
   });
 });
