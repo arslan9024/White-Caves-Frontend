@@ -92,6 +92,15 @@ export function useLiveOpsTerminal() {
 
   const pauseAllOutreach = async () => {
     setCampaign(prev => ({ ...prev, paused: true }));
+    try {
+      await fetch('/api/campaigns/dh2/pause', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ part: '1' }),
+      });
+    } catch {
+      // Non-blocking kill-switch fallback
+    }
     setLogs(prev => [
       ...prev,
       {
