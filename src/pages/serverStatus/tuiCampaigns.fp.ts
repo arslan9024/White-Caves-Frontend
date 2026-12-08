@@ -105,6 +105,16 @@ export const INITIAL_DH2_PARTS: Dh2CampaignPart[] = [
     sentCount: 0,
     totalCount: 148,
   },
+  {
+    id: 'dh2-part-10',
+    partNumber: 10,
+    title: 'Part 10 — Price & Budget Confirmation',
+    area: 'DAMAC Hills 2',
+    clusters: 'Asking Price (Landlord/Seller) · Budget (Tenant/Buyer)',
+    status: 'PAUSED',
+    sentCount: 0,
+    totalCount: 0,
+  },
 ];
 
 export function mapPoolStatus(acc: PoolAccountDto): 'ONLINE' | 'PAIRING' | 'OFFLINE' {
