@@ -15,6 +15,8 @@ import { SanctumDelegationPanel } from './SanctumDelegationPanel';
 import { SanctumManagerCard } from './SanctumManagerCard';
 import { SupervisorTelemetryCards } from './SupervisorTelemetryCards';
 import { SupervisorSquadDetailModal } from './SupervisorSquadDetailModal';
+import { ZoeCooProfileCard } from './ZoeCooProfileCard';
+import { DirectorResponsibilitiesPanel } from './DirectorResponsibilitiesPanel';
 import type { OperationalAiSupervisorChain } from './formulas/aiAssistantSupervisorHierarchy.formula';
 
 export const AiccSanctumView: React.FC = () => {
@@ -137,6 +139,7 @@ export const AiccSanctumView: React.FC = () => {
         onSelectChain={chain => setSelectedSquadChain(chain)}
         onOpenWorkspace={route => navigate(route)}
       />
+      <ZoeCooProfileCard executiveCoo={executiveCoo} />
       <main className={styles.main}>
         <div className={styles.deptList}>
           <div className="flex items-center justify-between mb-2">
@@ -163,10 +166,7 @@ export const AiccSanctumView: React.FC = () => {
                   className={`${styles.deptItem} ${isActive ? styles.deptItemActive : styles.deptItemInactive}`}
                 >
                   <div className="flex items-center gap-2.5">
-                    <span
-                      className="w-2.5 h-2.5 rounded-full shrink-0"
-                      style={{ backgroundColor: dept.color }}
-                    />
+                    <span className="w-2.5 h-2.5 rounded-full shrink-0 bg-rose-500" />
                     <div className="flex flex-col text-left">
                       <span className="text-xs font-bold leading-tight">{dept.name}</span>
                       <span className="text-[10px] text-slate-400">
@@ -185,10 +185,7 @@ export const AiccSanctumView: React.FC = () => {
         <div className={styles.board}>
           <div className={styles.directorBanner}>
             <div className="flex items-center gap-3">
-              <span
-                className="w-4 h-4 rounded-md"
-                style={{ backgroundColor: selectedDepartment?.color }}
-              />
+              <span className="w-4 h-4 rounded-md bg-rose-500" />
               <div>
                 <h2 className="text-base font-bold text-white flex items-center gap-2">
                   <span>{selectedDepartment?.name}</span>
@@ -221,6 +218,12 @@ export const AiccSanctumView: React.FC = () => {
               </button>
             </div>
           </div>
+          {selectedDepartment && (
+            <DirectorResponsibilitiesPanel
+              dirCode={selectedDepartment.director.code}
+              deptCode={selectedDepartment.deptCode}
+            />
+          )}
           {showAdd && (
             <form
               onSubmit={handleAdd}
