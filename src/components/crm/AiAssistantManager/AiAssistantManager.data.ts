@@ -1,5 +1,6 @@
 // FILE: src/components/crm/AiAssistantManager/AiAssistantManager.data.ts
 import { jenWangAgent } from './jenWangAgent.data';
+import { CAMPAIGN_MANAGER_AGENTS } from './campaignManagers.data';
 import {
   EXECUTIVE_COMMAND_1,
   CORPORATE_DEPARTMENTS_12,
@@ -266,6 +267,7 @@ function buildCanonicalAiAgentsSeed(): AiAgentRecord[] {
     zoeAgent.agentId.toLowerCase(),
     lindaAgent.agentId.toLowerCase(),
     jenWangAgent.agentId.toLowerCase(),
+    ...CAMPAIGN_MANAGER_AGENTS.map(a => a.agentId.toLowerCase()),
     maryAgent.agentId.toLowerCase(),
     dianaAgent.agentId.toLowerCase(),
     daisyAgent.agentId.toLowerCase(),
@@ -306,6 +308,7 @@ function buildCanonicalAiAgentsSeed(): AiAgentRecord[] {
     zoeAgent,
     lindaAgent,
     jenWangAgent,
+    ...CAMPAIGN_MANAGER_AGENTS,
     dianaAgent,
     maryAgent,
     daisyAgent,
