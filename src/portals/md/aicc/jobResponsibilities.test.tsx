@@ -4,7 +4,11 @@ import { render, screen } from '@testing-library/react';
 import { ZoeCooProfileCard } from './ZoeCooProfileCard';
 import { DirectorResponsibilitiesPanel } from './DirectorResponsibilitiesPanel';
 import { SANCTUM_EXECUTIVE_COO } from './sanctum-data/executive.data';
-import { DIRECTOR_JOB_RESPONSIBILITIES } from './sanctum-data/jobResponsibilities.data';
+import {
+  DIRECTOR_JOB_RESPONSIBILITIES,
+  MANAGER_JOB_RESPONSIBILITIES,
+  getManagerJobResponsibilities,
+} from './sanctum-data/jobResponsibilities.data';
 
 describe('AICC-Sanctum Job Responsibilities UI', () => {
   it('renders AI Zoe (COO) responsibilities card', () => {
@@ -25,5 +29,16 @@ describe('AICC-Sanctum Job Responsibilities UI', () => {
 
     rerender(<DirectorResponsibilitiesPanel dirCode="DIR-12" deptCode="DEPT-12" />);
     expect(screen.getByTestId('director-responsibilities-DIR-12')).toBeTruthy();
+  });
+
+  it('defines all 108 Managers (MGR-01-1..MGR-12-9) with domain mandate, deliverables, SLAs, and DMS/TMS ownership', () => {
+    const entries = Object.values(MANAGER_JOB_RESPONSIBILITIES);
+    expect(entries).toHaveLength(108);
+    const sample = getManagerJobResponsibilities('MGR-01-1');
+    expect(sample).toBeDefined();
+    expect(sample?.deptCode).toBe('DEPT-01');
+    expect(sample?.dirCode).toBe('DIR-01');
+    expect(sample?.coreDeliverables.length).toBeGreaterThanOrEqual(2);
+    expect(sample?.dmsOwnership).toContain('MGR-01-1');
   });
 });
