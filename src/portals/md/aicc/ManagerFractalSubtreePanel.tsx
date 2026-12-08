@@ -11,6 +11,7 @@ import {
   MESH_TOPOLOGY_FRACTAL_CONSTANTS,
 } from './formulas/meshFractalLoop.formula';
 import { AssistantManagerResponsibilitiesCard } from './AssistantManagerResponsibilitiesCard';
+import { SupervisorResponsibilitiesCard } from './SupervisorResponsibilitiesCard';
 
 export interface ManagerFractalSubtreePanelProps {
   deptSlot: number; // 1..12
@@ -30,6 +31,7 @@ export const ManagerFractalSubtreePanel: FC<ManagerFractalSubtreePanelProps> = (
   onSelectSupervisor,
 }) => {
   const [expandedAmId, setExpandedAmId] = useState<string | null>(null);
+  const [selectedSupId, setSelectedSupId] = useState<string | null>(null);
 
   const assistantManagers = useMemo(
     () => generateManagerFractalSubtree(deptSlot, managerSlot, managerName.replace(/^AI\s+/i, '')),
@@ -93,19 +95,37 @@ export const ManagerFractalSubtreePanel: FC<ManagerFractalSubtreePanelProps> = (
                 <>
                   <AssistantManagerResponsibilitiesCard amgrCode={am.id} />
                   <div className="mt-2 flex flex-col gap-1 border-t border-white/10 pt-1.5">
-                    {am.supervisors.map(sup => (
-                      <div
-                        key={sup.id}
-                        onClick={() => onSelectSupervisor?.(sup.id, sup.name)}
-                        className="flex cursor-pointer items-center justify-between rounded bg-slate-900/60 px-1.5 py-1 text-[11px]"
-                      >
-                        <span className="flex items-center gap-1.5">
-                          <Users size={10} color="#EF4444" />
-                          <span>{sup.name}</span>
-                        </span>
-                        <span className="font-mono text-[9px] text-slate-500">{sup.id}</span>
-                      </div>
-                    ))}
+                    {am.supervisors.map(sup => {
+                      const isSupSelected = selectedSupId === sup.id;
+                      return (
+                        <div key={sup.id} className="flex flex-col gap-1">
+                          <button
+                            type="button"
+                            data-testid={`sup-select-${sup.id}`}
+                            onClick={() => {
+                              setSelectedSupId(isSupSelected ? null : sup.id);
+                              onSelectSupervisor?.(sup.id, sup.name);
+                            }}
+                            className={`flex w-full cursor-pointer items-center justify-between rounded border px-1.5 py-1 text-left text-[11px] ${
+                              isSupSelected
+                                ? 'border-red-500/60 bg-red-500/15 text-white'
+                                : 'border-transparent bg-slate-900/60 text-slate-200 hover:bg-slate-900'
+                            }`}
+                          >
+                            <span className="flex items-center gap-1.5">
+                              <Users size={10} color="#EF4444" />
+                              <span>{sup.name}</span>
+                            </span>
+                            <span className="font-mono text-[9px] text-slate-400">{sup.id}</span>
+                          </button>
+                          {isSupSelected && (
+                            <div data-testid={`sup-responsibilities-${sup.id}`} className="pl-1">
+                              <SupervisorResponsibilitiesCard supCode={sup.id} />
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
                 </>
               )}
