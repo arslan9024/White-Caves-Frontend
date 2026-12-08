@@ -55,6 +55,7 @@
     "dev:server": "powershell -ExecutionPolicy Bypass -File ../.agents/scripts/start-dev-server-safe.ps1 -Port 5001",
     "tunnel:quick": "powershell -ExecutionPolicy Bypass -File scripts/start-tunnel.ps1 -Mode quick",
     "tunnel:named": "powershell -ExecutionPolicy Bypass -File scripts/start-tunnel.ps1 -Mode named",
+    "tunnel:sync-port": "tsx scripts/syncCloudflaredIngress.ts",
     "serve:bridge": "concurrently --kill-others --names \"BACKEND,TUNNEL\" --prefix-colors \"green,cyan\" \"powershell -ExecutionPolicy Bypass -File scripts/server-watchdog.ps1\" \"npm run tunnel:named\"",
     "build": "cross-env NODE_OPTIONS=--max-old-space-size=4096 vite build",
     "check:chunks": "npx tsx scripts/check-chunks.ts",
