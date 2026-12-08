@@ -56,6 +56,7 @@ export const SANCTUM_DEPT_05: DepartmentNode = {
       capabilities: [
         'AMGR-05-2-01 AI Amina Leasing',
         'SUP-05-2-01-1 AI Daisy Supervisor — Residential Leasing, Portals & 12-Stage Deal Cockpit',
+        'SUP-05-2-01-2 AI Chelsea Johnson — Tenancy Renewals, RERA 90-Day Notices & DH2 Retention',
       ],
       slaResponseMinutes: 15,
       status: 'ACTIVE',

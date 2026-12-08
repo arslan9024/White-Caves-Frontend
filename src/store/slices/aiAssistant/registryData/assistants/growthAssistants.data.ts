@@ -1,6 +1,37 @@
 import type { AIAssistant } from '../../types';
 
 export const growthAssistants: Record<string, AIAssistant> = {
+  chelsea: {
+    id: 'chelsea',
+    name: 'Chelsea Johnson',
+    title: 'Tenancy Renewals & RERA Retention Supervisor',
+    department: 'operations',
+    icon: 'RefreshCw',
+    colorScheme: '#0EA5E9',
+    avatar: '👩‍💼',
+    description:
+      'Chelsea Johnson (SUP-05-2-01-2) owns the end-to-end tenancy renewal lifecycle across DAMAC Hills 2 and the wider White Caves rental portfolio. She monitors 100/90/60/30-day RERA notice windows, calculates RERA Rental Index caps, coordinates dual-party landlord/tenant outreach, prepares renewal Ejari & PDC schedules, and triggers upcoming-vacant pivots with Daisy when a tenant declines renewal.',
+    capabilities: [
+      'tenancy_renewals',
+      'rera_notice_compliance',
+      'dh2_renewal_engine',
+      'ejari_renewal_tracking',
+    ],
+    permissions: {
+      viewableBy: ['owner', 'admin', 'leasing_manager'],
+      accessibleBy: ['owner', 'admin', 'leasing_manager'],
+      dataAccessLevel: 'departmental',
+    },
+    metrics: {
+      lastActive: null,
+      tasksCompleted: 0,
+      activeUsers: 5,
+      systemHealth: 'optimal',
+    },
+    quickStats: { value: '0', label: 'DH2 Renewals', change: 0 },
+    dashboardUrl: '/crm/daisy',
+    apiEndpoints: ['/api/leads/dh2-renewals', '/api/leads/sync/google-contacts', '/api/leads/sync/sheets'],
+  },
   daisy: {
     id: 'daisy',
     name: 'Daisy',

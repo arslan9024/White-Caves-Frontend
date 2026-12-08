@@ -1,7 +1,7 @@
 import React from 'react';
 import { RefreshCw, ShieldCheck, Users } from 'lucide-react';
 
-export type AgentFilter = 'ALL' | 'DAISY' | 'MARY' | 'CLARA' | 'LINDA' | 'NINA' | 'JEN_WANG';
+export type AgentFilter = 'ALL' | 'DAISY' | 'CHELSEA' | 'MARY' | 'CLARA' | 'LINDA' | 'NINA' | 'JEN_WANG';
 
 export type Dh2StageFilter =
   | 'ALL'
@@ -21,7 +21,7 @@ export interface LeadSyncAndRenewalBarProps {
   lastSyncedLabel?: string;
 }
 
-const AGENTS: AgentFilter[] = ['ALL', 'DAISY', 'MARY', 'CLARA', 'LINDA', 'NINA', 'JEN_WANG'];
+const AGENTS: AgentFilter[] = ['ALL', 'DAISY', 'CHELSEA', 'MARY', 'CLARA', 'LINDA', 'NINA', 'JEN_WANG'];
 
 export const LeadSyncAndRenewalBar: React.FC<LeadSyncAndRenewalBarProps> = ({
   selectedAgent,

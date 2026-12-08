@@ -23,6 +23,11 @@ import PipelineTab from './tabs/PipelineTab';
 import PDCPaymentsTab from './tabs/PDCPaymentsTab';
 import AnalyticsTab from './tabs/AnalyticsTab';
 import MdDailyLeasingCockpit from '../MdDailyLeasingCockpit';
+import {
+  LeadSyncAndRenewalBar,
+  type AgentFilter,
+  type Dh2StageFilter,
+} from '../LeadSyncAndRenewalBar';
 import '../AssistantDashboard.css';
 import './DaisyLeasingCRM.css';
 
@@ -50,6 +55,19 @@ const TABS: Array<{ id: TabId; label: string; icon: React.ReactNode }> = [
 ];
 
 const DaisyLeasingCRM = () => {
+  const [selectedAgent, setSelectedAgent] = React.useState<AgentFilter>('ALL');
+  const [selectedDh2Stage, setSelectedDh2Stage] = React.useState<Dh2StageFilter>('ALL');
+  const [isSyncing, setIsSyncing] = React.useState(false);
+
+  const handleTriggerPeopleSync = React.useCallback(async () => {
+    setIsSyncing(true);
+    try {
+      await fetch('/api/leads/sync/google-contacts', { method: 'POST' });
+    } finally {
+      setIsSyncing(false);
+    }
+  }, []);
+
   const {
     activeTab,
     setActiveTab,
@@ -95,6 +113,15 @@ const DaisyLeasingCRM = () => {
           Active
         </div>
       </div>
+
+      <LeadSyncAndRenewalBar
+        selectedAgent={selectedAgent}
+        onSelectAgent={setSelectedAgent}
+        selectedDh2Stage={selectedDh2Stage}
+        onSelectDh2Stage={setSelectedDh2Stage}
+        onTriggerPeopleSync={handleTriggerPeopleSync}
+        isSyncing={isSyncing}
+      />
 
       <div className="quick-stats">
         <div className="stat-card">
