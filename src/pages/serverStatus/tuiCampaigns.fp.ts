@@ -38,10 +38,10 @@ export const INITIAL_DH2_PARTS: Dh2CampaignPart[] = [
   {
     id: 'dh2-part-1',
     partNumber: 1,
-    title: 'Part 1 — Landlord Availability & Renewal Outreach',
+    title: 'Part 1 — DH2 Sheet Sync & Save (ICE_COLD Leads Only)',
     area: 'DAMAC Hills 2',
-    clusters: 'Akoya Oxygen · Claret · Basswood · Coursetia',
-    status: 'RUNNING',
+    clusters: 'Google Sheet Sync · No Sending (Handled by Part 8)',
+    status: 'PAUSED',
     sentCount: 142,
     totalCount: 320,
   },
