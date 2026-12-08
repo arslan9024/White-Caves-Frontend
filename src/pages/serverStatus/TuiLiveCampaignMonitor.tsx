@@ -17,7 +17,8 @@ export const TuiLiveCampaignMonitor: React.FC<TuiLiveCampaignMonitorProps> = Rea
   ({ parts, diagnose, onRefresh, overrideQuietHours = true }) => {
     const [autoRefresh, setAutoRefresh] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
-    const [selectedPart, setSelectedPart] = useState<'ALL' | '1' | '6' | '7' | '8'>('ALL');
+    const [selectedArea, setSelectedArea] = useState<string>('ALL');
+    const [selectedPart, setSelectedPart] = useState<string>('ALL');
     const [inspectedLead, setInspectedLead] = useState<InspectedLead | null>(null);
     const [queuedLeads, setQueuedLeads] = useState<
       Array<{
@@ -64,12 +65,7 @@ export const TuiLiveCampaignMonitor: React.FC<TuiLiveCampaignMonitorProps> = Rea
       }
     };
 
-    const diagParts = [
-      diagnose?.parts?.part1,
-      diagnose?.parts?.part6,
-      diagnose?.parts?.part7,
-      diagnose?.parts?.part8,
-    ]
+    const diagParts = Object.values(diagnose?.parts ?? {})
       .filter((p): p is NonNullable<typeof p> => Boolean(p))
       .filter(p => selectedPart === 'ALL' || String(p.part) === selectedPart);
 
@@ -119,18 +115,40 @@ export const TuiLiveCampaignMonitor: React.FC<TuiLiveCampaignMonitorProps> = Rea
               </span>
             )}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              aria-label="Select campaign area"
+              value={selectedArea}
+              onChange={e => setSelectedArea(e.target.value)}
+              className="px-2 py-1 rounded text-[10px] font-mono border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+            >
+              <option value="ALL">All Areas</option>
+              <option value="DAMAC Hills 2">DAMAC Hills 2</option>
+              <option value="Dubai Marina">Dubai Marina</option>
+              <option value="JVC">JVC</option>
+              <option value="Downtown Dubai">Downtown Dubai</option>
+              <option value="Business Bay">Business Bay</option>
+              <option value="Palm Jumeirah">Palm Jumeirah</option>
+            </select>
             <select
               aria-label="Select campaign part"
               value={selectedPart}
-              onChange={e => setSelectedPart(e.target.value as 'ALL' | '1' | '6' | '7' | '8')}
+              onChange={e => setSelectedPart(e.target.value)}
               className="px-2 py-1 rounded text-[10px] font-mono border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
             >
-              <option value="ALL">All Parts</option>
-              <option value="1">Part 1</option>
-              <option value="6">Part 6</option>
-              <option value="7">Part 7 — Lead Gen</option>
-              <option value="8">Part 8 — Outreach</option>
+              <option value="ALL">All Parts (1–12)</option>
+              <option value="1">Part 1 — Sheets Sync</option>
+              <option value="2">Part 2 — Dedup &amp; Hygiene</option>
+              <option value="3">Part 3 — Compliance Masking</option>
+              <option value="4">Part 4 — Segmentation</option>
+              <option value="5">Part 5 — Ice-Breaker</option>
+              <option value="6">Part 6 — Follow-Up Nurture</option>
+              <option value="7">Part 7 — Imran Master Sync</option>
+              <option value="8">Part 8 — Outbound Greeting</option>
+              <option value="9">Part 9 — Availability (Rent/Sale)</option>
+              <option value="10">Part 10 — Asking Price / Budget</option>
+              <option value="11">Part 11 — Cold Recycling</option>
+              <option value="12">Part 12 — Attribution &amp; ROI</option>
             </select>
             <button
               type="button"
