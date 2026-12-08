@@ -92,13 +92,7 @@ const DaisyLeasingCRM = () => {
   return (
     <div className="assistant-dashboard daisy">
       <div className="assistant-header">
-        <div
-          className="assistant-avatar"
-          style={{
-            background:
-              'linear-gradient(135deg, var(--accent-teal, #14B8A6) 0%, var(--accent-green, #10B981) 100%)',
-          }}
-        >
+        <div className="assistant-avatar bg-gradient-to-br from-teal-500 to-emerald-500">
           <Home size={28} />
         </div>
         <div className="assistant-info">
@@ -125,10 +119,7 @@ const DaisyLeasingCRM = () => {
 
       <div className="quick-stats">
         <div className="stat-card">
-          <div
-            className="stat-icon"
-            style={{ background: 'rgba(20, 184, 166, 0.2)', color: 'var(--accent-teal, #14B8A6)' }}
-          >
+          <div className="stat-icon bg-teal-500/20 text-teal-400">
             <FileText size={20} />
           </div>
           <div className="stat-content">
@@ -141,10 +132,7 @@ const DaisyLeasingCRM = () => {
         </div>
 
         <div className="stat-card">
-          <div
-            className="stat-icon"
-            style={{ background: 'rgba(16, 185, 129, 0.2)', color: 'var(--accent-green, #10B981)' }}
-          >
+          <div className="stat-icon bg-emerald-500/20 text-emerald-400">
             <TrendingUp size={20} />
           </div>
           <div className="stat-content">
@@ -157,10 +145,7 @@ const DaisyLeasingCRM = () => {
         </div>
 
         <div className="stat-card">
-          <div
-            className="stat-icon"
-            style={{ background: 'rgba(245, 158, 11, 0.2)', color: 'var(--accent-gold, #F59E0B)' }}
-          >
+          <div className="stat-icon bg-amber-500/20 text-amber-400">
             <RefreshCw size={20} />
           </div>
           <div className="stat-content">
@@ -171,22 +156,14 @@ const DaisyLeasingCRM = () => {
         </div>
 
         <div className="stat-card">
-          <div
-            className="stat-icon"
-            style={{ background: 'rgba(239, 68, 68, 0.2)', color: 'var(--accent-red, #EF4444)' }}
-          >
+          <div className="stat-icon bg-red-500/20 text-red-400">
             <AlertCircle size={20} />
           </div>
           <div className="stat-content">
             <span className="stat-value">{bouncedPDC}</span>
             <span className="stat-label">Bounced PDC</span>
           </div>
-          <span
-            className="stat-change"
-            style={{
-              color: bouncedPDC > 0 ? 'var(--accent-red, #EF4444)' : 'var(--accent-green, #10B981)',
-            }}
-          >
+          <span className={`stat-change ${bouncedPDC > 0 ? 'text-red-400' : 'text-emerald-400'}`}>
             {bouncedPDC > 0 ? 'Follow up' : 'All clear'}
           </span>
         </div>
@@ -196,9 +173,8 @@ const DaisyLeasingCRM = () => {
         {TABS.map(tab => (
           <button
             key={tab.id}
-            className={`tab-btn ${activeTab === tab.id ? 'active' : ''}`}
+            className={`tab-btn flex items-center gap-1.5 ${activeTab === tab.id ? 'active' : ''}`}
             onClick={() => setActiveTab(tab.id)}
-            style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
           >
             {tab.icon}
             {tab.label}
