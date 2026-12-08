@@ -3,11 +3,14 @@ import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { ZoeCooProfileCard } from './ZoeCooProfileCard';
 import { DirectorResponsibilitiesPanel } from './DirectorResponsibilitiesPanel';
+import { AssistantManagerResponsibilitiesCard } from './AssistantManagerResponsibilitiesCard';
 import { SANCTUM_EXECUTIVE_COO } from './sanctum-data/executive.data';
 import {
   DIRECTOR_JOB_RESPONSIBILITIES,
   MANAGER_JOB_RESPONSIBILITIES,
+  ASSISTANT_MANAGER_JOB_RESPONSIBILITIES,
   getManagerJobResponsibilities,
+  getAssistantManagerJobResponsibilities,
 } from './sanctum-data/jobResponsibilities.data';
 
 describe('AICC-Sanctum Job Responsibilities UI', () => {
@@ -40,5 +43,19 @@ describe('AICC-Sanctum Job Responsibilities UI', () => {
     expect(sample?.dirCode).toBe('DIR-01');
     expect(sample?.coreDeliverables.length).toBeGreaterThanOrEqual(2);
     expect(sample?.dmsOwnership).toContain('MGR-01-1');
+  });
+
+  it('defines all 1,296 Assistant Managers (AMGR-01-1-01..AMGR-12-9-12) and renders AssistantManagerResponsibilitiesCard', () => {
+    const entries = Object.values(ASSISTANT_MANAGER_JOB_RESPONSIBILITIES);
+    expect(entries).toHaveLength(1296);
+
+    const sample = getAssistantManagerJobResponsibilities('AMGR-05-2-01');
+    expect(sample).toBeDefined();
+    expect(sample?.assistantManagerName).toBe('AI Amina Leasing');
+    expect(sample?.mgrCode).toBe('MGR-05-2');
+
+    render(<AssistantManagerResponsibilitiesCard amgrCode="AMGR-05-2-01" />);
+    expect(screen.getByTestId('am-responsibilities-AMGR-05-2-01')).toBeTruthy();
+    expect(screen.getAllByText(/AI Amina Leasing/i).length).toBeGreaterThan(0);
   });
 });

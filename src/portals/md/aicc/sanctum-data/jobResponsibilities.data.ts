@@ -312,3 +312,9 @@ export function getManagerJobResponsibilities(
   }
   return undefined;
 }
+
+export {
+  type AssistantManagerJobResponsibilities,
+  ASSISTANT_MANAGER_JOB_RESPONSIBILITIES,
+  getAssistantManagerJobResponsibilities,
+} from './amJobResponsibilities.data.ts';
