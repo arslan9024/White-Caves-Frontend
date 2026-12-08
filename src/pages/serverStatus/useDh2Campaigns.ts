@@ -99,7 +99,8 @@ export function useDh2Campaigns() {
         part.partNumber === 1 ||
         part.partNumber === 6 ||
         part.partNumber === 7 ||
-        part.partNumber === 8
+        part.partNumber === 8 ||
+        part.partNumber === 9
       ) {
         setBusyPartId(part.id);
         setActionFeedback(null);
