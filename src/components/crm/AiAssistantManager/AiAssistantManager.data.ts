@@ -1,10 +1,5 @@
 // FILE: src/components/crm/AiAssistantManager/AiAssistantManager.data.ts
-/**
- * White Caves Real Estate LLC - AI Assistants Management System (AIAMS) Seed & Storage
- * Standard: AEGIS Canonical 12-Way Architecture Standard (Data & Persistence)
- * Single Purpose File Law: < 350 lines
- */
-
+import { jenWangAgent } from './jenWangAgent.data';
 import {
   EXECUTIVE_COMMAND_1,
   CORPORATE_DEPARTMENTS_12,
@@ -270,6 +265,7 @@ function buildCanonicalAiAgentsSeed(): AiAgentRecord[] {
   const coreAgentIds = new Set<string>([
     zoeAgent.agentId.toLowerCase(),
     lindaAgent.agentId.toLowerCase(),
+    jenWangAgent.agentId.toLowerCase(),
     maryAgent.agentId.toLowerCase(),
     dianaAgent.agentId.toLowerCase(),
     daisyAgent.agentId.toLowerCase(),
@@ -309,6 +305,7 @@ function buildCanonicalAiAgentsSeed(): AiAgentRecord[] {
   return [
     zoeAgent,
     lindaAgent,
+    jenWangAgent,
     dianaAgent,
     maryAgent,
     daisyAgent,
