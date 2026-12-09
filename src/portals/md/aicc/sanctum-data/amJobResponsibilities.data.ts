@@ -46,6 +46,9 @@ function buildAssistantManagerResponsibilities(): Record<
         const amgrCode = `AMGR-${dd}-${mgr.slot}-${aa}`;
         const assistantManagerName = NAMED_AM_OVERRIDES[amgrCode] ?? `AI ${mgrShort} Unit-${aa}`;
 
+        const activeSupCount = slot % 2 === 1 ? 5 : 4;
+        const vacantSupCount = 9 - activeSupCount;
+
         registry[amgrCode] = {
           amgrCode,
           mgrCode: mgr.code,
@@ -53,11 +56,11 @@ function buildAssistantManagerResponsibilities(): Record<
           dirCode: dept.director.code,
           slot,
           assistantManagerName,
-          domainMandate: `Execute ${mgr.roleTitle} (Unit ${aa}) operations for ${dept.name} (${dept.deptCode}) under ${mgr.name} (${mgr.code}) and ${dept.director.name} (${dept.director.code}), supervising 9 Operational Supervisors.`,
+          domainMandate: `Execute ${mgr.roleTitle} (Unit ${aa}) operations for ${dept.name} (${dept.deptCode}) under ${mgr.name} (${mgr.code}) and ${dept.director.name} (${dept.director.code}), supervising 9 Level 4 Supervisors (${activeSupCount} ACTIVE / ${vacantSupCount} VACANT [Open]).`,
           coreDeliverables: [
-            `Coordinate 9 Supervisors (SUP-${dd}-${mgr.slot}-${aa}-1..9) on ${caps} workflows`,
-            `Maintain <= ${mgr.slaResponseMinutes} min unit escalation SLA under ${mgr.code}`,
-            `Sync daily DMS/TMS execution telemetry to ${mgr.name} (${mgr.code})`,
+            `1. Coordinate ${activeSupCount} ACTIVE Supervisors (SUP-${dd}-${mgr.slot}-${aa}-1..${activeSupCount}) on ${caps} workflows while keeping ${vacantSupCount} [Open] slots unallocated`,
+            `2. Maintain <= ${mgr.slaResponseMinutes} min unit escalation SLA under ${mgr.code}`,
+            `3. Sync daily DMS/TMS execution telemetry to ${mgr.name} (${mgr.code})`,
           ],
           slaTargets: [
             `<= ${mgr.slaResponseMinutes} min unit response SLA`,

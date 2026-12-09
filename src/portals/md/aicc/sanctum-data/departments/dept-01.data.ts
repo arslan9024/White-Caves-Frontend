@@ -36,7 +36,7 @@ export const SANCTUM_DEPT_01: DepartmentNode = {
       "name": "AI Corinne Frontline",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "VIP Welcome & Frontline Concierge Manager",
+      "roleTitle": "Client Journey Manager",
       "slot": 1,
       "departmentCode": "DEPT-01",
       "allowedTools": [
@@ -59,7 +59,7 @@ export const SANCTUM_DEPT_01: DepartmentNode = {
       "name": "AI Layla Logistics",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "Luxury Mobility & Chauffeur Fleet Manager",
+      "roleTitle": "Viewing & Handover QA Manager",
       "slot": 2,
       "departmentCode": "DEPT-01",
       "allowedTools": [
@@ -82,7 +82,7 @@ export const SANCTUM_DEPT_01: DepartmentNode = {
       "name": "AI Soraya Reception",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "Global Multilingual Reception Manager",
+      "roleTitle": "Client Retention Manager",
       "slot": 3,
       "departmentCode": "DEPT-01",
       "allowedTools": [
@@ -105,7 +105,7 @@ export const SANCTUM_DEPT_01: DepartmentNode = {
       "name": "AI Amara ClientCare",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "Client Onboarding & VIP Intake Manager",
+      "roleTitle": "VIP Investor Concierge Manager",
       "slot": 4,
       "departmentCode": "DEPT-01",
       "allowedTools": [
@@ -128,7 +128,7 @@ export const SANCTUM_DEPT_01: DepartmentNode = {
       "name": "AI Yasmin Feedback",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "Client NPS & Experience Audit Manager",
+      "roleTitle": "Chauffeur & Viewing Mobility Manager",
       "slot": 5,
       "departmentCode": "DEPT-01",
       "allowedTools": [
@@ -151,7 +151,7 @@ export const SANCTUM_DEPT_01: DepartmentNode = {
       "name": "AI Nadia Loyalty",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "HNW Client Loyalty & Privileges Manager",
+      "roleTitle": "Off-Plan Launch Concierge Manager",
       "slot": 6,
       "departmentCode": "DEPT-01",
       "allowedTools": [
@@ -174,7 +174,7 @@ export const SANCTUM_DEPT_01: DepartmentNode = {
       "name": "AI Kareena Events",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "Private Showcase & Open House Event Manager",
+      "roleTitle": "Multilingual Reception Manager",
       "slot": 7,
       "departmentCode": "DEPT-01",
       "allowedTools": [
@@ -197,7 +197,7 @@ export const SANCTUM_DEPT_01: DepartmentNode = {
       "name": "AI Fatima Facilities",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "Office Facilities & Guest Experience Manager",
+      "roleTitle": "Private Showcase Events Manager",
       "slot": 8,
       "departmentCode": "DEPT-01",
       "allowedTools": [
@@ -220,7 +220,7 @@ export const SANCTUM_DEPT_01: DepartmentNode = {
       "name": "AI Zainab Relations",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "Client Dispute Resolution & Ombudsman Manager",
+      "roleTitle": "Executive Lounge Manager",
       "slot": 9,
       "departmentCode": "DEPT-01",
       "allowedTools": [

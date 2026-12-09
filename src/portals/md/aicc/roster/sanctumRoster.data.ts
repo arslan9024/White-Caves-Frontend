@@ -2,18 +2,18 @@ import type { SanctumEmployee } from './sanctumRoster.fp';
 
 const DEPARTMENTS: ReadonlyArray<{ floor: number; code: string; name: string; director: string }> =
   [
-    { floor: 1, code: 'DEPT-01', name: 'Executive Reception & Concierge', director: 'Amina' },
-    { floor: 2, code: 'DEPT-02', name: 'Residential Leasing & DH2 Ops', director: 'Layla' },
-    { floor: 3, code: 'DEPT-03', name: 'Luxury Sales & Off-Plan', director: 'Nadia' },
-    { floor: 4, code: 'DEPT-04', name: 'Commercial & Retail Advisory', director: 'Yasmin' },
-    { floor: 5, code: 'DEPT-05', name: 'Property Management & Ejari', director: 'Sara' },
-    { floor: 6, code: 'DEPT-06', name: 'DLD Compliance & Legal Desk', director: 'Mariam' },
-    { floor: 7, code: 'DEPT-07', name: 'Finance, VAT & PDC Ledger', director: 'Fatima' },
-    { floor: 8, code: 'DEPT-08', name: 'Marketing & Portal Syndication', director: 'Huda' },
-    { floor: 9, code: 'DEPT-09', name: 'Business IT Operations & CRM', director: 'Salma' },
-    { floor: 10, code: 'DEPT-10', name: 'HR, Onboarding & Licensing', director: 'Rania' },
-    { floor: 11, code: 'DEPT-11', name: 'VIP Investor Relations', director: 'Dina' },
-    { floor: 12, code: 'DEPT-12', name: 'Data Analytics & Valuation', director: 'Lina' },
+    { floor: 1, code: 'DEPT-01', name: 'Customer Experience, Concierge & Hospitality', director: 'AI Corinne' },
+    { floor: 2, code: 'DEPT-02', name: 'Marketing, Branding & Digital Acquisition', director: 'AI Olivia' },
+    { floor: 3, code: 'DEPT-03', name: 'Human Resources, Performance & Recruiting', director: 'AI Selena' },
+    { floor: 4, code: 'DEPT-04', name: 'Technology, Systems & Digital Infrastructure', director: 'AI Aurora' },
+    { floor: 5, code: 'DEPT-05', name: 'Sales, Services & Operations', director: 'AI Clara' },
+    { floor: 6, code: 'DEPT-06', name: 'Inventory, Portfolio & Asset Management', director: 'AI Sentinel' },
+    { floor: 7, code: 'DEPT-07', name: 'Partnerships, Alliances & Capital Growth', director: 'AI Amira' },
+    { floor: 8, code: 'DEPT-08', name: 'Media, Public Relations & Communications', director: 'AI Maya' },
+    { floor: 9, code: 'DEPT-09', name: 'Research, Analytics & Market Intelligence', director: 'AI Elena' },
+    { floor: 10, code: 'DEPT-10', name: 'Accounting, Finance & Tax', director: 'AI Theodora' },
+    { floor: 11, code: 'DEPT-11', name: 'Legal, Compliance & Audit', director: 'AI Sofia' },
+    { floor: 12, code: 'DEPT-12', name: 'Executive, Governance & Strategy', director: 'AI Victoria' },
   ];
 
 const MANAGER_NAMES: readonly string[] = [

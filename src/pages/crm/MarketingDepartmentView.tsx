@@ -105,7 +105,7 @@ export const MarketingDepartmentView: FC = () => {
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '24px' }}>
         <div>
-          <h2 style={{ margin: 0, fontSize: '1.6rem', fontWeight: 800, color: SLATE }}>📣 Marketing & Portal Syndication</h2>
+          <h2 style={{ margin: 0, fontSize: '1.6rem', fontWeight: 800, color: SLATE }}>📣 Marketing, Branding & Digital Acquisition</h2>
           <p style={{ margin: '6px 0 0 0', color: TEXT_MUTED, fontSize: '0.875rem' }}>
             WhatsApp campaigns, portal listings, email automations, and SEO performance
           </p>

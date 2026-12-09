@@ -38,7 +38,7 @@ export const SANCTUM_DEPT_04: DepartmentNode = {
       "name": "AI Aurora Core",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "Core Full-Stack Engine & Architecture Manager",
+      "roleTitle": "CRM & PropTech Architecture Manager",
       "slot": 1,
       "departmentCode": "DEPT-04",
       "allowedTools": [
@@ -61,7 +61,7 @@ export const SANCTUM_DEPT_04: DepartmentNode = {
       "name": "AI Nova Socket",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "Real-time WebSocket & Live Feed Manager",
+      "roleTitle": "AI Automation & Agentic Mesh Manager",
       "slot": 2,
       "departmentCode": "DEPT-04",
       "allowedTools": [
@@ -84,7 +84,7 @@ export const SANCTUM_DEPT_04: DepartmentNode = {
       "name": "AI Stella Database",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "Prisma Schema & MongoDB Performance Manager",
+      "roleTitle": "Portal & DLD API Integration Manager",
       "slot": 3,
       "departmentCode": "DEPT-04",
       "allowedTools": [
@@ -107,7 +107,7 @@ export const SANCTUM_DEPT_04: DepartmentNode = {
       "name": "AI Lyra Security",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "Auth Guard & Role-Based Access Manager",
+      "roleTitle": "Cloud, Database & Backup Manager",
       "slot": 4,
       "departmentCode": "DEPT-04",
       "allowedTools": [
@@ -130,7 +130,7 @@ export const SANCTUM_DEPT_04: DepartmentNode = {
       "name": "AI Cleo Gateway",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "REST API & Third-Party Integration Manager",
+      "roleTitle": "Cybersecurity & Access Control Manager",
       "slot": 5,
       "departmentCode": "DEPT-04",
       "allowedTools": [
@@ -153,7 +153,7 @@ export const SANCTUM_DEPT_04: DepartmentNode = {
       "name": "AI Iris QA",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "Automated Testing & Vitest Parity Manager",
+      "roleTitle": "Telemetry, Uptime & DevOps Manager",
       "slot": 6,
       "departmentCode": "DEPT-04",
       "allowedTools": [
@@ -176,7 +176,7 @@ export const SANCTUM_DEPT_04: DepartmentNode = {
       "name": "AI Tara DevOps",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "Cloud Infrastructure & Server Watchdog Manager",
+      "roleTitle": "Website & Landing Page Stack Manager",
       "slot": 7,
       "departmentCode": "DEPT-04",
       "allowedTools": [
@@ -199,7 +199,7 @@ export const SANCTUM_DEPT_04: DepartmentNode = {
       "name": "AI Selina Cache",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "Redis Cache & State Sync Manager",
+      "roleTitle": "WhatsApp & Telephony Systems Manager",
       "slot": 8,
       "departmentCode": "DEPT-04",
       "allowedTools": [
@@ -222,7 +222,7 @@ export const SANCTUM_DEPT_04: DepartmentNode = {
       "name": "AI Fiona Docs",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "System Technical Documentation Manager",
+      "roleTitle": "Office Network & Hardware IT Manager",
       "slot": 9,
       "departmentCode": "DEPT-04",
       "allowedTools": [

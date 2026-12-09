@@ -36,7 +36,7 @@ export const SANCTUM_DEPT_09: DepartmentNode = {
       "name": "AI Elena DLDIndex",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "DLD Official Transaction Data Miner",
+      "roleTitle": "DLD Transaction & Price Index Manager",
       "slot": 1,
       "departmentCode": "DEPT-09",
       "allowedTools": [
@@ -59,7 +59,7 @@ export const SANCTUM_DEPT_09: DepartmentNode = {
       "name": "AI Mona DH2Stats",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "DAMAC Hills 2 Micro-Market Analytics Manager",
+      "roleTitle": "Masterplan & Infrastructure Pipeline Manager",
       "slot": 2,
       "departmentCode": "DEPT-09",
       "allowedTools": [
@@ -82,7 +82,7 @@ export const SANCTUM_DEPT_09: DepartmentNode = {
       "name": "AI Tara Macro",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "Macroeconomic & UAE Real Estate Trends Manager",
+      "roleTitle": "Rental Yield & ROI Benchmarking Manager",
       "slot": 3,
       "departmentCode": "DEPT-09",
       "allowedTools": [
@@ -105,7 +105,7 @@ export const SANCTUM_DEPT_09: DepartmentNode = {
       "name": "AI Layla Benchmark",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "Competitor Brokerage Benchmarking Manager",
+      "roleTitle": "Automated Valuation Model (AVM) Manager",
       "slot": 4,
       "departmentCode": "DEPT-09",
       "allowedTools": [
@@ -128,7 +128,7 @@ export const SANCTUM_DEPT_09: DepartmentNode = {
       "name": "AI Rim Yields",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "Gross & Net Rental Yield Calculation Manager",
+      "roleTitle": "Sales Funnel & Broker Conversion Analytics Manager",
       "slot": 5,
       "departmentCode": "DEPT-09",
       "allowedTools": [
@@ -151,7 +151,7 @@ export const SANCTUM_DEPT_09: DepartmentNode = {
       "name": "AI Zahra Pipeline",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "Future Supply & Handover Pipeline Manager",
+      "roleTitle": "Buyer Demand & Absorption Forecasting Manager",
       "slot": 6,
       "departmentCode": "DEPT-09",
       "allowedTools": [
@@ -174,7 +174,7 @@ export const SANCTUM_DEPT_09: DepartmentNode = {
       "name": "AI Maya Demographics",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "Dubai Demographics & Tenant Migration Manager",
+      "roleTitle": "Competitor Brokerage & Portal Share Manager",
       "slot": 7,
       "departmentCode": "DEPT-09",
       "allowedTools": [
@@ -197,7 +197,7 @@ export const SANCTUM_DEPT_09: DepartmentNode = {
       "name": "AI Faten Reports",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "Quarterly Market Report Publisher",
+      "roleTitle": "Global Capital Flow & Macro Trends Manager",
       "slot": 8,
       "departmentCode": "DEPT-09",
       "allowedTools": [
@@ -220,7 +220,7 @@ export const SANCTUM_DEPT_09: DepartmentNode = {
       "name": "AI Asma Forecast",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "Predictive Price Horizon & Valuation Manager",
+      "roleTitle": "Off-Plan Launch & Pricing Intelligence Manager",
       "slot": 9,
       "departmentCode": "DEPT-09",
       "allowedTools": [

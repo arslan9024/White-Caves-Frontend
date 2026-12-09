@@ -14,6 +14,18 @@ export interface SanctumEmployee {
 
 export const FEMALE_NAME_ALLOWLIST: ReadonlySet<string> = new Set([
   'Zoe',
+  'AI Corinne',
+  'AI Olivia',
+  'AI Selena',
+  'AI Aurora',
+  'AI Clara',
+  'AI Sentinel',
+  'AI Amira',
+  'AI Maya',
+  'AI Elena',
+  'AI Theodora',
+  'AI Sofia',
+  'AI Victoria',
   'Amina',
   'Layla',
   'Nadia',

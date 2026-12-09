@@ -36,7 +36,7 @@ export const SANCTUM_DEPT_03: DepartmentNode = {
       "name": "AI Selena Talent",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "Broker Recruitment & Talent Acquisition Manager",
+      "roleTitle": "Visa & PRO Services Manager",
       "slot": 1,
       "departmentCode": "DEPT-03",
       "allowedTools": [
@@ -59,7 +59,7 @@ export const SANCTUM_DEPT_03: DepartmentNode = {
       "name": "AI Farida Licensing",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "RERA Broker Card & DLD Accreditation Manager",
+      "roleTitle": "RERA & DLD Licensing Manager",
       "slot": 2,
       "departmentCode": "DEPT-03",
       "allowedTools": [
@@ -82,7 +82,7 @@ export const SANCTUM_DEPT_03: DepartmentNode = {
       "name": "AI Natalia Quotas",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "Agent Quota & Performance Scoring Manager",
+      "roleTitle": "MoHRE, WPS & Emiratisation Manager",
       "slot": 3,
       "departmentCode": "DEPT-03",
       "allowedTools": [
@@ -105,7 +105,7 @@ export const SANCTUM_DEPT_03: DepartmentNode = {
       "name": "AI Miriam Relocation",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "Employment Visa & Emirates ID Coordinator",
+      "roleTitle": "Broker GCI & Quota Manager",
       "slot": 4,
       "departmentCode": "DEPT-03",
       "allowedTools": [
@@ -128,7 +128,7 @@ export const SANCTUM_DEPT_03: DepartmentNode = {
       "name": "AI Talia MoHRE",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "WPS Salary & MoHRE Compliance Manager",
+      "roleTitle": "Sales Academy & Scripting Manager",
       "slot": 5,
       "departmentCode": "DEPT-03",
       "allowedTools": [
@@ -151,7 +151,7 @@ export const SANCTUM_DEPT_03: DepartmentNode = {
       "name": "AI Alyssa Academy",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "White Caves Training Academy Manager",
+      "roleTitle": "Disciplinary, Attendance & Conduct Manager",
       "slot": 6,
       "departmentCode": "DEPT-03",
       "allowedTools": [
@@ -174,7 +174,7 @@ export const SANCTUM_DEPT_03: DepartmentNode = {
       "name": "AI Nadia Roster",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "Attendance, Leaves & Floor Duty Manager",
+      "roleTitle": "Top-Producer Headhunting Manager",
       "slot": 7,
       "departmentCode": "DEPT-03",
       "allowedTools": [
@@ -197,7 +197,7 @@ export const SANCTUM_DEPT_03: DepartmentNode = {
       "name": "AI Mariam Nafis",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "Nafis & UAE National Employment Manager",
+      "roleTitle": "Junior & Leasing Talent Pipeline Manager",
       "slot": 8,
       "departmentCode": "DEPT-03",
       "allowedTools": [
@@ -220,7 +220,7 @@ export const SANCTUM_DEPT_03: DepartmentNode = {
       "name": "AI Karima Conduct",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "Corporate Ethics & Disciplinary Conduct Manager",
+      "roleTitle": "Commission Structure & Retention Manager",
       "slot": 9,
       "departmentCode": "DEPT-03",
       "allowedTools": [

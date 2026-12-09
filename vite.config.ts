@@ -257,6 +257,11 @@ export default defineConfig(async ({ command }) => {
           changeOrigin: true,
           ws: true,
           configure: proxy => {
+            proxy.on('error', (err: NodeJS.ErrnoException) => {
+              if (err?.code === 'ECONNABORTED' || err?.code === 'ECONNRESET') {
+                return;
+              }
+            });
             const origEmit = proxy.emit.bind(proxy);
             proxy.emit = (event, ...args) => {
               if (event === 'error') {
@@ -283,6 +288,11 @@ export default defineConfig(async ({ command }) => {
           target: apiTarget,
           changeOrigin: true,
           configure: proxy => {
+            proxy.on('error', (err: NodeJS.ErrnoException) => {
+              if (err?.code === 'ECONNABORTED' || err?.code === 'ECONNRESET') {
+                return;
+              }
+            });
             const origEmit = proxy.emit.bind(proxy);
             proxy.emit = (event, ...args) => {
               if (event === 'error') {

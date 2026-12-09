@@ -38,7 +38,7 @@ export const SANCTUM_DEPT_10: DepartmentNode = {
       "name": "AI Theodora Ledger",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "General Ledger & Chart of Accounts Manager",
+      "roleTitle": "Commission Invoicing & Escrow Ledger Manager",
       "slot": 1,
       "departmentCode": "DEPT-10",
       "allowedTools": [
@@ -61,7 +61,7 @@ export const SANCTUM_DEPT_10: DepartmentNode = {
       "name": "AI Lina Escrow",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "Trustee Escrow & Client Funds Manager",
+      "roleTitle": "Broker Split & Payout Settlement Manager",
       "slot": 2,
       "departmentCode": "DEPT-10",
       "allowedTools": [
@@ -84,7 +84,7 @@ export const SANCTUM_DEPT_10: DepartmentNode = {
       "name": "AI Nadia VAT",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "UAE VAT 5% Compliance & FTA Return Manager",
+      "roleTitle": "PDC Cheque & Accounts Receivable Manager",
       "slot": 3,
       "departmentCode": "DEPT-10",
       "allowedTools": [
@@ -107,7 +107,7 @@ export const SANCTUM_DEPT_10: DepartmentNode = {
       "name": "AI Mona CorporateTax",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "UAE Corporate Tax (9%) Structuring Manager",
+      "roleTitle": "Cashflow, Treasury & Banking Manager",
       "slot": 4,
       "departmentCode": "DEPT-10",
       "allowedTools": [
@@ -130,7 +130,7 @@ export const SANCTUM_DEPT_10: DepartmentNode = {
       "name": "AI Samia Invoicing",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "Broker Commission & Client Tax Invoicing Manager",
+      "roleTitle": "Departmental Budgeting & P&L Manager",
       "slot": 5,
       "departmentCode": "DEPT-10",
       "allowedTools": [
@@ -153,7 +153,7 @@ export const SANCTUM_DEPT_10: DepartmentNode = {
       "name": "AI Hiba Disburse",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "Broker Commission Payout & Disbursal Manager",
+      "roleTitle": "Developer Rebate & Receivable Recovery Manager",
       "slot": 6,
       "departmentCode": "DEPT-10",
       "allowedTools": [
@@ -176,7 +176,7 @@ export const SANCTUM_DEPT_10: DepartmentNode = {
       "name": "AI Reem Cashflow",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "Cashflow Forecasting & Working Capital Manager",
+      "roleTitle": "UAE 5% VAT Filing & Reconciliation Manager",
       "slot": 7,
       "departmentCode": "DEPT-10",
       "allowedTools": [
@@ -199,7 +199,7 @@ export const SANCTUM_DEPT_10: DepartmentNode = {
       "name": "AI Dina Expenses",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "Corporate Card & Operational Expense Auditor",
+      "roleTitle": "UAE 9% Corporate Tax Reserve Manager",
       "slot": 8,
       "departmentCode": "DEPT-10",
       "allowedTools": [
@@ -222,7 +222,7 @@ export const SANCTUM_DEPT_10: DepartmentNode = {
       "name": "AI Salwa ExternalAudit",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "Statutory Annual Audit Readiness Manager",
+      "roleTitle": "FTA Audit & Statutory Tax Compliance Manager",
       "slot": 9,
       "departmentCode": "DEPT-10",
       "allowedTools": [

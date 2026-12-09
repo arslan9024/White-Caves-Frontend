@@ -36,7 +36,7 @@ export const SANCTUM_DEPT_07: DepartmentNode = {
       "name": "AI Amira Tier1",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "Tier-1 Master Developer Relations Manager",
+      "roleTitle": "Master Developer Relations Manager",
       "slot": 1,
       "departmentCode": "DEPT-07",
       "allowedTools": [
@@ -59,7 +59,7 @@ export const SANCTUM_DEPT_07: DepartmentNode = {
       "name": "AI Salma PrivateWealth",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "Family Office & Institutional Fund Manager",
+      "roleTitle": "Co-Brokerage & Agency Network Manager",
       "slot": 2,
       "departmentCode": "DEPT-07",
       "allowedTools": [
@@ -82,7 +82,7 @@ export const SANCTUM_DEPT_07: DepartmentNode = {
       "name": "AI Rania PropTech",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "PropTech & Crypto Real Estate Partner Manager",
+      "roleTitle": "Bank & Mortgage Partner Manager",
       "slot": 3,
       "departmentCode": "DEPT-07",
       "allowedTools": [
@@ -105,7 +105,7 @@ export const SANCTUM_DEPT_07: DepartmentNode = {
       "name": "AI Mira GlobalDesk",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "International Sub-Agency Network Manager",
+      "roleTitle": "International Family Office Alliance Manager",
       "slot": 4,
       "departmentCode": "DEPT-07",
       "allowedTools": [
@@ -128,7 +128,7 @@ export const SANCTUM_DEPT_07: DepartmentNode = {
       "name": "AI Latifa HotelResidences",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "Branded Luxury Residences Partner Manager",
+      "roleTitle": "Corporate Relocation & B2B Alliance Manager",
       "slot": 5,
       "departmentCode": "DEPT-07",
       "allowedTools": [
@@ -151,7 +151,7 @@ export const SANCTUM_DEPT_07: DepartmentNode = {
       "name": "AI Nadira Banking",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "UAE Banking & Private Escrow Relations Manager",
+      "roleTitle": "Legal, PRO & Wealth Advisor Alliance Manager",
       "slot": 6,
       "departmentCode": "DEPT-07",
       "allowedTools": [
@@ -174,7 +174,7 @@ export const SANCTUM_DEPT_07: DepartmentNode = {
       "name": "AI Kholoud GoldenVisa",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "Golden Visa & Immigration Service Partner Manager",
+      "roleTitle": "Joint Venture & Land Acquisition Manager",
       "slot": 7,
       "departmentCode": "DEPT-07",
       "allowedTools": [
@@ -197,7 +197,7 @@ export const SANCTUM_DEPT_07: DepartmentNode = {
       "name": "AI Samia DesignAlliances",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "Turnkey Interior Architecture Partner Manager",
+      "roleTitle": "Private Equity & Fund Syndication Manager",
       "slot": 8,
       "departmentCode": "DEPT-07",
       "allowedTools": [
@@ -220,7 +220,7 @@ export const SANCTUM_DEPT_07: DepartmentNode = {
       "name": "AI Lubna Syndication",
       "gender": "Female",
       "tier": "MANAGER",
-      "roleTitle": "Fractional Investment & Real Estate Syndicate Manager",
+      "roleTitle": "Cross-Border Capital Inflow Manager",
       "slot": 9,
       "departmentCode": "DEPT-07",
       "allowedTools": [

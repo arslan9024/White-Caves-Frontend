@@ -106,9 +106,9 @@ export const CORPORATE_DEPARTMENTS_DATA: DepartmentStatus[] = [
   },
   {
     id: 'dept-09',
-    name: 'Business IT Operations & CRM',
+    name: 'Research, Analytics & Market Intelligence',
     manager: 'Hassan Raza',
-    aiLead: 'Director Salma (IT Ops)',
+    aiLead: 'AI Elena',
     supervisors: 9,
     health: 'Optimal',
     icon: '💻',

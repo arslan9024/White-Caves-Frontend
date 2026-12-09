@@ -12,13 +12,13 @@
   },
   {
     "id": "ZOE-DIR-01",
-    "name": "Director Amina",
-    "firstName": "Amina",
+    "name": "Director AI Corinne",
+    "firstName": "AI Corinne",
     "tier": "DIRECTOR",
     "floor": 1,
     "departmentCode": "DEPT-01",
-    "departmentName": "Executive Reception & Concierge",
-    "roleTitle": "Department Director — Executive Reception & Concierge",
+    "departmentName": "Customer Experience, Concierge & Hospitality",
+    "roleTitle": "Department Director — Customer Experience, Concierge & Hospitality",
     "reportsToId": "ZOE-COO-001"
   },
   {
@@ -28,8 +28,8 @@
     "tier": "MANAGER",
     "floor": 1,
     "departmentCode": "DEPT-01",
-    "departmentName": "Executive Reception & Concierge",
-    "roleTitle": "Division Manager 1 — Executive Reception & Concierge",
+    "departmentName": "Customer Experience, Concierge & Hospitality",
+    "roleTitle": "Division Manager 1 — Customer Experience, Concierge & Hospitality",
     "reportsToId": "ZOE-DIR-01"
   },
   {
@@ -39,8 +39,8 @@
     "tier": "MANAGER",
     "floor": 1,
     "departmentCode": "DEPT-01",
-    "departmentName": "Executive Reception & Concierge",
-    "roleTitle": "Division Manager 2 — Executive Reception & Concierge",
+    "departmentName": "Customer Experience, Concierge & Hospitality",
+    "roleTitle": "Division Manager 2 — Customer Experience, Concierge & Hospitality",
     "reportsToId": "ZOE-DIR-01"
   },
   {
@@ -50,8 +50,8 @@
     "tier": "MANAGER",
     "floor": 1,
     "departmentCode": "DEPT-01",
-    "departmentName": "Executive Reception & Concierge",
-    "roleTitle": "Division Manager 3 — Executive Reception & Concierge",
+    "departmentName": "Customer Experience, Concierge & Hospitality",
+    "roleTitle": "Division Manager 3 — Customer Experience, Concierge & Hospitality",
     "reportsToId": "ZOE-DIR-01"
   },
   {
@@ -61,8 +61,8 @@
     "tier": "MANAGER",
     "floor": 1,
     "departmentCode": "DEPT-01",
-    "departmentName": "Executive Reception & Concierge",
-    "roleTitle": "Division Manager 4 — Executive Reception & Concierge",
+    "departmentName": "Customer Experience, Concierge & Hospitality",
+    "roleTitle": "Division Manager 4 — Customer Experience, Concierge & Hospitality",
     "reportsToId": "ZOE-DIR-01"
   },
   {
@@ -72,8 +72,8 @@
     "tier": "MANAGER",
     "floor": 1,
     "departmentCode": "DEPT-01",
-    "departmentName": "Executive Reception & Concierge",
-    "roleTitle": "Division Manager 5 — Executive Reception & Concierge",
+    "departmentName": "Customer Experience, Concierge & Hospitality",
+    "roleTitle": "Division Manager 5 — Customer Experience, Concierge & Hospitality",
     "reportsToId": "ZOE-DIR-01"
   },
   {
@@ -83,8 +83,8 @@
     "tier": "MANAGER",
     "floor": 1,
     "departmentCode": "DEPT-01",
-    "departmentName": "Executive Reception & Concierge",
-    "roleTitle": "Division Manager 6 — Executive Reception & Concierge",
+    "departmentName": "Customer Experience, Concierge & Hospitality",
+    "roleTitle": "Division Manager 6 — Customer Experience, Concierge & Hospitality",
     "reportsToId": "ZOE-DIR-01"
   },
   {
@@ -94,8 +94,8 @@
     "tier": "MANAGER",
     "floor": 1,
     "departmentCode": "DEPT-01",
-    "departmentName": "Executive Reception & Concierge",
-    "roleTitle": "Division Manager 7 — Executive Reception & Concierge",
+    "departmentName": "Customer Experience, Concierge & Hospitality",
+    "roleTitle": "Division Manager 7 — Customer Experience, Concierge & Hospitality",
     "reportsToId": "ZOE-DIR-01"
   },
   {
@@ -105,8 +105,8 @@
     "tier": "MANAGER",
     "floor": 1,
     "departmentCode": "DEPT-01",
-    "departmentName": "Executive Reception & Concierge",
-    "roleTitle": "Division Manager 8 — Executive Reception & Concierge",
+    "departmentName": "Customer Experience, Concierge & Hospitality",
+    "roleTitle": "Division Manager 8 — Customer Experience, Concierge & Hospitality",
     "reportsToId": "ZOE-DIR-01"
   },
   {
@@ -116,19 +116,19 @@
     "tier": "MANAGER",
     "floor": 1,
     "departmentCode": "DEPT-01",
-    "departmentName": "Executive Reception & Concierge",
-    "roleTitle": "Division Manager 9 — Executive Reception & Concierge",
+    "departmentName": "Customer Experience, Concierge & Hospitality",
+    "roleTitle": "Division Manager 9 — Customer Experience, Concierge & Hospitality",
     "reportsToId": "ZOE-DIR-01"
   },
   {
     "id": "ZOE-DIR-02",
-    "name": "Director Layla",
-    "firstName": "Layla",
+    "name": "Director AI Olivia",
+    "firstName": "AI Olivia",
     "tier": "DIRECTOR",
     "floor": 2,
     "departmentCode": "DEPT-02",
-    "departmentName": "Residential Leasing & DH2 Ops",
-    "roleTitle": "Department Director — Residential Leasing & DH2 Ops",
+    "departmentName": "Marketing, Branding & Digital Acquisition",
+    "roleTitle": "Department Director — Marketing, Branding & Digital Acquisition",
     "reportsToId": "ZOE-COO-001"
   },
   {
@@ -138,8 +138,8 @@
     "tier": "MANAGER",
     "floor": 2,
     "departmentCode": "DEPT-02",
-    "departmentName": "Residential Leasing & DH2 Ops",
-    "roleTitle": "Division Manager 1 — Residential Leasing & DH2 Ops",
+    "departmentName": "Marketing, Branding & Digital Acquisition",
+    "roleTitle": "Division Manager 1 — Marketing, Branding & Digital Acquisition",
     "reportsToId": "ZOE-DIR-02"
   },
   {
@@ -149,8 +149,8 @@
     "tier": "MANAGER",
     "floor": 2,
     "departmentCode": "DEPT-02",
-    "departmentName": "Residential Leasing & DH2 Ops",
-    "roleTitle": "Division Manager 2 — Residential Leasing & DH2 Ops",
+    "departmentName": "Marketing, Branding & Digital Acquisition",
+    "roleTitle": "Division Manager 2 — Marketing, Branding & Digital Acquisition",
     "reportsToId": "ZOE-DIR-02"
   },
   {
@@ -160,8 +160,8 @@
     "tier": "MANAGER",
     "floor": 2,
     "departmentCode": "DEPT-02",
-    "departmentName": "Residential Leasing & DH2 Ops",
-    "roleTitle": "Division Manager 3 — Residential Leasing & DH2 Ops",
+    "departmentName": "Marketing, Branding & Digital Acquisition",
+    "roleTitle": "Division Manager 3 — Marketing, Branding & Digital Acquisition",
     "reportsToId": "ZOE-DIR-02"
   },
   {
@@ -171,8 +171,8 @@
     "tier": "MANAGER",
     "floor": 2,
     "departmentCode": "DEPT-02",
-    "departmentName": "Residential Leasing & DH2 Ops",
-    "roleTitle": "Division Manager 4 — Residential Leasing & DH2 Ops",
+    "departmentName": "Marketing, Branding & Digital Acquisition",
+    "roleTitle": "Division Manager 4 — Marketing, Branding & Digital Acquisition",
     "reportsToId": "ZOE-DIR-02"
   },
   {
@@ -182,8 +182,8 @@
     "tier": "MANAGER",
     "floor": 2,
     "departmentCode": "DEPT-02",
-    "departmentName": "Residential Leasing & DH2 Ops",
-    "roleTitle": "Division Manager 5 — Residential Leasing & DH2 Ops",
+    "departmentName": "Marketing, Branding & Digital Acquisition",
+    "roleTitle": "Division Manager 5 — Marketing, Branding & Digital Acquisition",
     "reportsToId": "ZOE-DIR-02"
   },
   {
@@ -193,8 +193,8 @@
     "tier": "MANAGER",
     "floor": 2,
     "departmentCode": "DEPT-02",
-    "departmentName": "Residential Leasing & DH2 Ops",
-    "roleTitle": "Division Manager 6 — Residential Leasing & DH2 Ops",
+    "departmentName": "Marketing, Branding & Digital Acquisition",
+    "roleTitle": "Division Manager 6 — Marketing, Branding & Digital Acquisition",
     "reportsToId": "ZOE-DIR-02"
   },
   {
@@ -204,8 +204,8 @@
     "tier": "MANAGER",
     "floor": 2,
     "departmentCode": "DEPT-02",
-    "departmentName": "Residential Leasing & DH2 Ops",
-    "roleTitle": "Division Manager 7 — Residential Leasing & DH2 Ops",
+    "departmentName": "Marketing, Branding & Digital Acquisition",
+    "roleTitle": "Division Manager 7 — Marketing, Branding & Digital Acquisition",
     "reportsToId": "ZOE-DIR-02"
   },
   {
@@ -215,8 +215,8 @@
     "tier": "MANAGER",
     "floor": 2,
     "departmentCode": "DEPT-02",
-    "departmentName": "Residential Leasing & DH2 Ops",
-    "roleTitle": "Division Manager 8 — Residential Leasing & DH2 Ops",
+    "departmentName": "Marketing, Branding & Digital Acquisition",
+    "roleTitle": "Division Manager 8 — Marketing, Branding & Digital Acquisition",
     "reportsToId": "ZOE-DIR-02"
   },
   {
@@ -226,19 +226,19 @@
     "tier": "MANAGER",
     "floor": 2,
     "departmentCode": "DEPT-02",
-    "departmentName": "Residential Leasing & DH2 Ops",
-    "roleTitle": "Division Manager 9 — Residential Leasing & DH2 Ops",
+    "departmentName": "Marketing, Branding & Digital Acquisition",
+    "roleTitle": "Division Manager 9 — Marketing, Branding & Digital Acquisition",
     "reportsToId": "ZOE-DIR-02"
   },
   {
     "id": "ZOE-DIR-03",
-    "name": "Director Nadia",
-    "firstName": "Nadia",
+    "name": "Director AI Selena",
+    "firstName": "AI Selena",
     "tier": "DIRECTOR",
     "floor": 3,
     "departmentCode": "DEPT-03",
-    "departmentName": "Luxury Sales & Off-Plan",
-    "roleTitle": "Department Director — Luxury Sales & Off-Plan",
+    "departmentName": "Human Resources, Performance & Recruiting",
+    "roleTitle": "Department Director — Human Resources, Performance & Recruiting",
     "reportsToId": "ZOE-COO-001"
   },
   {
@@ -248,8 +248,8 @@
     "tier": "MANAGER",
     "floor": 3,
     "departmentCode": "DEPT-03",
-    "departmentName": "Luxury Sales & Off-Plan",
-    "roleTitle": "Division Manager 1 — Luxury Sales & Off-Plan",
+    "departmentName": "Human Resources, Performance & Recruiting",
+    "roleTitle": "Division Manager 1 — Human Resources, Performance & Recruiting",
     "reportsToId": "ZOE-DIR-03"
   },
   {
@@ -259,8 +259,8 @@
     "tier": "MANAGER",
     "floor": 3,
     "departmentCode": "DEPT-03",
-    "departmentName": "Luxury Sales & Off-Plan",
-    "roleTitle": "Division Manager 2 — Luxury Sales & Off-Plan",
+    "departmentName": "Human Resources, Performance & Recruiting",
+    "roleTitle": "Division Manager 2 — Human Resources, Performance & Recruiting",
     "reportsToId": "ZOE-DIR-03"
   },
   {
@@ -270,8 +270,8 @@
     "tier": "MANAGER",
     "floor": 3,
     "departmentCode": "DEPT-03",
-    "departmentName": "Luxury Sales & Off-Plan",
-    "roleTitle": "Division Manager 3 — Luxury Sales & Off-Plan",
+    "departmentName": "Human Resources, Performance & Recruiting",
+    "roleTitle": "Division Manager 3 — Human Resources, Performance & Recruiting",
     "reportsToId": "ZOE-DIR-03"
   },
   {
@@ -281,8 +281,8 @@
     "tier": "MANAGER",
     "floor": 3,
     "departmentCode": "DEPT-03",
-    "departmentName": "Luxury Sales & Off-Plan",
-    "roleTitle": "Division Manager 4 — Luxury Sales & Off-Plan",
+    "departmentName": "Human Resources, Performance & Recruiting",
+    "roleTitle": "Division Manager 4 — Human Resources, Performance & Recruiting",
     "reportsToId": "ZOE-DIR-03"
   },
   {
@@ -292,8 +292,8 @@
     "tier": "MANAGER",
     "floor": 3,
     "departmentCode": "DEPT-03",
-    "departmentName": "Luxury Sales & Off-Plan",
-    "roleTitle": "Division Manager 5 — Luxury Sales & Off-Plan",
+    "departmentName": "Human Resources, Performance & Recruiting",
+    "roleTitle": "Division Manager 5 — Human Resources, Performance & Recruiting",
     "reportsToId": "ZOE-DIR-03"
   },
   {
@@ -303,8 +303,8 @@
     "tier": "MANAGER",
     "floor": 3,
     "departmentCode": "DEPT-03",
-    "departmentName": "Luxury Sales & Off-Plan",
-    "roleTitle": "Division Manager 6 — Luxury Sales & Off-Plan",
+    "departmentName": "Human Resources, Performance & Recruiting",
+    "roleTitle": "Division Manager 6 — Human Resources, Performance & Recruiting",
     "reportsToId": "ZOE-DIR-03"
   },
   {
@@ -314,8 +314,8 @@
     "tier": "MANAGER",
     "floor": 3,
     "departmentCode": "DEPT-03",
-    "departmentName": "Luxury Sales & Off-Plan",
-    "roleTitle": "Division Manager 7 — Luxury Sales & Off-Plan",
+    "departmentName": "Human Resources, Performance & Recruiting",
+    "roleTitle": "Division Manager 7 — Human Resources, Performance & Recruiting",
     "reportsToId": "ZOE-DIR-03"
   },
   {
@@ -325,8 +325,8 @@
     "tier": "MANAGER",
     "floor": 3,
     "departmentCode": "DEPT-03",
-    "departmentName": "Luxury Sales & Off-Plan",
-    "roleTitle": "Division Manager 8 — Luxury Sales & Off-Plan",
+    "departmentName": "Human Resources, Performance & Recruiting",
+    "roleTitle": "Division Manager 8 — Human Resources, Performance & Recruiting",
     "reportsToId": "ZOE-DIR-03"
   },
   {
@@ -336,19 +336,19 @@
     "tier": "MANAGER",
     "floor": 3,
     "departmentCode": "DEPT-03",
-    "departmentName": "Luxury Sales & Off-Plan",
-    "roleTitle": "Division Manager 9 — Luxury Sales & Off-Plan",
+    "departmentName": "Human Resources, Performance & Recruiting",
+    "roleTitle": "Division Manager 9 — Human Resources, Performance & Recruiting",
     "reportsToId": "ZOE-DIR-03"
   },
   {
     "id": "ZOE-DIR-04",
-    "name": "Director Yasmin",
-    "firstName": "Yasmin",
+    "name": "Director AI Aurora",
+    "firstName": "AI Aurora",
     "tier": "DIRECTOR",
     "floor": 4,
     "departmentCode": "DEPT-04",
-    "departmentName": "Commercial & Retail Advisory",
-    "roleTitle": "Department Director — Commercial & Retail Advisory",
+    "departmentName": "Technology, Systems & Digital Infrastructure",
+    "roleTitle": "Department Director — Technology, Systems & Digital Infrastructure",
     "reportsToId": "ZOE-COO-001"
   },
   {
@@ -358,8 +358,8 @@
     "tier": "MANAGER",
     "floor": 4,
     "departmentCode": "DEPT-04",
-    "departmentName": "Commercial & Retail Advisory",
-    "roleTitle": "Division Manager 1 — Commercial & Retail Advisory",
+    "departmentName": "Technology, Systems & Digital Infrastructure",
+    "roleTitle": "Division Manager 1 — Technology, Systems & Digital Infrastructure",
     "reportsToId": "ZOE-DIR-04"
   },
   {
@@ -369,8 +369,8 @@
     "tier": "MANAGER",
     "floor": 4,
     "departmentCode": "DEPT-04",
-    "departmentName": "Commercial & Retail Advisory",
-    "roleTitle": "Division Manager 2 — Commercial & Retail Advisory",
+    "departmentName": "Technology, Systems & Digital Infrastructure",
+    "roleTitle": "Division Manager 2 — Technology, Systems & Digital Infrastructure",
     "reportsToId": "ZOE-DIR-04"
   },
   {
@@ -380,8 +380,8 @@
     "tier": "MANAGER",
     "floor": 4,
     "departmentCode": "DEPT-04",
-    "departmentName": "Commercial & Retail Advisory",
-    "roleTitle": "Division Manager 3 — Commercial & Retail Advisory",
+    "departmentName": "Technology, Systems & Digital Infrastructure",
+    "roleTitle": "Division Manager 3 — Technology, Systems & Digital Infrastructure",
     "reportsToId": "ZOE-DIR-04"
   },
   {
@@ -391,8 +391,8 @@
     "tier": "MANAGER",
     "floor": 4,
     "departmentCode": "DEPT-04",
-    "departmentName": "Commercial & Retail Advisory",
-    "roleTitle": "Division Manager 4 — Commercial & Retail Advisory",
+    "departmentName": "Technology, Systems & Digital Infrastructure",
+    "roleTitle": "Division Manager 4 — Technology, Systems & Digital Infrastructure",
     "reportsToId": "ZOE-DIR-04"
   },
   {
@@ -402,8 +402,8 @@
     "tier": "MANAGER",
     "floor": 4,
     "departmentCode": "DEPT-04",
-    "departmentName": "Commercial & Retail Advisory",
-    "roleTitle": "Division Manager 5 — Commercial & Retail Advisory",
+    "departmentName": "Technology, Systems & Digital Infrastructure",
+    "roleTitle": "Division Manager 5 — Technology, Systems & Digital Infrastructure",
     "reportsToId": "ZOE-DIR-04"
   },
   {
@@ -413,8 +413,8 @@
     "tier": "MANAGER",
     "floor": 4,
     "departmentCode": "DEPT-04",
-    "departmentName": "Commercial & Retail Advisory",
-    "roleTitle": "Division Manager 6 — Commercial & Retail Advisory",
+    "departmentName": "Technology, Systems & Digital Infrastructure",
+    "roleTitle": "Division Manager 6 — Technology, Systems & Digital Infrastructure",
     "reportsToId": "ZOE-DIR-04"
   },
   {
@@ -424,8 +424,8 @@
     "tier": "MANAGER",
     "floor": 4,
     "departmentCode": "DEPT-04",
-    "departmentName": "Commercial & Retail Advisory",
-    "roleTitle": "Division Manager 7 — Commercial & Retail Advisory",
+    "departmentName": "Technology, Systems & Digital Infrastructure",
+    "roleTitle": "Division Manager 7 — Technology, Systems & Digital Infrastructure",
     "reportsToId": "ZOE-DIR-04"
   },
   {
@@ -435,8 +435,8 @@
     "tier": "MANAGER",
     "floor": 4,
     "departmentCode": "DEPT-04",
-    "departmentName": "Commercial & Retail Advisory",
-    "roleTitle": "Division Manager 8 — Commercial & Retail Advisory",
+    "departmentName": "Technology, Systems & Digital Infrastructure",
+    "roleTitle": "Division Manager 8 — Technology, Systems & Digital Infrastructure",
     "reportsToId": "ZOE-DIR-04"
   },
   {
@@ -446,19 +446,19 @@
     "tier": "MANAGER",
     "floor": 4,
     "departmentCode": "DEPT-04",
-    "departmentName": "Commercial & Retail Advisory",
-    "roleTitle": "Division Manager 9 — Commercial & Retail Advisory",
+    "departmentName": "Technology, Systems & Digital Infrastructure",
+    "roleTitle": "Division Manager 9 — Technology, Systems & Digital Infrastructure",
     "reportsToId": "ZOE-DIR-04"
   },
   {
     "id": "ZOE-DIR-05",
-    "name": "Director Sara",
-    "firstName": "Sara",
+    "name": "Director AI Clara",
+    "firstName": "AI Clara",
     "tier": "DIRECTOR",
     "floor": 5,
     "departmentCode": "DEPT-05",
-    "departmentName": "Property Management & Ejari",
-    "roleTitle": "Department Director — Property Management & Ejari",
+    "departmentName": "Sales, Services & Operations",
+    "roleTitle": "Department Director — Sales, Services & Operations",
     "reportsToId": "ZOE-COO-001"
   },
   {
@@ -468,8 +468,8 @@
     "tier": "MANAGER",
     "floor": 5,
     "departmentCode": "DEPT-05",
-    "departmentName": "Property Management & Ejari",
-    "roleTitle": "Division Manager 1 — Property Management & Ejari",
+    "departmentName": "Sales, Services & Operations",
+    "roleTitle": "Division Manager 1 — Sales, Services & Operations",
     "reportsToId": "ZOE-DIR-05"
   },
   {
@@ -479,8 +479,8 @@
     "tier": "MANAGER",
     "floor": 5,
     "departmentCode": "DEPT-05",
-    "departmentName": "Property Management & Ejari",
-    "roleTitle": "Division Manager 2 — Property Management & Ejari",
+    "departmentName": "Sales, Services & Operations",
+    "roleTitle": "Division Manager 2 — Sales, Services & Operations",
     "reportsToId": "ZOE-DIR-05"
   },
   {
@@ -490,8 +490,8 @@
     "tier": "MANAGER",
     "floor": 5,
     "departmentCode": "DEPT-05",
-    "departmentName": "Property Management & Ejari",
-    "roleTitle": "Division Manager 3 — Property Management & Ejari",
+    "departmentName": "Sales, Services & Operations",
+    "roleTitle": "Division Manager 3 — Sales, Services & Operations",
     "reportsToId": "ZOE-DIR-05"
   },
   {
@@ -501,8 +501,8 @@
     "tier": "MANAGER",
     "floor": 5,
     "departmentCode": "DEPT-05",
-    "departmentName": "Property Management & Ejari",
-    "roleTitle": "Division Manager 4 — Property Management & Ejari",
+    "departmentName": "Sales, Services & Operations",
+    "roleTitle": "Division Manager 4 — Sales, Services & Operations",
     "reportsToId": "ZOE-DIR-05"
   },
   {
@@ -512,8 +512,8 @@
     "tier": "MANAGER",
     "floor": 5,
     "departmentCode": "DEPT-05",
-    "departmentName": "Property Management & Ejari",
-    "roleTitle": "Division Manager 5 — Property Management & Ejari",
+    "departmentName": "Sales, Services & Operations",
+    "roleTitle": "Division Manager 5 — Sales, Services & Operations",
     "reportsToId": "ZOE-DIR-05"
   },
   {
@@ -523,8 +523,8 @@
     "tier": "MANAGER",
     "floor": 5,
     "departmentCode": "DEPT-05",
-    "departmentName": "Property Management & Ejari",
-    "roleTitle": "Division Manager 6 — Property Management & Ejari",
+    "departmentName": "Sales, Services & Operations",
+    "roleTitle": "Division Manager 6 — Sales, Services & Operations",
     "reportsToId": "ZOE-DIR-05"
   },
   {
@@ -534,8 +534,8 @@
     "tier": "MANAGER",
     "floor": 5,
     "departmentCode": "DEPT-05",
-    "departmentName": "Property Management & Ejari",
-    "roleTitle": "Division Manager 7 — Property Management & Ejari",
+    "departmentName": "Sales, Services & Operations",
+    "roleTitle": "Division Manager 7 — Sales, Services & Operations",
     "reportsToId": "ZOE-DIR-05"
   },
   {
@@ -545,8 +545,8 @@
     "tier": "MANAGER",
     "floor": 5,
     "departmentCode": "DEPT-05",
-    "departmentName": "Property Management & Ejari",
-    "roleTitle": "Division Manager 8 — Property Management & Ejari",
+    "departmentName": "Sales, Services & Operations",
+    "roleTitle": "Division Manager 8 — Sales, Services & Operations",
     "reportsToId": "ZOE-DIR-05"
   },
   {
@@ -556,19 +556,19 @@
     "tier": "MANAGER",
     "floor": 5,
     "departmentCode": "DEPT-05",
-    "departmentName": "Property Management & Ejari",
-    "roleTitle": "Division Manager 9 — Property Management & Ejari",
+    "departmentName": "Sales, Services & Operations",
+    "roleTitle": "Division Manager 9 — Sales, Services & Operations",
     "reportsToId": "ZOE-DIR-05"
   },
   {
     "id": "ZOE-DIR-06",
-    "name": "Director Mariam",
-    "firstName": "Mariam",
+    "name": "Director AI Sentinel",
+    "firstName": "AI Sentinel",
     "tier": "DIRECTOR",
     "floor": 6,
     "departmentCode": "DEPT-06",
-    "departmentName": "DLD Compliance & Legal Desk",
-    "roleTitle": "Department Director — DLD Compliance & Legal Desk",
+    "departmentName": "Inventory, Portfolio & Asset Management",
+    "roleTitle": "Department Director — Inventory, Portfolio & Asset Management",
     "reportsToId": "ZOE-COO-001"
   },
   {
@@ -578,8 +578,8 @@
     "tier": "MANAGER",
     "floor": 6,
     "departmentCode": "DEPT-06",
-    "departmentName": "DLD Compliance & Legal Desk",
-    "roleTitle": "Division Manager 1 — DLD Compliance & Legal Desk",
+    "departmentName": "Inventory, Portfolio & Asset Management",
+    "roleTitle": "Division Manager 1 — Inventory, Portfolio & Asset Management",
     "reportsToId": "ZOE-DIR-06"
   },
   {
@@ -589,8 +589,8 @@
     "tier": "MANAGER",
     "floor": 6,
     "departmentCode": "DEPT-06",
-    "departmentName": "DLD Compliance & Legal Desk",
-    "roleTitle": "Division Manager 2 — DLD Compliance & Legal Desk",
+    "departmentName": "Inventory, Portfolio & Asset Management",
+    "roleTitle": "Division Manager 2 — Inventory, Portfolio & Asset Management",
     "reportsToId": "ZOE-DIR-06"
   },
   {
@@ -600,8 +600,8 @@
     "tier": "MANAGER",
     "floor": 6,
     "departmentCode": "DEPT-06",
-    "departmentName": "DLD Compliance & Legal Desk",
-    "roleTitle": "Division Manager 3 — DLD Compliance & Legal Desk",
+    "departmentName": "Inventory, Portfolio & Asset Management",
+    "roleTitle": "Division Manager 3 — Inventory, Portfolio & Asset Management",
     "reportsToId": "ZOE-DIR-06"
   },
   {
@@ -611,8 +611,8 @@
     "tier": "MANAGER",
     "floor": 6,
     "departmentCode": "DEPT-06",
-    "departmentName": "DLD Compliance & Legal Desk",
-    "roleTitle": "Division Manager 4 — DLD Compliance & Legal Desk",
+    "departmentName": "Inventory, Portfolio & Asset Management",
+    "roleTitle": "Division Manager 4 — Inventory, Portfolio & Asset Management",
     "reportsToId": "ZOE-DIR-06"
   },
   {
@@ -622,8 +622,8 @@
     "tier": "MANAGER",
     "floor": 6,
     "departmentCode": "DEPT-06",
-    "departmentName": "DLD Compliance & Legal Desk",
-    "roleTitle": "Division Manager 5 — DLD Compliance & Legal Desk",
+    "departmentName": "Inventory, Portfolio & Asset Management",
+    "roleTitle": "Division Manager 5 — Inventory, Portfolio & Asset Management",
     "reportsToId": "ZOE-DIR-06"
   },
   {
@@ -633,8 +633,8 @@
     "tier": "MANAGER",
     "floor": 6,
     "departmentCode": "DEPT-06",
-    "departmentName": "DLD Compliance & Legal Desk",
-    "roleTitle": "Division Manager 6 — DLD Compliance & Legal Desk",
+    "departmentName": "Inventory, Portfolio & Asset Management",
+    "roleTitle": "Division Manager 6 — Inventory, Portfolio & Asset Management",
     "reportsToId": "ZOE-DIR-06"
   },
   {
@@ -644,8 +644,8 @@
     "tier": "MANAGER",
     "floor": 6,
     "departmentCode": "DEPT-06",
-    "departmentName": "DLD Compliance & Legal Desk",
-    "roleTitle": "Division Manager 7 — DLD Compliance & Legal Desk",
+    "departmentName": "Inventory, Portfolio & Asset Management",
+    "roleTitle": "Division Manager 7 — Inventory, Portfolio & Asset Management",
     "reportsToId": "ZOE-DIR-06"
   },
   {
@@ -655,8 +655,8 @@
     "tier": "MANAGER",
     "floor": 6,
     "departmentCode": "DEPT-06",
-    "departmentName": "DLD Compliance & Legal Desk",
-    "roleTitle": "Division Manager 8 — DLD Compliance & Legal Desk",
+    "departmentName": "Inventory, Portfolio & Asset Management",
+    "roleTitle": "Division Manager 8 — Inventory, Portfolio & Asset Management",
     "reportsToId": "ZOE-DIR-06"
   },
   {
@@ -666,19 +666,19 @@
     "tier": "MANAGER",
     "floor": 6,
     "departmentCode": "DEPT-06",
-    "departmentName": "DLD Compliance & Legal Desk",
-    "roleTitle": "Division Manager 9 — DLD Compliance & Legal Desk",
+    "departmentName": "Inventory, Portfolio & Asset Management",
+    "roleTitle": "Division Manager 9 — Inventory, Portfolio & Asset Management",
     "reportsToId": "ZOE-DIR-06"
   },
   {
     "id": "ZOE-DIR-07",
-    "name": "Director Fatima",
-    "firstName": "Fatima",
+    "name": "Director AI Amira",
+    "firstName": "AI Amira",
     "tier": "DIRECTOR",
     "floor": 7,
     "departmentCode": "DEPT-07",
-    "departmentName": "Finance, VAT & PDC Ledger",
-    "roleTitle": "Department Director — Finance, VAT & PDC Ledger",
+    "departmentName": "Partnerships, Alliances & Capital Growth",
+    "roleTitle": "Department Director — Partnerships, Alliances & Capital Growth",
     "reportsToId": "ZOE-COO-001"
   },
   {
@@ -688,8 +688,8 @@
     "tier": "MANAGER",
     "floor": 7,
     "departmentCode": "DEPT-07",
-    "departmentName": "Finance, VAT & PDC Ledger",
-    "roleTitle": "Division Manager 1 — Finance, VAT & PDC Ledger",
+    "departmentName": "Partnerships, Alliances & Capital Growth",
+    "roleTitle": "Division Manager 1 — Partnerships, Alliances & Capital Growth",
     "reportsToId": "ZOE-DIR-07"
   },
   {
@@ -699,8 +699,8 @@
     "tier": "MANAGER",
     "floor": 7,
     "departmentCode": "DEPT-07",
-    "departmentName": "Finance, VAT & PDC Ledger",
-    "roleTitle": "Division Manager 2 — Finance, VAT & PDC Ledger",
+    "departmentName": "Partnerships, Alliances & Capital Growth",
+    "roleTitle": "Division Manager 2 — Partnerships, Alliances & Capital Growth",
     "reportsToId": "ZOE-DIR-07"
   },
   {
@@ -710,8 +710,8 @@
     "tier": "MANAGER",
     "floor": 7,
     "departmentCode": "DEPT-07",
-    "departmentName": "Finance, VAT & PDC Ledger",
-    "roleTitle": "Division Manager 3 — Finance, VAT & PDC Ledger",
+    "departmentName": "Partnerships, Alliances & Capital Growth",
+    "roleTitle": "Division Manager 3 — Partnerships, Alliances & Capital Growth",
     "reportsToId": "ZOE-DIR-07"
   },
   {
@@ -721,8 +721,8 @@
     "tier": "MANAGER",
     "floor": 7,
     "departmentCode": "DEPT-07",
-    "departmentName": "Finance, VAT & PDC Ledger",
-    "roleTitle": "Division Manager 4 — Finance, VAT & PDC Ledger",
+    "departmentName": "Partnerships, Alliances & Capital Growth",
+    "roleTitle": "Division Manager 4 — Partnerships, Alliances & Capital Growth",
     "reportsToId": "ZOE-DIR-07"
   },
   {
@@ -732,8 +732,8 @@
     "tier": "MANAGER",
     "floor": 7,
     "departmentCode": "DEPT-07",
-    "departmentName": "Finance, VAT & PDC Ledger",
-    "roleTitle": "Division Manager 5 — Finance, VAT & PDC Ledger",
+    "departmentName": "Partnerships, Alliances & Capital Growth",
+    "roleTitle": "Division Manager 5 — Partnerships, Alliances & Capital Growth",
     "reportsToId": "ZOE-DIR-07"
   },
   {
@@ -743,8 +743,8 @@
     "tier": "MANAGER",
     "floor": 7,
     "departmentCode": "DEPT-07",
-    "departmentName": "Finance, VAT & PDC Ledger",
-    "roleTitle": "Division Manager 6 — Finance, VAT & PDC Ledger",
+    "departmentName": "Partnerships, Alliances & Capital Growth",
+    "roleTitle": "Division Manager 6 — Partnerships, Alliances & Capital Growth",
     "reportsToId": "ZOE-DIR-07"
   },
   {
@@ -754,8 +754,8 @@
     "tier": "MANAGER",
     "floor": 7,
     "departmentCode": "DEPT-07",
-    "departmentName": "Finance, VAT & PDC Ledger",
-    "roleTitle": "Division Manager 7 — Finance, VAT & PDC Ledger",
+    "departmentName": "Partnerships, Alliances & Capital Growth",
+    "roleTitle": "Division Manager 7 — Partnerships, Alliances & Capital Growth",
     "reportsToId": "ZOE-DIR-07"
   },
   {
@@ -765,8 +765,8 @@
     "tier": "MANAGER",
     "floor": 7,
     "departmentCode": "DEPT-07",
-    "departmentName": "Finance, VAT & PDC Ledger",
-    "roleTitle": "Division Manager 8 — Finance, VAT & PDC Ledger",
+    "departmentName": "Partnerships, Alliances & Capital Growth",
+    "roleTitle": "Division Manager 8 — Partnerships, Alliances & Capital Growth",
     "reportsToId": "ZOE-DIR-07"
   },
   {
@@ -776,19 +776,19 @@
     "tier": "MANAGER",
     "floor": 7,
     "departmentCode": "DEPT-07",
-    "departmentName": "Finance, VAT & PDC Ledger",
-    "roleTitle": "Division Manager 9 — Finance, VAT & PDC Ledger",
+    "departmentName": "Partnerships, Alliances & Capital Growth",
+    "roleTitle": "Division Manager 9 — Partnerships, Alliances & Capital Growth",
     "reportsToId": "ZOE-DIR-07"
   },
   {
     "id": "ZOE-DIR-08",
-    "name": "Director Huda",
-    "firstName": "Huda",
+    "name": "Director AI Maya",
+    "firstName": "AI Maya",
     "tier": "DIRECTOR",
     "floor": 8,
     "departmentCode": "DEPT-08",
-    "departmentName": "Marketing & Portal Syndication",
-    "roleTitle": "Department Director — Marketing & Portal Syndication",
+    "departmentName": "Media, Public Relations & Communications",
+    "roleTitle": "Department Director — Media, Public Relations & Communications",
     "reportsToId": "ZOE-COO-001"
   },
   {
@@ -798,8 +798,8 @@
     "tier": "MANAGER",
     "floor": 8,
     "departmentCode": "DEPT-08",
-    "departmentName": "Marketing & Portal Syndication",
-    "roleTitle": "Division Manager 1 — Marketing & Portal Syndication",
+    "departmentName": "Media, Public Relations & Communications",
+    "roleTitle": "Division Manager 1 — Media, Public Relations & Communications",
     "reportsToId": "ZOE-DIR-08"
   },
   {
@@ -809,8 +809,8 @@
     "tier": "MANAGER",
     "floor": 8,
     "departmentCode": "DEPT-08",
-    "departmentName": "Marketing & Portal Syndication",
-    "roleTitle": "Division Manager 2 — Marketing & Portal Syndication",
+    "departmentName": "Media, Public Relations & Communications",
+    "roleTitle": "Division Manager 2 — Media, Public Relations & Communications",
     "reportsToId": "ZOE-DIR-08"
   },
   {
@@ -820,8 +820,8 @@
     "tier": "MANAGER",
     "floor": 8,
     "departmentCode": "DEPT-08",
-    "departmentName": "Marketing & Portal Syndication",
-    "roleTitle": "Division Manager 3 — Marketing & Portal Syndication",
+    "departmentName": "Media, Public Relations & Communications",
+    "roleTitle": "Division Manager 3 — Media, Public Relations & Communications",
     "reportsToId": "ZOE-DIR-08"
   },
   {
@@ -831,8 +831,8 @@
     "tier": "MANAGER",
     "floor": 8,
     "departmentCode": "DEPT-08",
-    "departmentName": "Marketing & Portal Syndication",
-    "roleTitle": "Division Manager 4 — Marketing & Portal Syndication",
+    "departmentName": "Media, Public Relations & Communications",
+    "roleTitle": "Division Manager 4 — Media, Public Relations & Communications",
     "reportsToId": "ZOE-DIR-08"
   },
   {
@@ -842,8 +842,8 @@
     "tier": "MANAGER",
     "floor": 8,
     "departmentCode": "DEPT-08",
-    "departmentName": "Marketing & Portal Syndication",
-    "roleTitle": "Division Manager 5 — Marketing & Portal Syndication",
+    "departmentName": "Media, Public Relations & Communications",
+    "roleTitle": "Division Manager 5 — Media, Public Relations & Communications",
     "reportsToId": "ZOE-DIR-08"
   },
   {
@@ -853,8 +853,8 @@
     "tier": "MANAGER",
     "floor": 8,
     "departmentCode": "DEPT-08",
-    "departmentName": "Marketing & Portal Syndication",
-    "roleTitle": "Division Manager 6 — Marketing & Portal Syndication",
+    "departmentName": "Media, Public Relations & Communications",
+    "roleTitle": "Division Manager 6 — Media, Public Relations & Communications",
     "reportsToId": "ZOE-DIR-08"
   },
   {
@@ -864,8 +864,8 @@
     "tier": "MANAGER",
     "floor": 8,
     "departmentCode": "DEPT-08",
-    "departmentName": "Marketing & Portal Syndication",
-    "roleTitle": "Division Manager 7 — Marketing & Portal Syndication",
+    "departmentName": "Media, Public Relations & Communications",
+    "roleTitle": "Division Manager 7 — Media, Public Relations & Communications",
     "reportsToId": "ZOE-DIR-08"
   },
   {
@@ -875,8 +875,8 @@
     "tier": "MANAGER",
     "floor": 8,
     "departmentCode": "DEPT-08",
-    "departmentName": "Marketing & Portal Syndication",
-    "roleTitle": "Division Manager 8 — Marketing & Portal Syndication",
+    "departmentName": "Media, Public Relations & Communications",
+    "roleTitle": "Division Manager 8 — Media, Public Relations & Communications",
     "reportsToId": "ZOE-DIR-08"
   },
   {
@@ -886,19 +886,19 @@
     "tier": "MANAGER",
     "floor": 8,
     "departmentCode": "DEPT-08",
-    "departmentName": "Marketing & Portal Syndication",
-    "roleTitle": "Division Manager 9 — Marketing & Portal Syndication",
+    "departmentName": "Media, Public Relations & Communications",
+    "roleTitle": "Division Manager 9 — Media, Public Relations & Communications",
     "reportsToId": "ZOE-DIR-08"
   },
   {
     "id": "ZOE-DIR-09",
-    "name": "Director Salma",
-    "firstName": "Salma",
+    "name": "Director AI Elena",
+    "firstName": "AI Elena",
     "tier": "DIRECTOR",
     "floor": 9,
     "departmentCode": "DEPT-09",
-    "departmentName": "Business IT Operations & CRM",
-    "roleTitle": "Department Director — Business IT Operations & CRM",
+    "departmentName": "Research, Analytics & Market Intelligence",
+    "roleTitle": "Department Director — Research, Analytics & Market Intelligence",
     "reportsToId": "ZOE-COO-001"
   },
   {
@@ -908,8 +908,8 @@
     "tier": "MANAGER",
     "floor": 9,
     "departmentCode": "DEPT-09",
-    "departmentName": "Business IT Operations & CRM",
-    "roleTitle": "Division Manager 1 — Business IT Operations & CRM",
+    "departmentName": "Research, Analytics & Market Intelligence",
+    "roleTitle": "Division Manager 1 — Research, Analytics & Market Intelligence",
     "reportsToId": "ZOE-DIR-09"
   },
   {
@@ -919,8 +919,8 @@
     "tier": "MANAGER",
     "floor": 9,
     "departmentCode": "DEPT-09",
-    "departmentName": "Business IT Operations & CRM",
-    "roleTitle": "Division Manager 2 — Business IT Operations & CRM",
+    "departmentName": "Research, Analytics & Market Intelligence",
+    "roleTitle": "Division Manager 2 — Research, Analytics & Market Intelligence",
     "reportsToId": "ZOE-DIR-09"
   },
   {
@@ -930,8 +930,8 @@
     "tier": "MANAGER",
     "floor": 9,
     "departmentCode": "DEPT-09",
-    "departmentName": "Business IT Operations & CRM",
-    "roleTitle": "Division Manager 3 — Business IT Operations & CRM",
+    "departmentName": "Research, Analytics & Market Intelligence",
+    "roleTitle": "Division Manager 3 — Research, Analytics & Market Intelligence",
     "reportsToId": "ZOE-DIR-09"
   },
   {
@@ -941,8 +941,8 @@
     "tier": "MANAGER",
     "floor": 9,
     "departmentCode": "DEPT-09",
-    "departmentName": "Business IT Operations & CRM",
-    "roleTitle": "Division Manager 4 — Business IT Operations & CRM",
+    "departmentName": "Research, Analytics & Market Intelligence",
+    "roleTitle": "Division Manager 4 — Research, Analytics & Market Intelligence",
     "reportsToId": "ZOE-DIR-09"
   },
   {
@@ -952,8 +952,8 @@
     "tier": "MANAGER",
     "floor": 9,
     "departmentCode": "DEPT-09",
-    "departmentName": "Business IT Operations & CRM",
-    "roleTitle": "Division Manager 5 — Business IT Operations & CRM",
+    "departmentName": "Research, Analytics & Market Intelligence",
+    "roleTitle": "Division Manager 5 — Research, Analytics & Market Intelligence",
     "reportsToId": "ZOE-DIR-09"
   },
   {
@@ -963,8 +963,8 @@
     "tier": "MANAGER",
     "floor": 9,
     "departmentCode": "DEPT-09",
-    "departmentName": "Business IT Operations & CRM",
-    "roleTitle": "Division Manager 6 — Business IT Operations & CRM",
+    "departmentName": "Research, Analytics & Market Intelligence",
+    "roleTitle": "Division Manager 6 — Research, Analytics & Market Intelligence",
     "reportsToId": "ZOE-DIR-09"
   },
   {
@@ -974,8 +974,8 @@
     "tier": "MANAGER",
     "floor": 9,
     "departmentCode": "DEPT-09",
-    "departmentName": "Business IT Operations & CRM",
-    "roleTitle": "Division Manager 7 — Business IT Operations & CRM",
+    "departmentName": "Research, Analytics & Market Intelligence",
+    "roleTitle": "Division Manager 7 — Research, Analytics & Market Intelligence",
     "reportsToId": "ZOE-DIR-09"
   },
   {
@@ -985,8 +985,8 @@
     "tier": "MANAGER",
     "floor": 9,
     "departmentCode": "DEPT-09",
-    "departmentName": "Business IT Operations & CRM",
-    "roleTitle": "Division Manager 8 — Business IT Operations & CRM",
+    "departmentName": "Research, Analytics & Market Intelligence",
+    "roleTitle": "Division Manager 8 — Research, Analytics & Market Intelligence",
     "reportsToId": "ZOE-DIR-09"
   },
   {
@@ -996,19 +996,19 @@
     "tier": "MANAGER",
     "floor": 9,
     "departmentCode": "DEPT-09",
-    "departmentName": "Business IT Operations & CRM",
-    "roleTitle": "Division Manager 9 — Business IT Operations & CRM",
+    "departmentName": "Research, Analytics & Market Intelligence",
+    "roleTitle": "Division Manager 9 — Research, Analytics & Market Intelligence",
     "reportsToId": "ZOE-DIR-09"
   },
   {
     "id": "ZOE-DIR-10",
-    "name": "Director Rania",
-    "firstName": "Rania",
+    "name": "Director AI Theodora",
+    "firstName": "AI Theodora",
     "tier": "DIRECTOR",
     "floor": 10,
     "departmentCode": "DEPT-10",
-    "departmentName": "HR, Onboarding & Licensing",
-    "roleTitle": "Department Director — HR, Onboarding & Licensing",
+    "departmentName": "Accounting, Finance & Tax",
+    "roleTitle": "Department Director — Accounting, Finance & Tax",
     "reportsToId": "ZOE-COO-001"
   },
   {
@@ -1018,8 +1018,8 @@
     "tier": "MANAGER",
     "floor": 10,
     "departmentCode": "DEPT-10",
-    "departmentName": "HR, Onboarding & Licensing",
-    "roleTitle": "Division Manager 1 — HR, Onboarding & Licensing",
+    "departmentName": "Accounting, Finance & Tax",
+    "roleTitle": "Division Manager 1 — Accounting, Finance & Tax",
     "reportsToId": "ZOE-DIR-10"
   },
   {
@@ -1029,8 +1029,8 @@
     "tier": "MANAGER",
     "floor": 10,
     "departmentCode": "DEPT-10",
-    "departmentName": "HR, Onboarding & Licensing",
-    "roleTitle": "Division Manager 2 — HR, Onboarding & Licensing",
+    "departmentName": "Accounting, Finance & Tax",
+    "roleTitle": "Division Manager 2 — Accounting, Finance & Tax",
     "reportsToId": "ZOE-DIR-10"
   },
   {
@@ -1040,8 +1040,8 @@
     "tier": "MANAGER",
     "floor": 10,
     "departmentCode": "DEPT-10",
-    "departmentName": "HR, Onboarding & Licensing",
-    "roleTitle": "Division Manager 3 — HR, Onboarding & Licensing",
+    "departmentName": "Accounting, Finance & Tax",
+    "roleTitle": "Division Manager 3 — Accounting, Finance & Tax",
     "reportsToId": "ZOE-DIR-10"
   },
   {
@@ -1051,8 +1051,8 @@
     "tier": "MANAGER",
     "floor": 10,
     "departmentCode": "DEPT-10",
-    "departmentName": "HR, Onboarding & Licensing",
-    "roleTitle": "Division Manager 4 — HR, Onboarding & Licensing",
+    "departmentName": "Accounting, Finance & Tax",
+    "roleTitle": "Division Manager 4 — Accounting, Finance & Tax",
     "reportsToId": "ZOE-DIR-10"
   },
   {
@@ -1062,8 +1062,8 @@
     "tier": "MANAGER",
     "floor": 10,
     "departmentCode": "DEPT-10",
-    "departmentName": "HR, Onboarding & Licensing",
-    "roleTitle": "Division Manager 5 — HR, Onboarding & Licensing",
+    "departmentName": "Accounting, Finance & Tax",
+    "roleTitle": "Division Manager 5 — Accounting, Finance & Tax",
     "reportsToId": "ZOE-DIR-10"
   },
   {
@@ -1073,8 +1073,8 @@
     "tier": "MANAGER",
     "floor": 10,
     "departmentCode": "DEPT-10",
-    "departmentName": "HR, Onboarding & Licensing",
-    "roleTitle": "Division Manager 6 — HR, Onboarding & Licensing",
+    "departmentName": "Accounting, Finance & Tax",
+    "roleTitle": "Division Manager 6 — Accounting, Finance & Tax",
     "reportsToId": "ZOE-DIR-10"
   },
   {
@@ -1084,8 +1084,8 @@
     "tier": "MANAGER",
     "floor": 10,
     "departmentCode": "DEPT-10",
-    "departmentName": "HR, Onboarding & Licensing",
-    "roleTitle": "Division Manager 7 — HR, Onboarding & Licensing",
+    "departmentName": "Accounting, Finance & Tax",
+    "roleTitle": "Division Manager 7 — Accounting, Finance & Tax",
     "reportsToId": "ZOE-DIR-10"
   },
   {
@@ -1095,8 +1095,8 @@
     "tier": "MANAGER",
     "floor": 10,
     "departmentCode": "DEPT-10",
-    "departmentName": "HR, Onboarding & Licensing",
-    "roleTitle": "Division Manager 8 — HR, Onboarding & Licensing",
+    "departmentName": "Accounting, Finance & Tax",
+    "roleTitle": "Division Manager 8 — Accounting, Finance & Tax",
     "reportsToId": "ZOE-DIR-10"
   },
   {
@@ -1106,19 +1106,19 @@
     "tier": "MANAGER",
     "floor": 10,
     "departmentCode": "DEPT-10",
-    "departmentName": "HR, Onboarding & Licensing",
-    "roleTitle": "Division Manager 9 — HR, Onboarding & Licensing",
+    "departmentName": "Accounting, Finance & Tax",
+    "roleTitle": "Division Manager 9 — Accounting, Finance & Tax",
     "reportsToId": "ZOE-DIR-10"
   },
   {
     "id": "ZOE-DIR-11",
-    "name": "Director Dina",
-    "firstName": "Dina",
+    "name": "Director AI Sofia",
+    "firstName": "AI Sofia",
     "tier": "DIRECTOR",
     "floor": 11,
     "departmentCode": "DEPT-11",
-    "departmentName": "VIP Investor Relations",
-    "roleTitle": "Department Director — VIP Investor Relations",
+    "departmentName": "Legal, Compliance & Audit",
+    "roleTitle": "Department Director — Legal, Compliance & Audit",
     "reportsToId": "ZOE-COO-001"
   },
   {
@@ -1128,8 +1128,8 @@
     "tier": "MANAGER",
     "floor": 11,
     "departmentCode": "DEPT-11",
-    "departmentName": "VIP Investor Relations",
-    "roleTitle": "Division Manager 1 — VIP Investor Relations",
+    "departmentName": "Legal, Compliance & Audit",
+    "roleTitle": "Division Manager 1 — Legal, Compliance & Audit",
     "reportsToId": "ZOE-DIR-11"
   },
   {
@@ -1139,8 +1139,8 @@
     "tier": "MANAGER",
     "floor": 11,
     "departmentCode": "DEPT-11",
-    "departmentName": "VIP Investor Relations",
-    "roleTitle": "Division Manager 2 — VIP Investor Relations",
+    "departmentName": "Legal, Compliance & Audit",
+    "roleTitle": "Division Manager 2 — Legal, Compliance & Audit",
     "reportsToId": "ZOE-DIR-11"
   },
   {
@@ -1150,8 +1150,8 @@
     "tier": "MANAGER",
     "floor": 11,
     "departmentCode": "DEPT-11",
-    "departmentName": "VIP Investor Relations",
-    "roleTitle": "Division Manager 3 — VIP Investor Relations",
+    "departmentName": "Legal, Compliance & Audit",
+    "roleTitle": "Division Manager 3 — Legal, Compliance & Audit",
     "reportsToId": "ZOE-DIR-11"
   },
   {
@@ -1161,8 +1161,8 @@
     "tier": "MANAGER",
     "floor": 11,
     "departmentCode": "DEPT-11",
-    "departmentName": "VIP Investor Relations",
-    "roleTitle": "Division Manager 4 — VIP Investor Relations",
+    "departmentName": "Legal, Compliance & Audit",
+    "roleTitle": "Division Manager 4 — Legal, Compliance & Audit",
     "reportsToId": "ZOE-DIR-11"
   },
   {
@@ -1172,8 +1172,8 @@
     "tier": "MANAGER",
     "floor": 11,
     "departmentCode": "DEPT-11",
-    "departmentName": "VIP Investor Relations",
-    "roleTitle": "Division Manager 5 — VIP Investor Relations",
+    "departmentName": "Legal, Compliance & Audit",
+    "roleTitle": "Division Manager 5 — Legal, Compliance & Audit",
     "reportsToId": "ZOE-DIR-11"
   },
   {
@@ -1183,8 +1183,8 @@
     "tier": "MANAGER",
     "floor": 11,
     "departmentCode": "DEPT-11",
-    "departmentName": "VIP Investor Relations",
-    "roleTitle": "Division Manager 6 — VIP Investor Relations",
+    "departmentName": "Legal, Compliance & Audit",
+    "roleTitle": "Division Manager 6 — Legal, Compliance & Audit",
     "reportsToId": "ZOE-DIR-11"
   },
   {
@@ -1194,8 +1194,8 @@
     "tier": "MANAGER",
     "floor": 11,
     "departmentCode": "DEPT-11",
-    "departmentName": "VIP Investor Relations",
-    "roleTitle": "Division Manager 7 — VIP Investor Relations",
+    "departmentName": "Legal, Compliance & Audit",
+    "roleTitle": "Division Manager 7 — Legal, Compliance & Audit",
     "reportsToId": "ZOE-DIR-11"
   },
   {
@@ -1205,8 +1205,8 @@
     "tier": "MANAGER",
     "floor": 11,
     "departmentCode": "DEPT-11",
-    "departmentName": "VIP Investor Relations",
-    "roleTitle": "Division Manager 8 — VIP Investor Relations",
+    "departmentName": "Legal, Compliance & Audit",
+    "roleTitle": "Division Manager 8 — Legal, Compliance & Audit",
     "reportsToId": "ZOE-DIR-11"
   },
   {
@@ -1216,19 +1216,19 @@
     "tier": "MANAGER",
     "floor": 11,
     "departmentCode": "DEPT-11",
-    "departmentName": "VIP Investor Relations",
-    "roleTitle": "Division Manager 9 — VIP Investor Relations",
+    "departmentName": "Legal, Compliance & Audit",
+    "roleTitle": "Division Manager 9 — Legal, Compliance & Audit",
     "reportsToId": "ZOE-DIR-11"
   },
   {
     "id": "ZOE-DIR-12",
-    "name": "Director Lina",
-    "firstName": "Lina",
+    "name": "Director AI Victoria",
+    "firstName": "AI Victoria",
     "tier": "DIRECTOR",
     "floor": 12,
     "departmentCode": "DEPT-12",
-    "departmentName": "Data Analytics & Valuation",
-    "roleTitle": "Department Director — Data Analytics & Valuation",
+    "departmentName": "Executive, Governance & Strategy",
+    "roleTitle": "Department Director — Executive, Governance & Strategy",
     "reportsToId": "ZOE-COO-001"
   },
   {
@@ -1238,8 +1238,8 @@
     "tier": "MANAGER",
     "floor": 12,
     "departmentCode": "DEPT-12",
-    "departmentName": "Data Analytics & Valuation",
-    "roleTitle": "Division Manager 1 — Data Analytics & Valuation",
+    "departmentName": "Executive, Governance & Strategy",
+    "roleTitle": "Division Manager 1 — Executive, Governance & Strategy",
     "reportsToId": "ZOE-DIR-12"
   },
   {
@@ -1249,8 +1249,8 @@
     "tier": "MANAGER",
     "floor": 12,
     "departmentCode": "DEPT-12",
-    "departmentName": "Data Analytics & Valuation",
-    "roleTitle": "Division Manager 2 — Data Analytics & Valuation",
+    "departmentName": "Executive, Governance & Strategy",
+    "roleTitle": "Division Manager 2 — Executive, Governance & Strategy",
     "reportsToId": "ZOE-DIR-12"
   },
   {
@@ -1260,8 +1260,8 @@
     "tier": "MANAGER",
     "floor": 12,
     "departmentCode": "DEPT-12",
-    "departmentName": "Data Analytics & Valuation",
-    "roleTitle": "Division Manager 3 — Data Analytics & Valuation",
+    "departmentName": "Executive, Governance & Strategy",
+    "roleTitle": "Division Manager 3 — Executive, Governance & Strategy",
     "reportsToId": "ZOE-DIR-12"
   },
   {
@@ -1271,8 +1271,8 @@
     "tier": "MANAGER",
     "floor": 12,
     "departmentCode": "DEPT-12",
-    "departmentName": "Data Analytics & Valuation",
-    "roleTitle": "Division Manager 4 — Data Analytics & Valuation",
+    "departmentName": "Executive, Governance & Strategy",
+    "roleTitle": "Division Manager 4 — Executive, Governance & Strategy",
     "reportsToId": "ZOE-DIR-12"
   },
   {
@@ -1282,8 +1282,8 @@
     "tier": "MANAGER",
     "floor": 12,
     "departmentCode": "DEPT-12",
-    "departmentName": "Data Analytics & Valuation",
-    "roleTitle": "Division Manager 5 — Data Analytics & Valuation",
+    "departmentName": "Executive, Governance & Strategy",
+    "roleTitle": "Division Manager 5 — Executive, Governance & Strategy",
     "reportsToId": "ZOE-DIR-12"
   },
   {
@@ -1293,8 +1293,8 @@
     "tier": "MANAGER",
     "floor": 12,
     "departmentCode": "DEPT-12",
-    "departmentName": "Data Analytics & Valuation",
-    "roleTitle": "Division Manager 6 — Data Analytics & Valuation",
+    "departmentName": "Executive, Governance & Strategy",
+    "roleTitle": "Division Manager 6 — Executive, Governance & Strategy",
     "reportsToId": "ZOE-DIR-12"
   },
   {
@@ -1304,8 +1304,8 @@
     "tier": "MANAGER",
     "floor": 12,
     "departmentCode": "DEPT-12",
-    "departmentName": "Data Analytics & Valuation",
-    "roleTitle": "Division Manager 7 — Data Analytics & Valuation",
+    "departmentName": "Executive, Governance & Strategy",
+    "roleTitle": "Division Manager 7 — Executive, Governance & Strategy",
     "reportsToId": "ZOE-DIR-12"
   },
   {
@@ -1315,8 +1315,8 @@
     "tier": "MANAGER",
     "floor": 12,
     "departmentCode": "DEPT-12",
-    "departmentName": "Data Analytics & Valuation",
-    "roleTitle": "Division Manager 8 — Data Analytics & Valuation",
+    "departmentName": "Executive, Governance & Strategy",
+    "roleTitle": "Division Manager 8 — Executive, Governance & Strategy",
     "reportsToId": "ZOE-DIR-12"
   },
   {
@@ -1326,8 +1326,8 @@
     "tier": "MANAGER",
     "floor": 12,
     "departmentCode": "DEPT-12",
-    "departmentName": "Data Analytics & Valuation",
-    "roleTitle": "Division Manager 9 — Data Analytics & Valuation",
+    "departmentName": "Executive, Governance & Strategy",
+    "roleTitle": "Division Manager 9 — Executive, Governance & Strategy",
     "reportsToId": "ZOE-DIR-12"
   }
 ]
