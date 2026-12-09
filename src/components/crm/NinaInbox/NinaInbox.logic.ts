@@ -1,4 +1,5 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
+import { io } from 'socket.io-client';
 import { SAMPLE_NINA_MESSAGES, type NinaMessageItem } from './NinaInbox.data';
 import { classifyNinaIntent } from '../../../lib/codecs/ninaIntentRules.fp';
 
@@ -24,6 +25,33 @@ export function useNinaInbox() {
   const approveDraft = useCallback((id: string) => {
     setPendingApprovals(prev => prev.map(p => (p.id === id ? { ...p, approved: true } : p)));
   }, []);
+
+  useEffect(() => {
+    const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:5001';
+    const socket = io(baseUrl, { transports: ['websocket', 'polling'], reconnectionAttempts: 3 });
+    socket.on(
+      'linda:hot-lead',
+      (payload: {
+        id?: string;
+        phone?: string;
+        name?: string;
+        inquiry?: string;
+        timestamp?: string;
+      }) => {
+        if (!payload?.phone) return;
+        addPendingApproval({
+          id: payload.id || `lead-${Date.now()}`,
+          phone: payload.phone,
+          name: payload.name || payload.phone,
+          draftReply: payload.inquiry || 'Status updated',
+          timestamp: payload.timestamp || new Date().toISOString(),
+        });
+      }
+    );
+    return () => {
+      socket.disconnect();
+    };
+  }, [addPendingApproval]);
 
   const classifiedMessages = useMemo(() => {
     return messages.map(msg => ({
