@@ -21,6 +21,16 @@ const LindaInboxLeaf = lazy(() =>
     default: m.LindaInboxLeaf,
   }))
 );
+const LindaLeadIntentsLeaf = lazy(() =>
+  import('../../components/linda/leaves/LindaLeadIntentsLeaf').then(m => ({
+    default: m.default,
+  }))
+);
+const LindaGuardrailsLeaf = lazy(() =>
+  import('../../components/linda/leaves/LindaGuardrailsLeaf').then(m => ({
+    default: m.default,
+  }))
+);
 
 export const LINDA_NINA_DRAWER_ITEM = {
   id: 'linda-nina',
@@ -151,6 +161,10 @@ export const LindaNinaSection: React.FC<{ subId: string | null; socketConnected:
             onSendMessage={handleSendMessage}
             onOpenInspector={() => {}}
           />
+        ) : subId === 'hot-leads' ? (
+          <LindaLeadIntentsLeaf />
+        ) : subId === 'pillars' ? (
+          <LindaGuardrailsLeaf />
         ) : (
           <NinaWhatsAppBotCRM />
         )}
