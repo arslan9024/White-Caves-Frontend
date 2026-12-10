@@ -1,5 +1,10 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import { Activity, Cpu, Database, Globe, MessageSquare, ShieldCheck, Terminal } from 'lucide-react';
+import {
+  INITIAL_LINDA_THREADS,
+  type LindaControlMode,
+  type LindaThread,
+} from '../../services/lindaSocket.service';
 
 const NinaWhatsAppBotCRM = lazy(() =>
   import('../../components/crm/NinaWhatsAppBotCRM/NinaWhatsAppBotCRM.view').then(m => ({
@@ -68,48 +73,88 @@ export const LINDA_NINA_DRAWER_ITEM = {
 export const LindaNinaSection: React.FC<{ subId: string | null; socketConnected: boolean }> = ({
   subId,
   socketConnected,
-}) => (
-  <Suspense
-    fallback={
-      <div className="p-6 text-sm text-slate-500 dark:text-slate-400">
-        Loading Linda &amp; Nina WhatsApp workspace...
-      </div>
-    }
-  >
-    <div className="space-y-4">
-      <div className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3">
-        <div>
-          <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-            {subId === 'bot-health' || subId === 'terminal'
-              ? 'AUTOMATION'
-              : subId === 'pillars' || subId === 'md-approvals'
-                ? 'GOVERNANCE'
-                : 'OPERATIONS'}
-          </p>
-          <h2 className="text-base font-bold text-slate-900 dark:text-white">
-            Linda &amp; Nina WhatsApp — {subId ?? 'inbox'}
-          </h2>
+}) => {
+  const [threads, setThreads] = useState<LindaThread[]>(INITIAL_LINDA_THREADS);
+  const [selectedThreadId, setSelectedThreadId] = useState<string>(
+    INITIAL_LINDA_THREADS[0]?.id ?? ''
+  );
+  const [mobileShowChat, setMobileShowChat] = useState(false);
+  const selectedThread = threads.find(t => t.id === selectedThreadId) ?? null;
+
+  const handleSelectThread = (threadId: string) => {
+    setSelectedThreadId(threadId);
+    setMobileShowChat(true);
+  };
+
+  const handleToggleControlMode = (threadId: string, mode: LindaControlMode) => {
+    setThreads(prev => prev.map(t => (t.id === threadId ? { ...t, controlMode: mode } : t)));
+  };
+
+  const handleSendMessage = (threadId: string, text: string) => {
+    setThreads(prev =>
+      prev.map(t =>
+        t.id === threadId
+          ? {
+              ...t,
+              messages: [
+                ...t.messages,
+                {
+                  id: `msg-${Date.now()}`,
+                  threadId,
+                  sender: 'agent' as const,
+                  text,
+                  timestamp: new Date().toISOString(),
+                },
+              ],
+            }
+          : t
+      )
+    );
+  };
+
+  return (
+    <Suspense
+      fallback={
+        <div className="p-6 text-sm text-slate-500 dark:text-slate-400">
+          Loading Linda &amp; Nina WhatsApp workspace...
         </div>
+      }
+    >
+      <div className="space-y-4">
+        <div className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+              {subId === 'bot-health' || subId === 'terminal'
+                ? 'AUTOMATION'
+                : subId === 'pillars' || subId === 'md-approvals'
+                  ? 'GOVERNANCE'
+                  : 'OPERATIONS'}
+            </p>
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              Linda &amp; Nina WhatsApp — {subId ?? 'inbox'}
+            </h2>
+          </div>
+        </div>
+        {!subId || subId === 'inbox' ? (
+          <NinaInboxView />
+        ) : subId === 'inbox2' ? (
+          <LindaInboxLeaf
+            threads={threads}
+            selectedThread={selectedThread}
+            selectedThreadId={selectedThreadId}
+            socketConnected={socketConnected}
+            mobileShowChat={mobileShowChat}
+            onSelectThread={handleSelectThread}
+            onBackToQueue={() => setMobileShowChat(false)}
+            onToggleControlMode={handleToggleControlMode}
+            onApproveDraft={(_threadId, _msgId) => {}}
+            onSendMessage={handleSendMessage}
+            onOpenInspector={() => {}}
+          />
+        ) : (
+          <NinaWhatsAppBotCRM />
+        )}
       </div>
-      {!subId || subId === 'inbox' ? (
-        <NinaInboxView />
-      ) : subId === 'inbox2' ? (
-        <LindaInboxLeaf
-          threads={[]}
-          selectedThread={null}
-          selectedThreadId=""
-          socketConnected={socketConnected}
-          mobileShowChat={false}
-          onSelectThread={() => {}}
-          onBackToQueue={() => {}}
-          onToggleControlMode={() => {}}
-          onApproveDraft={() => {}}
-          onSendMessage={() => {}}
-          onOpenInspector={() => {}}
-        />
-      ) : (
-        <NinaWhatsAppBotCRM />
-      )}
-    </div>
-  </Suspense>
-);
+    </Suspense>
+  );
+};
