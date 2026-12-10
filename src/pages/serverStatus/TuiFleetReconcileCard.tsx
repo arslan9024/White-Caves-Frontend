@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { io } from 'socket.io-client';
 import { RefreshCw, Flame, Snowflake, ThermometerSun, ShieldCheck } from 'lucide-react';
 
 export interface FleetReconcileResult {
@@ -19,6 +20,25 @@ export const TuiFleetReconcileCard: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<FleetReconcileResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [livePromotions, setLivePromotions] = useState(0);
+
+  useEffect(() => {
+    const socket = io({ path: '/socket.io', transports: ['websocket', 'polling'] });
+    socket.on('fleet:lead:promoted', (payload: { toTemp?: string; simId?: string }) => {
+      setLivePromotions(prev => prev + 1);
+      setResult(prev => {
+        if (!prev) return prev;
+        const summary = { ...prev.fleetSummary };
+        if (payload.toTemp === 'COLD') summary.promotedToCold += 1;
+        if (payload.toTemp === 'WARM') summary.promotedToWarm += 1;
+        if (payload.toTemp === 'HOT') summary.escalatedToMasterHot += 1;
+        return { ...prev, fleetSummary: summary };
+      });
+    });
+    return () => {
+      socket.disconnect();
+    };
+  }, []);
 
   const runReconcile = async (dryRun: boolean): Promise<void> => {
     setLoading(true);
