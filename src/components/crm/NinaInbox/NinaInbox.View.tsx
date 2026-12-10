@@ -4,7 +4,7 @@ import { useNinaInbox } from './NinaInbox.logic';
 import { classifyNinaIntent } from '../../../lib/codecs/ninaIntentRules.fp';
 
 export const NinaInboxView: React.FC = () => {
-  const { messages, selectedMessage, setSelectedMessage, activeTab, setActiveTab } = useNinaInbox();
+  const { messages, selectedMessage, setSelectedMessage, activeTab, setActiveTab, pendingApprovals, approveDraft } = useNinaInbox();
   const selectedIntent = selectedMessage ? classifyNinaIntent(selectedMessage.text) : null;
 
   return (
@@ -72,6 +72,20 @@ export const NinaInboxView: React.FC = () => {
 
         {/* Message Thread List */}
         <div style={{ flex: 1, overflowY: 'auto' }}>
+          {pendingApprovals.map(item => (
+            <div key={item.id} style={{ padding: '0.75rem 1rem', borderBottom: '1px solid #1E293B', backgroundColor: '#172554' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', fontWeight: 700, color: '#93C5FD' }}>
+                <span>{item.name}</span>
+                <span>{item.approved ? 'APPROVED' : 'PENDING APPROVAL'}</span>
+              </div>
+              <div style={{ fontSize: '0.78rem', color: '#E2E8F0', margin: '4px 0' }}>{item.draftReply}</div>
+              {!item.approved && (
+                <button onClick={() => approveDraft(item.id)} style={{ padding: '3px 8px', fontSize: '0.72rem', fontWeight: 700, backgroundColor: '#10B981', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>
+                  Approve Draft
+                </button>
+              )}
+            </div>
+          ))}
           {messages.map(item => {
             const isSelected = selectedMessage?.id === item.id;
             return (
