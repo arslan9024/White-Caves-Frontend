@@ -121,7 +121,11 @@ export function mapPoolStatus(acc: PoolAccountDto): 'ONLINE' | 'PAIRING' | 'OFFL
   if (acc.isConnected || acc.engineStatus === 'CONNECTED' || acc.engineStatus === 'READY') {
     return 'ONLINE';
   }
-  if (acc.engineStatus === 'QR_PENDING' || acc.engineStatus === 'AUTHENTICATING') {
+  if (
+    acc.engineStatus === 'QR_PENDING' ||
+    acc.engineStatus === 'AUTHENTICATING' ||
+    acc.engineStatus === 'PAIRING_REQUIRED'
+  ) {
     return 'PAIRING';
   }
   return 'OFFLINE';
