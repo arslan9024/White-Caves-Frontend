@@ -8,6 +8,7 @@ import { TuiLindaCampaignsPanel } from './TuiLindaCampaignsPanel';
 import { TuiLiveCampaignMonitor } from './TuiLiveCampaignMonitor';
 import { TuiCampaignResultsCard } from './TuiCampaignResultsCard';
 import { TuiNinaFleetTelemetryCard } from './TuiNinaFleetTelemetryCard';
+import { TuiLeadFunnelCard } from './TuiLeadFunnelCard';
 import { useDh2Campaigns } from './useDh2Campaigns';
 
 interface TuiCampaignsViewProps {
@@ -66,6 +67,7 @@ export const TuiCampaignsView: React.FC<TuiCampaignsViewProps> = React.memo(
           executing={executing}
           onExecuteCommand={onExecuteCommand}
         />
+        <TuiLeadFunnelCard parts={parts} queueCount={dh2Queued} />
         <TuiWhatsAppFleetCard
           snapshot={snapshot}
           isConfidential={isConfidential}
