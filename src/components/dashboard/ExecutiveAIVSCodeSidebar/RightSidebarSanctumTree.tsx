@@ -5,145 +5,16 @@
  */
 
 import React, { FC, useState } from 'react';
-import { ChevronDown, ChevronRight, FolderTree, Layers, ShieldCheck, UserCheck } from 'lucide-react';
+import {
+  ChevronDown,
+  ChevronRight,
+  FolderTree,
+  Layers,
+  ShieldCheck,
+  UserCheck,
+} from 'lucide-react';
 
-interface TaskNode {
-  id: string;
-  label: string;
-  route: string;
-}
-
-interface SupervisorNode {
-  id: string;
-  code: string;
-  name: string;
-  tasks: TaskNode[];
-}
-
-interface AssistantManagerNode {
-  id: string;
-  code: string;
-  name: string;
-  supervisors: SupervisorNode[];
-}
-
-interface ManagerNode {
-  id: string;
-  code: string;
-  name: string;
-  tasks?: TaskNode[];
-  assistantManagers: AssistantManagerNode[];
-}
-
-interface DirectorNode {
-  id: string;
-  code: string;
-  name: string;
-  tasks?: TaskNode[];
-  managers: ManagerNode[];
-}
-
-interface DepartmentNode {
-  id: string;
-  name: string;
-  directors: DirectorNode[];
-}
-
-const SANCTUM_HIERARCHY: DepartmentNode[] = [
-  {
-    id: 'dept-cx',
-    name: 'Customer Experience & WhatsApp',
-    directors: [
-      {
-        id: 'dir-04',
-        code: 'DIR-04',
-        name: 'Director of Omnichannel CX',
-        tasks: [{ id: 'dir-04-audit', label: 'CX SLA & Escalation Review', route: '/aicc-sanctum?tab=watchdog' }],
-        managers: [
-          {
-            id: 'mgr-04-1',
-            code: 'MGR-04-1',
-            name: 'WhatsApp Operations Manager',
-            tasks: [{ id: 'mgr-04-1-gov', label: 'Channel Token Governor', route: '/aicc-sanctum?tab=guardrails' }],
-            assistantManagers: [
-              {
-                id: 'amgr-04-1-01',
-                code: 'AMGR-04-1-01',
-                name: 'Assistant Manager — Inbound & Broadcast',
-                supervisors: [
-                  {
-                    id: 'sup-linda',
-                    code: 'SUP-04-1-01-1',
-                    name: 'Linda AI (WhatsApp Desk)',
-                    tasks: [
-                      { id: 'linda-chats', label: 'Active Chats', route: '/dashboard/linda?tab=active-chats' },
-                      { id: 'linda-approval', label: 'Pending Approval', route: '/dashboard/linda?tab=pending-approval' },
-                      { id: 'linda-viewings', label: 'Viewings Calendar', route: '/dashboard/linda?tab=viewings-calendar' },
-                      { id: 'linda-guardrails', label: 'Guardrails & Privacy', route: '/dashboard/linda?tab=guardrails' },
-                    ],
-                  },
-                  {
-                    id: 'sup-nina',
-                    code: 'SUP-04-1-01-2',
-                    name: 'Nina AI (Outbound & Landlord)',
-                    tasks: [
-                      { id: 'nina-broadcast', label: 'Landlord Broadcasts', route: '/dashboard/aiams/nina' },
-                      { id: 'nina-campaigns', label: 'Renewal Campaigns', route: '/dashboard/aiams/nina' },
-                    ],
-                  },
-                ],
-              },
-            ],
-          },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'dept-leasing',
-    name: 'Leasing & Inventory Ops',
-    directors: [
-      {
-        id: 'dir-02',
-        code: 'DIR-02',
-        name: 'Director of Leasing & Assets',
-        managers: [
-          {
-            id: 'mgr-02-1',
-            code: 'MGR-02-1',
-            name: 'DH2 Portfolio Manager',
-            assistantManagers: [
-              {
-                id: 'amgr-02-1-01',
-                code: 'AMGR-02-1-01',
-                name: 'Assistant Manager — Inventory & Ejari',
-                supervisors: [
-                  {
-                    id: 'sup-daisy',
-                    code: 'SUP-02-1-01-1',
-                    name: 'Daisy AI (Leasing)',
-                    tasks: [
-                      { id: 'daisy-cockpit', label: 'Leasing Cockpit', route: '/dashboard/leasing-cockpit' },
-                      { id: 'daisy-units', label: 'DH2 Unit Matching', route: '/dashboard/leasing' },
-                    ],
-                  },
-                  {
-                    id: 'sup-mary',
-                    code: 'SUP-02-1-01-2',
-                    name: 'Mary AI (Inventory)',
-                    tasks: [
-                      { id: 'mary-grid', label: '9,378+ Inventory Grid', route: '/dashboard/inventory' },
-                    ],
-                  },
-                ],
-              },
-            ],
-          },
-        ],
-      },
-    ],
-  },
-];
+import { SANCTUM_HIERARCHY } from './RightSidebarSanctumTree.data';
 
 export interface RightSidebarSanctumTreeProps {
   onSelectRoute?: (route: string, label: string) => void;
@@ -170,7 +41,10 @@ export const RightSidebarSanctumTree: FC<RightSidebarSanctumTreeProps> = ({ onSe
   };
 
   return (
-    <div className="space-y-1.5 p-2 text-xs text-slate-200" data-testid="right-sidebar-sanctum-tree">
+    <div
+      className="space-y-1.5 p-2 text-xs text-slate-200"
+      data-testid="right-sidebar-sanctum-tree"
+    >
       {SANCTUM_HIERARCHY.map(dept => (
         <div key={dept.id} className="rounded border border-slate-800/80 bg-slate-900/40 p-1.5">
           <button
@@ -194,7 +68,9 @@ export const RightSidebarSanctumTree: FC<RightSidebarSanctumTreeProps> = ({ onSe
                   >
                     {openNodes[dir.id] ? <ChevronDown size={11} /> : <ChevronRight size={11} />}
                     <ShieldCheck size={11} className="text-amber-400" />
-                    <span className="truncate">{dir.code} · {dir.name}</span>
+                    <span className="truncate">
+                      {dir.code} · {dir.name}
+                    </span>
                   </button>
 
                   {openNodes[dir.id] && (
@@ -217,8 +93,14 @@ export const RightSidebarSanctumTree: FC<RightSidebarSanctumTreeProps> = ({ onSe
                             onClick={() => toggle(mgr.id)}
                             className="flex w-full items-center gap-1 text-start text-[11px] font-semibold text-slate-300 hover:text-white"
                           >
-                            {openNodes[mgr.id] ? <ChevronDown size={11} /> : <ChevronRight size={11} />}
-                            <span className="truncate">{mgr.code} · {mgr.name}</span>
+                            {openNodes[mgr.id] ? (
+                              <ChevronDown size={11} />
+                            ) : (
+                              <ChevronRight size={11} />
+                            )}
+                            <span className="truncate">
+                              {mgr.code} · {mgr.name}
+                            </span>
                           </button>
 
                           {openNodes[mgr.id] && (
@@ -241,9 +123,15 @@ export const RightSidebarSanctumTree: FC<RightSidebarSanctumTreeProps> = ({ onSe
                                     onClick={() => toggle(amgr.id)}
                                     className="flex w-full items-center gap-1 text-start text-[11px] text-slate-300 hover:text-white"
                                   >
-                                    {openNodes[amgr.id] ? <ChevronDown size={10} /> : <ChevronRight size={10} />}
+                                    {openNodes[amgr.id] ? (
+                                      <ChevronDown size={10} />
+                                    ) : (
+                                      <ChevronRight size={10} />
+                                    )}
                                     <FolderTree size={10} className="text-sky-400" />
-                                    <span className="truncate">{amgr.code} · {amgr.name}</span>
+                                    <span className="truncate">
+                                      {amgr.code} · {amgr.name}
+                                    </span>
                                   </button>
 
                                   {openNodes[amgr.id] && (
@@ -255,7 +143,11 @@ export const RightSidebarSanctumTree: FC<RightSidebarSanctumTreeProps> = ({ onSe
                                             onClick={() => toggle(sup.id)}
                                             className="flex w-full items-center gap-1 text-start text-[11px] font-semibold text-emerald-300 hover:text-white"
                                           >
-                                            {openNodes[sup.id] ? <ChevronDown size={10} /> : <ChevronRight size={10} />}
+                                            {openNodes[sup.id] ? (
+                                              <ChevronDown size={10} />
+                                            ) : (
+                                              <ChevronRight size={10} />
+                                            )}
                                             <UserCheck size={10} />
                                             <span className="truncate">{sup.name}</span>
                                           </button>

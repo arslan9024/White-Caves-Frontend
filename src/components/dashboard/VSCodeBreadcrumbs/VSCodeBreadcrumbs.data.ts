@@ -152,7 +152,10 @@ export const SUPERVISOR_WORKBENCH_LABELS: Record<string, { label: string; route:
   leasing: { label: 'AI Daisy (SUP-05-2-01-1) · Leasing CRM', route: '/dashboard/leasing' },
   mary: { label: 'AI Mary (SUP-06-1-01-1) · DH2 Inventory', route: '/dashboard/inventory' },
   inventory: { label: 'AI Mary (SUP-06-1-01-1) · DH2 Inventory', route: '/dashboard/inventory' },
-  linda: { label: 'AI Linda (SUP-08-1-01-1) · WhatsApp Fleet', route: '/dashboard/linda' },
+  linda: {
+    label: 'AI Linda (SUP-08-1-01-1) · WhatsApp Fleet',
+    route: '/server-status/linda-nina/inbox3',
+  },
   henry: { label: 'AI Henry (SUP-11-1-01-1) · Records & Drive', route: '/dashboard/henry' },
   'leasing-cockpit': {
     label: 'MD Daily Leasing Cockpit (DH2)',
@@ -165,7 +168,11 @@ export const SUPERVISOR_SIBLINGS = [
   { id: 'SANCTUM', label: 'AICC-Sanctum 8-Tier Command', route: '/aicc-sanctum' },
   { id: 'ZOE', label: 'AI Zoe · COO Console', route: '/dashboard/zoe' },
   { id: 'MARY', label: 'AI Mary (SUP-06-1-01-1) · DH2 Inventory', route: '/dashboard/inventory' },
-  { id: 'LINDA', label: 'AI Linda (SUP-08-1-01-1) · WhatsApp Fleet', route: '/dashboard/linda' },
+  {
+    id: 'LINDA',
+    label: 'AI Linda (SUP-08-1-01-1) · WhatsApp Fleet',
+    route: '/server-status/linda-nina/inbox3',
+  },
   { id: 'DIANA', label: 'AI Diana (SUP-02-6-01-1) · Owner Email', route: '/dashboard/diana' },
   { id: 'DAISY', label: 'AI Daisy (SUP-05-2-01-1) · Leasing CRM', route: '/dashboard/leasing' },
   { id: 'HENRY', label: 'AI Henry (SUP-11-1-01-1) · Records & Drive', route: '/dashboard/henry' },
