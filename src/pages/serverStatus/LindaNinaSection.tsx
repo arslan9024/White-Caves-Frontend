@@ -31,6 +31,16 @@ const LindaGuardrailsLeaf = lazy(() =>
     default: m.default,
   }))
 );
+const LindaTemplatesLeaf = lazy(() =>
+  import('../../components/linda/leaves/LindaTemplatesLeaf').then(m => ({
+    default: m.default,
+  }))
+);
+const NinaDraftApprovalTab = lazy(() =>
+  import('../../components/crm/NinaWhatsAppBotCRM/tabs/NinaDraftApprovalTab').then(m => ({
+    default: m.NinaDraftApprovalTab,
+  }))
+);
 
 export const LINDA_NINA_DRAWER_ITEM = {
   id: 'linda-nina',
@@ -170,8 +180,12 @@ export const LindaNinaSection: React.FC<{ subId: string | null; socketConnected:
           <NinaWhatsAppBotCRM />
         ) : subId === 'hot-leads' ? (
           <LindaLeadIntentsLeaf />
+        ) : subId === 'campaigns' ? (
+          <LindaTemplatesLeaf />
         ) : subId === 'pillars' ? (
           <LindaGuardrailsLeaf />
+        ) : subId === 'md-approvals' ? (
+          <NinaDraftApprovalTab />
         ) : (
           <NinaWhatsAppBotCRM />
         )}
