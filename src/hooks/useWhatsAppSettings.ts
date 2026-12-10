@@ -81,7 +81,7 @@ export function useWhatsAppSettings() {
   useEffect(() => {
     const controller = new AbortController();
     fetchSettings(controller.signal);
-    return () => controller.abort();
+    return () => controller.abort(new DOMException('UNMOUNT_OR_REFETCH', 'AbortError'));
   }, []);
 
   // WebSocket lifecycle

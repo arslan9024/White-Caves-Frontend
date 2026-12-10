@@ -35,7 +35,7 @@ const WhatsAppChatbotPage: FC = () => {
   useEffect(() => {
     const controller = new AbortController();
     fetchChatbotMessages(controller.signal);
-    return () => controller.abort();
+    return () => controller.abort(new DOMException('UNMOUNT_OR_REFETCH', 'AbortError'));
   }, []);
 
   const fetchChatbotMessages = async (signal?: AbortSignal): Promise<void> => {

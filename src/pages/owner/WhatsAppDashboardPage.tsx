@@ -45,7 +45,7 @@ const WhatsAppDashboardPage: FC = () => {
     return () => {
       isMountedRef.current = false;
       clearInterval(interval);
-      controller.abort();
+      controller.abort(new DOMException('UNMOUNT_OR_REFETCH', 'AbortError'));
     };
   }, []);
 

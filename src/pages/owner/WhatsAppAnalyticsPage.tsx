@@ -58,7 +58,7 @@ const WhatsAppAnalyticsPage: FC = () => {
   useEffect(() => {
     const controller = new AbortController();
     fetchAnalytics(controller.signal);
-    return () => controller.abort();
+    return () => controller.abort(new DOMException('UNMOUNT_OR_REFETCH', 'AbortError'));
   }, [dateRange]);
 
   const fetchAnalytics = async (signal?: AbortSignal): Promise<void> => {
