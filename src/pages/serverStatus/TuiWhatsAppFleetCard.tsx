@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { RefreshCw, Smartphone, PlugZap, Plus, X, Check } from 'lucide-react';
 import { TuiWhatsAppAccountItem } from './TuiWhatsAppAccountItem';
 import { TuiWhatsAppPairingModal } from './TuiWhatsAppPairingModal';
+import { TuiFleetReconcileCard } from './TuiFleetReconcileCard';
 import { authFetch } from '../../utils/authFetch';
 import type { AegisHealthSnapshot } from './serverStatus.fp';
 import {
@@ -320,6 +321,8 @@ export const TuiWhatsAppFleetCard: React.FC<TuiWhatsAppFleetCardProps> = React.m
             />
           ))}
         </div>
+
+        <TuiFleetReconcileCard />
 
         <TuiWhatsAppPairingModal
           account={pairingAccount}

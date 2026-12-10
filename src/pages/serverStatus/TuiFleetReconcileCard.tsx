@@ -124,6 +124,33 @@ export const TuiFleetReconcileCard: React.FC = () => {
             </div>
           </div>
 
+          <div className="overflow-x-auto rounded-lg border border-slate-200">
+            <table className="min-w-full divide-y divide-slate-200 text-xs">
+              <thead className="bg-slate-50 text-slate-600">
+                <tr>
+                  <th className="px-3 py-2 text-left font-semibold">SIM</th>
+                  <th className="px-3 py-2 text-right font-semibold">ICE_COLD</th>
+                  <th className="px-3 py-2 text-right font-semibold">COLD</th>
+                  <th className="px-3 py-2 text-right font-semibold">WARM</th>
+                  <th className="px-3 py-2 text-right font-semibold text-red-600">HOT</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 bg-white">
+                {Object.entries(result.fleetSummary.perSimCounts).map(([simId, counts]) => (
+                  <tr key={simId} className="hover:bg-slate-50">
+                    <td className="px-3 py-1.5 font-mono font-medium text-slate-800">{simId}</td>
+                    <td className="px-3 py-1.5 text-right text-slate-600">{counts.ICE_COLD}</td>
+                    <td className="px-3 py-1.5 text-right text-blue-600">{counts.COLD}</td>
+                    <td className="px-3 py-1.5 text-right text-amber-600">{counts.WARM}</td>
+                    <td className="px-3 py-1.5 text-right font-semibold text-red-600">
+                      {counts.HOT}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
           <div className="text-xs text-slate-500">
             Mode:{' '}
             <span className="font-semibold text-slate-700">

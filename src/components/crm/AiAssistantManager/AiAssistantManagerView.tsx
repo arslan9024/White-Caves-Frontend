@@ -9,6 +9,7 @@ import { AiAssistantDetailDossier } from './AiAssistantDetailDossier';
 import { AiAssistantCardsGrid } from './AiAssistantCardsGrid';
 import { NidBioTelemetryStrip } from './NidBioTelemetryStrip';
 import { SanctumMeshOrganogram } from './SanctumMeshOrganogram';
+import { NinaExecutiveTelemetryPanel } from './NinaExecutiveTelemetryPanel';
 import AIOrganogramTree from '../../dashboard/organogram/AIOrganogramTree';
 import LindaWhatsAppCRM from '../LindaWhatsAppCRM';
 
@@ -120,6 +121,7 @@ export const AiAssistantManagerView: React.FC<AiAssistantManagerViewProps> = ({
         <>
           {/* ── 1. Sovereign Header & Actions ──────────────────────────────── */}
           <SanctumMeshOrganogram />
+          <NinaExecutiveTelemetryPanel />
           <div className={s.headerWrapper}>
             <div className={s.headerLeft}>
               <div className={s.headerIcon}>
