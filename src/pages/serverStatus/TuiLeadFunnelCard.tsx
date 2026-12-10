@@ -1,8 +1,21 @@
 // src/pages/serverStatus/TuiLeadFunnelCard.tsx
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Flame, Snowflake, PhoneCall, TrendingUp, Award } from 'lucide-react';
 import type { Dh2CampaignPart } from './tuiCampaigns.fp';
 import { computeLeadFunnelSummary, type LeadFunnelStage } from './leadFunnelMetrics.fp';
+
+interface LiveScoreboardDto {
+  iceCold: number;
+  cold: number;
+  warm: number;
+  hot: number;
+  dealsClosed: number;
+  contactToColdPct: number;
+  coldToWarmPct: number;
+  warmToHotPct: number;
+  hotToDealPct: number;
+  endToEndPct: number;
+}
 
 interface TuiLeadFunnelCardProps {
   parts: Dh2CampaignPart[];
@@ -19,7 +32,38 @@ const STAGE_ICONS: Record<LeadFunnelStage['key'], React.ReactNode> = {
 
 export const TuiLeadFunnelCard: React.FC<TuiLeadFunnelCardProps> = React.memo(
   ({ parts, queueCount }) => {
-    const summary = useMemo(() => computeLeadFunnelSummary(parts, queueCount), [parts, queueCount]);
+    const [live, setLive] = useState<LiveScoreboardDto | null>(null);
+
+    useEffect(() => {
+      let mounted = true;
+      fetch('/api/aegis/funnel-scoreboard')
+        .then(r => (r.ok ? r.json() : null))
+        .then(data => {
+          if (mounted && data?.ok && data?.scoreboard && data.scoreboard.iceCold > 0) {
+            setLive(data.scoreboard);
+          }
+        })
+        .catch(() => undefined);
+      return () => {
+        mounted = false;
+      };
+    }, []);
+
+    const summary = useMemo(() => {
+      const base = computeLeadFunnelSummary(parts, queueCount);
+      if (!live) return base;
+      return {
+        projectedDeals: live.dealsClosed,
+        overallConversionPct: live.endToEndPct,
+        stages: [
+          { ...base.stages[0], count: live.iceCold, conversionPct: 100 },
+          { ...base.stages[1], count: live.cold, conversionPct: live.contactToColdPct },
+          { ...base.stages[2], count: live.warm, conversionPct: live.coldToWarmPct },
+          { ...base.stages[3], count: live.hot, conversionPct: live.warmToHotPct },
+          { ...base.stages[4], count: live.dealsClosed, conversionPct: live.hotToDealPct },
+        ],
+      };
+    }, [parts, queueCount, live]);
 
     return (
       <div className="rounded-lg border border-slate-800 bg-slate-900/80 p-4 space-y-3">
