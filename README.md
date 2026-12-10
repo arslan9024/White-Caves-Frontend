@@ -11,15 +11,15 @@
 
 ## Sovereign Governance & AEGIS V6.0 Architecture
 
-| Rule                   | Detail                                                                                                                                |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| **Sovereign Mesh**     | **7** Executive Council · **108** Track 1 Engineering Nodes (12×9) · **120** Track 2 Zoe Business Assistants (12×10) = **235 Agents** |
-| **Statutory Rules**    | **46 Rules (`AEG-001`–`AEG-046`)** across Protocol Matrices + **SUPREME LAW #0 (`TURING-LAW-000`)**                                   |
-| **Single-Purpose Law** | Every source file strictly `< 350` lines (`AEG-042`)                                                                                  |
-| **Context Triad**      | Restricted strictly to `ThemeContext` + `LanguageContext` + `CurrencyContext` (`AEG-003`/`AEG-041`)                                   |
-| **Public Privacy Law** | Strict privacy masking on unit, plot, dewa, and owner contacts (`AEG-043-P`)                                                          |
-| **Canonical Ports**    | Locked: Server `:5000`                                                                                                                | Frontend `:5173` / `:3000` | Web `:3001` | Studio `:5555` |
-| **AIAMS Hub**          | Unified AI Assistants Management System (`AIAMS`) at `/dashboard/aiams` with full CRUD & 1-12-108 Organogram                          |
+| Rule                   | Detail                                                                                                                                                                    |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Sovereign Mesh**     | **7** Executive Council · **108** Track 1 Engineering Nodes (12×9) · **120** Track 2 Zoe Business Assistants (12×10) = **235 Agents**                                     |
+| **Statutory Rules**    | **46 Rules (`AEG-001`–`AEG-046`)** across Protocol Matrices + **SUPREME LAW #0 (`TURING-LAW-000`)**                                                                       |
+| **Single-Purpose Law** | Every source file strictly `< 350` lines (`AEG-042`)                                                                                                                      |
+| **12-Context Cap**     | **12-Context Sovereign Cap (4 Active / 8 Open)**: `ThemeContext`, `LanguageContext`, `CurrencyContext`, `AuthSessionContext` (`AEG-003`/`AEG-041`); Zero Server-Data Rule |
+| **Public Privacy Law** | Strict privacy masking on unit, plot, dewa, and owner contacts (`AEG-043-P`)                                                                                              |
+| **Canonical Ports**    | Locked: Server `:5000`                                                                                                                                                    | Frontend `:5173` / `:3000` | Web `:3001` | Studio `:5555` |
+| **AIAMS Hub**          | Unified AI Assistants Management System (`AIAMS`) at `/dashboard/aiams` with full CRUD & 1-12-108 Organogram                                                              |
 
 ---
 

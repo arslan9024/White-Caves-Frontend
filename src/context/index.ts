@@ -16,8 +16,24 @@ export { LanguageContext, LanguageProvider, useLanguage, LANGUAGES } from './Lan
 export type { LanguageType, LanguageContextType } from './LanguageContext';
 
 // 3. Currency Context
-export { CurrencyContext, CurrencyProvider, useGlobalCurrency, SUPPORTED_CURRENCIES } from './CurrencyContext';
+export {
+  CurrencyContext,
+  CurrencyProvider,
+  useGlobalCurrency,
+  SUPPORTED_CURRENCIES,
+} from './CurrencyContext';
 export type { CurrencyCode, CurrencyItem, CurrencyContextType } from './CurrencyContext';
+
+export {
+  AuthSessionContext,
+  AuthSessionProvider,
+  useAuthState,
+  useAuthActions,
+  useAuthSession,
+} from './AuthSessionContext';
+export type { AuthState, AuthActions } from './AuthSessionContext';
+
+export { AppProviders } from './AppProviders';
 
 // 4. User Role & Auth Context
 export {
@@ -32,19 +48,29 @@ export {
   ROLE_DEFAULT_PERMISSIONS,
   DEMO_ROLE_PROFILES,
 } from './UserRoleContext';
-export type { UserRole, AccessLevel, RoleTier, UserProfile, UserRoleContextType } from './UserRoleContext';
+export type {
+  UserRole,
+  AccessLevel,
+  RoleTier,
+  UserProfile,
+  UserRoleContextType,
+} from './UserRoleContext';
 
 // Toast Context & Hooks
 export { ToastContext, ToastProvider } from './ToastContext';
 export type { Toast, ToastContextType, ToastType, ToastPosition } from './ToastContext';
 
 // 5. Jack Sparrow Navigation Protocol (JSP-NAV-001 / TURING-NAV-TREE-009)
-export { TreeNavigationContext, TreeNavigationProvider, useTreeNavigation } from './TreeNavigationContext';
+export {
+  TreeNavigationContext,
+  TreeNavigationProvider,
+  useTreeNavigation,
+} from './TreeNavigationContext';
 export type {
   TreeNavigationContextType,
   TreeNavState,
   TreeBreadcrumb,
-  NavLevel
+  NavLevel,
 } from './TreeNavigationContext';
 
 export {
@@ -55,4 +81,3 @@ export {
   useInfoToast,
   useCustomToast,
 } from './useToast';
-
