@@ -7,6 +7,7 @@ import { WhatsAppVaultControls } from './WhatsAppVaultControls';
 import { TuiLindaCampaignsPanel } from './TuiLindaCampaignsPanel';
 import { TuiLiveCampaignMonitor } from './TuiLiveCampaignMonitor';
 import { TuiCampaignResultsCard } from './TuiCampaignResultsCard';
+import { TuiNinaFleetTelemetryCard } from './TuiNinaFleetTelemetryCard';
 import { useDh2Campaigns } from './useDh2Campaigns';
 
 interface TuiCampaignsViewProps {
@@ -60,6 +61,11 @@ export const TuiCampaignsView: React.FC<TuiCampaignsViewProps> = React.memo(
 
     return (
       <div className="space-y-4">
+        <TuiNinaFleetTelemetryCard
+          snapshot={snapshot}
+          executing={executing}
+          onExecuteCommand={onExecuteCommand}
+        />
         <TuiWhatsAppFleetCard
           snapshot={snapshot}
           isConfidential={isConfidential}
