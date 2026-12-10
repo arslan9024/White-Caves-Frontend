@@ -3,6 +3,7 @@ import React from 'react';
 import { MessageSquare, Play, Radio, RefreshCw } from 'lucide-react';
 import type { AegisHealthSnapshot } from './serverStatus.fp';
 import { TuiWhatsAppFleetCard } from './TuiWhatsAppFleetCard';
+import { WhatsAppVaultControls } from './WhatsAppVaultControls';
 import { TuiLindaCampaignsPanel } from './TuiLindaCampaignsPanel';
 import { TuiLiveCampaignMonitor } from './TuiLiveCampaignMonitor';
 import { TuiCampaignResultsCard } from './TuiCampaignResultsCard';
@@ -24,12 +25,15 @@ export const TuiCampaignsView: React.FC<TuiCampaignsViewProps> = React.memo(
 
     if (activeSubView === 'whatsapp-fleet') {
       return (
-        <TuiWhatsAppFleetCard
-          snapshot={snapshot}
-          isConfidential={isConfidential}
-          executing={executing}
-          onExecuteCommand={onExecuteCommand}
-        />
+        <div className="space-y-4">
+          <TuiWhatsAppFleetCard
+            snapshot={snapshot}
+            isConfidential={isConfidential}
+            executing={executing}
+            onExecuteCommand={onExecuteCommand}
+          />
+          <WhatsAppVaultControls />
+        </div>
       );
     }
 
