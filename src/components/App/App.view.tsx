@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { Inbox2Page } from '../../features/inbox2/Inbox2Page';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { UnifiedWorkspaceLayout } from '../../layouts/UnifiedWorkspaceLayout';
@@ -124,6 +125,22 @@ export function AppView() {
             />
             <Route path="/server-status/*" element={<ServerStatusPage />} />
             <Route path="/status-server" element={<ServerStatusPage />} />
+
+            {/* ==================== INBOX2 WHATSAPP WEB CLONE ==================== */}
+            <Route
+              path="/dashboard/inbox2"
+              element={
+                <ProtectedRoute
+                  allowedRoles={['owner', 'managing_director', 'founder', 'ceo', 'admin', 'agent']}
+                >
+                  <RouteErrorBoundary section="Inbox2 WhatsApp Web">
+                    <Suspense fallback={<SuspenseLoader />}>
+                      <Inbox2Page />
+                    </Suspense>
+                  </RouteErrorBoundary>
+                </ProtectedRoute>
+              }
+            />
 
             {/* ==================== AICC-SANCTUM (MANAGING DIRECTOR SOVEREIGN GATE) ==================== */}
             <Route
