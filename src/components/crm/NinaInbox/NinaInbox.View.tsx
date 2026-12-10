@@ -4,61 +4,35 @@ import { useNinaInbox } from './NinaInbox.logic';
 import { classifyNinaIntent } from '../../../lib/codecs/ninaIntentRules.fp';
 
 export const NinaInboxView: React.FC = () => {
-  const { messages, selectedMessage, setSelectedMessage, activeTab, setActiveTab, pendingApprovals, approveDraft } = useNinaInbox();
+  const {
+    messages,
+    selectedMessage,
+    setSelectedMessage,
+    activeTab,
+    setActiveTab,
+    pendingApprovals,
+    approveDraft,
+  } = useNinaInbox();
   const selectedIntent = selectedMessage ? classifyNinaIntent(selectedMessage.text) : null;
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        height: '100%',
-        backgroundColor: '#0F172A',
-        color: '#F8FAFC',
-        borderRadius: '12px',
-        border: '1px solid #1E293B',
-        overflow: 'hidden',
-      }}
-    >
+    <div className="flex h-full bg-[#0F172A] text-slate-50 rounded-xl border border-slate-800 overflow-hidden">
       {/* Left Chat List */}
-      <div
-        style={{
-          width: '380px',
-          borderRight: '1px solid #1E293B',
-          display: 'flex',
-          flexDirection: 'column',
-        }}
-      >
-        <div
-          style={{ padding: '1rem', borderBottom: '1px solid #1E293B', backgroundColor: '#131D31' }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.5rem',
-              marginBottom: '0.75rem',
-            }}
-          >
+      <div className="w-[380px] border-r border-slate-800 flex flex-col">
+        <div className="p-4 border-b border-slate-800 bg-[#131D31]">
+          <div className="flex items-center gap-2 mb-3">
             <MessageSquare size={18} color="#E31E24" />
-            <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 800 }}>Nina & Linda A2A Inbox</h3>
+            <h3 className="m-0 text-base font-extrabold">Nina &amp; Linda A2A Inbox</h3>
           </div>
 
-          {/* Filter Tabs */}
-          <div style={{ display: 'flex', gap: '0.4rem' }}>
+          <div className="flex gap-1.5">
             {(['ALL', 'AGENT_D2', 'CAMPAIGNS'] as const).map(tab => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                style={{
-                  padding: '4px 8px',
-                  borderRadius: '6px',
-                  border: 'none',
-                  fontSize: '0.75rem',
-                  fontWeight: 700,
-                  backgroundColor: activeTab === tab ? '#E31E24' : '#1E293B',
-                  color: '#FFFFFF',
-                  cursor: 'pointer',
-                }}
+                className={`px-2 py-1 rounded-md border-none text-xs font-bold text-white cursor-pointer ${
+                  activeTab === tab ? 'bg-[#E31E24]' : 'bg-slate-800'
+                }`}
               >
                 {tab === 'ALL'
                   ? 'All Chats'
@@ -71,88 +45,50 @@ export const NinaInboxView: React.FC = () => {
         </div>
 
         {/* Message Thread List */}
-        <div style={{ flex: 1, overflowY: 'auto' }}>
+        <div className="flex-1 overflow-y-auto">
           {pendingApprovals.map(item => (
-            <div key={item.id} style={{ padding: '0.75rem 1rem', borderBottom: '1px solid #1E293B', backgroundColor: '#172554' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', fontWeight: 700, color: '#93C5FD' }}>
+            <div key={item.id} className="p-3 border-b border-slate-800 bg-blue-950/70">
+              <div className="flex justify-between text-xs font-bold text-blue-300">
                 <span>{item.name}</span>
                 <span>{item.approved ? 'APPROVED' : 'PENDING APPROVAL'}</span>
               </div>
-              <div style={{ fontSize: '0.78rem', color: '#E2E8F0', margin: '4px 0' }}>{item.draftReply}</div>
+              <div className="text-xs text-slate-200 my-1">{item.draftReply}</div>
               {!item.approved && (
-                <button onClick={() => approveDraft(item.id)} style={{ padding: '3px 8px', fontSize: '0.72rem', fontWeight: 700, backgroundColor: '#10B981', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>
-                  Approve Draft
+                <button
+                  onClick={() => approveDraft(item.id)}
+                  className="px-2 py-1 text-[11px] font-bold bg-emerald-500 text-white border-none rounded cursor-pointer hover:bg-emerald-600"
+                >
+                  Approve &amp; Send
                 </button>
               )}
             </div>
           ))}
+
           {messages.map(item => {
             const isSelected = selectedMessage?.id === item.id;
             return (
               <div
                 key={item.id}
                 onClick={() => setSelectedMessage(item)}
-                style={{
-                  padding: '0.85rem 1rem',
-                  borderBottom: '1px solid #1E293B',
-                  backgroundColor: isSelected ? '#1E293B' : 'transparent',
-                  cursor: 'pointer',
-                }}
+                className={`px-4 py-3.5 border-b border-slate-800 cursor-pointer ${
+                  isSelected ? 'bg-slate-800' : 'bg-transparent hover:bg-slate-800/40'
+                }`}
               >
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    marginBottom: '4px',
-                  }}
-                >
-                  <span
-                    style={{
-                      fontWeight: 700,
-                      fontSize: '0.88rem',
-                      color: isSelected ? '#38BDF8' : '#F8FAFC',
-                    }}
-                  >
-                    {item.senderName}
-                  </span>
-                  <span style={{ fontSize: '0.72rem', color: '#64748B' }}>{item.timestamp}</span>
+                <div className="flex justify-between items-center mb-1">
+                  <div className="flex items-center gap-1.5 font-bold text-sm">
+                    {item.isAgentD2 && <Users size={14} color="#F59E0B" />}
+                    <span>{item.senderName}</span>
+                  </div>
+                  <span className="text-[11px] text-slate-400">{item.timestamp}</span>
                 </div>
-                <p
-                  style={{
-                    margin: 0,
-                    fontSize: '0.78rem',
-                    color: '#94A3B8',
-                    whiteSpace: 'nowrap',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                  }}
-                >
-                  {item.text}
-                </p>
-                <div style={{ display: 'flex', gap: '4px', marginTop: '6px' }}>
-                  <span
-                    style={{
-                      fontSize: '0.68rem',
-                      backgroundColor: 'rgba(56, 189, 248, 0.15)',
-                      color: '#38BDF8',
-                      padding: '2px 6px',
-                      borderRadius: '4px',
-                    }}
-                  >
-                    Case {item.intent.caseId}: {item.intent.domain}
+                <div className="text-xs text-slate-300 truncate">{item.text}</div>
+                <div className="flex items-center gap-2 mt-2">
+                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">
+                    {item.intent?.label ?? 'GENERAL'}
                   </span>
-                  {item.isAgentD2 && (
-                    <span
-                      style={{
-                        fontSize: '0.68rem',
-                        backgroundColor: 'rgba(239, 68, 68, 0.15)',
-                        color: '#E31E24',
-                        padding: '2px 6px',
-                        borderRadius: '4px',
-                      }}
-                    >
-                      Agent D2
+                  {item.campaignSource && (
+                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-red-950/60 text-red-300">
+                      {item.campaignSource}
                     </span>
                   )}
                 </div>
@@ -162,182 +98,47 @@ export const NinaInboxView: React.FC = () => {
         </div>
       </div>
 
-      {/* Right Conversation & Intent Pane */}
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+      {/* Right Chat Detail */}
+      <div className="flex-1 flex flex-col">
         {selectedMessage ? (
           <>
-            <div
-              style={{
-                padding: '1rem',
-                borderBottom: '1px solid #1E293B',
-                backgroundColor: '#131D31',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-              }}
-            >
+            <div className="p-4 border-b border-slate-800 bg-[#131D31] flex justify-between items-center">
               <div>
-                <h4 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 800 }}>
-                  {selectedMessage.senderName}
-                </h4>
-                <div style={{ fontSize: '0.75rem', color: '#94A3B8' }}>
-                  {selectedMessage.senderPhone}
-                </div>
+                <div className="font-extrabold text-sm">{selectedMessage.senderName}</div>
+                <div className="text-xs text-slate-400">{selectedMessage.senderPhone}</div>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <span style={{ fontSize: '0.75rem', color: '#64748B' }}>
-                  Campaign: {selectedMessage.campaignSource || 'Direct'}
+              <div className="flex items-center gap-2 text-xs text-emerald-400 font-bold">
+                <Sparkles size={14} />
+                <span>Intent: {selectedIntent?.label ?? 'GENERAL'}</span>
+              </div>
+            </div>
+
+            <div className="flex-1 p-5 overflow-y-auto space-y-4">
+              <div className="bg-slate-800/80 p-3.5 rounded-xl max-w-[80%] text-sm text-slate-100">
+                {selectedMessage.text}
+              </div>
+              <div className="bg-emerald-950/40 border border-emerald-800/50 p-3.5 rounded-xl text-xs text-emerald-200 flex items-center gap-2">
+                <FileCheck size={16} />
+                <span>
+                  Approval-gated mode active: AI Nina drafts are queued for human approval before
+                  sending.
                 </span>
               </div>
             </div>
 
-            {/* Chat Body */}
-            <div
-              style={{
-                flex: 1,
-                padding: '1.25rem',
-                overflowY: 'auto',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '1rem',
-              }}
-            >
-              <div
-                style={{
-                  alignSelf: 'flex-start',
-                  maxWidth: '75%',
-                  backgroundColor: '#1E293B',
-                  padding: '0.85rem 1rem',
-                  borderRadius: '12px',
-                }}
-              >
-                <div style={{ fontSize: '0.85rem', lineHeight: 1.5 }}>{selectedMessage.text}</div>
-                <div
-                  style={{
-                    fontSize: '0.7rem',
-                    color: '#64748B',
-                    marginTop: '4px',
-                    textAlign: 'right',
-                  }}
-                >
-                  {selectedMessage.timestamp}
-                </div>
-              </div>
-
-              {/* Nina Intent Card */}
-              {selectedIntent && (
-                <div
-                  style={{
-                    padding: '1rem',
-                    borderRadius: '10px',
-                    backgroundColor: '#0B1120',
-                    border: '1px solid #334155',
-                  }}
-                >
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '0.5rem',
-                      color: '#38BDF8',
-                      fontWeight: 700,
-                      fontSize: '0.85rem',
-                      marginBottom: '0.5rem',
-                    }}
-                  >
-                    <Sparkles size={16} />
-                    Nina A2A Intent Engine: Case #{selectedIntent.caseId} Detected
-                  </div>
-                  <div style={{ fontSize: '0.8rem', color: '#E2E8F0', marginBottom: '0.5rem' }}>
-                    <strong>Classification:</strong> {selectedIntent.label}
-                  </div>
-                  <div
-                    style={{ display: 'flex', gap: '1rem', fontSize: '0.75rem', color: '#94A3B8' }}
-                  >
-                    <span>
-                      Statutory Document:{' '}
-                      <strong>{selectedIntent.reraFormRequired || 'None'}</strong>
-                    </span>
-                    <span>
-                      Standard Commission:{' '}
-                      <strong>{selectedIntent.commissionSplitPercent}% Split</strong>
-                    </span>
-                  </div>
-
-                  {selectedIntent.reraFormRequired === 'FORM_I' && (
-                    <button
-                      style={{
-                        marginTop: '0.75rem',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                        padding: '6px 12px',
-                        borderRadius: '6px',
-                        backgroundColor: '#E31E24',
-                        color: '#FFFFFF',
-                        border: 'none',
-                        fontSize: '0.75rem',
-                        fontWeight: 700,
-                        cursor: 'pointer',
-                      }}
-                    >
-                      <FileCheck size={14} />
-                      Generate RERA Form I Agreement
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* Input bar */}
-            <div
-              style={{
-                padding: '0.75rem 1rem',
-                borderTop: '1px solid #1E293B',
-                display: 'flex',
-                gap: '0.5rem',
-              }}
-            >
+            <div className="px-4 py-3 border-t border-slate-800 flex gap-2">
               <input
                 type="text"
                 placeholder="Reply as Linda AI or send co-broking terms..."
-                style={{
-                  flex: 1,
-                  backgroundColor: '#1E293B',
-                  border: '1px solid #334155',
-                  borderRadius: '8px',
-                  padding: '8px 12px',
-                  color: '#FFFFFF',
-                  outline: 'none',
-                  fontSize: '0.85rem',
-                }}
+                className="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white outline-none text-sm"
               />
-              <button
-                style={{
-                  backgroundColor: '#E31E24',
-                  border: 'none',
-                  borderRadius: '8px',
-                  padding: '8px 14px',
-                  color: '#FFFFFF',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                }}
-              >
+              <button className="bg-[#E31E24] border-none rounded-lg px-3.5 py-2 text-white cursor-pointer flex items-center">
                 <Send size={16} />
               </button>
             </div>
           </>
         ) : (
-          <div
-            style={{
-              flex: 1,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#64748B',
-            }}
-          >
+          <div className="flex-1 flex items-center justify-center text-slate-500">
             Select a message to inspect Nina A2A Co-Broking telemetry.
           </div>
         )}
