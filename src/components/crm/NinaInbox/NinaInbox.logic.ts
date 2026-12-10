@@ -22,9 +22,20 @@ export function useNinaInbox() {
     setPendingApprovals(prev => [{ ...item, approved: false }, ...prev]);
   }, []);
 
-  const approveDraft = useCallback((id: string) => {
-    setPendingApprovals(prev => prev.map(p => (p.id === id ? { ...p, approved: true } : p)));
-  }, []);
+  const approveDraft = useCallback(
+    async (id: string) => {
+      const target = pendingApprovals.find(p => p.id === id);
+      setPendingApprovals(prev => prev.map(p => (p.id === id ? { ...p, approved: true } : p)));
+      if (!target) return;
+      const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:5001';
+      await fetch(`${baseUrl}/api/linda/send`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone: target.phone, message: target.draftReply }),
+      }).catch(() => {});
+    },
+    [pendingApprovals]
+  );
 
   useEffect(() => {
     const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:5001';

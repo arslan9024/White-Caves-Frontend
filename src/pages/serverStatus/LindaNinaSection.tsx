@@ -41,6 +41,11 @@ const NinaDraftApprovalTab = lazy(() =>
     default: m.NinaDraftApprovalTab,
   }))
 );
+const NativeEngineTab = lazy(() =>
+  import('../../components/crm/NinaWhatsAppBotCRM/tabs/NativeEngineTab').then(m => ({
+    default: m.NativeEngineTab,
+  }))
+);
 
 export const LINDA_NINA_DRAWER_ITEM = {
   id: 'linda-nina',
@@ -182,6 +187,8 @@ export const LindaNinaSection: React.FC<{ subId: string | null; socketConnected:
           <LindaLeadIntentsLeaf />
         ) : subId === 'campaigns' ? (
           <LindaTemplatesLeaf />
+        ) : subId === 'terminal' ? (
+          <NativeEngineTab />
         ) : subId === 'pillars' ? (
           <LindaGuardrailsLeaf />
         ) : subId === 'md-approvals' ? (
