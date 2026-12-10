@@ -5,7 +5,7 @@ import { Inbox2ConversationPane } from './Inbox2ConversationPane';
 import { Inbox2CrmDrawer } from './Inbox2CrmDrawer';
 import type { Inbox2Chat, Inbox2Filter, Inbox2Message, Inbox2Status } from './inbox2.types';
 
-const API_BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:5000';
+const API_BASE = import.meta.env.VITE_API_URL ?? '';
 
 export const Inbox2Page: React.FC = () => {
   const [status, setStatus] = useState<Inbox2Status>({
@@ -43,7 +43,7 @@ export const Inbox2Page: React.FC = () => {
   }, [loadStatusAndChats]);
 
   useEffect(() => {
-    const socket = io(API_BASE, { transports: ['websocket', 'polling'] });
+    const socket = io(API_BASE || window.location.origin, { transports: ['websocket', 'polling'] });
     socket.on('inbox2:message:new', (msg: Inbox2Message) => {
       if (msg.chatId === activeChatId) {
         setMessages(prev => (prev.some(m => m.id === msg.id) ? prev : [...prev, msg]));

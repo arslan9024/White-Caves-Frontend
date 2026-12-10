@@ -54,7 +54,7 @@ export class LindaSocketService {
   private callbacks: LindaSocketCallbacks = {};
   private pollTimer: ReturnType<typeof setInterval> | null = null;
 
-  constructor(baseUrl = 'http://localhost:5000') {
+  constructor(baseUrl = '') {
     this.baseUrl = baseUrl;
   }
 
@@ -82,7 +82,11 @@ export class LindaSocketService {
     return this.connected;
   }
 
-  public async approveDraft(threadId: string, messageId: string, editedText?: string): Promise<void> {
+  public async approveDraft(
+    threadId: string,
+    messageId: string,
+    editedText?: string
+  ): Promise<void> {
     try {
       await fetch(`${this.baseUrl}/api/linda/threads/${threadId}/approve`, {
         method: 'POST',
@@ -126,7 +130,10 @@ export class LindaSocketService {
     }
   }
 
-  public async triggerQuickAction(threadId: string, action: 'book_viewing' | 'send_pdc_quote'): Promise<void> {
+  public async triggerQuickAction(
+    threadId: string,
+    action: 'book_viewing' | 'send_pdc_quote'
+  ): Promise<void> {
     try {
       await fetch(`${this.baseUrl}/api/linda/threads/${threadId}/actions`, {
         method: 'POST',
@@ -149,19 +156,62 @@ export const INITIAL_LINDA_THREADS: LindaThread[] = [
     lastMessage: 'Can we view the 3BR townhouse in Vardon tomorrow at 4 PM?',
     lastTimestamp: '14:22',
     unreadCount: 2,
-    intentSummary: 'High-intent family tenant relocating to DAMAC Hills 2; prefers 3BR townhouse, 2-4 cheques.',
+    intentSummary:
+      'High-intent family tenant relocating to DAMAC Hills 2; prefers 3BR townhouse, 2-4 cheques.',
     budgetAed: 125000,
     preferredArea: 'DAMAC Hills 2 — Vardon / Albizia',
     slaRemainingMin: 4,
     matchedUnits: [
-      { id: 'u-1', cluster: 'Vardon', unitMask: 'DH2-VR-***18', bedrooms: 3, priceAed: 120000, cheques: '4 Cheques', matchScore: 96 },
-      { id: 'u-2', cluster: 'Albizia', unitMask: 'DH2-AB-***04', bedrooms: 3, priceAed: 118000, cheques: '2 Cheques', matchScore: 91 },
+      {
+        id: 'u-1',
+        cluster: 'Vardon',
+        unitMask: 'DH2-VR-***18',
+        bedrooms: 3,
+        priceAed: 120000,
+        cheques: '4 Cheques',
+        matchScore: 96,
+      },
+      {
+        id: 'u-2',
+        cluster: 'Albizia',
+        unitMask: 'DH2-AB-***04',
+        bedrooms: 3,
+        priceAed: 118000,
+        cheques: '2 Cheques',
+        matchScore: 91,
+      },
     ],
     messages: [
-      { id: 'm-1', threadId: 'thr-101', sender: 'inbound', text: 'Hi, I saw your 3BR listing in DAMAC Hills 2. Is it still available?', timestamp: '14:18' },
-      { id: 'm-2', threadId: 'thr-101', sender: 'linda_ai', text: 'Hello Tariq! Yes, we have a 3BR townhouse in Vardon at AED 120,000 (4 cheques). Would you like to schedule a viewing?', timestamp: '14:19' },
-      { id: 'm-3', threadId: 'thr-101', sender: 'inbound', text: 'Can we view the 3BR townhouse in Vardon tomorrow at 4 PM?', timestamp: '14:22' },
-      { id: 'm-4', threadId: 'thr-101', sender: 'linda_ai', text: 'Tomorrow at 4:00 PM works! I have reserved a viewing slot for DH2-VR-***18. Shall I send the location pin and Ejari checklist?', timestamp: '14:22', isDraft: true, confidence: 0.94 },
+      {
+        id: 'm-1',
+        threadId: 'thr-101',
+        sender: 'inbound',
+        text: 'Hi, I saw your 3BR listing in DAMAC Hills 2. Is it still available?',
+        timestamp: '14:18',
+      },
+      {
+        id: 'm-2',
+        threadId: 'thr-101',
+        sender: 'linda_ai',
+        text: 'Hello Tariq! Yes, we have a 3BR townhouse in Vardon at AED 120,000 (4 cheques). Would you like to schedule a viewing?',
+        timestamp: '14:19',
+      },
+      {
+        id: 'm-3',
+        threadId: 'thr-101',
+        sender: 'inbound',
+        text: 'Can we view the 3BR townhouse in Vardon tomorrow at 4 PM?',
+        timestamp: '14:22',
+      },
+      {
+        id: 'm-4',
+        threadId: 'thr-101',
+        sender: 'linda_ai',
+        text: 'Tomorrow at 4:00 PM works! I have reserved a viewing slot for DH2-VR-***18. Shall I send the location pin and Ejari checklist?',
+        timestamp: '14:22',
+        isDraft: true,
+        confidence: 0.94,
+      },
     ],
   },
   {
@@ -173,15 +223,30 @@ export const INITIAL_LINDA_THREADS: LindaThread[] = [
     lastMessage: 'I need a corporate lease with 1-cheque discount breakdown.',
     lastTimestamp: '13:55',
     unreadCount: 1,
-    intentSummary: 'Corporate relocation lead requesting custom 1-cheque discount & Ejari under company trade license.',
+    intentSummary:
+      'Corporate relocation lead requesting custom 1-cheque discount & Ejari under company trade license.',
     budgetAed: 145000,
     preferredArea: 'DAMAC Hills 2 — Claret',
     slaRemainingMin: 2,
     matchedUnits: [
-      { id: 'u-3', cluster: 'Claret', unitMask: 'DH2-CL-***77', bedrooms: 4, priceAed: 142000, cheques: '1 Cheque', matchScore: 94 },
+      {
+        id: 'u-3',
+        cluster: 'Claret',
+        unitMask: 'DH2-CL-***77',
+        bedrooms: 4,
+        priceAed: 142000,
+        cheques: '1 Cheque',
+        matchScore: 94,
+      },
     ],
     messages: [
-      { id: 'm-5', threadId: 'thr-102', sender: 'inbound', text: 'I need a corporate lease with 1-cheque discount breakdown.', timestamp: '13:55' },
+      {
+        id: 'm-5',
+        threadId: 'thr-102',
+        sender: 'inbound',
+        text: 'I need a corporate lease with 1-cheque discount breakdown.',
+        timestamp: '13:55',
+      },
     ],
   },
   {
@@ -198,11 +263,31 @@ export const INITIAL_LINDA_THREADS: LindaThread[] = [
     preferredArea: 'DAMAC Hills 2 — Just Cavalli',
     slaRemainingMin: 18,
     matchedUnits: [
-      { id: 'u-4', cluster: 'Just Cavalli', unitMask: 'DH2-JC-***12', bedrooms: 3, priceAed: 95000, cheques: '4 Cheques', matchScore: 89 },
+      {
+        id: 'u-4',
+        cluster: 'Just Cavalli',
+        unitMask: 'DH2-JC-***12',
+        bedrooms: 3,
+        priceAed: 95000,
+        cheques: '4 Cheques',
+        matchScore: 89,
+      },
     ],
     messages: [
-      { id: 'm-6', threadId: 'thr-103', sender: 'linda_ai', text: 'Great! Please share your Emirates ID and passport copy so we can prepare the tenancy contract.', timestamp: '13:08' },
-      { id: 'm-7', threadId: 'thr-103', sender: 'inbound', text: 'Thanks! Sending my Emirates ID copy shortly.', timestamp: '13:10' },
+      {
+        id: 'm-6',
+        threadId: 'thr-103',
+        sender: 'linda_ai',
+        text: 'Great! Please share your Emirates ID and passport copy so we can prepare the tenancy contract.',
+        timestamp: '13:08',
+      },
+      {
+        id: 'm-7',
+        threadId: 'thr-103',
+        sender: 'inbound',
+        text: 'Thanks! Sending my Emirates ID copy shortly.',
+        timestamp: '13:10',
+      },
     ],
   },
 ];

@@ -28,7 +28,7 @@ interface TaskTicket {
   trace: TraceHop[];
 }
 
-const API_BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:5000';
+const API_BASE = import.meta.env.VITE_API_URL ?? '';
 
 export const SanctumMeshOrganogram: React.FC = () => {
   const [nodes, setNodes] = useState<SanctumNodeItem[]>([]);
@@ -43,7 +43,9 @@ export const SanctumMeshOrganogram: React.FC = () => {
   const loadNodes = async (parentId?: string) => {
     setLoading(true);
     try {
-      const qs = parentId ? `?parentId=${encodeURIComponent(parentId)}&limit=100` : '?tier=DIRECTOR&limit=12';
+      const qs = parentId
+        ? `?parentId=${encodeURIComponent(parentId)}&limit=100`
+        : '?tier=DIRECTOR&limit=12';
       const res = await fetch(`${API_BASE}/api/sanctum/tree${qs}`);
       if (res.ok) {
         const data = await res.json();
@@ -61,7 +63,7 @@ export const SanctumMeshOrganogram: React.FC = () => {
 
   const handleDrillDown = (node: SanctumNodeItem) => {
     if (node.tier === 'SUPERVISOR') return;
-    setBreadcrumbs((prev) => [...prev, { id: node.id, label: node.nodeCode }]);
+    setBreadcrumbs(prev => [...prev, { id: node.id, label: node.nodeCode }]);
     void loadNodes(node.id);
   };
 
@@ -79,7 +81,7 @@ export const SanctumMeshOrganogram: React.FC = () => {
       body: JSON.stringify({ status: nextStatus, includeSubtree: true }),
     });
     if (res.ok) {
-      setNodes((prev) => prev.map((n) => (n.id === node.id ? { ...n, status: nextStatus } : n)));
+      setNodes(prev => prev.map(n => (n.id === node.id ? { ...n, status: nextStatus } : n)));
     }
   };
 
@@ -109,7 +111,8 @@ export const SanctumMeshOrganogram: React.FC = () => {
             AICC-Sanctum 5-Tier Sovereign Mesh ({summary.totalMesh.toLocaleString()} Nodes)
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Active: {summary.activeCount.toLocaleString()} | Dormant: {summary.dormantCount.toLocaleString()}
+            Active: {summary.activeCount.toLocaleString()} | Dormant:{' '}
+            {summary.dormantCount.toLocaleString()}
           </p>
         </div>
         <button
@@ -141,7 +144,7 @@ export const SanctumMeshOrganogram: React.FC = () => {
         <div className="text-sm text-slate-500 py-6">Loading mesh tier...</div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          {nodes.map((node) => (
+          {nodes.map(node => (
             <div
               key={node.id}
               className="rounded-lg border border-slate-200 dark:border-slate-700 p-3 flex flex-col justify-between gap-2"
@@ -191,7 +194,11 @@ export const SanctumMeshOrganogram: React.FC = () => {
               <ShieldCheck className="w-5 h-5 text-emerald-500" />
               Live Task Trace Drawer
             </h3>
-            <button type="button" onClick={() => setDrawerOpen(false)} className="p-1 text-slate-500">
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(false)}
+              className="p-1 text-slate-500"
+            >
               <X className="w-4 h-4" />
             </button>
           </div>
@@ -199,13 +206,22 @@ export const SanctumMeshOrganogram: React.FC = () => {
             <div className="space-y-3 text-sm">
               <div className="font-mono text-xs text-slate-500">{activeTicket.ticketCode}</div>
               <div className="flex items-center justify-between">
-                <span>Guardrail: <strong>{activeTicket.guardrailStatus}</strong></span>
-                <span>Tokens: <strong>{activeTicket.tokenSpend}</strong></span>
+                <span>
+                  Guardrail: <strong>{activeTicket.guardrailStatus}</strong>
+                </span>
+                <span>
+                  Tokens: <strong>{activeTicket.tokenSpend}</strong>
+                </span>
               </div>
               <div className="space-y-2 pt-2">
                 {activeTicket.trace.map((hop, i) => (
-                  <div key={`${hop.nodeCode}-${i}`} className="rounded border border-slate-200 dark:border-slate-700 p-2">
-                    <div className="font-mono text-xs font-semibold">{hop.nodeCode} ({hop.tier})</div>
+                  <div
+                    key={`${hop.nodeCode}-${i}`}
+                    className="rounded border border-slate-200 dark:border-slate-700 p-2"
+                  >
+                    <div className="font-mono text-xs font-semibold">
+                      {hop.nodeCode} ({hop.tier})
+                    </div>
                     <div className="text-xs text-slate-500">{hop.status}</div>
                   </div>
                 ))}

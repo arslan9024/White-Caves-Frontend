@@ -1,4 +1,5 @@
 import React, { Suspense, lazy, useState } from 'react';
+import { Inbox3Page } from '../../features/inbox3/Inbox3Page';
 import { Activity, Cpu, Database, Globe, MessageSquare, ShieldCheck, Terminal } from 'lucide-react';
 import {
   INITIAL_LINDA_THREADS,
@@ -182,7 +183,7 @@ export const LindaNinaSection: React.FC<{ subId: string | null; socketConnected:
             onOpenInspector={() => {}}
           />
         ) : subId === 'inbox3' ? (
-          <NinaWhatsAppBotCRM />
+          <Inbox3Page />
         ) : subId === 'hot-leads' ? (
           <LindaLeadIntentsLeaf />
         ) : subId === 'campaigns' ? (

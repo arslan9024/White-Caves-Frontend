@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { Inbox2Page } from '../../features/inbox2/Inbox2Page';
+import { Inbox3Page } from '../../features/inbox3/Inbox3Page';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { UnifiedWorkspaceLayout } from '../../layouts/UnifiedWorkspaceLayout';
@@ -136,6 +137,21 @@ export function AppView() {
                   <RouteErrorBoundary section="Inbox2 WhatsApp Web">
                     <Suspense fallback={<SuspenseLoader />}>
                       <Inbox2Page />
+                    </Suspense>
+                  </RouteErrorBoundary>
+                </ProtectedRoute>
+              }
+            />
+            {/* ==================== INBOX3 PURE 2-PANE WHATSAPP WEB ==================== */}
+            <Route
+              path="/dashboard/inbox3"
+              element={
+                <ProtectedRoute
+                  allowedRoles={['owner', 'managing_director', 'founder', 'ceo', 'admin', 'agent']}
+                >
+                  <RouteErrorBoundary section="Inbox3 WhatsApp Web">
+                    <Suspense fallback={<SuspenseLoader />}>
+                      <Inbox3Page />
                     </Suspense>
                   </RouteErrorBoundary>
                 </ProtectedRoute>
