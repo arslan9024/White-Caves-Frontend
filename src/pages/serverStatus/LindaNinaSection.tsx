@@ -48,6 +48,11 @@ export const LINDA_NINA_DRAWER_ITEM = {
       icon: <MessageSquare className="w-3.5 h-3.5 text-cyan-400" />,
     },
     {
+      id: 'linda-nina-inbox3',
+      label: 'OPERATIONS · Inbox 3 (WhatsApp CRM)',
+      icon: <MessageSquare className="w-3.5 h-3.5 text-indigo-400" />,
+    },
+    {
       id: 'linda-nina-hot-leads',
       label: 'OPERATIONS · Hot Leads Queue (2)',
       icon: <Activity className="w-3.5 h-3.5 text-red-400" />,
@@ -161,6 +166,8 @@ export const LindaNinaSection: React.FC<{ subId: string | null; socketConnected:
             onSendMessage={handleSendMessage}
             onOpenInspector={() => {}}
           />
+        ) : subId === 'inbox3' ? (
+          <NinaWhatsAppBotCRM />
         ) : subId === 'hot-leads' ? (
           <LindaLeadIntentsLeaf />
         ) : subId === 'pillars' ? (
