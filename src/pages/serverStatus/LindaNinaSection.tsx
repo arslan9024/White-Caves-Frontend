@@ -1,6 +1,16 @@
 import React, { Suspense, lazy, useState } from 'react';
 import { Inbox3Page } from '../../features/inbox3/Inbox3Page';
-import { Activity, Cpu, Database, Globe, MessageSquare, ShieldCheck, Terminal } from 'lucide-react';
+import {
+  Activity,
+  BarChart3,
+  Calendar,
+  Cpu,
+  Database,
+  Globe,
+  MessageSquare,
+  ShieldCheck,
+  Terminal,
+} from 'lucide-react';
 import {
   INITIAL_LINDA_THREADS,
   type LindaControlMode,
@@ -34,6 +44,16 @@ const LindaGuardrailsLeaf = lazy(() =>
 );
 const LindaTemplatesLeaf = lazy(() =>
   import('../../components/linda/leaves/LindaTemplatesLeaf').then(m => ({
+    default: m.default,
+  }))
+);
+const LindaAnalyticsLeaf = lazy(() =>
+  import('../../components/linda/leaves/LindaAnalyticsLeaf').then(m => ({
+    default: m.default,
+  }))
+);
+const LindaViewingsLeaf = lazy(() =>
+  import('../../components/linda/leaves/LindaViewingsLeaf').then(m => ({
     default: m.default,
   }))
 );
@@ -97,6 +117,16 @@ export const LINDA_NINA_DRAWER_ITEM = {
       id: 'linda-nina-md-approvals',
       label: 'GOVERNANCE · MD Access & Approvals',
       icon: <ShieldCheck className="w-3.5 h-3.5 text-amber-500" />,
+    },
+    {
+      id: 'linda-nina-viewings',
+      label: 'OPERATIONS · Viewings Calendar',
+      icon: <Calendar className="w-3.5 h-3.5 text-teal-400" />,
+    },
+    {
+      id: 'linda-nina-analytics',
+      label: 'GOVERNANCE · Linda Analytics',
+      icon: <BarChart3 className="w-3.5 h-3.5 text-violet-400" />,
     },
   ],
 };
@@ -194,6 +224,10 @@ export const LindaNinaSection: React.FC<{ subId: string | null; socketConnected:
           <LindaGuardrailsLeaf />
         ) : subId === 'md-approvals' ? (
           <NinaDraftApprovalTab />
+        ) : subId === 'viewings' ? (
+          <LindaViewingsLeaf />
+        ) : subId === 'analytics' ? (
+          <LindaAnalyticsLeaf />
         ) : (
           <NinaWhatsAppBotCRM />
         )}
