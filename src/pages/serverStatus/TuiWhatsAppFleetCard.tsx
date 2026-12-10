@@ -2,6 +2,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { RefreshCw, Smartphone, PlugZap, Plus, X, Check } from 'lucide-react';
 import { TuiWhatsAppAccountItem } from './TuiWhatsAppAccountItem';
+import { TuiWhatsAppPairingModal } from './TuiWhatsAppPairingModal';
 import { authFetch } from '../../utils/authFetch';
 import type { AegisHealthSnapshot } from './serverStatus.fp';
 import {
@@ -29,6 +30,7 @@ export const TuiWhatsAppFleetCard: React.FC<TuiWhatsAppFleetCardProps> = React.m
     const [loading, setLoading] = useState(false);
     const [reconnectingId, setReconnectingId] = useState<string | null>(null);
     const [reconnectingAll, setReconnectingAll] = useState(false);
+    const [pairingAccount, setPairingAccount] = useState<WhatsAppFleetAccount | null>(null);
     const [lastChecked, setLastChecked] = useState<string>('—');
     const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -306,6 +308,7 @@ export const TuiWhatsAppFleetCard: React.FC<TuiWhatsAppFleetCardProps> = React.m
               isReconnecting={reconnectingId === acc.id}
               reconnectingAll={reconnectingAll}
               onReconnect={item => void handleReconnectOne(item)}
+              onPair={item => setPairingAccount(item)}
               onEdit={item => {
                 setEditingId(item.id);
                 setFormLabel(item.label);
@@ -317,6 +320,12 @@ export const TuiWhatsAppFleetCard: React.FC<TuiWhatsAppFleetCardProps> = React.m
             />
           ))}
         </div>
+
+        <TuiWhatsAppPairingModal
+          account={pairingAccount}
+          onClose={() => setPairingAccount(null)}
+          onPaired={() => void refreshFleet()}
+        />
       </section>
     );
   }

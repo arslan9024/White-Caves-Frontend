@@ -8,12 +8,13 @@ interface TuiWhatsAppAccountItemProps {
   isReconnecting: boolean;
   reconnectingAll: boolean;
   onReconnect: (acc: WhatsAppFleetAccount) => void;
+  onPair: (acc: WhatsAppFleetAccount) => void;
   onEdit: (acc: WhatsAppFleetAccount) => void;
   onDelete: (id: string) => void;
 }
 
 export const TuiWhatsAppAccountItem: React.FC<TuiWhatsAppAccountItemProps> = React.memo(
-  ({ acc, isReconnecting, reconnectingAll, onReconnect, onEdit, onDelete }) => {
+  ({ acc, isReconnecting, reconnectingAll, onReconnect, onPair, onEdit, onDelete }) => {
     const isOnline = acc.status === 'ONLINE';
     const isPairing = acc.status === 'PAIRING';
 
@@ -21,24 +22,28 @@ export const TuiWhatsAppAccountItem: React.FC<TuiWhatsAppAccountItemProps> = Rea
       <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-2.5 space-y-1.5">
         <div className="flex items-center justify-between gap-1">
           <span className="text-xs font-mono font-semibold truncate">{acc.label}</span>
-          <span
-            className={`inline-flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.5 rounded ${
-              isOnline
-                ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                : isPairing
-                  ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
-                  : 'bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
-            }`}
-          >
-            {isOnline ? (
-              <Wifi className="w-2.5 h-2.5" />
-            ) : isPairing ? (
+          {isPairing ? (
+            <button
+              type="button"
+              onClick={() => onPair(acc)}
+              title="Click to get a new pairing code"
+              className="inline-flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 hover:bg-amber-500/25 cursor-pointer"
+            >
               <QrCode className="w-2.5 h-2.5" />
-            ) : (
-              <WifiOff className="w-2.5 h-2.5" />
-            )}
-            {acc.status}
-          </span>
+              {acc.status}
+            </button>
+          ) : (
+            <span
+              className={`inline-flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.5 rounded ${
+                isOnline
+                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                  : 'bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+              }`}
+            >
+              {isOnline ? <Wifi className="w-2.5 h-2.5" /> : <WifiOff className="w-2.5 h-2.5" />}
+              {acc.status}
+            </span>
+          )}
         </div>
         <div className="text-[11px] font-mono text-slate-600 dark:text-slate-300">{acc.phone}</div>
         <div className="flex items-center justify-between gap-1">

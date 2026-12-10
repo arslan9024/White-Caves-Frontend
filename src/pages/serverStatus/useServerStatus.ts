@@ -36,6 +36,10 @@ export function useServerStatus() {
       });
       setApiLatencyMs(Math.round(performance.now() - t0));
       if (!res.ok) {
+        if (res.status === 503 && failureCountRef.current < 2) {
+          failureCountRef.current += 1;
+          return;
+        }
         throw new Error(`Telemetry request failed (${res.status})`);
       }
       const data = (await res.json()) as AegisHealthSnapshot;
