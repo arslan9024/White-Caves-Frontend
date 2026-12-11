@@ -45,6 +45,7 @@ export const Inbox3ConversationPane: React.FC<Inbox3ConversationPaneProps> = ({
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -55,6 +56,7 @@ export const Inbox3ConversationPane: React.FC<Inbox3ConversationPaneProps> = ({
     setShowChatSearch(false);
     setChatSearchQuery('');
     setShowEmojiPicker(false);
+    textareaRef.current?.focus();
   }, [chat?.id]);
 
   const filteredMessages = useMemo(() => {
@@ -79,6 +81,9 @@ export const Inbox3ConversationPane: React.FC<Inbox3ConversationPaneProps> = ({
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       triggerSend();
+    } else if (e.key === 'Escape') {
+      setShowEmojiPicker(false);
+      setQuotedMsg(null);
     }
   };
 
@@ -287,6 +292,7 @@ export const Inbox3ConversationPane: React.FC<Inbox3ConversationPaneProps> = ({
         </button>
         <input ref={fileInputRef} type="file" className="hidden" onChange={handleFileChange} />
         <textarea
+          ref={textareaRef}
           rows={1}
           value={draft}
           onChange={e => onDraftChange(e.target.value)}
