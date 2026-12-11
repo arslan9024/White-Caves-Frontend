@@ -4,6 +4,7 @@ import { Activity, CheckCircle2, Clock, RefreshCw, XCircle } from 'lucide-react'
 import type { Dh2CampaignPart } from './tuiCampaigns.fp';
 import type { Dh2DiagnoseResponse } from './TuiCampaignResultsCard';
 import { TuiMonitorPartsTable } from './TuiMonitorPartsTable';
+import { TuiLiveLeadsTable, useLiveCampaignLeads } from './TuiLiveLeadsTable';
 import { TuiDispatchInspectorModal, type InspectedLead } from './TuiDispatchInspectorModal';
 
 interface TuiLiveCampaignMonitorProps {
@@ -20,6 +21,7 @@ export const TuiLiveCampaignMonitor: React.FC<TuiLiveCampaignMonitorProps> = Rea
     const [selectedArea, setSelectedArea] = useState<string>('ALL');
     const [selectedPart, setSelectedPart] = useState<string>('ALL');
     const [inspectedLead, setInspectedLead] = useState<InspectedLead | null>(null);
+    const liveLeads = useLiveCampaignLeads(selectedPart, autoRefresh);
     const [queuedLeads, setQueuedLeads] = useState<
       Array<{
         phone?: string;
@@ -112,6 +114,11 @@ export const TuiLiveCampaignMonitor: React.FC<TuiLiveCampaignMonitorProps> = Rea
             {autoRefresh && (
               <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
                 LIVE · 10s
+              </span>
+            )}
+            {diagnose && (
+              <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-600 dark:text-sky-400">
+                {diagnose.connectedSimsCount}/{diagnose.totalSimsCount} SIMs
               </span>
             )}
           </div>
@@ -321,6 +328,8 @@ export const TuiLiveCampaignMonitor: React.FC<TuiLiveCampaignMonitorProps> = Rea
             </div>
           </div>
         )}
+
+        <TuiLiveLeadsTable leads={liveLeads} />
 
         <TuiMonitorPartsTable diagParts={diagParts} parts={parts} />
         <TuiDispatchInspectorModal

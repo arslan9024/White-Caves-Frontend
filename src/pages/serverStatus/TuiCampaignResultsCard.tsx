@@ -3,13 +3,16 @@ import React, { useState } from 'react';
 import { Activity } from 'lucide-react';
 
 export interface Dh2PartDiagnosticDto {
-  part: '1' | '6' | '7' | '8';
+  part: '1' | '2' | '6' | '7' | '8' | '9' | '10';
   campaignId: string;
   partId: string;
   status: 'active' | 'paused' | 'stalled' | 'idle';
   queued: number;
   sent: number;
   failed: number;
+  skippedHistory?: number;
+  noWhatsapp?: number;
+  dncSuppressed?: number;
   skippedInvalidJid: number;
   lastSentAt: string | null;
   nextSendEta: string | null;

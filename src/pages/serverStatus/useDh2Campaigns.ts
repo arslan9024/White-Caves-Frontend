@@ -16,7 +16,7 @@ export function useDh2Campaigns() {
 
   const refreshDiagnose = useCallback(async () => {
     try {
-      const res = await authFetch('/api/campaigns/dh2/diagnose?parts=1,6,7');
+      const res = await authFetch('/api/campaigns/dh2/diagnose?parts=1,2,6,7,8,9,10');
       if (!res.ok) return;
       const json = (await res.json()) as { success?: boolean; data?: Dh2DiagnoseResponse };
       if (!json?.data) return;
@@ -24,14 +24,7 @@ export function useDh2Campaigns() {
       setLastRefreshedAt(new Date().toLocaleTimeString());
       setParts(prev => {
         const next = prev.map(p => {
-          const diag =
-            p.partNumber === 1
-              ? json.data?.parts?.part1
-              : p.partNumber === 6
-                ? json.data?.parts?.part6
-                : p.partNumber === 7
-                  ? json.data?.parts?.part7
-                  : undefined;
+          const diag = json.data?.parts?.[`part${p.partNumber}`];
           if (!diag) return p;
           const mappedStatus: Dh2CampaignPart['status'] =
             diag.status === 'active'

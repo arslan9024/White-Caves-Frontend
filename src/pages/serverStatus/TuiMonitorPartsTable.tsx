@@ -19,7 +19,10 @@ export const TuiMonitorPartsTable: React.FC<TuiMonitorPartsTableProps> = React.m
             <th className="py-2 pr-3">State</th>
             <th className="py-2 pr-3">Sent</th>
             <th className="py-2 pr-3">Queued</th>
+            <th className="py-2 pr-3">Skipped</th>
             <th className="py-2 pr-3">Failed</th>
+            <th className="py-2 pr-3">SIM</th>
+            <th className="py-2 pr-3">Next ETA</th>
             <th className="py-2 pr-3">Last Sent</th>
             <th className="py-2">Last Error</th>
           </tr>
@@ -54,12 +57,20 @@ export const TuiMonitorPartsTable: React.FC<TuiMonitorPartsTableProps> = React.m
                       {dp.queued}
                     </span>
                   </td>
+                  <td
+                    className="py-2 pr-3 text-amber-600 dark:text-amber-400"
+                    title={`History: ${dp.skippedHistory ?? 0} · No WA: ${dp.noWhatsapp ?? 0} · DNC: ${dp.dncSuppressed ?? 0}`}
+                  >
+                    {(dp.skippedHistory ?? 0) + (dp.noWhatsapp ?? 0) + (dp.dncSuppressed ?? 0)}
+                  </td>
                   <td className="py-2 pr-3 text-[#E31E24]">
                     <span className="inline-flex items-center gap-1">
                       <XCircle className="w-3 h-3" />
                       {dp.failed}
                     </span>
                   </td>
+                  <td className="py-2 pr-3 text-slate-500">{dp.senderSimPhone || '—'}</td>
+                  <td className="py-2 pr-3 text-slate-500">{dp.nextSendEta || '—'}</td>
                   <td className="py-2 pr-3 text-slate-500">
                     {dp.lastSentAt ? new Date(dp.lastSentAt).toLocaleTimeString() : '—'}
                   </td>
@@ -76,7 +87,10 @@ export const TuiMonitorPartsTable: React.FC<TuiMonitorPartsTableProps> = React.m
                     {p.sentCount}
                   </td>
                   <td className="py-2 pr-3 text-sky-600 dark:text-sky-400">{p.queuedCount ?? 0}</td>
+                  <td className="py-2 pr-3 text-amber-600 dark:text-amber-400">0</td>
                   <td className="py-2 pr-3 text-[#E31E24]">{p.failedCount ?? 0}</td>
+                  <td className="py-2 pr-3 text-slate-500">—</td>
+                  <td className="py-2 pr-3 text-slate-500">{p.nextSendEta || '—'}</td>
                   <td className="py-2 pr-3 text-slate-500">—</td>
                   <td className="py-2 text-slate-500">None</td>
                 </tr>
