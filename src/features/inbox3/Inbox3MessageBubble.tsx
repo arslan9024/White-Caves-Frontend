@@ -36,7 +36,7 @@ export const Inbox3MessageBubble: React.FC<Inbox3MessageBubbleProps> = ({
   const isPending = msg.isOptimistic || msg.ack === 0 || msg.ackLabel === 'pending';
 
   const actionButtons = (
-    <div className="relative flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition">
+    <div className="relative z-10 shrink-0 flex items-center gap-0.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition">
       <button
         type="button"
         title={strings.replyAction}

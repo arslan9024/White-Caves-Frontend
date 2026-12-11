@@ -197,12 +197,42 @@ export const Inbox3Page: React.FC = () => {
   };
 
   const handleForward = async (targetChatId: string, msg: Inbox3Message) => {
-    if (!msg.body) return;
+    const hasMedia = Boolean(msg.media?.hasMedia);
+    if (!msg.body && !hasMedia) return;
     try {
+      let mediaBase64: string | undefined;
+      let mediaMimetype: string | undefined;
+      let mediaFilename: string | undefined;
+
+      if (hasMedia) {
+        const mediaRes = await fetch(
+          `${API_BASE}/api/whatsapp/master/media/${encodeURIComponent(msg.id)}`
+        );
+        if (mediaRes.ok) {
+          const blob = await mediaRes.blob();
+          const bytes = new Uint8Array(await blob.arrayBuffer());
+          let binary = '';
+          for (let i = 0; i < bytes.length; i += 1) {
+            binary += String.fromCharCode(bytes[i]);
+          }
+          mediaBase64 = btoa(binary);
+          mediaMimetype = msg.media?.mimetype || blob.type || 'application/octet-stream';
+          mediaFilename = msg.media?.filename ?? undefined;
+        }
+      }
+
+      if (!msg.body && !mediaBase64) return;
+
       await fetch(`${API_BASE}/api/whatsapp/master/send`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chatId: targetChatId, body: msg.body }),
+        body: JSON.stringify({
+          chatId: targetChatId,
+          body: msg.body || undefined,
+          mediaBase64,
+          mediaMimetype,
+          mediaFilename,
+        }),
       });
       void loadStatusAndChats();
     } catch {
