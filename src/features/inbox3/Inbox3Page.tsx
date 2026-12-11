@@ -34,6 +34,12 @@ export const Inbox3Page: React.FC = () => {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<Inbox3Filter>('all');
   const [draft, setDraft] = useState('');
+  const [chatLimit, setChatLimit] = useState(50);
+  const [hasMoreChats, setHasMoreChats] = useState(false);
+  const [isLoadingMoreChats, setIsLoadingMoreChats] = useState(false);
+  const [messageLimit, setMessageLimit] = useState(50);
+  const [hasMoreMessages, setHasMoreMessages] = useState(false);
+  const [isLoadingMoreMessages, setIsLoadingMoreMessages] = useState(false);
 
   const loadStatusAndChats = useCallback(async () => {
     fetch(`${API_BASE}/api/whatsapp/master/status`)
@@ -45,16 +51,19 @@ export const Inbox3Page: React.FC = () => {
         setStatus(prev => ({ ...prev, connectionState: 'DISCONNECTED' }));
       });
 
-    const backendFilter = filter === 'contacts' ? 'all' : filter;
     fetch(
-      `${API_BASE}/api/whatsapp/master/chats?search=${encodeURIComponent(search)}&filter=${backendFilter}`
+      `${API_BASE}/api/whatsapp/master/chats?search=${encodeURIComponent(search)}&filter=${filter}&limit=${chatLimit}`
     )
       .then(r => r.json())
       .then(chatsRes => {
-        if (chatsRes?.success && Array.isArray(chatsRes.data)) setChats(chatsRes.data);
+        if (chatsRes?.success && Array.isArray(chatsRes.data)) {
+          setChats(chatsRes.data);
+          setHasMoreChats(chatsRes.data.length >= chatLimit && chatLimit < 500);
+        }
       })
-      .catch(() => {});
-  }, [search, filter]);
+      .catch(() => {})
+      .finally(() => setIsLoadingMoreChats(false));
+  }, [search, filter, chatLimit]);
 
   useEffect(() => {
     void loadStatusAndChats();
@@ -92,13 +101,36 @@ export const Inbox3Page: React.FC = () => {
 
   useEffect(() => {
     if (!activeChatId) return;
-    void fetch(`${API_BASE}/api/whatsapp/master/chats/${encodeURIComponent(activeChatId)}/messages`)
+    void fetch(
+      `${API_BASE}/api/whatsapp/master/chats/${encodeURIComponent(activeChatId)}/messages?limit=${messageLimit}`
+    )
       .then(r => r.json())
       .then(res => {
-        if (res?.success && Array.isArray(res.data)) setMessages(res.data);
+        if (res?.success && Array.isArray(res.data)) {
+          setMessages(res.data);
+          setHasMoreMessages(res.data.length >= messageLimit && messageLimit < 500);
+        }
       })
-      .catch(() => {});
-  }, [activeChatId]);
+      .catch(() => {})
+      .finally(() => setIsLoadingMoreMessages(false));
+  }, [activeChatId, messageLimit]);
+
+  const handleSelectChat = (chatId: string) => {
+    setMessageLimit(50);
+    setActiveChatId(chatId);
+  };
+
+  const handleLoadMoreChats = () => {
+    if (isLoadingMoreChats || chatLimit >= 500) return;
+    setIsLoadingMoreChats(true);
+    setChatLimit(prev => Math.min(prev + 50, 500));
+  };
+
+  const handleLoadMoreMessages = () => {
+    if (isLoadingMoreMessages || messageLimit >= 500) return;
+    setIsLoadingMoreMessages(true);
+    setMessageLimit(prev => Math.min(prev + 50, 500));
+  };
 
   const handleSend = async (
     quotedMessageId?: string,
@@ -255,10 +287,19 @@ export const Inbox3Page: React.FC = () => {
         search={search}
         filter={filter}
         strings={strings}
-        onSearchChange={setSearch}
-        onFilterChange={setFilter}
-        onSelectChat={setActiveChatId}
+        hasMoreChats={hasMoreChats}
+        isLoadingMoreChats={isLoadingMoreChats}
+        onSearchChange={val => {
+          setChatLimit(50);
+          setSearch(val);
+        }}
+        onFilterChange={nextFilter => {
+          setChatLimit(50);
+          setFilter(nextFilter);
+        }}
+        onSelectChat={handleSelectChat}
         onRefresh={() => void loadStatusAndChats()}
+        onLoadMoreChats={handleLoadMoreChats}
       />
       <Inbox3ConversationPane
         apiBase={API_BASE}
@@ -267,10 +308,13 @@ export const Inbox3Page: React.FC = () => {
         messages={messages}
         draft={draft}
         strings={strings}
+        hasMoreMessages={hasMoreMessages}
+        isLoadingMoreMessages={isLoadingMoreMessages}
         onDraftChange={setDraft}
         onSend={(quotedId, attachment) => void handleSend(quotedId, attachment)}
         onReact={handleReact}
         onForward={(targetChatId, msg) => void handleForward(targetChatId, msg)}
+        onLoadMoreMessages={handleLoadMoreMessages}
       />
     </div>
   );

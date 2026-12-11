@@ -32,6 +32,9 @@ export interface Inbox3Strings {
   forwardTo: string;
   reactAction: string;
   pendingStatus: string;
+  loadMoreChats: string;
+  loadMoreMessages: string;
+  loadingMore: string;
 }
 
 const EN_STRINGS: Inbox3Strings = {
@@ -68,6 +71,9 @@ const EN_STRINGS: Inbox3Strings = {
   forwardTo: 'Forward to...',
   reactAction: 'React',
   pendingStatus: 'Sending...',
+  loadMoreChats: 'Sync more chats',
+  loadMoreMessages: 'Load older messages',
+  loadingMore: 'Loading...',
 };
 
 const AR_STRINGS: Inbox3Strings = {
@@ -104,6 +110,9 @@ const AR_STRINGS: Inbox3Strings = {
   forwardTo: 'إعادة توجيه إلى...',
   reactAction: 'تفاعل',
   pendingStatus: 'جاري الإرسال...',
+  loadMoreChats: 'مزامنة المزيد من الدردشات',
+  loadMoreMessages: 'تحميل رسائل أقدم',
+  loadingMore: 'جاري التحميل...',
 };
 
 export function getInbox3Strings(language: string): Inbox3Strings {

@@ -27,6 +27,9 @@ interface Inbox3LeftRailProps {
   onFilterChange: (filter: Inbox3Filter) => void;
   onSelectChat: (chatId: string) => void;
   onRefresh: () => void;
+  hasMoreChats?: boolean;
+  isLoadingMoreChats?: boolean;
+  onLoadMoreChats?: () => void;
 }
 
 export const Inbox3LeftRail: React.FC<Inbox3LeftRailProps> = ({
@@ -40,6 +43,9 @@ export const Inbox3LeftRail: React.FC<Inbox3LeftRailProps> = ({
   onFilterChange,
   onSelectChat,
   onRefresh,
+  hasMoreChats,
+  isLoadingMoreChats,
+  onLoadMoreChats,
 }) => {
   const isConnected = status.connectionState === 'CONNECTED';
 
@@ -281,6 +287,18 @@ export const Inbox3LeftRail: React.FC<Inbox3LeftRailProps> = ({
                 </button>
               );
             })
+          )}
+          {hasMoreChats && onLoadMoreChats && (
+            <div className="p-3 flex justify-center">
+              <button
+                type="button"
+                onClick={onLoadMoreChats}
+                disabled={isLoadingMoreChats}
+                className="px-4 py-1.5 rounded-full text-xs font-medium bg-[#F0F2F5] dark:bg-[#202C33] text-[#008069] dark:text-[#25D366] hover:bg-slate-200/80 dark:hover:bg-[#2A3942] disabled:opacity-50 transition"
+              >
+                {isLoadingMoreChats ? strings.loadingMore : strings.loadMoreChats}
+              </button>
+            </div>
           )}
         </div>
       </aside>

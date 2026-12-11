@@ -21,6 +21,9 @@ interface Inbox3ConversationPaneProps {
   onSend: (quotedMessageId?: string, attachment?: Inbox3PendingAttachment | null) => void;
   onReact: (messageId: string, emoji: string) => void;
   onForward: (targetChatId: string, message: Inbox3Message) => void;
+  hasMoreMessages?: boolean;
+  isLoadingMoreMessages?: boolean;
+  onLoadMoreMessages?: () => void;
 }
 
 export const Inbox3ConversationPane: React.FC<Inbox3ConversationPaneProps> = ({
@@ -34,6 +37,9 @@ export const Inbox3ConversationPane: React.FC<Inbox3ConversationPaneProps> = ({
   onSend,
   onReact,
   onForward,
+  hasMoreMessages,
+  isLoadingMoreMessages,
+  onLoadMoreMessages,
 }) => {
   const [quotedMsg, setQuotedMsg] = useState<Inbox3Message | null>(null);
   const [forwardMsg, setForwardMsg] = useState<Inbox3Message | null>(null);
@@ -183,6 +189,18 @@ export const Inbox3ConversationPane: React.FC<Inbox3ConversationPaneProps> = ({
         onScroll={handleCanvasScroll}
         className="relative flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden px-4 md:px-10 py-4 space-y-1.5"
       >
+        {hasMoreMessages && onLoadMoreMessages && (
+          <div className="flex justify-center pb-2">
+            <button
+              type="button"
+              onClick={onLoadMoreMessages}
+              disabled={isLoadingMoreMessages}
+              className="px-4 py-1.5 rounded-full text-xs font-medium bg-white/90 dark:bg-[#182229] text-[#008069] dark:text-[#25D366] shadow-sm hover:bg-white dark:hover:bg-[#202C33] disabled:opacity-50 transition"
+            >
+              {isLoadingMoreMessages ? strings.loadingMore : strings.loadMoreMessages}
+            </button>
+          </div>
+        )}
         {filteredMessages.length === 0 && chatSearchQuery.trim() ? (
           <div className="py-10 text-center text-xs text-slate-500 dark:text-slate-400">
             {strings.noMatches}
