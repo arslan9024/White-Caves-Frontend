@@ -115,7 +115,7 @@ export const Inbox3ConversationPane: React.FC<Inbox3ConversationPaneProps> = ({
       : -1;
 
   return (
-    <main className="relative flex-1 flex flex-col min-w-0 bg-[#EFEAE2] dark:bg-[#0B141A]">
+    <main className="relative flex-1 flex flex-col min-w-0 min-h-0 h-full overflow-hidden bg-[#EFEAE2] dark:bg-[#0B141A]">
       {/* Sticky Chat Header */}
       <header className="sticky top-0 z-20 h-14 px-4 flex items-center justify-between bg-[#F0F2F5] dark:bg-[#202C33] border-b border-slate-200 dark:border-[#222E35]">
         <div className="flex items-center gap-3 min-w-0">
@@ -181,7 +181,7 @@ export const Inbox3ConversationPane: React.FC<Inbox3ConversationPaneProps> = ({
       <div
         ref={scrollContainerRef}
         onScroll={handleCanvasScroll}
-        className="relative flex-1 overflow-y-auto px-4 md:px-10 py-4 space-y-1.5"
+        className="relative flex-1 min-h-0 overflow-y-auto px-4 md:px-10 py-4 space-y-1.5"
       >
         {filteredMessages.length === 0 && chatSearchQuery.trim() ? (
           <div className="py-10 text-center text-xs text-slate-500 dark:text-slate-400">

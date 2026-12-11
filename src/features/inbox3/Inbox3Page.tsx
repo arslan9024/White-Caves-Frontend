@@ -163,7 +163,7 @@ export const Inbox3Page: React.FC = () => {
     }
   };
 
-  const handleReact = (messageId: string, emoji: string) => {
+  const handleReact = async (messageId: string, emoji: string) => {
     setMessages(prev =>
       prev.map(m =>
         m.id === messageId
@@ -171,6 +171,29 @@ export const Inbox3Page: React.FC = () => {
           : m
       )
     );
+    try {
+      const res = await fetch(`${API_BASE}/api/whatsapp/master/react`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messageId, emoji }),
+      });
+      if (!res.ok) {
+        throw new Error('Failed to persist reaction');
+      }
+    } catch {
+      setMessages(prev =>
+        prev.map(m =>
+          m.id === messageId
+            ? {
+                ...m,
+                reactions: (m.reactions ?? []).filter(
+                  (r, idx, arr) => !(r.fromMe && r.emoji === emoji && idx === arr.length - 1)
+                ),
+              }
+            : m
+        )
+      );
+    }
   };
 
   const handleForward = async (targetChatId: string, msg: Inbox3Message) => {

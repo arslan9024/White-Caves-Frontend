@@ -122,7 +122,7 @@ export const Inbox3LeftRail: React.FC<Inbox3LeftRailProps> = ({
       </nav>
 
       {/* Chat List Pane */}
-      <aside className="w-[320px] md:w-[370px] shrink-0 flex flex-col border-e border-slate-200 dark:border-[#222E35] bg-white dark:bg-[#111B21]">
+      <aside className="w-[300px] md:w-[320px] shrink-0 h-full min-h-0 overflow-hidden flex flex-col border-e border-slate-200 dark:border-[#222E35] bg-white dark:bg-[#111B21]">
         {/* Top Header */}
         <div className="h-14 px-4 flex items-center justify-between bg-white dark:bg-[#111B21]">
           <div className="min-w-0 flex items-center gap-2.5">
@@ -203,7 +203,7 @@ export const Inbox3LeftRail: React.FC<Inbox3LeftRailProps> = ({
         </div>
 
         {/* Chat List */}
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 min-h-0 overflow-y-auto">
           {visibleChats.length === 0 ? (
             <div className="p-6 text-center text-xs text-slate-500 dark:text-slate-400">
               {strings.noChats}
