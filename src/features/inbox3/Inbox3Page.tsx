@@ -1,13 +1,25 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { io } from 'socket.io-client';
+import { useLanguage } from '../../context/LanguageContext';
 import { Inbox3LeftRail } from './Inbox3LeftRail';
 import { Inbox3ConversationPane } from './Inbox3ConversationPane';
-import type { Inbox3Chat, Inbox3Filter, Inbox3Message, Inbox3Status } from './inbox3.types';
+import { getInbox3Strings } from './inbox3.i18n';
+import type {
+  Inbox3Chat,
+  Inbox3Filter,
+  Inbox3Message,
+  Inbox3PendingAttachment,
+  Inbox3Status,
+} from './inbox3.types';
 
 const RAW_API_BASE = import.meta.env.VITE_API_URL ?? '';
 const API_BASE = RAW_API_BASE.replace(/\/api\/?$/, '').replace(/\/$/, '');
 
 export const Inbox3Page: React.FC = () => {
+  const { language } = useLanguage();
+  const strings = getInbox3Strings(language);
+  const isRtl = language === 'ar';
+
   const [status, setStatus] = useState<Inbox3Status>({
     connectionState: 'SYNCING',
     phoneNumber: null,
@@ -32,8 +44,9 @@ export const Inbox3Page: React.FC = () => {
         setStatus(prev => ({ ...prev, connectionState: 'DISCONNECTED' }));
       });
 
+    const backendFilter = filter === 'contacts' ? 'all' : filter;
     fetch(
-      `${API_BASE}/api/whatsapp/master/chats?search=${encodeURIComponent(search)}&filter=${filter}`
+      `${API_BASE}/api/whatsapp/master/chats?search=${encodeURIComponent(search)}&filter=${backendFilter}`
     )
       .then(r => r.json())
       .then(chatsRes => {
@@ -86,9 +99,17 @@ export const Inbox3Page: React.FC = () => {
       .catch(() => {});
   }, [activeChatId]);
 
-  const handleSend = async (quotedMessageId?: string) => {
-    if (!activeChatId || !draft.trim()) return;
-    const body = draft.trim();
+  const handleSend = async (
+    quotedMessageId?: string,
+    attachment?: Inbox3PendingAttachment | null
+  ) => {
+    if (!activeChatId || (!draft.trim() && !attachment)) return;
+    const textPart = draft.trim();
+    const body = attachment
+      ? textPart
+        ? `${textPart}\n[Attachment: ${attachment.file.name}]`
+        : `[Attachment: ${attachment.file.name}]`
+      : textPart;
     setDraft('');
     try {
       const res = await fetch(`${API_BASE}/api/whatsapp/master/send`, {
@@ -97,10 +118,10 @@ export const Inbox3Page: React.FC = () => {
         body: JSON.stringify({ chatId: activeChatId, body, quotedMessageId }),
       }).then(r => r.json());
       if (res?.success && res.data) {
-        setMessages(prev => [...prev, res.data]);
+        setMessages(prev => (prev.some(m => m.id === res.data.id) ? prev : [...prev, res.data]));
       }
     } catch {
-      setDraft(body);
+      setDraft(textPart);
     }
   };
 
@@ -108,6 +129,7 @@ export const Inbox3Page: React.FC = () => {
 
   return (
     <div
+      dir={isRtl ? 'rtl' : 'ltr'}
       data-testid="inbox3-workspace"
       className="h-[calc(100vh-64px)] w-full flex overflow-hidden bg-[#EFEAE2] dark:bg-[#0B141A]"
     >
@@ -117,6 +139,7 @@ export const Inbox3Page: React.FC = () => {
         activeChatId={activeChatId}
         search={search}
         filter={filter}
+        strings={strings}
         onSearchChange={setSearch}
         onFilterChange={setFilter}
         onSelectChat={setActiveChatId}
@@ -127,8 +150,9 @@ export const Inbox3Page: React.FC = () => {
         chat={activeChat}
         messages={messages}
         draft={draft}
+        strings={strings}
         onDraftChange={setDraft}
-        onSend={quotedId => void handleSend(quotedId)}
+        onSend={(quotedId, attachment) => void handleSend(quotedId, attachment)}
       />
     </div>
   );

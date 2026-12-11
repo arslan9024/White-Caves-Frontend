@@ -1,4 +1,10 @@
-export type Inbox3Filter = 'all' | 'unread' | 'groups';
+export type Inbox3Filter = 'all' | 'unread' | 'groups' | 'contacts';
+
+export interface Inbox3PendingAttachment {
+  file: File;
+  previewUrl: string | null;
+  kind: 'image' | 'document';
+}
 
 export interface Inbox3Status {
   connectionState: 'CONNECTED' | 'QR_REQUIRED' | 'SYNCING' | 'DISCONNECTED';
