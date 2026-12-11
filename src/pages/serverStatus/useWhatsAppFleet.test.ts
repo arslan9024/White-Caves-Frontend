@@ -33,6 +33,9 @@ describe('useWhatsAppFleet', () => {
               phoneNumber: '+971503869886',
               role: 'Hunter Outreach',
               status: 'AUTHENTICATING',
+              cooldownRemainingSeconds: 120,
+              microBreakActive: true,
+              nextSendEtaSeconds: 360,
             },
           ],
         },
@@ -47,6 +50,9 @@ describe('useWhatsAppFleet', () => {
     expect(mockAuthFetch).toHaveBeenCalledTimes(1);
     expect(result.current.allAccounts).toHaveLength(1);
     expect(result.current.allAccounts[0]?.status).toBe('OFFLINE');
+    expect(result.current.allAccounts[0]?.cooldownRemainingSeconds).toBe(120);
+    expect(result.current.allAccounts[0]?.microBreakActive).toBe(true);
+    expect(result.current.allAccounts[0]?.nextSendEtaSeconds).toBe(360);
 
     await act(async () => {
       await result.current.handleReconnectOne(result.current.allAccounts[0]!);

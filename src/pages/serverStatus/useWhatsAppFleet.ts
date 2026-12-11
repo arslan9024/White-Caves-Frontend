@@ -51,6 +51,9 @@ export function useWhatsAppFleet() {
           phone: acc.phoneNumber || '—',
           role: acc.role || (idx === 0 ? 'Primary Master' : DEFAULT_HUNTER_ROLE),
           status: mapPoolStatus(acc),
+          cooldownRemainingSeconds: acc.cooldownRemainingSeconds ?? 0,
+          microBreakActive: Boolean(acc.microBreakActive),
+          nextSendEtaSeconds: acc.nextSendEtaSeconds ?? 0,
         }))
       );
     } catch (err) {

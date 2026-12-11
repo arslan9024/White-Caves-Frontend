@@ -6,6 +6,9 @@ export interface WhatsAppFleetAccount {
   role: string;
   status: 'ONLINE' | 'PAIRED' | 'PAIRING' | 'OFFLINE';
   isCustom?: boolean;
+  cooldownRemainingSeconds?: number;
+  microBreakActive?: boolean;
+  nextSendEtaSeconds?: number;
 }
 
 export interface PoolAccountDto {
@@ -16,6 +19,9 @@ export interface PoolAccountDto {
   isConnected?: boolean;
   engineStatus?: string;
   sessionDirExists?: boolean;
+  cooldownRemainingSeconds?: number;
+  microBreakActive?: boolean;
+  nextSendEtaSeconds?: number;
 }
 
 export interface Dh2CampaignPart {
