@@ -16,6 +16,7 @@ interface TuiWhatsAppAccountItemProps {
 export const TuiWhatsAppAccountItem: React.FC<TuiWhatsAppAccountItemProps> = React.memo(
   ({ acc, isReconnecting, reconnectingAll, onReconnect, onPair, onEdit, onDelete }) => {
     const isOnline = acc.status === 'ONLINE';
+    const isPaired = acc.status === 'PAIRED';
     const isPairing = acc.status === 'PAIRING';
 
     return (
@@ -37,7 +38,9 @@ export const TuiWhatsAppAccountItem: React.FC<TuiWhatsAppAccountItemProps> = Rea
               className={`inline-flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.5 rounded ${
                 isOnline
                   ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                  : 'bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+                  : isPaired
+                    ? 'bg-sky-500/15 text-sky-600 dark:text-sky-400'
+                    : 'bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
               }`}
             >
               {isOnline ? <Wifi className="w-2.5 h-2.5" /> : <WifiOff className="w-2.5 h-2.5" />}

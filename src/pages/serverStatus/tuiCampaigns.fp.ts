@@ -4,7 +4,7 @@ export interface WhatsAppFleetAccount {
   label: string;
   phone: string;
   role: string;
-  status: 'ONLINE' | 'PAIRING' | 'OFFLINE';
+  status: 'ONLINE' | 'PAIRED' | 'PAIRING' | 'OFFLINE';
   isCustom?: boolean;
 }
 
@@ -15,6 +15,7 @@ export interface PoolAccountDto {
   role?: string;
   isConnected?: boolean;
   engineStatus?: string;
+  sessionDirExists?: boolean;
 }
 
 export interface Dh2CampaignPart {
@@ -117,7 +118,7 @@ export const INITIAL_DH2_PARTS: Dh2CampaignPart[] = [
   },
 ];
 
-export function mapPoolStatus(acc: PoolAccountDto): 'ONLINE' | 'PAIRING' | 'OFFLINE' {
+export function mapPoolStatus(acc: PoolAccountDto): 'ONLINE' | 'PAIRED' | 'PAIRING' | 'OFFLINE' {
   if (acc.isConnected || acc.engineStatus === 'CONNECTED' || acc.engineStatus === 'READY') {
     return 'ONLINE';
   }
@@ -127,6 +128,9 @@ export function mapPoolStatus(acc: PoolAccountDto): 'ONLINE' | 'PAIRING' | 'OFFL
     acc.engineStatus === 'PAIRING_REQUIRED'
   ) {
     return 'PAIRING';
+  }
+  if (acc.sessionDirExists) {
+    return 'PAIRED';
   }
   return 'OFFLINE';
 }
