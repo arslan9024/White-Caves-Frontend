@@ -5,6 +5,8 @@ export type FleetFilter = (typeof FLEET_FILTERS)[number];
 
 export const DEFAULT_HUNTER_ROLE = 'Hunter Outreach';
 
+export const POST_RECONNECT_POLL_DELAYS_MS = [3000, 6000, 10000] as const;
+
 export const FLEET_API_ENDPOINTS = {
   ACCOUNTS: '/api/linda/pool/accounts',
   CONNECT_ALL: '/api/linda/pool/connect-all',

@@ -1,5 +1,5 @@
 // src/pages/serverStatus/useWhatsAppFleet.ts
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { authFetch } from '../../utils/authFetch';
 import {
   loadCustomHunters,
@@ -11,6 +11,7 @@ import {
 import {
   DEFAULT_HUNTER_ROLE,
   FLEET_API_ENDPOINTS,
+  POST_RECONNECT_POLL_DELAYS_MS,
   type FleetFilter,
 } from './whatsappFleet.constants';
 
@@ -25,6 +26,12 @@ export function useWhatsAppFleet() {
   const [reconnectingAll, setReconnectingAll] = useState(false);
   const [lastChecked, setLastChecked] = useState<string>('—');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const pollTimersRef = useRef<Array<ReturnType<typeof setTimeout>>>([]);
+
+  const clearPollTimers = useCallback(() => {
+    pollTimersRef.current.forEach(timer => clearTimeout(timer));
+    pollTimersRef.current = [];
+  }, []);
 
   const refreshFleet = useCallback(async () => {
     setLoading(true);
@@ -56,7 +63,17 @@ export function useWhatsAppFleet() {
 
   useEffect(() => {
     void refreshFleet();
-  }, [refreshFleet]);
+    return () => clearPollTimers();
+  }, [refreshFleet, clearPollTimers]);
+
+  const schedulePostReconnectPolls = useCallback(() => {
+    clearPollTimers();
+    pollTimersRef.current = POST_RECONNECT_POLL_DELAYS_MS.map(delay =>
+      setTimeout(() => {
+        void refreshFleet();
+      }, delay)
+    );
+  }, [clearPollTimers, refreshFleet]);
 
   const allAccounts = useMemo(
     () => [...poolAccounts, ...customHunters],
@@ -82,13 +99,14 @@ export function useWhatsAppFleet() {
         });
         if (!res.ok) throw new Error(`Reconnect failed (HTTP ${res.status})`);
         await refreshFleet();
+        schedulePostReconnectPolls();
       } catch (err) {
         setErrorMsg(err instanceof Error ? err.message : 'Reconnect failed');
       } finally {
         setReconnectingId(null);
       }
     },
-    [refreshFleet]
+    [refreshFleet, schedulePostReconnectPolls]
   );
 
   const handleReconnectAll = useCallback(async () => {
@@ -102,12 +120,13 @@ export function useWhatsAppFleet() {
       });
       if (!res.ok) throw new Error(`Connect-all failed (HTTP ${res.status})`);
       await refreshFleet();
+      schedulePostReconnectPolls();
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Connect-all failed');
     } finally {
       setReconnectingAll(false);
     }
-  }, [refreshFleet]);
+  }, [refreshFleet, schedulePostReconnectPolls]);
 
   const saveHunter = useCallback(
     (input: { editingId: string | null; label: string; phone: string; role: string }) => {
