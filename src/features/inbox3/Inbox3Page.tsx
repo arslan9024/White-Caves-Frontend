@@ -22,18 +22,23 @@ export const Inbox3Page: React.FC = () => {
   const [draft, setDraft] = useState('');
 
   const loadStatusAndChats = useCallback(async () => {
-    try {
-      const [statusRes, chatsRes] = await Promise.all([
-        fetch(`${API_BASE}/api/whatsapp/master/status`).then(r => r.json()),
-        fetch(
-          `${API_BASE}/api/whatsapp/master/chats?search=${encodeURIComponent(search)}&filter=${filter}`
-        ).then(r => r.json()),
-      ]);
-      if (statusRes?.success && statusRes.data) setStatus(statusRes.data);
-      if (chatsRes?.success && Array.isArray(chatsRes.data)) setChats(chatsRes.data);
-    } catch {
-      setStatus(prev => ({ ...prev, connectionState: 'DISCONNECTED' }));
-    }
+    fetch(`${API_BASE}/api/whatsapp/master/status`)
+      .then(r => r.json())
+      .then(statusRes => {
+        if (statusRes?.success && statusRes.data) setStatus(statusRes.data);
+      })
+      .catch(() => {
+        setStatus(prev => ({ ...prev, connectionState: 'DISCONNECTED' }));
+      });
+
+    fetch(
+      `${API_BASE}/api/whatsapp/master/chats?search=${encodeURIComponent(search)}&filter=${filter}`
+    )
+      .then(r => r.json())
+      .then(chatsRes => {
+        if (chatsRes?.success && Array.isArray(chatsRes.data)) setChats(chatsRes.data);
+      })
+      .catch(() => {});
   }, [search, filter]);
 
   useEffect(() => {
