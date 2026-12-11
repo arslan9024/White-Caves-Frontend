@@ -3,7 +3,7 @@ export type Inbox3Filter = 'all' | 'unread' | 'groups' | 'contacts';
 export interface Inbox3PendingAttachment {
   file: File;
   previewUrl: string | null;
-  kind: 'image' | 'document';
+  kind: 'image' | 'video' | 'audio' | 'document';
 }
 
 export interface Inbox3Status {
@@ -54,4 +54,6 @@ export interface Inbox3Message {
     filesize: number | null;
     duration: number | null;
   };
+  reactions?: { emoji: string; fromMe: boolean }[];
+  isOptimistic?: boolean;
 }

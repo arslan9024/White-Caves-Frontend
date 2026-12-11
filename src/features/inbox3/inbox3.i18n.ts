@@ -23,6 +23,15 @@ export interface Inbox3Strings {
   replyAction: string;
   syncTitle: string;
   mediaAttachment: string;
+  unreadMessages: string;
+  scrollToBottom: string;
+  recordVoice: string;
+  stopRecording: string;
+  cancelRecording: string;
+  forwardAction: string;
+  forwardTo: string;
+  reactAction: string;
+  pendingStatus: string;
 }
 
 const EN_STRINGS: Inbox3Strings = {
@@ -50,6 +59,15 @@ const EN_STRINGS: Inbox3Strings = {
   replyAction: 'Reply',
   syncTitle: 'Sync LocalAuth Chats',
   mediaAttachment: 'Media Attachment',
+  unreadMessages: 'unread messages',
+  scrollToBottom: 'Scroll to bottom',
+  recordVoice: 'Record voice note',
+  stopRecording: 'Stop & send',
+  cancelRecording: 'Cancel',
+  forwardAction: 'Forward',
+  forwardTo: 'Forward to...',
+  reactAction: 'React',
+  pendingStatus: 'Sending...',
 };
 
 const AR_STRINGS: Inbox3Strings = {
@@ -77,6 +95,15 @@ const AR_STRINGS: Inbox3Strings = {
   replyAction: 'رد',
   syncTitle: 'مزامنة الدردشات',
   mediaAttachment: 'مرفق وسائط',
+  unreadMessages: 'رسائل غير مقروءة',
+  scrollToBottom: 'التمرير للأسفل',
+  recordVoice: 'تسجيل رسالة صوتية',
+  stopRecording: 'إيقاف وإرسال',
+  cancelRecording: 'إلغاء',
+  forwardAction: 'إعادة توجيه',
+  forwardTo: 'إعادة توجيه إلى...',
+  reactAction: 'تفاعل',
+  pendingStatus: 'جاري الإرسال...',
 };
 
 export function getInbox3Strings(language: string): Inbox3Strings {

@@ -4,6 +4,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { Inbox3LeftRail } from './Inbox3LeftRail';
 import { Inbox3ConversationPane } from './Inbox3ConversationPane';
 import { getInbox3Strings } from './inbox3.i18n';
+import { fileToBase64 } from './inbox3.utils';
 import type {
   Inbox3Chat,
   Inbox3Filter,
@@ -110,18 +111,79 @@ export const Inbox3Page: React.FC = () => {
         ? `${textPart}\n[Attachment: ${attachment.file.name}]`
         : `[Attachment: ${attachment.file.name}]`
       : textPart;
+    const tempId = `optimistic-${Date.now()}`;
+    const optimisticMsg: Inbox3Message = {
+      id: tempId,
+      chatId: activeChatId,
+      from: 'me',
+      to: activeChatId,
+      author: null,
+      fromMe: true,
+      body,
+      timestamp: Math.floor(Date.now() / 1000),
+      ack: 0,
+      ackLabel: 'pending',
+      hasQuotedMsg: Boolean(quotedMessageId),
+      quotedMsg: null,
+      media: {
+        hasMedia: Boolean(attachment),
+        type: attachment?.kind ?? 'chat',
+        mimetype: attachment?.file.type ?? null,
+        filename: attachment?.file.name ?? null,
+        filesize: attachment?.file.size ?? null,
+        duration: null,
+      },
+      isOptimistic: true,
+    };
     setDraft('');
+    setMessages(prev => [...prev, optimisticMsg]);
     try {
+      const mediaBase64 = attachment ? await fileToBase64(attachment.file) : undefined;
       const res = await fetch(`${API_BASE}/api/whatsapp/master/send`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chatId: activeChatId, body, quotedMessageId }),
+        body: JSON.stringify({
+          chatId: activeChatId,
+          body,
+          quotedMessageId,
+          mediaBase64,
+          mediaMimetype: attachment?.file.type,
+          mediaFilename: attachment?.file.name,
+        }),
       }).then(r => r.json());
       if (res?.success && res.data) {
-        setMessages(prev => (prev.some(m => m.id === res.data.id) ? prev : [...prev, res.data]));
+        setMessages(prev => prev.map(m => (m.id === tempId ? res.data : m)));
+      } else {
+        setMessages(prev => prev.filter(m => m.id !== tempId));
+        setDraft(textPart);
       }
     } catch {
+      setMessages(prev => prev.filter(m => m.id !== tempId));
       setDraft(textPart);
+    }
+  };
+
+  const handleReact = (messageId: string, emoji: string) => {
+    setMessages(prev =>
+      prev.map(m =>
+        m.id === messageId
+          ? { ...m, reactions: [...(m.reactions ?? []), { emoji, fromMe: true }] }
+          : m
+      )
+    );
+  };
+
+  const handleForward = async (targetChatId: string, msg: Inbox3Message) => {
+    if (!msg.body) return;
+    try {
+      await fetch(`${API_BASE}/api/whatsapp/master/send`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chatId: targetChatId, body: msg.body }),
+      });
+      void loadStatusAndChats();
+    } catch {
+      // ignore forward failure
     }
   };
 
@@ -148,11 +210,14 @@ export const Inbox3Page: React.FC = () => {
       <Inbox3ConversationPane
         apiBase={API_BASE}
         chat={activeChat}
+        chats={chats}
         messages={messages}
         draft={draft}
         strings={strings}
         onDraftChange={setDraft}
         onSend={(quotedId, attachment) => void handleSend(quotedId, attachment)}
+        onReact={handleReact}
+        onForward={(targetChatId, msg) => void handleForward(targetChatId, msg)}
       />
     </div>
   );
