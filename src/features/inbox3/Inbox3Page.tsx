@@ -4,6 +4,7 @@ import { io } from 'socket.io-client';
 import { useLanguage } from '../../context/LanguageContext';
 import { Inbox3LeftRail } from './Inbox3LeftRail';
 import { Inbox3ConversationPane } from './Inbox3ConversationPane';
+import { useInbox3Socket } from './useInbox3Socket';
 import { getInbox3Strings } from './inbox3.i18n';
 import { fileToBase64 } from './inbox3.utils';
 import type {
@@ -42,6 +43,15 @@ export const Inbox3Page: React.FC = () => {
   const [hasMoreMessages, setHasMoreMessages] = useState(false);
   const [isLoadingMoreMessages, setIsLoadingMoreMessages] = useState(false);
 
+  const {
+    ackOverrides,
+    disconnectedSims,
+    handleLeadTierUpdated,
+    handleAck,
+    handlePairingReset,
+    handleSessionReady,
+  } = useInbox3Socket(activeChatId);
+
   const loadStatusAndChats = useCallback(async () => {
     fetch(`${API_BASE}/api/whatsapp/master/status`)
       .then(r => r.json())
@@ -72,6 +82,10 @@ export const Inbox3Page: React.FC = () => {
 
   useEffect(() => {
     const socket = io(API_BASE || window.location.origin, { transports: ['polling', 'websocket'] });
+    socket.on('linda:lead-tier-updated', handleLeadTierUpdated);
+    socket.on('linda:ack', handleAck);
+    socket.on('linda:pairing-reset', handlePairingReset);
+    socket.on('linda:session-ready', handleSessionReady);
     socket.on('inbox2:message:new', (msg: Inbox3Message) => {
       if (msg.chatId === activeChatId) {
         setMessages(prev => (prev.some(m => m.id === msg.id) ? prev : [...prev, msg]));
