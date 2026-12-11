@@ -1,0 +1,4 @@
+.inbox3-workspace {
+  height: calc(100vh - 240px);
+  max-height: calc(100vh - 240px);
+}
