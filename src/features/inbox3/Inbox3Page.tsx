@@ -61,7 +61,7 @@ export const Inbox3Page: React.FC = () => {
   }, [loadStatusAndChats]);
 
   useEffect(() => {
-    const socket = io(API_BASE || window.location.origin, { transports: ['websocket', 'polling'] });
+    const socket = io(API_BASE || window.location.origin, { transports: ['polling', 'websocket'] });
     socket.on('inbox2:message:new', (msg: Inbox3Message) => {
       if (msg.chatId === activeChatId) {
         setMessages(prev => (prev.some(m => m.id === msg.id) ? prev : [...prev, msg]));
@@ -246,7 +246,7 @@ export const Inbox3Page: React.FC = () => {
     <div
       dir={isRtl ? 'rtl' : 'ltr'}
       data-testid="inbox3-workspace"
-      className="h-[calc(100vh-64px)] w-full flex overflow-hidden bg-[#EFEAE2] dark:bg-[#0B141A]"
+      className="h-[calc(100vh-150px)] max-h-[calc(100vh-150px)] min-h-[480px] w-full flex overflow-hidden bg-[#EFEAE2] dark:bg-[#0B141A]"
     >
       <Inbox3LeftRail
         status={status}
