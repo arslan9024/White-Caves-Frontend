@@ -4,7 +4,8 @@ import { Inbox3LeftRail } from './Inbox3LeftRail';
 import { Inbox3ConversationPane } from './Inbox3ConversationPane';
 import type { Inbox3Chat, Inbox3Filter, Inbox3Message, Inbox3Status } from './inbox3.types';
 
-const API_BASE = import.meta.env.VITE_API_URL ?? '';
+const RAW_API_BASE = import.meta.env.VITE_API_URL ?? '';
+const API_BASE = RAW_API_BASE.replace(/\/api\/?$/, '').replace(/\/$/, '');
 
 export const Inbox3Page: React.FC = () => {
   const [status, setStatus] = useState<Inbox3Status>({

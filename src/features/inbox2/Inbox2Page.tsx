@@ -5,7 +5,8 @@ import { Inbox2ConversationPane } from './Inbox2ConversationPane';
 import { Inbox2CrmDrawer } from './Inbox2CrmDrawer';
 import type { Inbox2Chat, Inbox2Filter, Inbox2Message, Inbox2Status } from './inbox2.types';
 
-const API_BASE = import.meta.env.VITE_API_URL ?? '';
+const RAW_API_BASE = import.meta.env.VITE_API_URL ?? '';
+const API_BASE = RAW_API_BASE.replace(/\/api\/?$/, '').replace(/\/$/, '');
 
 export const Inbox2Page: React.FC = () => {
   const [status, setStatus] = useState<Inbox2Status>({
