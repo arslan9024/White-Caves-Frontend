@@ -29,6 +29,7 @@ export const TuiWhatsAppPairingModal: React.FC<TuiWhatsAppPairingModalProps> = (
   const [activeTab, setActiveTab] = useState<PairingTab>('code');
   const [pairingCode, setPairingCode] = useState<string | null>(null);
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
+  const [qrCountdown, setQrCountdown] = useState<number>(20);
   const [qrStatusMsg, setQrStatusMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -150,6 +151,15 @@ export const TuiWhatsAppPairingModal: React.FC<TuiWhatsAppPairingModalProps> = (
     }, 4000);
     return () => clearInterval(timer);
   }, [account, activeTab, isConnected, onPaired]);
+
+  useEffect(() => {
+    if (!qrDataUrl || activeTab !== 'qr' || isConnected) return;
+    setQrCountdown(20);
+    const tick = setInterval(() => {
+      setQrCountdown(prev => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(tick);
+  }, [qrDataUrl, activeTab, isConnected]);
 
   if (!account) return null;
 
@@ -291,6 +301,15 @@ export const TuiWhatsAppPairingModal: React.FC<TuiWhatsAppPairingModalProps> = (
                 />
                 <p className="text-[11px] font-mono text-slate-600 text-center">
                   Open WhatsApp on phone → Linked Devices → Link a Device → Scan QR
+                </p>
+                <p
+                  className={`text-[11px] font-mono text-center ${
+                    qrCountdown <= 4 ? 'text-amber-600 font-semibold' : 'text-slate-500'
+                  }`}
+                >
+                  {qrCountdown <= 4
+                    ? `Refreshing soon (${qrCountdown}s) — wait for new QR before scanning`
+                    : `QR valid for ~${qrCountdown}s`}
                 </p>
               </div>
             ) : (
