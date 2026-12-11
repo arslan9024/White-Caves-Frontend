@@ -53,7 +53,7 @@ export const Inbox3LeftRail: React.FC<Inbox3LeftRailProps> = ({
   const visibleChats = filter === 'contacts' ? chats.filter(c => !c.isGroup) : chats;
 
   return (
-    <div className="flex shrink-0 h-full">
+    <div className="flex shrink-0 h-full min-h-0">
       {/* WhatsApp Web Slim Far-Left Icon Rail */}
       <nav className="w-14 shrink-0 flex flex-col items-center justify-between py-3 bg-[#F0F2F5] dark:bg-[#202C33] border-e border-slate-200 dark:border-[#222E35]">
         <div className="flex flex-col items-center gap-2.5">
@@ -124,7 +124,7 @@ export const Inbox3LeftRail: React.FC<Inbox3LeftRailProps> = ({
       {/* Chat List Pane */}
       <aside className="w-[300px] md:w-[320px] shrink-0 h-full min-h-0 overflow-hidden flex flex-col border-e border-slate-200 dark:border-[#222E35] bg-white dark:bg-[#111B21]">
         {/* Top Header */}
-        <div className="h-14 px-4 flex items-center justify-between bg-white dark:bg-[#111B21]">
+        <div className="h-14 shrink-0 px-4 flex items-center justify-between bg-white dark:bg-[#111B21]">
           <div className="min-w-0 flex items-center gap-2.5">
             <h1 className="text-lg font-bold text-slate-900 dark:text-slate-100 leading-tight">
               {strings.chatsTitle}
@@ -164,7 +164,7 @@ export const Inbox3LeftRail: React.FC<Inbox3LeftRailProps> = ({
         </div>
 
         {/* Search & Filter Chips */}
-        <div className="px-3 pb-2.5 pt-1 space-y-2 border-b border-slate-100 dark:border-[#222E35]">
+        <div className="shrink-0 px-3 pb-2.5 pt-1 space-y-2 border-b border-slate-100 dark:border-[#222E35]">
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#F0F2F5] dark:bg-[#202C33]">
             <Search size={15} className="text-slate-500 shrink-0" />
             <input

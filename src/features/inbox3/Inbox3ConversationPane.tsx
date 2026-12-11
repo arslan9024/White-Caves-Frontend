@@ -117,7 +117,7 @@ export const Inbox3ConversationPane: React.FC<Inbox3ConversationPaneProps> = ({
   return (
     <main className="relative flex-1 flex flex-col min-w-0 min-h-0 h-full overflow-hidden bg-[#EFEAE2] dark:bg-[#0B141A]">
       {/* Sticky Chat Header */}
-      <header className="sticky top-0 z-20 h-14 px-4 flex items-center justify-between bg-[#F0F2F5] dark:bg-[#202C33] border-b border-slate-200 dark:border-[#222E35]">
+      <header className="sticky top-0 z-20 h-14 shrink-0 px-4 flex items-center justify-between bg-[#F0F2F5] dark:bg-[#202C33] border-b border-slate-200 dark:border-[#222E35]">
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-9 h-9 rounded-full bg-[#008069] dark:bg-[#00A884] text-white flex items-center justify-center font-bold text-xs shrink-0">
             {chat.isGroup ? <Users size={17} /> : getInitials(chat.name)}
@@ -181,7 +181,7 @@ export const Inbox3ConversationPane: React.FC<Inbox3ConversationPaneProps> = ({
       <div
         ref={scrollContainerRef}
         onScroll={handleCanvasScroll}
-        className="relative flex-1 min-h-0 overflow-y-auto px-4 md:px-10 py-4 space-y-1.5"
+        className="relative flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden px-4 md:px-10 py-4 space-y-1.5"
       >
         {filteredMessages.length === 0 && chatSearchQuery.trim() ? (
           <div className="py-10 text-center text-xs text-slate-500 dark:text-slate-400">
@@ -243,8 +243,8 @@ export const Inbox3ConversationPane: React.FC<Inbox3ConversationPaneProps> = ({
 
       {/* Quoted Reply Banner */}
       {quotedMsg && (
-        <div className="px-4 py-2 bg-[#F0F2F5] dark:bg-[#202C33] border-t border-slate-200 dark:border-[#222E35] flex items-center justify-between gap-2">
-          <div className="border-s-4 border-[#008069] dark:border-[#00A884] ps-2.5 text-xs text-slate-700 dark:text-slate-200 truncate">
+        <div className="shrink-0 min-w-0 px-4 py-2 bg-[#F0F2F5] dark:bg-[#202C33] border-t border-slate-200 dark:border-[#222E35] flex items-center justify-between gap-2">
+          <div className="min-w-0 flex-1 border-s-4 border-[#008069] dark:border-[#00A884] ps-2.5 text-xs text-slate-700 dark:text-slate-200 truncate">
             <span className="font-semibold text-[#008069] dark:text-[#25D366]">
               {strings.replyingTo}:{' '}
             </span>
@@ -273,7 +273,7 @@ export const Inbox3ConversationPane: React.FC<Inbox3ConversationPaneProps> = ({
       )}
 
       {/* Bottom Composer */}
-      <div className="px-3 py-2.5 bg-[#F0F2F5] dark:bg-[#202C33] flex items-end gap-2">
+      <div className="shrink-0 min-w-0 px-3 py-2.5 bg-[#F0F2F5] dark:bg-[#202C33] flex items-end gap-2">
         <button
           type="button"
           title={strings.emojiTitle}
@@ -298,7 +298,7 @@ export const Inbox3ConversationPane: React.FC<Inbox3ConversationPaneProps> = ({
           onChange={e => onDraftChange(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder={strings.typeMessage}
-          className="flex-1 resize-none rounded-lg px-3.5 py-2 text-xs bg-white dark:bg-[#2A3942] text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:outline-none max-h-28"
+          className="flex-1 min-w-0 resize-none rounded-lg px-3.5 py-2 text-xs bg-white dark:bg-[#2A3942] text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:outline-none max-h-28"
         />
         {draft.trim() || attachment ? (
           <button

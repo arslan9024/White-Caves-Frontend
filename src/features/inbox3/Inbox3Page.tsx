@@ -246,7 +246,7 @@ export const Inbox3Page: React.FC = () => {
     <div
       dir={isRtl ? 'rtl' : 'ltr'}
       data-testid="inbox3-workspace"
-      className="h-[calc(100vh-150px)] max-h-[calc(100vh-150px)] min-h-[480px] w-full flex overflow-hidden bg-[#EFEAE2] dark:bg-[#0B141A]"
+      className="h-[calc(100vh-150px)] max-h-[calc(100vh-150px)] min-h-0 w-full max-w-full min-w-0 flex overflow-hidden bg-[#EFEAE2] dark:bg-[#0B141A]"
     >
       <Inbox3LeftRail
         status={status}
