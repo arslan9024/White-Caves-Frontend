@@ -1,18 +1,14 @@
 // src/pages/serverStatus/TuiWhatsAppFleetCard.tsx
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { RefreshCw, Smartphone, PlugZap, Plus, X, Check } from 'lucide-react';
+import React, { useCallback, useState } from 'react';
+import { RefreshCw, Smartphone, PlugZap, Plus } from 'lucide-react';
 import { TuiWhatsAppAccountItem } from './TuiWhatsAppAccountItem';
 import { TuiWhatsAppPairingModal } from './TuiWhatsAppPairingModal';
 import { TuiFleetReconcileCard } from './TuiFleetReconcileCard';
-import { authFetch } from '../../utils/authFetch';
+import { TuiHunterForm } from './TuiHunterForm';
+import { useWhatsAppFleet } from './useWhatsAppFleet';
+import { DEFAULT_HUNTER_ROLE, FLEET_FILTERS } from './whatsappFleet.constants';
 import type { AegisHealthSnapshot } from './serverStatus.fp';
-import {
-  loadCustomHunters,
-  mapPoolStatus,
-  saveCustomHunters,
-  type PoolAccountDto,
-  type WhatsAppFleetAccount,
-} from './tuiCampaigns.fp';
+import type { WhatsAppFleetAccount } from './tuiCampaigns.fp';
 
 interface TuiWhatsAppFleetCardProps {
   snapshot: AegisHealthSnapshot | null;
@@ -23,153 +19,41 @@ interface TuiWhatsAppFleetCardProps {
 
 export const TuiWhatsAppFleetCard: React.FC<TuiWhatsAppFleetCardProps> = React.memo(
   ({ snapshot, isConfidential, executing, onExecuteCommand }) => {
-    const [poolAccounts, setPoolAccounts] = useState<WhatsAppFleetAccount[]>([]);
-    const [customHunters, setCustomHunters] = useState<WhatsAppFleetAccount[]>(() =>
-      loadCustomHunters()
-    );
-    const [filter, setFilter] = useState<'ALL' | 'ONLINE' | 'OFFLINE'>('ALL');
-    const [loading, setLoading] = useState(false);
-    const [reconnectingId, setReconnectingId] = useState<string | null>(null);
-    const [reconnectingAll, setReconnectingAll] = useState(false);
-    const [pairingAccount, setPairingAccount] = useState<WhatsAppFleetAccount | null>(null);
-    const [lastChecked, setLastChecked] = useState<string>('—');
-    const [errorMsg, setErrorMsg] = useState<string | null>(null);
+    const {
+      allAccounts,
+      filteredAccounts,
+      filter,
+      setFilter,
+      loading,
+      reconnectingId,
+      reconnectingAll,
+      lastChecked,
+      errorMsg,
+      refreshFleet,
+      handleReconnectOne,
+      handleReconnectAll,
+      saveHunter,
+      deleteHunter,
+    } = useWhatsAppFleet();
 
-    // Hunter CRUD form state
+    const [pairingAccount, setPairingAccount] = useState<WhatsAppFleetAccount | null>(null);
     const [showAddForm, setShowAddForm] = useState(false);
     const [editingId, setEditingId] = useState<string | null>(null);
     const [formLabel, setFormLabel] = useState('');
     const [formPhone, setFormPhone] = useState('');
-    const [formRole, setFormRole] = useState('Hunter Outreach');
-
-    const refreshFleet = useCallback(async () => {
-      setLoading(true);
-      setErrorMsg(null);
-      try {
-        const res = await authFetch('/api/linda/pool/accounts');
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const json = (await res.json()) as {
-          success?: boolean;
-          data?: { accounts?: PoolAccountDto[] };
-        };
-        const pool = json?.data?.accounts ?? [];
-        setPoolAccounts(
-          pool.map((acc, idx) => ({
-            id: acc.id || `sim-${idx}`,
-            label: acc.displayName || (idx === 0 ? 'AI Linda (Primary)' : `Hunter SIM ${idx}`),
-            phone: acc.phoneNumber || '—',
-            role: acc.role || (idx === 0 ? 'Primary Master' : 'Hunter Outreach'),
-            status: mapPoolStatus(acc),
-          }))
-        );
-      } catch (err) {
-        setErrorMsg(err instanceof Error ? err.message : 'Failed to load fleet');
-      } finally {
-        setLastChecked(new Date().toLocaleTimeString());
-        setLoading(false);
-      }
-    }, []);
-
-    useEffect(() => {
-      void refreshFleet();
-    }, [refreshFleet]);
-
-    const allAccounts = useMemo(
-      () => [...poolAccounts, ...customHunters],
-      [poolAccounts, customHunters]
-    );
-
-    const filteredAccounts = useMemo(() => {
-      if (filter === 'ONLINE') return allAccounts.filter(a => a.status === 'ONLINE');
-      if (filter === 'OFFLINE') return allAccounts.filter(a => a.status !== 'ONLINE');
-      return allAccounts;
-    }, [allAccounts, filter]);
-
-    const handleReconnectOne = useCallback(
-      async (acc: WhatsAppFleetAccount) => {
-        if (!acc.phone || acc.phone === '—') return;
-        setReconnectingId(acc.id);
-        setErrorMsg(null);
-        try {
-          const res = await authFetch(`/api/linda/pool/${encodeURIComponent(acc.phone)}/connect`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({}),
-          });
-          if (!res.ok) throw new Error(`Reconnect failed (HTTP ${res.status})`);
-          await refreshFleet();
-        } catch (err) {
-          setErrorMsg(err instanceof Error ? err.message : 'Reconnect failed');
-        } finally {
-          setReconnectingId(null);
-        }
-      },
-      [refreshFleet]
-    );
-
-    const handleReconnectAll = useCallback(async () => {
-      setReconnectingAll(true);
-      setErrorMsg(null);
-      try {
-        const res = await authFetch('/api/linda/pool/connect-all', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({}),
-        });
-        if (!res.ok) throw new Error(`Connect-all failed (HTTP ${res.status})`);
-        await refreshFleet();
-      } catch (err) {
-        setErrorMsg(err instanceof Error ? err.message : 'Connect-all failed');
-      } finally {
-        setReconnectingAll(false);
-      }
-    }, [refreshFleet]);
+    const [formRole, setFormRole] = useState(DEFAULT_HUNTER_ROLE);
 
     const handleSaveHunter = useCallback(
       (e: React.FormEvent) => {
         e.preventDefault();
-        if (!formLabel.trim() || !formPhone.trim()) return;
-        let next: WhatsAppFleetAccount[];
-        if (editingId) {
-          next = customHunters.map(h =>
-            h.id === editingId
-              ? {
-                  ...h,
-                  label: formLabel.trim(),
-                  phone: formPhone.trim(),
-                  role: formRole.trim() || 'Hunter Outreach',
-                }
-              : h
-          );
-        } else {
-          const newHunter: WhatsAppFleetAccount = {
-            id: `custom-hunter-${Date.now()}`,
-            label: formLabel.trim(),
-            phone: formPhone.trim(),
-            role: formRole.trim() || 'Hunter Outreach',
-            status: 'OFFLINE',
-            isCustom: true,
-          };
-          next = [...customHunters, newHunter];
-        }
-        setCustomHunters(next);
-        saveCustomHunters(next);
+        if (!saveHunter({ editingId, label: formLabel, phone: formPhone, role: formRole })) return;
         setShowAddForm(false);
         setEditingId(null);
         setFormLabel('');
         setFormPhone('');
-        setFormRole('Hunter Outreach');
+        setFormRole(DEFAULT_HUNTER_ROLE);
       },
-      [customHunters, editingId, formLabel, formPhone, formRole]
-    );
-
-    const handleDeleteHunter = useCallback(
-      (id: string) => {
-        const next = customHunters.filter(h => h.id !== id);
-        setCustomHunters(next);
-        saveCustomHunters(next);
-      },
-      [customHunters]
+      [saveHunter, editingId, formLabel, formPhone, formRole]
     );
 
     const onlineCount = allAccounts.filter(a => a.status === 'ONLINE').length;
@@ -196,7 +80,7 @@ export const TuiWhatsAppFleetCard: React.FC<TuiWhatsAppFleetCardProps> = React.m
                 setEditingId(null);
                 setFormLabel('');
                 setFormPhone('');
-                setFormRole('Hunter Outreach');
+                setFormRole(DEFAULT_HUNTER_ROLE);
                 setShowAddForm(v => !v);
               }}
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-mono border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 hover:border-emerald-500"
@@ -230,9 +114,8 @@ export const TuiWhatsAppFleetCard: React.FC<TuiWhatsAppFleetCardProps> = React.m
           </div>
         </div>
 
-        {/* Filter pills */}
         <div className="flex items-center gap-1.5">
-          {(['ALL', 'ONLINE', 'OFFLINE'] as const).map(f => (
+          {FLEET_FILTERS.map(f => (
             <button
               key={f}
               type="button"
@@ -249,50 +132,17 @@ export const TuiWhatsAppFleetCard: React.FC<TuiWhatsAppFleetCardProps> = React.m
         </div>
 
         {showAddForm && (
-          <form
+          <TuiHunterForm
+            editingId={editingId}
+            formLabel={formLabel}
+            formPhone={formPhone}
+            formRole={formRole}
+            onLabelChange={setFormLabel}
+            onPhoneChange={setFormPhone}
+            onRoleChange={setFormRole}
             onSubmit={handleSaveHunter}
-            className="grid grid-cols-1 sm:grid-cols-4 gap-2 p-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
-          >
-            <input
-              type="text"
-              placeholder="Hunter Label (e.g. Hunter SIM 10)"
-              value={formLabel}
-              onChange={e => setFormLabel(e.target.value)}
-              className="px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-mono"
-              required
-            />
-            <input
-              type="text"
-              placeholder="Phone (+9715...)"
-              value={formPhone}
-              onChange={e => setFormPhone(e.target.value)}
-              className="px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-mono"
-              required
-            />
-            <input
-              type="text"
-              placeholder="Role (e.g. DH2 Outreach)"
-              value={formRole}
-              onChange={e => setFormRole(e.target.value)}
-              className="px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-mono"
-            />
-            <div className="flex items-center gap-1.5">
-              <button
-                type="submit"
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-emerald-600 text-white text-xs font-mono hover:bg-emerald-700"
-              >
-                <Check className="w-3.5 h-3.5" />
-                <span>{editingId ? 'Update' : 'Save'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowAddForm(false)}
-                className="inline-flex items-center gap-1 px-2 py-1.5 rounded border border-slate-300 dark:border-slate-700 text-xs font-mono"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </form>
+            onCancel={() => setShowAddForm(false)}
+          />
         )}
 
         {errorMsg && (
@@ -317,7 +167,7 @@ export const TuiWhatsAppFleetCard: React.FC<TuiWhatsAppFleetCardProps> = React.m
                 setFormRole(item.role);
                 setShowAddForm(true);
               }}
-              onDelete={handleDeleteHunter}
+              onDelete={deleteHunter}
             />
           ))}
         </div>
