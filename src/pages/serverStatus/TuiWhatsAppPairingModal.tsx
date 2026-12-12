@@ -1,18 +1,16 @@
 // src/pages/serverStatus/TuiWhatsAppPairingModal.tsx
 import React from 'react';
-import {
-  QrCode,
-  KeyRound,
-  Copy,
-  Check,
-  RefreshCw,
-  X,
-  AlertTriangle,
-  CheckCircle2,
-} from 'lucide-react';
+import { QrCode, KeyRound, RefreshCw, X } from 'lucide-react';
 import type { WhatsAppFleetAccount } from './tuiCampaigns.fp';
-import { computeCountdownPct } from './pairingModalHelpers.fp';
 import { useWhatsAppPairing } from './useWhatsAppPairing';
+import {
+  PairingReadyView,
+  PairingAuthenticatingView,
+  PairingLoadingView,
+  PairingErrorView,
+  PairingCodeView,
+  PairingQrView,
+} from './PairingStepViews';
 
 interface TuiWhatsAppPairingModalProps {
   account: WhatsAppFleetAccount | null;
@@ -26,6 +24,7 @@ export const TuiWhatsAppPairingModal: React.FC<TuiWhatsAppPairingModalProps> = (
   onPaired,
 }) => {
   const {
+    phase,
     activeTab,
     setActiveTab,
     pairingCode,
@@ -87,61 +86,30 @@ export const TuiWhatsAppPairingModal: React.FC<TuiWhatsAppPairingModalProps> = (
         </div>
 
         <div className="mt-5 min-h-[220px] rounded-xl border border-slate-800 bg-slate-950/60 p-4 text-center">
-          {isConnected ? (
-            <div className="flex flex-col items-center justify-center py-8 text-emerald-400">
-              <CheckCircle2 className="h-12 w-12" />
-              <p className="mt-3 text-sm font-bold">READY — WhatsApp Session Connected</p>
-            </div>
+          {phase === 'READY' || isConnected ? (
+            <PairingReadyView />
+          ) : phase === 'AUTHENTICATING_ON_PHONE' ? (
+            <PairingAuthenticatingView message={statusMsg} />
           ) : loading ? (
-            <div className="flex flex-col items-center justify-center py-10 text-slate-300">
-              <RefreshCw className="h-8 w-8 animate-spin text-red-400" />
-              <p className="mt-3 text-xs">{statusMsg || 'Initializing fresh handshake...'}</p>
-            </div>
+            <PairingLoadingView message={statusMsg} />
           ) : error ? (
-            <div className="flex flex-col items-center justify-center py-6 text-amber-300">
-              <AlertTriangle className="h-8 w-8 text-amber-400" />
-              <p className="mt-2 text-xs">{error}</p>
-            </div>
+            <PairingErrorView
+              error={error}
+              onRetry={() =>
+                activeTab === 'code'
+                  ? void requestPairingCode(account.phone)
+                  : void requestQrCode(account.phone)
+              }
+            />
           ) : activeTab === 'code' && pairingCode ? (
-            <div className="flex flex-col items-center py-4">
-              <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
-                Browser Ready · Valid {codeCountdown}s
-              </span>
-              <div className="mt-4 rounded-xl border border-slate-700 bg-slate-900 px-6 py-4 font-mono text-2xl font-bold tracking-widest text-white">
-                {pairingCode}
-              </div>
-              <button
-                type="button"
-                onClick={handleCopyCode}
-                className="mt-4 inline-flex items-center gap-2 rounded-lg bg-slate-800 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-700"
-              >
-                {copied ? (
-                  <Check className="h-4 w-4 text-emerald-400" />
-                ) : (
-                  <Copy className="h-4 w-4" />
-                )}
-                {copied ? 'Copied' : 'Copy 8-Digit Code'}
-              </button>
-            </div>
+            <PairingCodeView
+              pairingCode={pairingCode}
+              codeCountdown={codeCountdown}
+              copied={copied}
+              onCopy={handleCopyCode}
+            />
           ) : activeTab === 'qr' && qrDataUrl ? (
-            <div className="flex flex-col items-center">
-              <div className="mb-2 flex gap-2">
-                <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
-                  Browser Ready
-                </span>
-                <span className="rounded-full bg-sky-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-sky-300">
-                  QR Frame Active ({qrCountdown}s)
-                </span>
-              </div>
-              <div className="rounded-xl bg-white p-6">
-                <img src={qrDataUrl} alt="WhatsApp Pairing QR" className="h-44 w-44" />
-              </div>
-              <progress
-                value={qrCountdown}
-                max={20}
-                className="mt-3 h-1.5 w-full overflow-hidden rounded-full accent-emerald-500"
-              />
-            </div>
+            <PairingQrView qrDataUrl={qrDataUrl} qrCountdown={qrCountdown} />
           ) : (
             <p className="py-12 text-xs text-slate-400">
               {statusMsg || 'Click Refresh to generate a new session.'}
