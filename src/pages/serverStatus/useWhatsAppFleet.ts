@@ -101,6 +101,20 @@ export function useWhatsAppFleet() {
           body: JSON.stringify({}),
         });
         if (!res.ok) throw new Error(`Reconnect failed (HTTP ${res.status})`);
+        const json = (await res.json().catch(() => ({}))) as {
+          success?: boolean;
+          error?: string;
+          data?: { mode?: string; orphanedDeviceWarning?: string | null };
+        };
+        if (json.success === false) {
+          throw new Error(json.error || 'Reconnect failed');
+        }
+        if (json.data?.mode === 'FALLBACK_PAIRING' || json.data?.orphanedDeviceWarning) {
+          setErrorMsg(
+            json.data.orphanedDeviceWarning ||
+              'Session desynced — please use Pair Now (QR / Pairing Code).'
+          );
+        }
         await refreshFleet();
         schedulePostReconnectPolls();
       } catch (err) {
