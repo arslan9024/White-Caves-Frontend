@@ -1,0 +1,144 @@
+/**
+ * useFleetTelemetrySocket.ts — Live Socket.io subscription + manual control actions
+ * for `fleet:health` and `whatsapp:session:recovery`.
+ * AEG-042 (<350 lines)
+ */
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { io } from 'socket.io-client';
+import { authFetch } from '../../utils/authFetch';
+import {
+  appendBoundedRecoveryEvent,
+  isNewerFleetSnapshot,
+  isNewerRecoveryEvent,
+  type FleetHealthSnapshotDto,
+  type VaultVerifyResultDto,
+  type WhatsAppSessionRecoveryEventDto,
+} from './fleetTelemetry.fp';
+
+export function useFleetTelemetrySocket() {
+  const [snapshot, setSnapshot] = useState<FleetHealthSnapshotDto | null>(null);
+  const [recoveryEvents, setRecoveryEvents] = useState<
+    Record<string, WhatsAppSessionRecoveryEventDto[]>
+  >({});
+  const [actionBusySim, setActionBusySim] = useState<string | null>(null);
+  const [feedbackMsg, setFeedbackMsg] = useState<string | null>(null);
+
+  const lastSnapshotGenRef = useRef<number>(0);
+  const lastRecoveryGenBySimRef = useRef<Record<string, number>>({});
+
+  const fetchInitialSnapshot = useCallback(async () => {
+    try {
+      const res = await authFetch('/api/whatsapp/fleet/health');
+      if (!res.ok) return;
+      const json = (await res.json()) as {
+        success?: boolean;
+        data?: FleetHealthSnapshotDto;
+      };
+      if (json?.data && isNewerFleetSnapshot(json.data.generation, lastSnapshotGenRef.current)) {
+        lastSnapshotGenRef.current = json.data.generation;
+        setSnapshot(json.data);
+      }
+    } catch {
+      // Non-fatal initial sync error
+    }
+  }, []);
+
+  useEffect(() => {
+    void fetchInitialSnapshot();
+    const socket = io({ transports: ['websocket', 'polling'] });
+
+    socket.on('connect', () => {
+      void fetchInitialSnapshot();
+    });
+
+    socket.on('fleet:health', (incoming: FleetHealthSnapshotDto) => {
+      if (incoming && isNewerFleetSnapshot(incoming.generation, lastSnapshotGenRef.current)) {
+        lastSnapshotGenRef.current = incoming.generation;
+        setSnapshot(incoming);
+      }
+    });
+
+    socket.on('whatsapp:session:recovery', (incoming: WhatsAppSessionRecoveryEventDto) => {
+      if (!incoming?.simId) return;
+      const prevGen = lastRecoveryGenBySimRef.current[incoming.simId] ?? 0;
+      if (!isNewerRecoveryEvent(incoming.pairingGeneration, prevGen)) return;
+      lastRecoveryGenBySimRef.current[incoming.simId] = incoming.pairingGeneration;
+      setRecoveryEvents(prev => ({
+        ...prev,
+        [incoming.simId]: appendBoundedRecoveryEvent(prev[incoming.simId] ?? [], incoming),
+      }));
+    });
+
+    return () => {
+      socket.disconnect();
+    };
+  }, [fetchInitialSnapshot]);
+
+  const resetCooldown = useCallback(async (simId: string) => {
+    setActionBusySim(simId);
+    setFeedbackMsg(null);
+    try {
+      const res = await authFetch(
+        `/api/whatsapp/fleet/${encodeURIComponent(simId)}/cooldown/reset`,
+        { method: 'POST' }
+      );
+      const json = (await res.json()) as {
+        success?: boolean;
+        error?: string;
+        data?: { snapshot?: FleetHealthSnapshotDto };
+      };
+      if (!res.ok) {
+        setFeedbackMsg(json?.error ?? `Cooldown reset failed (${res.status})`);
+        return;
+      }
+      if (json?.data?.snapshot) {
+        lastSnapshotGenRef.current = json.data.snapshot.generation;
+        setSnapshot(json.data.snapshot);
+      }
+      setFeedbackMsg(`Cooldown cleared for ${simId}`);
+    } catch (err) {
+      setFeedbackMsg(err instanceof Error ? err.message : 'Cooldown reset failed');
+    } finally {
+      setActionBusySim(null);
+    }
+  }, []);
+
+  const verifyVault = useCallback(async (simId: string) => {
+    setActionBusySim(simId);
+    setFeedbackMsg(null);
+    try {
+      const res = await authFetch(`/api/whatsapp/fleet/${encodeURIComponent(simId)}/vault/verify`, {
+        method: 'POST',
+      });
+      const json = (await res.json()) as {
+        success?: boolean;
+        error?: string;
+        data?: VaultVerifyResultDto;
+      };
+      if (!res.ok || !json?.data) {
+        setFeedbackMsg(json?.error ?? `Vault verify failed (${res.status})`);
+        return;
+      }
+      const { valid, generationsAvailable, issues } = json.data;
+      setFeedbackMsg(
+        valid
+          ? `Vault OK (${simId}): ${generationsAvailable.join(', ')}`
+          : `Vault issues (${simId}): ${issues.join(', ')}`
+      );
+    } catch (err) {
+      setFeedbackMsg(err instanceof Error ? err.message : 'Vault verify failed');
+    } finally {
+      setActionBusySim(null);
+    }
+  }, []);
+
+  return {
+    snapshot,
+    recoveryEvents,
+    actionBusySim,
+    feedbackMsg,
+    resetCooldown,
+    verifyVault,
+  };
+}

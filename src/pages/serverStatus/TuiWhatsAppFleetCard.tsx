@@ -4,7 +4,9 @@ import { RefreshCw, Smartphone, PlugZap, Plus } from 'lucide-react';
 import { TuiWhatsAppAccountItem } from './TuiWhatsAppAccountItem';
 import { TuiWhatsAppPairingModal } from './TuiWhatsAppPairingModal';
 import { TuiFleetReconcileCard } from './TuiFleetReconcileCard';
+import { TuiFleetRecoveryTimeline } from './TuiFleetRecoveryTimeline';
 import { TuiHunterForm } from './TuiHunterForm';
+import { useFleetTelemetrySocket } from './useFleetTelemetrySocket';
 import { useWhatsAppFleet } from './useWhatsAppFleet';
 import { DEFAULT_HUNTER_ROLE, FLEET_FILTERS } from './whatsappFleet.constants';
 import type { AegisHealthSnapshot } from './serverStatus.fp';
@@ -35,6 +37,15 @@ export const TuiWhatsAppFleetCard: React.FC<TuiWhatsAppFleetCardProps> = React.m
       saveHunter,
       deleteHunter,
     } = useWhatsAppFleet();
+
+    const {
+      snapshot: liveFleetSnapshot,
+      recoveryEvents,
+      actionBusySim,
+      feedbackMsg,
+      resetCooldown,
+      verifyVault,
+    } = useFleetTelemetrySocket();
 
     const [pairingAccount, setPairingAccount] = useState<WhatsAppFleetAccount | null>(null);
     const [showAddForm, setShowAddForm] = useState(false);
@@ -171,6 +182,15 @@ export const TuiWhatsAppFleetCard: React.FC<TuiWhatsAppFleetCardProps> = React.m
             />
           ))}
         </div>
+
+        <TuiFleetRecoveryTimeline
+          sims={liveFleetSnapshot?.sims ?? []}
+          recoveryEvents={recoveryEvents}
+          actionBusySim={actionBusySim}
+          feedbackMsg={feedbackMsg}
+          onResetCooldown={simId => void resetCooldown(simId)}
+          onVerifyVault={simId => void verifyVault(simId)}
+        />
 
         <TuiFleetReconcileCard />
 
