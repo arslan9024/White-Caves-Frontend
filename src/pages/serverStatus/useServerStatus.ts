@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { io } from 'socket.io-client';
-import { getApiUrl } from '../../config/constants';
 import { API_ENDPOINTS } from '../../../shared/contracts/ports.constants';
 import { buildApiEndpointUrl, resolveApiBaseUrl } from '../../../shared/contracts/networkConfig.fp';
 import { computeBackoffDelayMs } from '../../hooks/backendResilience.fp';
-import type { AegisHealthSnapshot, TelemetryLogEntry } from './serverStatus.fp';
+import type { AegisHealthSnapshot } from './serverStatus.fp';
+import { useTelemetrySocket } from './useTelemetrySocket';
 
 const NORMAL_POLL_MS = 15_000;
 
@@ -14,8 +13,7 @@ export function useServerStatus() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [apiLatencyMs, setApiLatencyMs] = useState<number | null>(null);
-  const [socketConnected, setSocketConnected] = useState(false);
-  const [logs, setLogs] = useState<TelemetryLogEntry[]>([]);
+  const { socketConnected, logs, clearLogs } = useTelemetrySocket();
   const failureCountRef = useRef(0);
   const timerRef = useRef<number | null>(null);
 
@@ -101,34 +99,6 @@ export function useServerStatus() {
       window.removeEventListener('online', handleVisibilityOrFocus);
     };
   }, [fetchTelemetry]);
-
-  useEffect(() => {
-    const apiBase = getApiUrl('').replace(/\/api\/?$/, '');
-    const socket = io(`${apiBase}/telemetry`, {
-      transports: ['websocket', 'polling'],
-      withCredentials: true,
-    });
-
-    socket.on('connect', () => setSocketConnected(true));
-    socket.on('disconnect', () => setSocketConnected(false));
-    socket.on('telemetry:history', (history: TelemetryLogEntry[]) => {
-      if (Array.isArray(history)) {
-        setLogs(history.slice(-100));
-      }
-    });
-    socket.on('telemetry:log', (entry: TelemetryLogEntry) => {
-      if (!entry) return;
-      setLogs(prev => [...prev.slice(-99), entry]);
-    });
-
-    return () => {
-      socket.disconnect();
-    };
-  }, []);
-
-  const clearLogs = useCallback(() => {
-    setLogs([]);
-  }, []);
 
   return {
     snapshot,
