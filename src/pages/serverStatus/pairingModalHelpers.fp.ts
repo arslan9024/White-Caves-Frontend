@@ -39,6 +39,24 @@ export function isAbortError(err: unknown): boolean {
   );
 }
 
+export const PAIRING_RATE_LIMIT_BUFFER_SEC = 15;
+
+export const ORPHANED_DEVICE_WARNING =
+  'Session desynced. Please log out any orphaned Linked Devices on your phone WhatsApp app before pairing.';
+
+export function parseRetryAfterSeconds(
+  resData: PairingApiResponse & {
+    retryAfterSeconds?: number;
+    data?: { retryAfterSeconds?: number };
+  },
+  fallbackSec = 0
+): number {
+  const raw = resData?.retryAfterSeconds ?? resData?.data?.retryAfterSeconds ?? fallbackSec;
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed) || parsed <= 0) return 0;
+  return Math.ceil(parsed) + PAIRING_RATE_LIMIT_BUFFER_SEC;
+}
+
 export function computeCountdownPct(remainingSec: number, totalSec: number): number {
   if (totalSec <= 0) return 0;
   return Math.max(0, Math.min(100, Math.round((remainingSec / totalSec) * 100)));
