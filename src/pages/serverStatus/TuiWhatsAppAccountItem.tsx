@@ -75,15 +75,18 @@ export const TuiWhatsAppAccountItem: React.FC<TuiWhatsAppAccountItemProps> = Rea
                 <Trash2 className="w-3 h-3" />
               </button>
             )}
-            {!isOnline && (
+            {statusHint.actionLabel && (
               <button
                 type="button"
                 disabled={isReconnecting || reconnectingAll}
-                onClick={() => onReconnect(acc)}
+                onClick={() =>
+                  statusHint.canReconnectWithoutScan ? onReconnect(acc) : onPair(acc)
+                }
+                title={statusHint.label}
                 className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono border border-[#E31E24]/40 text-[#E31E24] hover:bg-[#E31E24]/10 disabled:opacity-45"
               >
                 <PlugZap className="w-2.5 h-2.5" />
-                <span>{isReconnecting ? '...' : 'Reconnect'}</span>
+                <span>{isReconnecting ? '...' : statusHint.actionLabel}</span>
               </button>
             )}
           </div>
