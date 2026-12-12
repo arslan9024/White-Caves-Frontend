@@ -11,4 +11,14 @@ export const FLEET_API_ENDPOINTS = {
   ACCOUNTS: '/api/linda/pool/accounts',
   CONNECT_ALL: '/api/linda/pool/connect-all',
   connectOne: (phone: string) => `/api/linda/pool/${encodeURIComponent(phone)}/connect`,
+  FLEET_BASE: '/api/whatsapp/fleet',
+  updateSim: (simId: string) => `/api/whatsapp/fleet/${encodeURIComponent(simId)}`,
 } as const;
+
+export const FLEET_SIM_ROLES = ['hunter', 'servant', 'probation', 'master'] as const;
+export const FLEET_PACING_PROFILES = [
+  'HUNTER_OUTREACH',
+  'PROBATION_2X_STRICT',
+  'STANDARD',
+  'PRIMARY_MASTER_CLOSER',
+] as const;

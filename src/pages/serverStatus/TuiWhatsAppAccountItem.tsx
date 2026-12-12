@@ -54,25 +54,23 @@ export const TuiWhatsAppAccountItem: React.FC<TuiWhatsAppAccountItemProps> = Rea
             {acc.role}
           </span>
           <div className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              onClick={() => onEdit(acc)}
+              className="p-0.5 text-slate-400 hover:text-sky-500"
+              title="Edit SIM"
+            >
+              <Pencil className="w-3 h-3" />
+            </button>
             {acc.isCustom && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => onEdit(acc)}
-                  className="p-0.5 text-slate-400 hover:text-sky-500"
-                  title="Edit Hunter"
-                >
-                  <Pencil className="w-3 h-3" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onDelete(acc.id)}
-                  className="p-0.5 text-slate-400 hover:text-[#E31E24]"
-                  title="Remove Hunter"
-                >
-                  <Trash2 className="w-3 h-3" />
-                </button>
-              </>
+              <button
+                type="button"
+                onClick={() => onDelete(acc.id)}
+                className="p-0.5 text-slate-400 hover:text-[#E31E24]"
+                title="Remove Hunter"
+              >
+                <Trash2 className="w-3 h-3" />
+              </button>
             )}
             {!isOnline && (
               <button

@@ -3,6 +3,7 @@ import React, { useCallback, useState } from 'react';
 import { RefreshCw, Smartphone, PlugZap, Plus } from 'lucide-react';
 import { TuiWhatsAppAccountItem } from './TuiWhatsAppAccountItem';
 import { TuiWhatsAppPairingModal } from './TuiWhatsAppPairingModal';
+import { TuiWhatsAppSimModal } from './TuiWhatsAppSimModal';
 import { TuiFleetReconcileCard } from './TuiFleetReconcileCard';
 import { TuiFleetRecoveryTimeline } from './TuiFleetRecoveryTimeline';
 import { TuiHunterForm } from './TuiHunterForm';
@@ -48,6 +49,8 @@ export const TuiWhatsAppFleetCard: React.FC<TuiWhatsAppFleetCardProps> = React.m
     } = useFleetTelemetrySocket();
 
     const [pairingAccount, setPairingAccount] = useState<WhatsAppFleetAccount | null>(null);
+    const [simModalOpen, setSimModalOpen] = useState(false);
+    const [simModalAccount, setSimModalAccount] = useState<WhatsAppFleetAccount | null>(null);
     const [showAddForm, setShowAddForm] = useState(false);
     const [editingId, setEditingId] = useState<string | null>(null);
     const [formLabel, setFormLabel] = useState('');
@@ -88,16 +91,13 @@ export const TuiWhatsAppFleetCard: React.FC<TuiWhatsAppFleetCardProps> = React.m
             <button
               type="button"
               onClick={() => {
-                setEditingId(null);
-                setFormLabel('');
-                setFormPhone('');
-                setFormRole(DEFAULT_HUNTER_ROLE);
-                setShowAddForm(v => !v);
+                setSimModalAccount(null);
+                setSimModalOpen(true);
               }}
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-mono border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 hover:border-emerald-500"
             >
               <Plus className="w-3 h-3 text-emerald-500" />
-              <span>Add Hunter</span>
+              <span>+ Add SIM Number</span>
             </button>
             {hasOffline && (
               <button
@@ -172,11 +172,8 @@ export const TuiWhatsAppFleetCard: React.FC<TuiWhatsAppFleetCardProps> = React.m
               onReconnect={item => void handleReconnectOne(item)}
               onPair={item => setPairingAccount(item)}
               onEdit={item => {
-                setEditingId(item.id);
-                setFormLabel(item.label);
-                setFormPhone(item.phone);
-                setFormRole(item.role);
-                setShowAddForm(true);
+                setSimModalAccount(item);
+                setSimModalOpen(true);
               }}
               onDelete={deleteHunter}
             />
@@ -198,6 +195,14 @@ export const TuiWhatsAppFleetCard: React.FC<TuiWhatsAppFleetCardProps> = React.m
           account={pairingAccount}
           onClose={() => setPairingAccount(null)}
           onPaired={() => void refreshFleet()}
+        />
+
+        <TuiWhatsAppSimModal
+          isOpen={simModalOpen}
+          editingAccount={simModalAccount}
+          onClose={() => setSimModalOpen(false)}
+          onSaved={() => refreshFleet()}
+          onPairNow={acc => setPairingAccount(acc)}
         />
       </section>
     );
