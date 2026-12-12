@@ -5,9 +5,12 @@
  */
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Plus } from 'lucide-react';
+import { ArrowLeft, Plus, Search, X } from 'lucide-react';
 import { useAiccSanctumLogic } from './Logic.logic';
 import { styles } from './Style.style';
+import { buildSanctumMetrics } from './sanctumMetrics.data';
+import { SanctumDepartmentSidebar } from './SanctumDepartmentSidebar';
+import { SanctumAddManagerForm } from './SanctumAddManagerForm';
 import { DaisyLeasingHierarchyPanel } from './DaisyLeasingHierarchyPanel';
 import { ManagerFractalSubtreePanel } from './ManagerFractalSubtreePanel';
 import { OperationalSupervisorsChainPanel } from './OperationalSupervisorsChainPanel';
@@ -52,43 +55,8 @@ export const AiccSanctumView: React.FC = () => {
     name: string;
     roleTitle: string;
   } | null>(null);
-  const [newName, setNewName] = useState('');
-  const [newRole, setNewRole] = useState('');
-  const [newCap, setNewCap] = useState('');
 
-  const handleAdd = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newName.trim() || !newRole.trim() || !selectedDepartment) return;
-    if (createManager(selectedDepartment.deptCode, newName, newRole, newCap)) {
-      setNewName('');
-      setNewRole('');
-      setNewCap('');
-      setShowAdd(false);
-    }
-  };
-
-  const metrics = [
-    {
-      label: 'MESH_TOPOLOGY 1-12-108 Authority',
-      val: 'Arslan Malik (MD)',
-      sub: '13,081 Fixed Seats • 5 Operational AI Supervisors',
-    },
-    {
-      label: 'Operational AI Supervisors',
-      val: 'Diana · Daisy · Mary · Linda · Henry',
-      sub: 'Each seated at SUP-DD-M-01-1 with full AM → Mgr → Dir chain',
-    },
-    {
-      label: 'Active WhatsApp Fleet',
-      val: '10 Numbers',
-      sub: 'AI Linda (SUP-08-1-01-1) • +971505760056 + 9 Hunters',
-    },
-    {
-      label: 'Record Keeper & Reserve',
-      val: `AI Henry • ${standbyRoster.length} Standby`,
-      sub: 'SUP-11-1-01-1 (Sole Male AI) • 6 DMS Open Human Tiers',
-    },
-  ];
+  const metrics = buildSanctumMetrics(standbyRoster.length);
 
   return (
     <div className={styles.container} data-testid="aicc-sanctum-command-center">
@@ -141,51 +109,18 @@ export const AiccSanctumView: React.FC = () => {
       />
       <ZoeCooProfileCard executiveCoo={executiveCoo} />
       <main className={styles.main}>
-        <div className={styles.deptList}>
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-              12 Locked Departments (Drop Target)
-            </span>
-            <span className="text-xs text-red-400 font-mono">12/12</span>
-          </div>
-          <div className="flex flex-col gap-1.5 overflow-y-auto max-h-[calc(100vh-280px)] pr-1">
-            {departments.map(dept => {
-              const isActive = dept.deptCode === selectedDeptCode;
-              return (
-                <button
-                  key={dept.deptCode}
-                  type="button"
-                  onClick={() => setSelectedDeptCode(dept.deptCode)}
-                  onDragOver={e => e.preventDefault()}
-                  onDrop={e => {
-                    e.preventDefault();
-                    const srcId = e.dataTransfer.getData('text/plain') || draggedAgentId;
-                    if (srcId) transferManagerToDepartment(srcId, dept.deptCode);
-                    setDraggedAgentId(null);
-                  }}
-                  className={`${styles.deptItem} ${isActive ? styles.deptItemActive : styles.deptItemInactive}`}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-2.5 h-2.5 rounded-full shrink-0 bg-rose-500" />
-                    <div className="flex flex-col text-left">
-                      <span className="text-xs font-bold leading-tight">{dept.name}</span>
-                      <span className="text-[10px] text-slate-400">
-                        Dir: {dept.director.name} • {dept.managers.length} Mgrs
-                      </span>
-                    </div>
-                  </div>
-                  <span className="text-[10px] font-mono text-slate-500 shrink-0">
-                    {dept.deptCode}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        <SanctumDepartmentSidebar
+          departments={departments}
+          selectedDeptCode={selectedDeptCode}
+          draggedAgentId={draggedAgentId}
+          onSelectDept={setSelectedDeptCode}
+          onTransferManager={transferManagerToDepartment}
+          onClearDraggedAgent={() => setDraggedAgentId(null)}
+        />
         <div className={styles.board}>
           <div className={styles.directorBanner}>
             <div className="flex items-center gap-3">
-              <span className="w-4 h-4 rounded-md bg-rose-500" />
+              <span className="w-4 h-4 rounded-md bg-[#EF4444] shrink-0" />
               <div>
                 <h2 className="text-base font-bold text-white flex items-center gap-2">
                   <span>{selectedDepartment?.name}</span>
@@ -201,18 +136,35 @@ export const AiccSanctumView: React.FC = () => {
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-2">
-              <input
-                type="text"
-                placeholder="Search manager..."
-                value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
-                className="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-red-500 w-44"
-              />
+            <div className="flex items-center gap-2 flex-wrap">
+              <div className="relative">
+                <Search
+                  size={13}
+                  className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none"
+                />
+                <input
+                  type="text"
+                  aria-label="Search manager"
+                  placeholder="Search manager..."
+                  value={searchQuery}
+                  onChange={e => setSearchQuery(e.target.value)}
+                  className="bg-slate-900 border border-slate-700 rounded-lg pl-8 pr-7 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#EF4444] w-48"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    aria-label="Clear manager search"
+                    onClick={() => setSearchQuery('')}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white cursor-pointer"
+                  >
+                    <X size={12} />
+                  </button>
+                )}
+              </div>
               <button
                 type="button"
                 onClick={() => setShowAdd(v => !v)}
-                className="inline-flex items-center gap-1 bg-red-600 hover:bg-red-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold"
+                className={styles.btnPrimary}
               >
                 <Plus size={13} /> Add Manager
               </button>
@@ -224,69 +176,58 @@ export const AiccSanctumView: React.FC = () => {
               deptCode={selectedDepartment.deptCode}
             />
           )}
-          {showAdd && (
-            <form
-              onSubmit={handleAdd}
-              className="mb-3 p-3 rounded-xl bg-slate-900/90 border border-slate-700 flex flex-wrap gap-2 items-center"
-            >
-              <input
-                value={newName}
-                onChange={e => setNewName(e.target.value)}
-                placeholder="Female Manager Name (e.g. AI Leila)"
-                className="bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white flex-1 min-w-[150px]"
-                required
-              />
-              <input
-                value={newRole}
-                onChange={e => setNewRole(e.target.value)}
-                placeholder="Role Title"
-                className="bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white flex-1 min-w-[150px]"
-                required
-              />
-              <input
-                value={newCap}
-                onChange={e => setNewCap(e.target.value)}
-                placeholder="Capabilities (comma-separated)"
-                className="bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white flex-1 min-w-[150px]"
-              />
-              <button
-                type="submit"
-                className="bg-emerald-600 text-white px-3 py-1.5 rounded text-xs font-bold"
-              >
-                Save
-              </button>
-            </form>
+          {showAdd && selectedDepartment && (
+            <SanctumAddManagerForm
+              deptCode={selectedDepartment.deptCode}
+              onCreateManager={createManager}
+              onCancel={() => setShowAdd(false)}
+            />
           )}
-          <div className={styles.managersGrid}>
-            {filteredManagers.map(mgr => (
-              <SanctumManagerCard
-                key={mgr.id}
-                mgr={mgr}
-                deptCode={selectedDepartment.deptCode}
-                totalManagers={selectedDepartment.managers.length}
-                draggedAgentId={draggedAgentId}
-                onDragStart={setDraggedAgentId}
-                onSwapById={swapManagersById}
-                onDragEndReset={() => setDraggedAgentId(null)}
-                onSwapSlots={swapManagerSlots}
-                onToggleFractal={m => {
-                  const deptSlot = Number(selectedDepartment.deptCode.replace('DEPT-', '')) || 1;
-                  setSelectedFractalMgr(
-                    selectedFractalMgr?.code === m.code
-                      ? null
-                      : {
-                          deptSlot,
-                          managerSlot: m.slot || 1,
-                          code: m.code,
-                          name: m.name,
-                          roleTitle: m.roleTitle,
-                        }
-                  );
-                }}
-                onDemoteToStandby={demoteToStandby}
-              />
-            ))}
-          </div>
+          {filteredManagers.length === 0 ? (
+            <div className="p-6 rounded-xl border border-slate-800 bg-slate-900/50 text-center">
+              <p className="text-sm font-semibold text-slate-300">
+                No managers match &ldquo;{searchQuery}&rdquo;
+              </p>
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="mt-2 text-xs font-semibold text-[#EF4444] hover:underline cursor-pointer"
+              >
+                Clear search
+              </button>
+            </div>
+          ) : (
+            <div className={styles.managersGrid}>
+              {filteredManagers.map(mgr => (
+                <SanctumManagerCard
+                  key={mgr.id}
+                  mgr={mgr}
+                  deptCode={selectedDepartment.deptCode}
+                  totalManagers={selectedDepartment.managers.length}
+                  draggedAgentId={draggedAgentId}
+                  onDragStart={setDraggedAgentId}
+                  onSwapById={swapManagersById}
+                  onDragEndReset={() => setDraggedAgentId(null)}
+                  onSwapSlots={swapManagerSlots}
+                  onToggleFractal={m => {
+                    const deptSlot = Number(selectedDepartment.deptCode.replace('DEPT-', '')) || 1;
+                    setSelectedFractalMgr(
+                      selectedFractalMgr?.code === m.code
+                        ? null
+                        : {
+                            deptSlot,
+                            managerSlot: m.slot || 1,
+                            code: m.code,
+                            name: m.name,
+                            roleTitle: m.roleTitle,
+                          }
+                    );
+                  }}
+                  onDemoteToStandby={demoteToStandby}
+                />
+              ))}
+            </div>
+          )}
           {selectedFractalMgr && (
             <ManagerFractalSubtreePanel
               deptSlot={selectedFractalMgr.deptSlot}
