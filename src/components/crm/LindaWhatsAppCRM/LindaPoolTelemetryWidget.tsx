@@ -3,9 +3,25 @@
  * Linda Pool Telemetry Widget
  * Fetches /api/linda/pool/telemetry and renders live WhatsApp pool metrics.
  * Auto-refreshes every 20 seconds.
- * Upgrade #4 — white-caves-frontend
  */
 import React, { memo, useState, useEffect, useCallback } from 'react';
+
+interface SimHealthRecordView {
+  digits: string;
+  healthScore: number;
+  sentToday: number;
+  noLidErrorsToday: number;
+  status?: string;
+}
+
+interface FleetHealthSummaryView {
+  totalTracked: number;
+  healthyCount: number;
+  degradedCount: number;
+  dailyCappedCount: number;
+  averageHealthScore: number;
+  records: SimHealthRecordView[];
+}
 
 interface PoolTelemetry {
   activeAccounts?: number;
@@ -13,6 +29,7 @@ interface PoolTelemetry {
   sentToday?: number;
   queueDepth?: number;
   successRate?: string;
+  fleetHealth?: FleetHealthSummaryView;
 }
 
 export const LindaPoolTelemetryWidget = memo(() => {
@@ -42,68 +59,94 @@ export const LindaPoolTelemetryWidget = memo(() => {
     return () => clearInterval(id);
   }, [fetchTelemetry]);
 
-  const metrics: { label: string; value: string; color: string }[] = [
-    { label: 'Active Accounts', value: String(data?.activeAccounts ?? 5), color: '#25D366' },
-    { label: 'Total Capacity', value: String(data?.totalCapacity ?? '5×45'), color: '#00B0FF' },
-    { label: 'Sent Today', value: String(data?.sentToday ?? '—'), color: '#FFA500' },
-    { label: 'Queue Depth', value: String(data?.queueDepth ?? 0), color: '#E040FB' },
-    { label: 'Success Rate', value: data?.successRate ?? '—', color: '#69F0AE' },
+  const avgScore = data?.fleetHealth?.averageHealthScore ?? 100;
+  const avgScoreClass =
+    avgScore >= 80 ? 'text-emerald-400' : avgScore >= 50 ? 'text-amber-400' : 'text-red-500';
+
+  const metrics: { label: string; value: string; colorClass: string }[] = [
+    {
+      label: 'Active Accounts',
+      value: String(data?.activeAccounts ?? 5),
+      colorClass: 'text-emerald-400',
+    },
+    {
+      label: 'Total Capacity',
+      value: String(data?.totalCapacity ?? '5×45'),
+      colorClass: 'text-sky-400',
+    },
+    { label: 'Sent Today', value: String(data?.sentToday ?? '—'), colorClass: 'text-amber-400' },
+    { label: 'Queue Depth', value: String(data?.queueDepth ?? 0), colorClass: 'text-fuchsia-400' },
+    { label: 'Success Rate', value: data?.successRate ?? '—', colorClass: 'text-green-400' },
+    ...(data?.fleetHealth
+      ? [
+          {
+            label: 'Fleet Health',
+            value: `${Math.round(avgScore)}/100`,
+            colorClass: avgScoreClass,
+          },
+          {
+            label: 'Daily Capped',
+            value: String(data.fleetHealth.dailyCappedCount),
+            colorClass: data.fleetHealth.dailyCappedCount > 0 ? 'text-red-500' : 'text-slate-400',
+          },
+        ]
+      : []),
   ];
 
   return (
-    <div
-      style={{
-        background: 'rgba(0,0,0,0.3)',
-        border: '1px solid rgba(37,211,102,0.2)',
-        borderRadius: '12px',
-        padding: '14px 18px',
-      }}
-    >
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: 12,
-        }}
-      >
-        <span style={{ color: '#25D366', fontWeight: 700, fontSize: '13px' }}>
-          📡 Pool Telemetry
-        </span>
-        {loading && (
-          <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.4)' }}>Loading…</span>
-        )}
+    <div className="rounded-xl border border-emerald-500/20 bg-black/30 px-4 py-3.5">
+      <div className="mb-3 flex items-center justify-between">
+        <span className="text-[13px] font-bold text-emerald-400">📡 Pool Telemetry</span>
+        {loading && <span className="text-[10px] text-white/40">Loading…</span>}
         {lastUpdated && !loading && (
-          <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.4)' }}>↻ {lastUpdated}</span>
+          <span className="text-[10px] text-white/40">↻ {lastUpdated}</span>
         )}
       </div>
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(100px, 1fr))',
-          gap: '10px',
-        }}
-      >
+
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(100px,1fr))] gap-2.5">
         {metrics.map(m => (
-          <div
-            key={m.label}
-            style={{
-              background: 'rgba(255,255,255,0.04)',
-              borderRadius: '8px',
-              padding: '8px 10px',
-              textAlign: 'center',
-            }}
-          >
-            <div style={{ color: m.color, fontSize: '18px', fontWeight: 800 }}>{m.value}</div>
-            <div style={{ color: 'rgba(255,255,255,0.5)', fontSize: '10px', marginTop: 2 }}>
-              {m.label}
-            </div>
+          <div key={m.label} className="rounded-lg bg-white/[0.04] px-2.5 py-2 text-center">
+            <div className={`text-base font-bold ${m.colorClass}`}>{m.value}</div>
+            <div className="mt-0.5 text-[10px] text-white/50">{m.label}</div>
           </div>
         ))}
       </div>
+
+      {data?.fleetHealth && data.fleetHealth.records.length > 0 && (
+        <div className="mt-3 flex flex-col gap-1.5">
+          <div className="text-[11px] font-semibold text-white/65">
+            Per-SIM Fleet Health ({data.fleetHealth.healthyCount}/{data.fleetHealth.totalTracked}{' '}
+            healthy)
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {data.fleetHealth.records.map(sim => {
+              const scoreColor =
+                sim.healthScore >= 80
+                  ? 'text-emerald-400 border-emerald-400/30'
+                  : sim.healthScore >= 50
+                    ? 'text-amber-400 border-amber-400/30'
+                    : 'text-red-500 border-red-500/30';
+              return (
+                <div
+                  key={sim.digits}
+                  className={`flex items-center gap-2 rounded-md border bg-slate-900/70 px-2 py-1 text-[11px] ${scoreColor}`}
+                >
+                  <span className="font-semibold text-slate-200">+{sim.digits}</span>
+                  <span className="font-bold">{sim.healthScore}</span>
+                  <span className="text-white/55">Sent: {sim.sentToday}</span>
+                  {sim.noLidErrorsToday > 0 && (
+                    <span className="font-semibold text-amber-500">
+                      No LID: {sim.noLidErrorsToday}
+                    </span>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 });
 
 LindaPoolTelemetryWidget.displayName = 'LindaPoolTelemetryWidget';
-export default LindaPoolTelemetryWidget;
