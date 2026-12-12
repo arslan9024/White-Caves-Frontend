@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Check, CheckCheck, Clock, FileText, Forward, Reply, Smile } from 'lucide-react';
+import { mapMessageAckToTick } from '../../utils/inbox3AckTicks.fp';
 import type { Inbox3Message } from './inbox3.types';
 import type { Inbox3Strings } from './inbox3.i18n';
 import { formatMessageTime, getSenderColorClass, getSenderDisplayName } from './inbox3.utils';
@@ -33,7 +34,8 @@ export const Inbox3MessageBubble: React.FC<Inbox3MessageBubbleProps> = ({
   const isImage = mime.startsWith('image/') || mediaType === 'image' || mediaType === 'sticker';
   const isVideo = mime.startsWith('video/') || mediaType === 'video';
   const isAudio = mime.startsWith('audio/') || mediaType === 'audio' || mediaType === 'ptt';
-  const isPending = msg.isOptimistic || msg.ack === 0 || msg.ackLabel === 'pending';
+  const tickStatus = msg.isOptimistic ? 'pending' : mapMessageAckToTick(msg.ack);
+  const isPending = tickStatus === 'pending' || msg.ackLabel === 'pending';
 
   const actionButtons = (
     <div className="relative z-10 shrink-0 flex items-center gap-0.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition">
@@ -143,10 +145,10 @@ export const Inbox3MessageBubble: React.FC<Inbox3MessageBubbleProps> = ({
             {msg.fromMe &&
               (isPending ? (
                 <Clock size={12} className="text-slate-400" />
-              ) : msg.ack >= 2 ? (
+              ) : tickStatus === 'delivered' || tickStatus === 'read' ? (
                 <CheckCheck
                   size={13}
-                  className={msg.ack >= 3 ? 'text-[#53BDEB]' : 'text-slate-400'}
+                  className={tickStatus === 'read' ? 'text-[#53BDEB]' : 'text-slate-400'}
                 />
               ) : (
                 <Check size={13} className="text-slate-400" />
