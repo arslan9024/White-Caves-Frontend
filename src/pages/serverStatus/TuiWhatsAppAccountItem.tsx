@@ -2,6 +2,7 @@
 import React from 'react';
 import { Wifi, WifiOff, QrCode, PlugZap, Pencil, Trash2 } from 'lucide-react';
 import type { WhatsAppFleetAccount } from './tuiCampaigns.fp';
+import { getPairedStatusHint } from './pairedStatusHint.fp';
 
 interface TuiWhatsAppAccountItemProps {
   acc: WhatsAppFleetAccount;
@@ -18,6 +19,7 @@ export const TuiWhatsAppAccountItem: React.FC<TuiWhatsAppAccountItemProps> = Rea
     const isOnline = acc.status === 'ONLINE';
     const isPaired = acc.status === 'PAIRED';
     const isPairing = acc.status === 'PAIRING';
+    const statusHint = getPairedStatusHint(acc.status);
 
     return (
       <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-2.5 space-y-1.5">
@@ -35,6 +37,7 @@ export const TuiWhatsAppAccountItem: React.FC<TuiWhatsAppAccountItemProps> = Rea
             </button>
           ) : (
             <span
+              title={statusHint.label}
               className={`inline-flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.5 rounded ${
                 isOnline
                   ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
