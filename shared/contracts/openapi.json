@@ -29,6 +29,46 @@
     }
   ],
   "paths": {
+    "/whatsapp/fleet/{simId}/cooldown/reset": {
+      "post": {
+        "summary": "Reset WhatsApp SIM cooldown",
+        "description": "Resets the cooldown state for a specific WhatsApp fleet SIM.",
+        "tags": ["WhatsApp Fleet"],
+        "operationId": "resetWhatsAppSimCooldown",
+        "parameters": [
+          {
+            "name": "simId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Cooldown reset succeeded" },
+          "404": { "description": "SIM not found" }
+        }
+      }
+    },
+    "/whatsapp/fleet/{simId}/vault/verify": {
+      "post": {
+        "summary": "Verify WhatsApp SIM vault",
+        "description": "Triggers vault verification for a specific WhatsApp fleet SIM.",
+        "tags": ["WhatsApp Fleet"],
+        "operationId": "verifyWhatsAppSimVault",
+        "parameters": [
+          {
+            "name": "simId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Vault verification succeeded" },
+          "404": { "description": "SIM not found" }
+        }
+      }
+    },
     "/chatbot/message": {
       "post": {
         "summary": "Process User Message",
