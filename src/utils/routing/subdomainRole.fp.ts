@@ -1,0 +1,178 @@
+/**
+ * Pure FP helpers for White Caves subdomain-to-role routing & SSO redirects.
+ * Compliant with AEGIS V6.0 (AEG-042 <350 lines, AEG-046 OOP/FP split).
+ */
+
+export type PortalRole = 'hub' | 'auth' | 'tenant' | 'landlord' | 'buyer' | 'seller';
+export type ClientPortalRole = 'tenant' | 'landlord' | 'buyer' | 'seller';
+
+export const AUTH_GATEWAY_ORIGIN = 'https://auth.whitecaves.com';
+export const HUB_ORIGIN = 'https://app.whitecaves.com';
+
+const CLIENT_ROLE_ORIGINS: Record<ClientPortalRole, string> = {
+  tenant: 'https://tenant.whitecaves.com',
+  landlord: 'https://landlord.whitecaves.com',
+  buyer: 'https://buyer.whitecaves.com',
+  seller: 'https://seller.whitecaves.com',
+};
+
+const VALID_PORTAL_ROLES: ReadonlySet<string> = new Set<PortalRole>([
+  'hub',
+  'auth',
+  'tenant',
+  'landlord',
+  'buyer',
+  'seller',
+]);
+
+const CLIENT_ROLES: ReadonlySet<string> = new Set<ClientPortalRole>([
+  'tenant',
+  'landlord',
+  'buyer',
+  'seller',
+]);
+
+export function isLocalDevHost(hostname: string): boolean {
+  const clean = hostname.toLowerCase().trim();
+  return clean === 'localhost' || clean === '127.0.0.1' || clean.endsWith('.localhost');
+}
+
+/**
+ * Maps a hostname (and optional search string for `?portal=<role>` on localhost)
+ * to a canonical PortalRole.
+ */
+export function resolvePortalFromHost(
+  hostname: string = typeof window !== 'undefined' ? window.location.hostname : '',
+  search: string = typeof window !== 'undefined' ? window.location.search : ''
+): PortalRole {
+  const cleanHost = hostname.toLowerCase().trim();
+
+  if (isLocalDevHost(cleanHost) && search) {
+    const params = new URLSearchParams(search);
+    const portalOverride = params.get('portal')?.toLowerCase().trim();
+    if (portalOverride && VALID_PORTAL_ROLES.has(portalOverride)) {
+      return portalOverride as PortalRole;
+    }
+  }
+
+  if (cleanHost === 'auth.whitecaves.com' || cleanHost.startsWith('auth.')) return 'auth';
+  if (cleanHost === 'tenant.whitecaves.com' || cleanHost.startsWith('tenant.')) return 'tenant';
+  if (cleanHost === 'landlord.whitecaves.com' || cleanHost.startsWith('landlord.'))
+    return 'landlord';
+  if (cleanHost === 'buyer.whitecaves.com' || cleanHost.startsWith('buyer.')) return 'buyer';
+  if (cleanHost === 'seller.whitecaves.com' || cleanHost.startsWith('seller.')) return 'seller';
+
+  return 'hub';
+}
+
+/**
+ * Strictly validates that a redirect URL belongs to `whitecaves.com` or `*.whitecaves.com`
+ * (or `localhost` / `127.0.0.1` in non-production). Rejects protocol-relative or external URLs.
+ */
+export function isTrustedWhiteCavesOrigin(
+  candidateUrl: string | null | undefined,
+  isProd: boolean = process.env.NODE_ENV === 'production'
+): boolean {
+  if (!candidateUrl || typeof candidateUrl !== 'string') return false;
+  const trimmed = candidateUrl.trim();
+  if (!trimmed || trimmed.startsWith('//')) return false;
+
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
+
+    const host = parsed.hostname.toLowerCase();
+    const isWhiteCaves = host === 'whitecaves.com' || host.endsWith('.whitecaves.com');
+    const isLocal = !isProd && isLocalDevHost(host);
+    return isWhiteCaves || isLocal;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Returns the canonical origin for a client portal role, or HUB_ORIGIN for staff/hub.
+ */
+export function getOriginForRole(role: string | null | undefined): string {
+  const normalized = (role || '').toLowerCase().trim();
+  if (normalized in CLIENT_ROLE_ORIGINS) {
+    return CLIENT_ROLE_ORIGINS[normalized as ClientPortalRole];
+  }
+  return HUB_ORIGIN;
+}
+
+/**
+ * Builds `https://auth.whitecaves.com?redirect=<encoded_target>` from either a role name
+ * (e.g. `'tenant'`) or a trusted `*.whitecaves.com` origin/URL.
+ */
+export function buildAuthGatewayUrl(
+  targetRoleOrOrigin: string,
+  isProd: boolean = process.env.NODE_ENV === 'production'
+): string {
+  const normalized = targetRoleOrOrigin.trim().toLowerCase();
+  let targetUrl: string;
+
+  if (normalized in CLIENT_ROLE_ORIGINS) {
+    targetUrl = CLIENT_ROLE_ORIGINS[normalized as ClientPortalRole];
+  } else if (normalized === 'hub' || normalized === 'staff' || normalized === 'admin') {
+    targetUrl = HUB_ORIGIN;
+  } else if (isTrustedWhiteCavesOrigin(targetRoleOrOrigin, isProd)) {
+    targetUrl = targetRoleOrOrigin.trim();
+  } else {
+    targetUrl = HUB_ORIGIN;
+  }
+
+  return `${AUTH_GATEWAY_ORIGIN}?redirect=${encodeURIComponent(targetUrl)}`;
+}
+
+export interface PostLoginResolutionInput {
+  userRoles?: readonly string[];
+  defaultRole?: string | null;
+  redirectParam?: string | null;
+  isProd?: boolean;
+}
+
+/**
+ * Resolves the post-login destination URL:
+ * 1. If `redirectParam` is a trusted `*.whitecaves.com` URL, return it.
+ * 2. Otherwise, pick the user's primary client role subdomain (`tenant`, `landlord`, `buyer`, `seller`)
+ *    or `https://app.whitecaves.com` for staff/admin.
+ */
+export function resolvePostLoginDestination({
+  userRoles = [],
+  defaultRole = null,
+  redirectParam = null,
+  isProd = process.env.NODE_ENV === 'production',
+}: PostLoginResolutionInput): string {
+  if (redirectParam && isTrustedWhiteCavesOrigin(redirectParam, isProd)) {
+    return redirectParam.trim();
+  }
+
+  const normalizedDefault = (defaultRole || '').toLowerCase().trim();
+  if (CLIENT_ROLES.has(normalizedDefault)) {
+    return CLIENT_ROLE_ORIGINS[normalizedDefault as ClientPortalRole];
+  }
+
+  const matchedClientRole = userRoles
+    .map(r => r.toLowerCase().trim())
+    .find(r => CLIENT_ROLES.has(r));
+
+  if (matchedClientRole) {
+    return CLIENT_ROLE_ORIGINS[matchedClientRole as ClientPortalRole];
+  }
+
+  return HUB_ORIGIN;
+}
+
+/**
+ * Returns the dashboard path for a given client portal role.
+ */
+export function getPortalPathForRole(role: ClientPortalRole): string {
+  const map: Record<ClientPortalRole, string> = {
+    tenant: '/tenant-portal',
+    landlord: '/landlord-portal',
+    buyer: '/buyer-portal',
+    seller: '/seller-portal',
+  };
+  return map[role];
+}
