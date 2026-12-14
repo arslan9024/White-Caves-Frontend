@@ -67,4 +67,56 @@ describe('useSubdomainIngress', () => {
     renderHook(() => useSubdomainIngress());
     expect(window.location.replace).toHaveBeenCalledWith('https://buyer.whitecaves.com');
   });
+
+  it.each(['tenant', 'landlord', 'buyer', 'seller'] as const)(
+    'redirects unauthenticated user on %s.whitecaves.com to auth.whitecaves.com preserving return origin',
+    role => {
+      Object.defineProperty(window, 'location', {
+        value: {
+          hostname: `${role}.whitecaves.com`,
+          origin: `https://${role}.whitecaves.com`,
+          search: '',
+          href: `https://${role}.whitecaves.com/`,
+          replace: vi.fn(),
+        },
+        writable: true,
+      });
+
+      mockUseAppSelector.mockImplementation((selector: (s: unknown) => unknown) => {
+        const fakeState = { user: { currentUser: null, isLoading: false } };
+        return selector(fakeState);
+      });
+
+      renderHook(() => useSubdomainIngress());
+      expect(window.location.replace).toHaveBeenCalledWith(
+        `https://auth.whitecaves.com?redirect=${encodeURIComponent(`https://${role}.whitecaves.com`)}`
+      );
+    }
+  );
+
+  it('rejects untrusted external redirect URL on auth.whitecaves.com and routes to user role subdomain', () => {
+    Object.defineProperty(window, 'location', {
+      value: {
+        hostname: 'auth.whitecaves.com',
+        origin: 'https://auth.whitecaves.com',
+        search: '?redirect=https%3A%2F%2Fevil.example.com%2Fphish',
+        href: 'https://auth.whitecaves.com/?redirect=https%3A%2F%2Fevil.example.com%2Fphish',
+        replace: vi.fn(),
+      },
+      writable: true,
+    });
+
+    mockUseAppSelector.mockImplementation((selector: (s: unknown) => unknown) => {
+      const fakeState = {
+        user: {
+          currentUser: { id: 'u2', role: 'landlord', roles: ['landlord'] },
+          isLoading: false,
+        },
+      };
+      return selector(fakeState);
+    });
+
+    renderHook(() => useSubdomainIngress());
+    expect(window.location.replace).toHaveBeenCalledWith('https://landlord.whitecaves.com');
+  });
 });
