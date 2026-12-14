@@ -1,0 +1,80 @@
+// src/components/whatsapp/PairingCodePanel.tsx (< 350 lines | AEG-042 & AEG-056)
+import React, { useState } from 'react';
+import { Check, Copy, RefreshCw, AlertTriangle } from 'lucide-react';
+import type { PairingPhase } from '../../utils/whatsapp/pairingState.fp';
+
+export interface PairingCodePanelProps {
+  readonly phase: PairingPhase;
+  readonly code: string | null;
+  readonly remainingSeconds: number;
+  readonly retryAfterSeconds: number;
+  readonly error: string | null;
+  readonly onRetry: () => void;
+}
+
+export const PairingCodePanel: React.FC<PairingCodePanelProps> = ({
+  phase,
+  code,
+  remainingSeconds,
+  retryAfterSeconds,
+  error,
+  onRetry,
+}) => {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async () => {
+    if (!code) return;
+    await navigator.clipboard.writeText(code.replace(/-/g, ''));
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+
+  if (phase === 'TEARDOWN' || phase === 'INITIALIZING') {
+    return (
+      <div className="mb-4 rounded-lg border border-slate-200 bg-slate-50 p-4 text-center text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300">
+        {phase === 'TEARDOWN'
+          ? 'Preparing fresh session...'
+          : 'Initializing WhatsApp Web handshake (15s timeout)...'}
+      </div>
+    );
+  }
+
+  if (phase === 'ERROR' || phase === 'RATE_LIMITED') {
+    return (
+      <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-4 text-xs text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300">
+        <div className="mb-2 flex items-center gap-2 font-semibold">
+          <AlertTriangle className="h-4 w-4 shrink-0" />
+          <span>{error ?? 'Pairing handshake failed'}</span>
+        </div>
+        <button
+          type="button"
+          disabled={retryAfterSeconds > 0}
+          onClick={onRetry}
+          className="inline-flex items-center gap-1.5 rounded bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-40"
+        >
+          <RefreshCw className="h-3.5 w-3.5" />
+          {retryAfterSeconds > 0 ? `Retry in ${retryAfterSeconds}s` : 'Retry'}
+        </button>
+      </div>
+    );
+  }
+
+  if (!code) return null;
+
+  return (
+    <div className="mb-4 rounded-lg border border-slate-200 bg-slate-50 p-4 text-center dark:border-slate-800 dark:bg-slate-950">
+      <div className="font-mono text-2xl font-bold tracking-widest text-slate-900 dark:text-white">
+        {code}
+      </div>
+      <div className="mt-1 text-xs text-slate-500">Expires in {remainingSeconds}s</div>
+      <button
+        type="button"
+        onClick={handleCopy}
+        className="mt-2 inline-flex items-center gap-1 rounded bg-slate-200 px-2.5 py-1 text-xs font-medium text-slate-800 hover:bg-slate-300 dark:bg-slate-800 dark:text-slate-200"
+      >
+        {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+        {copied ? 'Copied' : 'Copy Code'}
+      </button>
+    </div>
+  );
+};
