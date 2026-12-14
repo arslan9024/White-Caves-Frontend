@@ -3,6 +3,7 @@ import React from 'react';
 import { Wifi, WifiOff, QrCode, PlugZap, Pencil, Trash2 } from 'lucide-react';
 import type { WhatsAppFleetAccount } from './tuiCampaigns.fp';
 import { getPairedStatusHint } from './pairedStatusHint.fp';
+import { getFleetActionState } from './fleetActionState.fp';
 
 interface TuiWhatsAppAccountItemProps {
   acc: WhatsAppFleetAccount;
@@ -20,6 +21,19 @@ export const TuiWhatsAppAccountItem: React.FC<TuiWhatsAppAccountItemProps> = Rea
     const isPaired = acc.status === 'PAIRED';
     const isPairing = acc.status === 'PAIRING';
     const statusHint = getPairedStatusHint(acc.status);
+    const fleetAction = getFleetActionState(acc.status);
+    const useFleetAction = [
+      'UNPAIRED',
+      'LOGGED_OUT',
+      'AUTH_FAILURE',
+      'DISCONNECTED',
+      'READY',
+      'UNDER_REVIEW',
+    ].includes(acc.status);
+    const ctaLabel = useFleetAction ? fleetAction.actionLabel : statusHint.actionLabel;
+    const shouldOpenPairModal = useFleetAction
+      ? fleetAction.openPairingModal
+      : !statusHint.canReconnectWithoutScan;
 
     return (
       <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-2.5 space-y-1.5">
@@ -75,18 +89,16 @@ export const TuiWhatsAppAccountItem: React.FC<TuiWhatsAppAccountItemProps> = Rea
                 <Trash2 className="w-3 h-3" />
               </button>
             )}
-            {statusHint.actionLabel && (
+            {ctaLabel && (
               <button
                 type="button"
                 disabled={isReconnecting || reconnectingAll}
-                onClick={() =>
-                  statusHint.canReconnectWithoutScan ? onReconnect(acc) : onPair(acc)
-                }
+                onClick={() => (shouldOpenPairModal ? onPair(acc) : onReconnect(acc))}
                 title={statusHint.label}
                 className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono border border-[#E31E24]/40 text-[#E31E24] hover:bg-[#E31E24]/10 disabled:opacity-45"
               >
                 <PlugZap className="w-2.5 h-2.5" />
-                <span>{isReconnecting ? '...' : statusHint.actionLabel}</span>
+                <span>{isReconnecting ? '...' : ctaLabel}</span>
               </button>
             )}
           </div>
