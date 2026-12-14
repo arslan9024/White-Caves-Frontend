@@ -272,7 +272,7 @@ describe('fetchHomepageData thunk — fetch integration', () => {
   });
 
   it('dispatches rejected on non-ok response with error field', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue({
       ok: false,
       status: 503,
       json: async () => ({ error: 'Service Unavailable' }),
@@ -297,7 +297,7 @@ describe('fetchHomepageData thunk — fetch integration', () => {
   });
 
   it('dispatches rejected when json() throws on error response', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue({
       ok: false,
       status: 502,
       json: async () => {
@@ -311,7 +311,7 @@ describe('fetchHomepageData thunk — fetch integration', () => {
   });
 
   it('dispatches rejected on network error', async () => {
-    vi.spyOn(globalThis, 'fetch').mockRejectedValueOnce(new Error('Failed to fetch'));
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Failed to fetch'));
 
     await store.dispatch(fetchHomepageData());
     const state = store.getState().homepage;
@@ -319,7 +319,7 @@ describe('fetchHomepageData thunk — fetch integration', () => {
   });
 
   it('dispatches rejected with generic message on non-Error throws', async () => {
-    vi.spyOn(globalThis, 'fetch').mockRejectedValueOnce('string error');
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue('string error');
 
     await store.dispatch(fetchHomepageData());
     const state = store.getState().homepage;
@@ -421,4 +421,3 @@ describe('homepageSlice — selectors', () => {
     await thunk;
   });
 });
-
