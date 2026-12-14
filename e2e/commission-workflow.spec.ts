@@ -14,8 +14,9 @@ import { test, expect } from '@playwright/test';
  * - Success Messaging (2 tests)
  * Total: 17+ test scenarios
  */
+import { getServiceOrigin } from '../shared/contracts/ports.config';
+
 test.describe('Commission Tracking E2E Workflow', () => {
-  import { getServiceOrigin } from '../shared/contracts/ports.config';
   const TEST_BASE_URL = getServiceOrigin('server');
   const COMMISSION_TAB_URL = `${TEST_BASE_URL}/dashboard?tab=commission`;
 
