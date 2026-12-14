@@ -3,6 +3,7 @@ import React from 'react';
 import { Sparkles, Lock } from 'lucide-react';
 import {
   formatHeatPromotionReason,
+  formatMasterRoutingBadge,
   formatOutreachStepBadge,
   type LeadHeatTier,
   type OutreachStep,
@@ -41,12 +42,17 @@ export const NinaThreadIntelligenceBar: React.FC<NinaThreadIntelligenceBarProps>
           {stepBadge.label}
         </span>
       </div>
-      <span
-        title={formatHeatPromotionReason(heatTier, promotionReason)}
-        className="rounded bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-700 dark:bg-red-950 dark:text-red-300"
-      >
-        {heatTier}
-      </span>
+      <div className="flex items-center gap-2">
+        <span className="rounded bg-slate-200 px-2 py-0.5 text-[11px] font-medium text-slate-800 dark:bg-slate-800 dark:text-slate-200">
+          {formatMasterRoutingBadge(heatTier)}
+        </span>
+        <span
+          title={formatHeatPromotionReason(heatTier, promotionReason)}
+          className="rounded bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-700 dark:bg-red-950 dark:text-red-300"
+        >
+          {heatTier}
+        </span>
+      </div>
     </div>
   );
 };

@@ -31,7 +31,7 @@ export const LindaMasterAccountSelectionModal: React.FC<{
           {[
             '+971505760056 (Arslan Malik)',
             '+971503869886 (Master 2)',
-            '+971505110636 (Master 3)',
+            '+971505760056 (Master 3)',
           ].map(acc => (
             <button
               key={acc}

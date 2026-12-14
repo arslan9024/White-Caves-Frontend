@@ -30,3 +30,10 @@ export function formatCrossFleetBadge(
 export function formatHeatPromotionReason(heatTier: LeadHeatTier, reason: string): string {
   return `[${heatTier}] ${reason}`;
 }
+
+export function formatMasterRoutingBadge(heatTier: LeadHeatTier): string {
+  if (heatTier === 'WARM' || heatTier === 'HOT') {
+    return 'Master (+971 50 *** 0056)';
+  }
+  return 'Hunter Fleet';
+}

@@ -30,9 +30,9 @@ export const INITIAL_LINDA_SESSIONS: LindaSessionItem[] = [
     lastActivity: '1m ago',
   },
   {
-    id: 'session-hunter-971505110636',
+    id: 'session-hunter-971505760056',
     name: 'SIM 3 [HUNTER-03 • AI Alia]: DH2 Landlord Discovery (Camelia & Albizia)',
-    phone: '+971 50 511 0636',
+    phone: '+971 50 576 0056',
     role: 'AGENT',
     status: 'connected',
     linkState: 'LINKED',

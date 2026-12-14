@@ -14,7 +14,7 @@ export const LindaMultiAccountQuotaTracker: React.FC<Props> = memo(({ quotas }) 
   const defaultQuotas: AccountQuota[] = [
     { phone: '+971505760056', used: 28, limit: 45 },
     { phone: '+971503869886', used: 14, limit: 45 },
-    { phone: '+971505110636', used: 33, limit: 45 },
+    { phone: '+971505760056', used: 33, limit: 45 },
     { phone: '+971589969886', used: 9, limit: 45 },
     { phone: '+971553633595', used: 41, limit: 45 },
   ];

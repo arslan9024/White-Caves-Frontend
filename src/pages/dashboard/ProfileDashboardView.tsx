@@ -41,7 +41,7 @@ export const ProfileDashboardView: FC = () => {
 
   const displayName = user?.name || 'Arslan Malik Bashir Ahmad';
   const displayEmail = user?.email || 'arslan@whitecaves.com';
-  const displayPhone = user?.phone || '+971 50 511 0636';
+  const displayPhone = user?.phone || '+971 50 576 0056';
   const initials = displayName
     .split(' ')
     .map(n => n[0])

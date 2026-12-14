@@ -84,7 +84,7 @@ export function buildSovereignProfile(data: Partial<UserProfile> & { email: stri
       `https://ui-avatars.com/api/?name=${encodeURIComponent(
         data.name || 'User'
       )}&background=EF4444&color=fff`,
-    phone: data.phone || '+971505110636',
+    phone: data.phone || '+971505760056',
     role: effectiveRole,
     accessLevel: effectiveLevel,
     assignedDepartment: data.assignedDepartment || ROLE_DEFAULT_DEPARTMENTS[effectiveRole],

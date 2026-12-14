@@ -12,7 +12,7 @@ const WhatsAppFloat: React.FC = () => {
 
   const phoneNumber = isInternal
     ? (Config.COMPANY as any).INTERNAL_SUPPORT_WHATSAPP || '+971500000000'
-    : Config.COMPANY.WHATSAPP || '+971505110636';
+    : Config.COMPANY.WHATSAPP || '+971505760056';
   const message = encodeURIComponent(
     isInternal
       ? 'Hello, I need internal CRM support.'

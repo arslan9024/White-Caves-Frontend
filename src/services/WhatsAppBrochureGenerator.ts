@@ -62,7 +62,7 @@ export class WhatsAppBrochureGenerator {
             </div>
             <div>
               <p><strong>Advisor:</strong> ${property.agentName || 'Arslan Malik'}</p>
-              <p><strong>Contact:</strong> ${property.agentPhone || '+971 50 511 0636'}</p>
+              <p><strong>Contact:</strong> ${property.agentPhone || '+971 50 576 0056'}</p>
               <p><strong>HQ:</strong> White Caves HQ, Dubai, UAE</p>
             </div>
           </div>

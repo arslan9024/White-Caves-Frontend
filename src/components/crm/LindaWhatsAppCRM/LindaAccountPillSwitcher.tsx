@@ -11,7 +11,7 @@ export const LindaAccountPillSwitcher: React.FC<Props> = memo(
     accounts = [
       '+971505760056',
       '+971503869886',
-      '+971505110636',
+      '+971505760056',
       '+971589969886',
       '+971553633595',
     ],

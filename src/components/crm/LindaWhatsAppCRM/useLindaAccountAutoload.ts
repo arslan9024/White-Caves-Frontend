@@ -40,9 +40,9 @@ export const BASE_ACCOUNT_FILTERS: Omit<AccountOption, 'status'>[] = [
     role: 'servant',
   },
   {
-    id: '+971505110636',
-    label: 'Hunter SIM 03 — DH2 Campaign (+971505110636)',
-    phone: '+971505110636',
+    id: '+971505760056',
+    label: 'Hunter SIM 03 — DH2 Campaign (+971505760056)',
+    phone: '+971505760056',
     role: 'servant',
   },
   {

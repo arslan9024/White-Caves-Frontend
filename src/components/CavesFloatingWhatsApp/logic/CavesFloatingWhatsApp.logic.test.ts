@@ -45,7 +45,7 @@ describe('useCavesFloatingWhatsAppLogic', () => {
 
   it('handleClick calls window.open with a wa.me URL', () => {
     const { result } = renderHook(() =>
-      useCavesFloatingWhatsAppLogic({ phoneNumber: '+971505110636' })
+      useCavesFloatingWhatsAppLogic({ phoneNumber: '+971505760056' })
     );
     result.current.handleClick();
     expect(openSpy).toHaveBeenCalledOnce();
@@ -55,18 +55,18 @@ describe('useCavesFloatingWhatsAppLogic', () => {
 
   it('handleClick URL contains the phone digits without non-numeric characters', () => {
     const { result } = renderHook(() =>
-      useCavesFloatingWhatsAppLogic({ phoneNumber: '+971 50 511 0636' })
+      useCavesFloatingWhatsAppLogic({ phoneNumber: '+971 50 576 0056' })
     );
     result.current.handleClick();
     const calledUrl: string = openSpy.mock.calls[0][0];
     // Non-digit/+ chars should be stripped from the phone portion
-    expect(calledUrl).toContain('971505110636');
+    expect(calledUrl).toContain('971505760056');
   });
 
   it('handleClick URL contains a URL-encoded text parameter', () => {
     const { result } = renderHook(() =>
       useCavesFloatingWhatsAppLogic({
-        phoneNumber: '+971505110636',
+        phoneNumber: '+971505760056',
         customMessage: 'Hello White Caves',
       })
     );
@@ -85,7 +85,7 @@ describe('useCavesFloatingWhatsAppLogic', () => {
 
   it('uses default message from WHATSAPP_WIDGET_TEXT when no customMessage provided', () => {
     const { result } = renderHook(() =>
-      useCavesFloatingWhatsAppLogic({ phoneNumber: '+971505110636' })
+      useCavesFloatingWhatsAppLogic({ phoneNumber: '+971505760056' })
     );
     result.current.handleClick();
     const calledUrl: string = openSpy.mock.calls[0][0];

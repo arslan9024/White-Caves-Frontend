@@ -97,7 +97,7 @@ export const DAISY_10_LEASING_AGENTS = [
   {
     id: 'AGT-05-2-03',
     name: 'AI Agent 03 — Fatima Hunter',
-    sim: '+971505110636',
+    sim: '+971505760056',
     tier: 'HUNTER_OUTREACH',
   },
   {

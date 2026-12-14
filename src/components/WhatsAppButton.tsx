@@ -3,7 +3,7 @@ import { WhatsAppFloatingBtn, WhatsAppIcon } from './WhatsAppButton.styles';
 import { Config } from '../config/constants';
 
 export default function WhatsAppButton() {
-  const phoneNumber = Config.COMPANY.WHATSAPP || '+971505110636';
+  const phoneNumber = Config.COMPANY.WHATSAPP || '+971505760056';
   const message = encodeURIComponent(
     'Hello! I would like to inquire about White Caves Real Estate services.'
   );
