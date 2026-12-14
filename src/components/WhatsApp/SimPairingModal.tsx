@@ -1,8 +1,9 @@
 // src/components/whatsapp/SimPairingModal.tsx (< 200 lines | AEG-042 & AEG-056)
 import React, { useState } from 'react';
-import { Copy, Check, RefreshCw, ShieldAlert, Smartphone } from 'lucide-react';
+import { RefreshCw, ShieldAlert, Smartphone } from 'lucide-react';
 import { useSimPairing } from '../../features/whatsapp/useSimPairing';
-import { formatPairingCodeDisplay, maskFleetPhone } from '../../features/whatsapp/pairingUi.fp';
+import { maskWhatsAppPhone } from '../../utils/whatsapp/pairingState.fp';
+import { PairingCodePanel } from './PairingCodePanel';
 
 export interface SimPairingModalProps {
   readonly simId: string;
@@ -12,6 +13,7 @@ export interface SimPairingModalProps {
 
 export const SimPairingModal: React.FC<SimPairingModalProps> = ({ simId, phone, onClose }) => {
   const {
+    phase,
     pairingCode,
     remainingSeconds,
     retryAfterSeconds,
@@ -19,16 +21,8 @@ export const SimPairingModal: React.FC<SimPairingModalProps> = ({ simId, phone, 
     error,
     isUnderReview,
     requestPairingCode,
-  } = useSimPairing(simId);
-  const [forceFreshPair, setForceFreshPair] = useState(false);
-  const [copied, setCopied] = useState(false);
-
-  const handleCopy = async () => {
-    if (!pairingCode) return;
-    await navigator.clipboard.writeText(pairingCode);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
-  };
+  } = useSimPairing(simId, phone);
+  const [forceFreshPair, setForceFreshPair] = useState(true);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4">
@@ -37,7 +31,7 @@ export const SimPairingModal: React.FC<SimPairingModalProps> = ({ simId, phone, 
           <div className="flex items-center gap-2">
             <Smartphone className="h-5 w-5 text-red-500" />
             <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-              Pair WhatsApp SIM ({maskFleetPhone(phone)})
+              Pair WhatsApp SIM ({maskWhatsAppPhone(phone)})
             </h3>
           </div>
           <button
@@ -56,28 +50,14 @@ export const SimPairingModal: React.FC<SimPairingModalProps> = ({ simId, phone, 
           </div>
         )}
 
-        {error && !isUnderReview && (
-          <div className="mb-3 rounded-lg bg-red-50 p-3 text-xs text-red-700 dark:bg-red-950 dark:text-red-300">
-            {error}
-          </div>
-        )}
-
-        {pairingCode && (
-          <div className="mb-4 rounded-lg border border-slate-200 bg-slate-50 p-4 text-center dark:border-slate-800 dark:bg-slate-950">
-            <div className="font-mono text-2xl font-bold tracking-widest text-slate-900 dark:text-white">
-              {formatPairingCodeDisplay(pairingCode)}
-            </div>
-            <div className="mt-1 text-xs text-slate-500">Expires in {remainingSeconds}s</div>
-            <button
-              type="button"
-              onClick={handleCopy}
-              className="mt-2 inline-flex items-center gap-1 rounded bg-slate-200 px-2.5 py-1 text-xs font-medium text-slate-800 hover:bg-slate-300 dark:bg-slate-800 dark:text-slate-200"
-            >
-              {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-              {copied ? 'Copied' : 'Copy Code'}
-            </button>
-          </div>
-        )}
+        <PairingCodePanel
+          phase={phase}
+          code={pairingCode}
+          remainingSeconds={remainingSeconds}
+          retryAfterSeconds={retryAfterSeconds}
+          error={error}
+          onRetry={() => requestPairingCode(forceFreshPair, 'code')}
+        />
 
         <ol className="mb-4 list-inside list-decimal space-y-1 text-xs text-slate-600 dark:text-slate-400">
           <li>Open WhatsApp on your phone &rarr; Linked Devices</li>
@@ -97,11 +77,13 @@ export const SimPairingModal: React.FC<SimPairingModalProps> = ({ simId, phone, 
         <button
           type="button"
           disabled={isLoading || retryAfterSeconds > 0 || isUnderReview}
-          onClick={() => requestPairingCode(forceFreshPair)}
+          onClick={() => requestPairingCode(forceFreshPair, 'code')}
           className="flex w-full items-center justify-center gap-2 rounded-lg bg-red-500 px-4 py-2 text-xs font-semibold text-white hover:bg-red-600 disabled:opacity-40"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} />
-          {retryAfterSeconds > 0 ? `Retry in ${retryAfterSeconds}s` : 'Request Pairing Code'}
+          {retryAfterSeconds > 0
+            ? `Retry in ${retryAfterSeconds}s`
+            : 'Request 8-Digit Pairing Code'}
         </button>
       </div>
     </div>
