@@ -1,67 +1,80 @@
-// src/pages/serverStatus/useWhatsAppPairing.ts
-import { useState, useEffect, useCallback, useRef } from 'react';
+// src/pages/serverStatus/useWhatsAppPairing.ts (< 350 lines | AEG-042, AEG-043-P, AEG-046)
+import { useState, useEffect, useCallback, useReducer, useRef } from 'react';
+import { io, type Socket } from 'socket.io-client';
 import { authFetch } from '../../utils/authFetch';
 import type { WhatsAppFleetAccount } from './tuiCampaigns.fp';
 import {
-  type PairingPhase,
-  type PairingMachineState,
-  INITIAL_PAIRING_STATE,
-  canCancelPairing,
-  isHandshakeProtected,
-  transitionPairingState,
-} from './pairingStateMachine.fp';
-import {
-  type PairingTab,
-  type PairingApiResponse,
-  cleanPhoneForPairing,
-  formatCodeForDisplay,
-  isAbortError,
-} from './pairingModalHelpers.fp';
+  type PairingModalPhase,
+  INITIAL_PAIRING_MACHINE_STATE,
+  pairingMachineReducer,
+  maskPhoneDisplay,
+} from '../../features/whatsapp/pairingMachine.fp';
+import { type PairingTab, formatCodeForDisplay, isAbortError } from './pairingModalHelpers.fp';
+
+const HANDSHAKE_TIMEOUT_MS = 15_000;
+
+interface FleetPairApiResponse {
+  readonly success?: boolean;
+  readonly code?: string;
+  readonly pairingCode?: string;
+  readonly qr?: string;
+  readonly qrCode?: string;
+  readonly error?: string;
+  readonly message?: string;
+  readonly retryAfterSeconds?: number;
+  readonly data?: {
+    readonly code?: string;
+    readonly pairingCode?: string;
+    readonly qr?: string;
+    readonly qrCode?: string;
+    readonly status?: string;
+    readonly message?: string;
+  };
+}
+
+interface SocketPairingPayload {
+  readonly simId?: string;
+  readonly code?: string;
+  readonly pairingCode?: string;
+}
 
 export interface UseWhatsAppPairingResult {
-  phase: PairingPhase;
-  activeTab: PairingTab;
-  setActiveTab: (tab: PairingTab) => void;
-  pairingCode: string | null;
-  qrDataUrl: string | null;
-  qrCountdown: number;
-  codeCountdown: number;
-  statusMsg: string | null;
-  loading: boolean;
-  error: string | null;
-  copied: boolean;
-  isConnected: boolean;
-  requestPairingCode: (phone: string) => Promise<void>;
-  requestQrCode: (phone: string) => Promise<void>;
-  handleClose: () => void;
-  handleCopyCode: () => void;
+  readonly phase: PairingModalPhase;
+  readonly activeTab: PairingTab;
+  readonly setActiveTab: (tab: PairingTab) => void;
+  readonly code: string | null;
+  readonly qrDataUrl: string | null;
+  readonly qrCountdown: number;
+  readonly error: string | null;
+  readonly retryAfterSeconds: number | null;
+  readonly maskedPhone: string;
+  readonly retry: () => void;
+  readonly handleClose: () => void;
 }
 
 export function useWhatsAppPairing(
   account: WhatsAppFleetAccount | null,
   onClose: () => void,
-  onPaired?: () => void
+  _onPaired?: () => void
 ): UseWhatsAppPairingResult {
   const [activeTab, setActiveTab] = useState<PairingTab>('code');
-  const [pairingCode, setPairingCode] = useState<string | null>(null);
-  const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [qrCountdown, setQrCountdown] = useState<number>(20);
-  const [codeCountdown, setCodeCountdown] = useState<number>(120);
-  const [machine, setMachine] = useState<PairingMachineState>(INITIAL_PAIRING_STATE);
-  const machineRef = useRef<PairingMachineState>(INITIAL_PAIRING_STATE);
-  const dispatchMachine = useCallback((event: Parameters<typeof transitionPairingState>[1]) => {
-    const next = transitionPairingState(machineRef.current, event);
-    machineRef.current = next;
-    setMachine(next);
-  }, []);
+  const [state, dispatch] = useReducer(pairingMachineReducer, INITIAL_PAIRING_MACHINE_STATE);
 
-  const [copied, setCopied] = useState(false);
+  const phaseRef = useRef<PairingModalPhase>(state.phase);
+  useEffect(() => {
+    phaseRef.current = state.phase;
+  }, [state.phase]);
+
   const abortRef = useRef<AbortController | null>(null);
+  const timeoutRef = useRef<number | null>(null);
 
-  const loading = machine.phase === 'REQUESTING';
-  const error = machine.error;
-  const statusMsg = machine.statusMsg;
-  const isConnected = machine.phase === 'READY';
+  const clearHandshakeTimeout = useCallback(() => {
+    if (timeoutRef.current !== null) {
+      window.clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+  }, []);
 
   const abortActiveRequest = useCallback(() => {
     if (abortRef.current) {
@@ -71,191 +84,149 @@ export function useWhatsAppPairing(
   }, []);
 
   const handleClose = useCallback(() => {
+    clearHandshakeTimeout();
     abortActiveRequest();
-    if (account?.phone && canCancelPairing(machineRef.current.phase)) {
-      const cleanPhone = cleanPhoneForPairing(account.phone);
-      if (cleanPhone && cleanPhone !== '—') {
-        void authFetch(`/api/linda/pool/${encodeURIComponent(cleanPhone)}/pair-cancel`, {
-          method: 'POST',
-        }).catch(() => undefined);
-      }
-    }
+    dispatch({ type: 'RESET' });
     onClose();
-  }, [abortActiveRequest, account, onClose]);
+  }, [clearHandshakeTimeout, abortActiveRequest, onClose]);
 
-  const requestPairingCode = useCallback(
-    async (phone: string) => {
-      if (isHandshakeProtected(machineRef.current.phase)) return;
-      const cleanPhone = cleanPhoneForPairing(phone);
-      if (!cleanPhone || cleanPhone === '—') {
-        dispatchMachine({
-          type: 'FAIL',
-          error: 'No valid phone number configured for this account.',
-        });
-        return;
-      }
+  const startPairing = useCallback(
+    async (tab: PairingTab) => {
+      if (!account) return;
+      clearHandshakeTimeout();
       abortActiveRequest();
+
       const controller = new AbortController();
       abortRef.current = controller;
+      dispatch({ type: 'START_HANDSHAKE' });
 
-      setPairingCode(null);
-      setQrDataUrl(null);
-      dispatchMachine({ type: 'REQUEST_START' });
+      timeoutRef.current = window.setTimeout(() => {
+        if (phaseRef.current === 'PREPARING') {
+          abortActiveRequest();
+          dispatch({
+            type: 'FAIL',
+            message: 'Handshake timed out after 15s. Please retry.',
+          });
+        }
+      }, HANDSHAKE_TIMEOUT_MS);
 
       try {
-        const res = await authFetch(`/api/linda/pool/${encodeURIComponent(cleanPhone)}/pair-code`, {
+        const res = await authFetch(`/api/whatsapp/fleet/${encodeURIComponent(account.id)}/pair`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({}),
+          body: JSON.stringify({ method: tab, forceFreshPair: true }),
           signal: controller.signal,
         });
-        const json = (await res.json().catch(() => null)) as PairingApiResponse | null;
-        if (!res.ok || !json?.success || !json?.data?.pairingCode) {
-          if (json?.fallbackToQr) {
-            dispatchMachine({
-              type: 'FAIL',
-              error: `${json.error || 'Pairing code unavailable'} — switching to Live QR.`,
-            });
-            setActiveTab('qr');
-            return;
-          }
-          throw new Error(json?.error || `Failed to generate pairing code (HTTP ${res.status})`);
-        }
-        setPairingCode(formatCodeForDisplay(json.data.pairingCode));
-        setCodeCountdown(120);
-        dispatchMachine({ type: 'ARTIFACT_RECEIVED' });
-      } catch (err) {
-        if (!isAbortError(err)) {
-          dispatchMachine({
-            type: 'FAIL',
-            error: err instanceof Error ? err.message : 'Pairing code request failed',
-          });
-        }
-      }
-    },
-    [abortActiveRequest, dispatchMachine]
-  );
 
-  const requestQrCode = useCallback(
-    async (phone: string) => {
-      if (isHandshakeProtected(machineRef.current.phase)) return;
-      const cleanPhone = cleanPhoneForPairing(phone);
-      if (!cleanPhone || cleanPhone === '—') {
-        dispatchMachine({
-          type: 'FAIL',
-          error: 'No valid phone number configured for this account.',
-        });
-        return;
-      }
-      abortActiveRequest();
-      const controller = new AbortController();
-      abortRef.current = controller;
+        const json = (await res.json().catch(() => null)) as FleetPairApiResponse | null;
 
-      setQrDataUrl(null);
-      setPairingCode(null);
-      dispatchMachine({ type: 'REQUEST_START' });
-
-      try {
-        await authFetch(`/api/linda/pool/${encodeURIComponent(cleanPhone)}/qr-refresh`, {
-          method: 'POST',
-          signal: controller.signal,
-        });
-        const res = await authFetch(`/api/linda/pool/${encodeURIComponent(cleanPhone)}/qr`, {
-          method: 'GET',
-          signal: controller.signal,
-        });
-        const json = (await res.json().catch(() => null)) as PairingApiResponse | null;
-        if (!res.ok) {
-          throw new Error(json?.error || `Failed to load QR code (HTTP ${res.status})`);
-        }
         if (
-          json?.data?.status === 'CONNECTED' ||
-          json?.data?.status === 'ONLINE' ||
-          json?.data?.status === 'READY'
+          res.status === 429 ||
+          json?.error === 'PairingRateLimitError' ||
+          typeof json?.retryAfterSeconds === 'number'
         ) {
-          setQrDataUrl(null);
-          dispatchMachine({ type: 'READY' });
-          onPaired?.();
-        } else if (json?.data?.status === 'AUTHENTICATING') {
-          dispatchMachine({ type: 'PHONE_AUTHENTICATING', message: json?.data?.message });
-        } else if (json?.data?.qrCode || json?.data?.qr) {
-          setQrDataUrl(json.data.qrCode || json.data.qr || null);
-          setQrCountdown(20);
-          dispatchMachine({ type: 'ARTIFACT_RECEIVED' });
-        } else {
-          dispatchMachine({
-            type: 'FAIL',
-            error: json?.data?.message || 'QR not ready yet. Click Retry Pairing to check again.',
+          clearHandshakeTimeout();
+          dispatch({
+            type: 'RATE_LIMITED',
+            message:
+              json?.message ||
+              json?.error ||
+              'Rate limited by WhatsApp. Please wait before retrying.',
+            retryAfterSeconds: json?.retryAfterSeconds ?? 60,
           });
+          return;
+        }
+
+        if (!res.ok) {
+          throw new Error(json?.message || json?.error || `Pairing failed (HTTP ${res.status})`);
+        }
+
+        const rawCode =
+          json?.data?.code ?? json?.data?.pairingCode ?? json?.code ?? json?.pairingCode;
+        const rawQr = json?.data?.qr ?? json?.data?.qrCode ?? json?.qr ?? json?.qrCode;
+
+        if (tab === 'code' && rawCode) {
+          clearHandshakeTimeout();
+          dispatch({ type: 'CODE_RECEIVED', code: formatCodeForDisplay(rawCode) });
+        } else if (tab === 'qr' && rawQr) {
+          clearHandshakeTimeout();
+          setQrCountdown(20);
+          dispatch({ type: 'QR_RECEIVED', qr: rawQr });
         }
       } catch (err) {
         if (!isAbortError(err)) {
-          dispatchMachine({
+          clearHandshakeTimeout();
+          dispatch({
             type: 'FAIL',
-            error: err instanceof Error ? err.message : 'QR code request failed',
+            message: err instanceof Error ? err.message : 'Pairing request failed',
           });
         }
       }
     },
-    [abortActiveRequest, dispatchMachine, onPaired]
+    [account, abortActiveRequest, clearHandshakeTimeout]
   );
 
+  // Trigger pairing immediately when modal opens or tab switches
   useEffect(() => {
     if (!account) {
+      clearHandshakeTimeout();
       abortActiveRequest();
-      setPairingCode(null);
-      setQrDataUrl(null);
-      dispatchMachine({ type: 'RESET' });
+      dispatch({ type: 'RESET' });
       return;
     }
-    setCopied(false);
-    if (activeTab === 'code') {
-      void requestPairingCode(account.phone);
-    } else {
-      void requestQrCode(account.phone);
-    }
-    return () => abortActiveRequest();
-  }, [account, activeTab, requestPairingCode, requestQrCode, abortActiveRequest, dispatchMachine]);
+    void startPairing(activeTab);
+    return () => {
+      clearHandshakeTimeout();
+      abortActiveRequest();
+    };
+  }, [account, activeTab, startPairing, clearHandshakeTimeout, abortActiveRequest]);
+
+  // Listen for Socket.io pairing code events (whichever arrives first: REST or Socket)
+  useEffect(() => {
+    if (!account) return;
+    const socket: Socket = io({ withCredentials: true, transports: ['websocket', 'polling'] });
+
+    const handlePairingCode = (payload: SocketPairingPayload) => {
+      if (payload?.simId && payload.simId !== account.id) return;
+      const rawCode = payload?.code ?? payload?.pairingCode;
+      if (!rawCode) return;
+      clearHandshakeTimeout();
+      dispatch({ type: 'CODE_RECEIVED', code: formatCodeForDisplay(rawCode) });
+    };
+
+    socket.on('whatsapp:pairing_code', handlePairingCode);
+    socket.on('pairing_code', handlePairingCode);
+
+    return () => {
+      socket.off('whatsapp:pairing_code', handlePairingCode);
+      socket.off('pairing_code', handlePairingCode);
+      socket.disconnect();
+    };
+  }, [account, clearHandshakeTimeout]);
 
   useEffect(() => {
-    if (!qrDataUrl || isConnected) return;
-    const timer = setInterval(() => {
+    if (state.phase !== 'QR_READY' || !state.qr) return;
+    const timer = window.setInterval(() => {
       setQrCountdown(prev => (prev > 0 ? prev - 1 : 0));
     }, 1000);
-    return () => clearInterval(timer);
-  }, [qrDataUrl, isConnected]);
+    return () => window.clearInterval(timer);
+  }, [state.phase, state.qr]);
 
-  useEffect(() => {
-    if (!pairingCode || isConnected) return;
-    const timer = setInterval(() => {
-      setCodeCountdown(prev => (prev > 0 ? prev - 1 : 0));
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [pairingCode, isConnected]);
-
-  const handleCopyCode = useCallback(() => {
-    if (!pairingCode) return;
-    void navigator.clipboard.writeText(pairingCode.replace(/-/g, ''));
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  }, [pairingCode]);
+  const retry = useCallback(() => {
+    void startPairing(activeTab);
+  }, [startPairing, activeTab]);
 
   return {
-    phase: machine.phase,
+    phase: state.phase,
     activeTab,
     setActiveTab,
-    pairingCode,
-    qrDataUrl,
+    code: state.code,
+    qrDataUrl: state.qr,
     qrCountdown,
-    codeCountdown,
-    statusMsg,
-    loading,
-    error,
-    copied,
-    isConnected,
-    requestPairingCode,
-    requestQrCode,
+    error: state.error,
+    retryAfterSeconds: state.retryAfterSeconds,
+    maskedPhone: maskPhoneDisplay(account?.phone ?? ''),
+    retry,
     handleClose,
-    handleCopyCode,
   };
 }
