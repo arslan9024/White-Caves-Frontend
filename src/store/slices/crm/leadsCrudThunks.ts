@@ -106,9 +106,27 @@ export const convertLeadToClientAPI = createAsyncThunk<
   }
 });
 
+/** Run idempotent historical lead migration — POST /api/leads/migration/run */
+export const runLeadMigration = createAsyncThunk(
+  'crm/runLeadMigration',
+  async (payload: { dryRun: boolean; leads?: unknown[] }, { rejectWithValue }) => {
+    try {
+      const response = await authFetch('/api/leads/migration/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!response.ok)
+        throw new Error(await extractApiError(response, 'Failed to run lead migration'));
+      return await response.json();
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Failed to run lead migration'));
+    }
+  }
+);
+
 // ============================================================================
 // LEAD SCORING THUNKS
 // ============================================================================
 
 /** Score/re-score a single lead — GET /api/leads/:id/score */
-
