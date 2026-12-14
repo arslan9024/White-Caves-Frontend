@@ -1,5 +1,4 @@
-// FILE: src/components/crm/AiAssistantManager/AiAssistantManagerView.tsx
-// White Caves Real Estate LLC - AIAMS Main View (< 350 lines)
+// FILE: src/components/crm/AiAssistantManager/AiAssistantManagerView.tsx (< 350 lines)
 import React, { useState, useEffect, useMemo } from 'react';
 import { Bot, Plus, RotateCcw, Search, GitFork, MessageSquare } from 'lucide-react';
 import { aiamsStyles as s } from './AiAssistantManager.styles';
@@ -8,6 +7,7 @@ import { AiAssistantEditDrawer } from './AiAssistantEditDrawer';
 import { AiAssistantDetailDossier } from './AiAssistantDetailDossier';
 import { AiAssistantCardsGrid } from './AiAssistantCardsGrid';
 import { NidBioTelemetryStrip } from './NidBioTelemetryStrip';
+import { AiamsTelemetryDispatchBar } from './AiamsTelemetryDispatchBar';
 import { SanctumMeshOrganogram } from './SanctumMeshOrganogram';
 import { NinaExecutiveTelemetryPanel } from './NinaExecutiveTelemetryPanel';
 import AIOrganogramTree from '../../dashboard/organogram/AIOrganogramTree';
@@ -315,9 +315,9 @@ export const AiAssistantManagerView: React.FC<AiAssistantManagerViewProps> = ({
                   </select>
                 </div>
               </div>
-
               {/* ── 4. AI Assistants CRUD Grid ───────────────────────────────── */}
-              <NidBioTelemetryStrip />
+              <NidBioTelemetryStrip />{' '}
+              <AiamsTelemetryDispatchBar activeAgentsCount={metrics.total} />
               <AiAssistantCardsGrid
                 agents={filteredAgents}
                 onInspect={agentId => onNavigate?.(`/dashboard/aiams/${agentId}`)}
