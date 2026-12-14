@@ -1,5 +1,14 @@
-import { type ReactNode } from 'react';
+import { type ReactNode, useEffect } from 'react';
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAppSelector } from '../../store/store';
+import { selectSessionUser } from '../../store/selectors/sessionSelectors';
+import {
+  HUB_ORIGIN,
+  resolvePortalFromHost,
+  resolvePostLoginDestination,
+} from '../../utils/routing/subdomainRole.fp';
+import { WelcomePortalHubPage } from '../../pages/WelcomePortalHubPage';
 import { HomePage } from './App.pages';
 import { GoalsGalleryPage } from './App.pages';
 import { MortgageCalculatorPage } from './App.pages';
@@ -163,19 +172,46 @@ export const roleSpecificAppRoutes: Array<{
     path: '/leasing-acquisition',
     section: 'Leasing Acquisition',
     page: <LeasingAcquisition />,
-    allowedRoles: ['leasing-agent', 'agent', 'broker', 'staff', 'manager', 'owner', 'admin', 'managing_director'],
+    allowedRoles: [
+      'leasing-agent',
+      'agent',
+      'broker',
+      'staff',
+      'manager',
+      'owner',
+      'admin',
+      'managing_director',
+    ],
   },
   {
     path: '/employee/workspace',
     section: 'Employee Leasing Workspace',
     page: <LeasingAcquisition />,
-    allowedRoles: ['leasing-agent', 'agent', 'broker', 'staff', 'manager', 'owner', 'admin', 'managing_director'],
+    allowedRoles: [
+      'leasing-agent',
+      'agent',
+      'broker',
+      'staff',
+      'manager',
+      'owner',
+      'admin',
+      'managing_director',
+    ],
   },
   {
     path: '/leasing-ops',
     section: 'Leasing Operations Hub',
     page: <LeasingOperationsHub />,
-    allowedRoles: ['leasing-agent', 'agent', 'broker', 'staff', 'manager', 'owner', 'admin', 'managing_director'],
+    allowedRoles: [
+      'leasing-agent',
+      'agent',
+      'broker',
+      'staff',
+      'manager',
+      'owner',
+      'admin',
+      'managing_director',
+    ],
   },
   {
     path: '/secondary-sales-agent/sales-pipeline',
@@ -221,8 +257,40 @@ export const ownerUtilityRoutes: Array<{
     allowedRoles: ['owner'],
   },
 ];
+export const HubRootRoute: React.FC = () => {
+  const navigate = useNavigate();
+  const user = useAppSelector(selectSessionUser);
+  const isAuthLoading = useAppSelector(state => state.user.isLoading);
+  const portal = resolvePortalFromHost();
+
+  useEffect(() => {
+    if (portal !== 'hub' || isAuthLoading || !user) return;
+    const roles = Array.isArray((user as { roles?: string[] }).roles)
+      ? ((user as { roles?: string[] }).roles as string[])
+      : user.role
+        ? [user.role]
+        : [];
+    const dest = resolvePostLoginDestination({
+      userRoles: roles,
+      defaultRole: user.role ?? null,
+    });
+    if (dest === HUB_ORIGIN) {
+      navigate('/dashboard', { replace: true });
+      return;
+    }
+    if (typeof window !== 'undefined' && window.location.origin !== dest) {
+      window.location.replace(dest);
+    }
+  }, [portal, isAuthLoading, user, navigate]);
+
+  if (portal === 'hub' && !user) {
+    return <WelcomePortalHubPage />;
+  }
+  return <HomePage />;
+};
+
 export const publicRoutes: Array<{ path: string; section: string; page: ReactNode }> = [
-  { path: '/', section: 'Home', page: <HomePage /> },
+  { path: '/', section: 'Home', page: <HubRootRoute /> },
   { path: '/goals', section: 'Goals Gallery', page: <GoalsGalleryPage /> },
   {
     path: '/ai-intelligence',
@@ -250,4 +318,3 @@ export const publicRoutes: Array<{ path: string; section: string; page: ReactNod
     page: <SignContractPage />,
   },
 ];
-

@@ -22,6 +22,7 @@ import { setUser } from '../../store/userSlice';
 import { auth } from '../../config/firebase';
 import { signOut } from 'firebase/auth';
 import { safeStorage } from '../../utils/safeStorage';
+import { PortalRoleSwitcherPill } from '../navigation/PortalRoleSwitcherPill';
 
 export type PortalType = 'landlord' | 'tenant' | 'buyer' | 'seller';
 
@@ -45,18 +46,18 @@ const getPortalLabel = (portalType: PortalType): string => {
   }
 };
 
-const getPortalColor = (portalType: PortalType): string => {
+const getPortalBadgeClass = (portalType: PortalType): string => {
   switch (portalType) {
     case 'landlord':
-      return '#C41E3A';
+      return 'bg-[#C41E3A]';
     case 'tenant':
-      return '#0f766e';
+      return 'bg-[#0f766e]';
     case 'buyer':
-      return '#2563eb';
+      return 'bg-[#2563eb]';
     case 'seller':
-      return '#d97706';
+      return 'bg-[#d97706]';
     default:
-      return '#0f766e';
+      return 'bg-[#0f766e]';
   }
 };
 
@@ -80,7 +81,7 @@ const PortalNavbar: FC<PortalNavbarProps> = ({ portalType }) => {
 
   const avatarInitial = currentUser?.name?.charAt(0)?.toUpperCase() ?? '?';
   const portalLabel = getPortalLabel(portalType);
-  const badgeColor = getPortalColor(portalType);
+  const badgeClass = getPortalBadgeClass(portalType);
 
   return (
     <nav
@@ -96,25 +97,22 @@ const PortalNavbar: FC<PortalNavbarProps> = ({ portalType }) => {
             alt="White Caves Real Estate"
             width={36}
             height={36}
-            style={{ borderRadius: '6px', objectFit: 'cover' }}
+            className="rounded-md object-cover"
             onError={e => {
-              (e.currentTarget as HTMLImageElement).style.display = 'none';
+              (e.currentTarget as HTMLImageElement).classList.add('hidden');
             }}
           />
           <span className="portal-navbar__company">White Caves</span>
         </Link>
 
-        <span
-          className="portal-navbar__badge"
-          style={{ backgroundColor: badgeColor }}
-          data-testid="portal-navbar-badge"
-        >
+        <span className={`portal-navbar__badge ${badgeClass}`} data-testid="portal-navbar-badge">
           {portalLabel}
         </span>
       </div>
 
       {/* Right: user info + actions */}
       <div className="portal-navbar__actions">
+        <PortalRoleSwitcherPill />
         {currentUser && (
           <>
             <Link
@@ -146,4 +144,3 @@ const PortalNavbar: FC<PortalNavbarProps> = ({ portalType }) => {
 };
 
 export default PortalNavbar;
-

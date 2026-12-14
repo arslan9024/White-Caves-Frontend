@@ -6,6 +6,11 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useAppSelector } from '../store/store';
 import { selectSessionUser } from '../store/selectors/sessionSelectors';
 import { resolveSubdomainIngress } from '../utils/subdomainIngressResolver';
+import {
+  buildAuthGatewayUrl,
+  resolvePortalFromHost,
+  resolvePostLoginDestination,
+} from '../utils/routing/subdomainRole.fp';
 import { isSuperUserAliasRole, normalizeRoleToken } from '../utils/superUserAccess';
 import { createLogger } from '../utils/logger';
 
@@ -62,21 +67,58 @@ export function useSubdomainIngress(): void {
     if (isAuthLoading) return;
     if (hasResolved.current) return;
 
+    const portal = resolvePortalFromHost();
     const resolution = resolveSubdomainIngress();
 
-    // Default subdomain (localhost, apex) — no auto-routing needed
-    if (resolution.subdomain === 'default') {
-      onIngressOutro('skip-default');
-      return;
-    }
-
-    // Auth subdomain — always allow, no role check
-    if (resolution.subdomain === 'auth') {
+    // Auth subdomain (auth.whitecaves.com) — if already authenticated, redirect via resolvePostLoginDestination
+    if (portal === 'auth' || resolution.subdomain === 'auth') {
+      if (user) {
+        hasResolved.current = true;
+        const params = new URLSearchParams(location.search);
+        const redirectParam = params.get('redirect') || params.get('redirect_uri');
+        const roles = Array.isArray((user as { roles?: string[] }).roles)
+          ? ((user as { roles?: string[] }).roles as string[])
+          : user.role
+            ? [user.role]
+            : [];
+        const dest = resolvePostLoginDestination({
+          userRoles: roles,
+          defaultRole: user.role ?? null,
+          redirectParam,
+        });
+        if (typeof window !== 'undefined' && window.location.href !== dest) {
+          window.location.replace(dest);
+        }
+        onIngressOutro('auth-authenticated-redirect', dest);
+        return;
+      }
       if (resolution.targetPath && location.pathname === '/') {
         hasResolved.current = true;
         navigate(resolution.targetPath, { replace: true });
         onIngressOutro('auth-redirect', resolution.targetPath);
       }
+      return;
+    }
+
+    // Client portal subdomains (tenant, landlord, buyer, seller) — if unauthenticated, redirect to auth.whitecaves.com
+    if (
+      (portal === 'tenant' || portal === 'landlord' || portal === 'buyer' || portal === 'seller') &&
+      !user
+    ) {
+      hasResolved.current = true;
+      const gatewayUrl = buildAuthGatewayUrl(
+        typeof window !== 'undefined' ? window.location.origin : portal
+      );
+      if (typeof window !== 'undefined') {
+        window.location.replace(gatewayUrl);
+      }
+      onIngressOutro('portal-auth-gateway-redirect', gatewayUrl);
+      return;
+    }
+
+    // Default subdomain (localhost, apex) — no auto-routing needed
+    if (resolution.subdomain === 'default') {
+      onIngressOutro('skip-default');
       return;
     }
 
