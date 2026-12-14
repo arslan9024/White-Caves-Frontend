@@ -52,7 +52,7 @@
     "server": "npm --prefix ../White-Caves-Server run dev",
     "client": "vite",
     "dev:client": "vite",
-    "dev:server": "powershell -ExecutionPolicy Bypass -File ../.agents/scripts/start-dev-server-safe.ps1 -Port 5001",
+    "dev:server": "powershell -ExecutionPolicy Bypass -File ../.agents/scripts/start-dev-server-safe.ps1 -Port 5000",
     "tunnel:quick": "powershell -ExecutionPolicy Bypass -File scripts/start-tunnel.ps1 -Mode quick",
     "tunnel:named": "powershell -ExecutionPolicy Bypass -File scripts/start-tunnel.ps1 -Mode named",
     "tunnel:sync-port": "tsx scripts/syncCloudflaredIngress.ts",

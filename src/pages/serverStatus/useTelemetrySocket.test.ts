@@ -24,7 +24,7 @@ vi.mock('socket.io-client', () => ({
 }));
 
 vi.mock('../../config/constants', () => ({
-  getApiUrl: vi.fn(() => 'http://localhost:5001/api'),
+  getApiUrl: vi.fn(() => 'http://localhost:5000/api'),
 }));
 
 describe('useTelemetrySocket', () => {
@@ -36,7 +36,7 @@ describe('useTelemetrySocket', () => {
   it('connects to /telemetry, tracks connection state, buffers logs, and clears logs', () => {
     const { result, unmount } = renderHook(() => useTelemetrySocket());
 
-    expect(mockSocketState.io).toHaveBeenCalledWith('http://localhost:5001/telemetry', {
+    expect(mockSocketState.io).toHaveBeenCalledWith('http://localhost:5000/telemetry', {
       transports: ['websocket', 'polling'],
       withCredentials: true,
     });

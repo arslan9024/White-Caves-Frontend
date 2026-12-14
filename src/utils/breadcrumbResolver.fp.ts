@@ -1,4 +1,6 @@
 // src/utils/breadcrumbResolver.fp.ts
+import { CANONICAL_PORTS } from '../../shared/contracts/ports.constants';
+
 export interface GlobalBreadcrumbSegment {
   id: string;
   label: string;
@@ -23,7 +25,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   'live-campaign-monitor': 'Live Campaign Monitor',
   'campaign-results': 'Campaign Results',
   'tui-command-bar': 'Sovereign Command Bar',
-  'tui-server': 'White Caves Server (:5001)',
+  'tui-server': `White Caves Server (:${CANONICAL_PORTS.server})`,
   'tui-crm': 'CRM Frontend (:3000)',
   'tui-web': 'Public Web Portal (:3001)',
   'tui-aegis': 'Aegis Control UI (:3333)',

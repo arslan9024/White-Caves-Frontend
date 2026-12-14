@@ -11,11 +11,12 @@
  *  2. Production canonical backend origin (https://server.whitecaves.com) when
  *     running a production build without an explicit VITE_API_URL override.
  *  3. Browser origin (development, where Vite proxies to the API).
- *  4. Local API default (http://localhost:5001 — see server/index.ts).
+ *  4. Local API default (CANONICAL_PORTS.server — see server/index.ts).
  */
 import logger from '../utils/logger';
+import { buildLocalOrigin } from '../../shared/contracts/networkConfig.fp';
 
-export const LOCAL_API_ORIGIN = 'http://localhost:5001';
+export const LOCAL_API_ORIGIN = buildLocalOrigin('server');
 export const PRODUCTION_API_ORIGIN = 'https://server.whitecaves.com';
 
 export function resolveSocketUrl(): string {

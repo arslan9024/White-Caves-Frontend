@@ -39,11 +39,11 @@ describe('zoeAgenticWorkflow remote /api/ai/agents helpers', () => {
       'DEPT-08',
       'send_campaign',
       { campaignId: 'cmp-1' },
-      'http://localhost:5001'
+      'http://localhost:5000'
     );
 
     expect(res.ok).toBe(true);
-    expect(fetchMock).toHaveBeenCalledWith('http://localhost:5001/api/ai/agents/dispatch', {
+    expect(fetchMock).toHaveBeenCalledWith('http://localhost:5000/api/ai/agents/dispatch', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -120,10 +120,10 @@ describe('zoeAgenticWorkflow remote /api/ai/agents helpers', () => {
       );
     vi.stubGlobal('fetch', fetchMock);
 
-    const okRes = await fetchAgentTelemetry('http://localhost:5001');
+    const okRes = await fetchAgentTelemetry('http://localhost:5000');
     expect(okRes.ok).toBe(true);
     expect(okRes.telemetry?.['DEPT-08']?.tasksExecuted).toBe(4);
-    expect(fetchMock).toHaveBeenNthCalledWith(1, 'http://localhost:5001/api/ai/agents/telemetry', {
+    expect(fetchMock).toHaveBeenNthCalledWith(1, 'http://localhost:5000/api/ai/agents/telemetry', {
       method: 'GET',
       headers: { Authorization: 'Bearer telemetry-token' },
       credentials: 'include',

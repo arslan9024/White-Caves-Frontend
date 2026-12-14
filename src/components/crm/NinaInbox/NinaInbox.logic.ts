@@ -2,6 +2,7 @@ import { useState, useMemo, useCallback, useEffect } from 'react';
 import { io } from 'socket.io-client';
 import { SAMPLE_NINA_MESSAGES, type NinaMessageItem } from './NinaInbox.data';
 import { classifyNinaIntent } from '../../../lib/codecs/ninaIntentRules.fp';
+import { buildLocalOrigin } from '../../../../shared/contracts/networkConfig.fp';
 
 export interface PendingNinaApproval {
   id: string;
@@ -27,7 +28,7 @@ export function useNinaInbox() {
       const target = pendingApprovals.find(p => p.id === id);
       setPendingApprovals(prev => prev.map(p => (p.id === id ? { ...p, approved: true } : p)));
       if (!target) return;
-      const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:5001';
+      const baseUrl = import.meta.env.VITE_API_URL || buildLocalOrigin('server');
       await fetch(`${baseUrl}/api/linda/send`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -38,7 +39,7 @@ export function useNinaInbox() {
   );
 
   useEffect(() => {
-    const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:5001';
+    const baseUrl = import.meta.env.VITE_API_URL || buildLocalOrigin('server');
     const socket = io(baseUrl, { transports: ['websocket', 'polling'], reconnectionAttempts: 3 });
     socket.on(
       'linda:hot-lead',

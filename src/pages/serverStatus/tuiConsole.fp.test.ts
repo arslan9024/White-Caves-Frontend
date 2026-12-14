@@ -52,7 +52,7 @@ describe('tuiConsole.fp', () => {
     };
     const matrix = deriveServiceMatrix(snapshot, 18, false);
     expect(matrix).toHaveLength(5);
-    expect(matrix.map(m => m.portLabel)).toEqual([':5001', ':3000', ':3001', ':3333', 'http2']);
+    expect(matrix.map(m => m.portLabel)).toEqual([':5000', ':3000', ':3001', ':3333', 'http2']);
     expect(matrix[0]?.status).toBe('ONLINE');
     expect(matrix[4]?.status).toBe('ONLINE');
   });

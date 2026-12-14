@@ -62,6 +62,8 @@ export function filterTelemetryLogs(
   });
 }
 
+import { CANONICAL_PORTS } from '../../../shared/contracts/ports.constants';
+
 export function deriveServiceMatrix(
   snapshot: AegisHealthSnapshot | null,
   apiLatencyMs: number | null,
@@ -75,7 +77,7 @@ export function deriveServiceMatrix(
     {
       id: 'server',
       label: 'White Caves Server',
-      portLabel: ':5001',
+      portLabel: `:${CANONICAL_PORTS.server}`,
       status: loading && !snapshot ? 'CHECKING' : serverOk ? 'ONLINE' : 'OFFLINE',
       latencyMs: apiLatencyMs,
       uptimeLabel,

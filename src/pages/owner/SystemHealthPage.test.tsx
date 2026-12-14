@@ -56,7 +56,7 @@ vi.mock('react-redux', () => {
 // ── Helpers ──────────────────────────────────────────────────────
 
 const mockHealthData = {
-  server: { status: 'healthy', uptime: '99.99%', environment: 'production', port: 5001 },
+  server: { status: 'healthy', uptime: '99.99%', environment: 'production', port: 5000 },
   mongodb: { status: 'healthy', storageMode: 'atlas', database: 'whitecaves', error: null },
   firebase: {
     status: 'healthy',
@@ -342,4 +342,3 @@ describe('SystemHealthPage', () => {
     expect(mockAuthFetch).toHaveBeenCalledTimes(2);
   });
 });
-
