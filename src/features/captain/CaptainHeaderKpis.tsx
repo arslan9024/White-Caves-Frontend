@@ -29,7 +29,7 @@ export const CaptainHeaderKpis: React.FC<CaptainHeaderKpisProps> = ({
         <h1 className="mt-2 text-2xl font-bold">{captain.name} — Captain Workspace</h1>
       </div>
 
-      <div className="flex gap-4">
+      <div className="flex flex-wrap gap-3">
         <div className="rounded-lg bg-slate-800 px-4 py-2 text-center">
           <div className="flex items-center justify-center gap-1 text-xs text-slate-300">
             <Flame className="h-3.5 w-3.5 text-red-400" /> Monthly Warm
@@ -41,6 +41,14 @@ export const CaptainHeaderKpis: React.FC<CaptainHeaderKpisProps> = ({
             <Award className="h-3.5 w-3.5 text-red-400" /> Annual Warm
           </div>
           <div className="text-xl font-bold">{kpis.annualWarmLeads}</div>
+        </div>
+        <div className="rounded-lg bg-slate-800 px-4 py-2 text-center">
+          <div className="text-xs text-slate-300">Monthly Unlocks</div>
+          <div className="text-xl font-bold">{kpis.monthlyUnlocks ?? 0}</div>
+        </div>
+        <div className="rounded-lg bg-slate-800 px-4 py-2 text-center">
+          <div className="text-xs text-slate-300">Annual Unlocks</div>
+          <div className="text-xl font-bold">{kpis.annualUnlocks ?? 0}</div>
         </div>
       </div>
     </header>

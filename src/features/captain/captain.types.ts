@@ -41,6 +41,8 @@ export interface CaptainDashboardResponse {
   kpis: {
     monthlyWarmLeads: number;
     annualWarmLeads: number;
+    monthlyUnlocks?: number;
+    annualUnlocks?: number;
   };
   tasks: CaptainTaskItem[];
 }
