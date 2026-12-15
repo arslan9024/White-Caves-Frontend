@@ -33,7 +33,7 @@ import {
 } from './serverStatus/ServerStatusOverview';
 import { useServerStatus } from './serverStatus/useServerStatus';
 import { LINDA_NINA_DRAWER_ITEM, LindaNinaSection } from './serverStatus/LindaNinaSection';
-import { ObjectTreeView } from './serverStatus/ObjectTreeView';
+import { ArchitectureTreePage } from '../features/architecture-tree/ArchitectureTreePage';
 import { ActionQueuesView } from './serverStatus/ActionQueuesView';
 import './ServerStatusPage.css';
 
@@ -253,6 +253,11 @@ const ServerStatusPage: React.FC = () => {
               {
                 id: 'action-queues',
                 label: 'Action Queues (FIFO)',
+                icon: <ListOrdered className="w-4 h-4 text-sky-500" />,
+              },
+              {
+                id: 'action-queues',
+                label: 'Action Queues (FIFO)',
                 icon: <ListOrdered className="w-4 h-4 text-[#EF4444]" />,
               },
             ]}
@@ -293,7 +298,7 @@ const ServerStatusPage: React.FC = () => {
             ) : activeTab === 'linda-nina' ? (
               <LindaNinaSection subId={subId} socketConnected={socketConnected} />
             ) : activeTab === 'objects' ? (
-              <ObjectTreeView />
+              <ArchitectureTreePage />
             ) : activeTab === 'action-queues' ? (
               <ActionQueuesView />
             ) : activeTab === 'role-approvals' ? (

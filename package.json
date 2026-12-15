@@ -439,6 +439,7 @@
     "vitest-dom": "^0.1.1"
   },
   "dependencies": {
+    "@dagrejs/dagre": "^3.1.5",
     "@googlemaps/js-api-loader": "^2.1.1",
     "@prisma/client": "^6.19.3",
     "@react-three/drei": "^10.7.8",
@@ -454,6 +455,7 @@
     "@types/react-window": "^1.8.8",
     "@use-gesture/react": "^10.3.1",
     "@vercel/speed-insights": "^2.0.0",
+    "@xyflow/react": "^13.1.0",
     "axios": "^1.21.1",
     "bcryptjs": "^3.0.3",
     "compression": "^1.8.1",

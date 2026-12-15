@@ -1,18 +1,8 @@
 /**
  * @file shared/domain/whiteCavesSharedDagTree.ts
- * @description Level-indexed Shared-Node Tree (DAG) for White Caves Real Estate LLC.
+ * @description Updated 41-Object Shared DAG Tree for /server-status/objects (JobDuty folded into Tasks & QueuedActions)
  * @compliance AEG-042 (< 350 lines), AEG-043-P (Privacy Masking), AEG-046 (Hybrid OOP/FP)
  */
-
-export const GRAPH_KEYS = {
-  i: 'id',
-  l: 'level',
-  n: 'nodeName',
-  t: 'nodeType',
-  s: 'isSharedNode',
-  p: 'parentIds',
-  c: 'childIds',
-} as const;
 
 export type NodeType =
   | 'ROOT'
@@ -25,7 +15,7 @@ export type NodeType =
 
 export interface WhiteCavesGraphNode {
   readonly i: string;
-  readonly l: 0 | 1 | 2 | 3 | 4 | 5;
+  readonly l: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
   readonly n: string;
   readonly t: NodeType;
   readonly s: boolean;
@@ -52,7 +42,6 @@ export function buildWhiteCavesSharedGraph(): WhiteCavesGraphNode[] {
   const deptIds = TWELVE_SHARED_DEPARTMENTS.map(d => d.id);
 
   const coreNodes: WhiteCavesGraphNode[] = [
-    // LEVEL 0: ROOT COMMAND (Founder & Managing Director)
     {
       i: 'WHITE_CAVES',
       l: 0,
@@ -62,8 +51,6 @@ export function buildWhiteCavesSharedGraph(): WhiteCavesGraphNode[] {
       p: [],
       c: ['THE_HUB', 'AICC_SANCTUM'],
     },
-
-    // LEVEL 1A: HUMAN TOWER COMMANDED BY MD (FLOOR 13)
     {
       i: 'THE_HUB',
       l: 1,
@@ -73,8 +60,6 @@ export function buildWhiteCavesSharedGraph(): WhiteCavesGraphNode[] {
       p: ['WHITE_CAVES'],
       c: ['FLOOR_13_MD_OFFICE', 'CORPORATE_SHELL', 'LEAF_HUMAN_STAFF'],
     },
-
-    // LEVEL 1B: AI TOWER COMMANDED BY ZOE (REPORTING TO MD)
     {
       i: 'AICC_SANCTUM',
       l: 1,
@@ -84,8 +69,6 @@ export function buildWhiteCavesSharedGraph(): WhiteCavesGraphNode[] {
       p: ['WHITE_CAVES'],
       c: ['CORPORATE_SHELL', 'LEAF_AI_STAFF'],
     },
-
-    // LEVEL 2: EXCLUSIVE FLOOR 13 MD OFFICE + SHARED CORPORATE SHELL
     {
       i: 'FLOOR_13_MD_OFFICE',
       l: 2,
@@ -102,10 +85,8 @@ export function buildWhiteCavesSharedGraph(): WhiteCavesGraphNode[] {
       t: 'SHARED_SHELL',
       s: true,
       p: ['THE_HUB', 'AICC_SANCTUM'],
-      c: ['DEPARTMENTS_HUB', 'USER_ROLES', 'JOB_ROLES', 'JOB_DUTIES'],
+      c: ['DEPARTMENTS_HUB', 'USER_ROLES', 'JOB_ROLES'],
     },
-
-    // LEVEL 3: SHARED CORE & DEPARTMENT CONTAINER
     {
       i: 'DEPARTMENTS_HUB',
       l: 3,
@@ -127,24 +108,14 @@ export function buildWhiteCavesSharedGraph(): WhiteCavesGraphNode[] {
     {
       i: 'JOB_ROLES',
       l: 3,
-      n: 'JobRoles (Tiers 0-4: MD/Zoe -> Director -> Mgr -> Asst -> Sup)',
+      n: 'JobRoles (Tiers 0-4 -> Binds to Tasks & Action Queues)',
       t: 'SHARED_CORE',
       s: true,
       p: ['CORPORATE_SHELL'],
-      c: [],
-    },
-    {
-      i: 'JOB_DUTIES',
-      l: 3,
-      n: 'JobDuties (RUP Atomic Duties)',
-      t: 'SHARED_CORE',
-      s: true,
-      p: ['CORPORATE_SHELL'],
-      c: [],
+      c: ['LEAF_OPERATIONAL_OBJECTS'],
     },
   ];
 
-  // LEVEL 4: THE 12 SHARED DEPARTMENTS
   const departmentNodes: WhiteCavesGraphNode[] = TWELVE_SHARED_DEPARTMENTS.map(dept => ({
     i: dept.id,
     l: 4,
@@ -155,7 +126,6 @@ export function buildWhiteCavesSharedGraph(): WhiteCavesGraphNode[] {
     c: ['LEAF_HUMAN_STAFF', 'LEAF_AI_STAFF', 'LEAF_OPERATIONAL_OBJECTS'],
   }));
 
-  // LEVEL 5: TERMINAL LEAVES (Workforce & Real Estate Domain Objects)
   const leafNodes: WhiteCavesGraphNode[] = [
     {
       i: 'LEAF_HUMAN_STAFF',
@@ -178,40 +148,139 @@ export function buildWhiteCavesSharedGraph(): WhiteCavesGraphNode[] {
     {
       i: 'LEAF_OPERATIONAL_OBJECTS',
       l: 5,
-      n: 'Domain Objects (Tasks -> Properties -> Leads -> Clients -> Deals)',
+      n: 'Domain Objects & RUP Tasks (Tasks -> Properties -> Leads -> Clients -> Deals)',
       t: 'OPERATIONAL_LEAF',
       s: true,
-      p: deptIds,
+      p: ['JOB_ROLES', ...deptIds],
+      c: [
+        'OBJ_PROPERTY_PORTFOLIO',
+        'OBJ_LEAD_VAULT',
+        'OBJ_CLIENT_VAULT',
+        'OBJ_DEAL_PIPELINE',
+        'OBJ_TASK_GRAPH',
+        'OBJ_AEGIS_GOVERNANCE',
+      ],
+    },
+    // L6: Domain Object Groups
+    {
+      i: 'OBJ_PROPERTY_PORTFOLIO',
+      l: 6,
+      n: 'PropertyPortfolio (DAMAC Hills 2 & Dubai Communities)',
+      t: 'OPERATIONAL_LEAF',
+      s: true,
+      p: ['LEAF_OPERATIONAL_OBJECTS'],
+      c: ['OBJ_PROPERTY_UNIT', 'OBJ_HUNTER_PROFILE'],
+    },
+    {
+      i: 'OBJ_LEAD_VAULT',
+      l: 6,
+      n: 'LeadVault (TENANT | LANDLORD | BUYER | SELLER)',
+      t: 'OPERATIONAL_LEAF',
+      s: true,
+      p: ['LEAF_OPERATIONAL_OBJECTS'],
+      c: ['OBJ_CLAWBACK_TIMER'],
+    },
+    {
+      i: 'OBJ_CLIENT_VAULT',
+      l: 6,
+      n: 'ClientVault (AML/KYC Verified Counterparties)',
+      t: 'OPERATIONAL_LEAF',
+      s: true,
+      p: ['LEAF_OPERATIONAL_OBJECTS'],
+      c: ['OBJ_KYC_BUNDLE'],
+    },
+    {
+      i: 'OBJ_DEAL_PIPELINE',
+      l: 6,
+      n: 'DealPipeline (Viewings, Leases, Sales & Finance)',
+      t: 'OPERATIONAL_LEAF',
+      s: true,
+      p: ['LEAF_OPERATIONAL_OBJECTS'],
+      c: ['OBJ_LEASE_DEAL', 'OBJ_SALES_DEAL', 'OBJ_VAT_INVOICE'],
+    },
+    {
+      i: 'OBJ_TASK_GRAPH',
+      l: 6,
+      n: 'TaskGraph (RUP Atomic Tasks & 9-to-1 Rollup)',
+      t: 'OPERATIONAL_LEAF',
+      s: true,
+      p: ['LEAF_OPERATIONAL_OBJECTS'],
+      c: [],
+    },
+    {
+      i: 'OBJ_AEGIS_GOVERNANCE',
+      l: 6,
+      n: 'AegisGovernance (AEG-001..057, TokenGovernor, Audit)',
+      t: 'OPERATIONAL_LEAF',
+      s: true,
+      p: ['LEAF_OPERATIONAL_OBJECTS'],
+      c: [],
+    },
+    // L7: Key Leaf Entities
+    {
+      i: 'OBJ_PROPERTY_UNIT',
+      l: 7,
+      n: 'PropertyUnit (AEG-043-P Masked Specs & Portal XML)',
+      t: 'OPERATIONAL_LEAF',
+      s: true,
+      p: ['OBJ_PROPERTY_PORTFOLIO'],
+      c: [],
+    },
+    {
+      i: 'OBJ_HUNTER_PROFILE',
+      l: 7,
+      n: 'HunterProfile (Verification & XP Wallet)',
+      t: 'OPERATIONAL_LEAF',
+      s: true,
+      p: ['OBJ_PROPERTY_PORTFOLIO'],
+      c: [],
+    },
+    {
+      i: 'OBJ_CLAWBACK_TIMER',
+      l: 7,
+      n: 'ClawbackTimer (120-Min Idle Lead SLA)',
+      t: 'OPERATIONAL_LEAF',
+      s: true,
+      p: ['OBJ_LEAD_VAULT'],
+      c: [],
+    },
+    {
+      i: 'OBJ_KYC_BUNDLE',
+      l: 7,
+      n: 'KYCDocumentBundle (Emirates ID, Passport, Title Deed)',
+      t: 'OPERATIONAL_LEAF',
+      s: true,
+      p: ['OBJ_CLIENT_VAULT'],
+      c: [],
+    },
+    {
+      i: 'OBJ_LEASE_DEAL',
+      l: 7,
+      n: 'LeaseDeal (EjariCertificate & PDCChequeLedger)',
+      t: 'OPERATIONAL_LEAF',
+      s: true,
+      p: ['OBJ_DEAL_PIPELINE'],
+      c: [],
+    },
+    {
+      i: 'OBJ_SALES_DEAL',
+      l: 7,
+      n: 'SalesDeal (DLDFormDocument: Form A, B, F, I)',
+      t: 'OPERATIONAL_LEAF',
+      s: true,
+      p: ['OBJ_DEAL_PIPELINE'],
+      c: [],
+    },
+    {
+      i: 'OBJ_VAT_INVOICE',
+      l: 7,
+      n: 'VatInvoice & CommissionSplitLedger (FTA 5% VAT)',
+      t: 'OPERATIONAL_LEAF',
+      s: true,
+      p: ['OBJ_DEAL_PIPELINE'],
       c: [],
     },
   ];
 
   return [...coreNodes, ...departmentNodes, ...leafNodes];
-}
-
-export function exportSharedGraphToMermaid(nodes = buildWhiteCavesSharedGraph()): string {
-  const lines: string[] = [
-    'flowchart TD',
-    '  classDef root fill:#0F172A,stroke:#E31E24,stroke-width:3px,color:#FFFFFF;',
-    '  classDef tower fill:#1E293B,stroke:#38BDF8,stroke-width:2px,color:#FFFFFF;',
-    '  classDef shared fill:#FEF2F2,stroke:#E31E24,stroke-width:2px,color:#0F172A;',
-    '  classDef leaf fill:#F8FAFC,stroke:#64748B,stroke-width:1px,color:#0F172A;',
-  ];
-
-  for (const node of nodes) {
-    const safeLabel = `L${node.l} | ${node.n}`.replace(/"/g, "'");
-    lines.push(`  ${node.i}["${safeLabel}"]`);
-    const styleClass =
-      node.t === 'ROOT' ? 'root' : node.t === 'TOWER_BRANCH' ? 'tower' : node.s ? 'shared' : 'leaf';
-    lines.push(`  class ${node.i} ${styleClass};`);
-  }
-
-  for (const node of nodes) {
-    for (const childId of node.c) {
-      const edge = node.s ? '-. shared .->' : '-->';
-      lines.push(`  ${node.i} ${edge} ${childId}`);
-    }
-  }
-
-  return lines.join('\n');
 }
