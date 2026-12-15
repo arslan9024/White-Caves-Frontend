@@ -47,3 +47,19 @@ export function resolveServerStatusRoute(id: string): string {
   if (id === 'overview') return '/server-status/overview';
   return `/server-status/overview/${id}`;
 }
+
+export function resolveActivePublicItemId(
+  activeTab: ServerStatusActiveTab,
+  selectedServiceId: string | null,
+  subId: string | null,
+  selectedMetricId: string | null
+): string {
+  if (activeTab === 'tui') return selectedServiceId ?? 'tui';
+  if (activeTab === 'stream') return 'stream';
+  if (activeTab === 'role-approvals') return 'role-approvals';
+  if (activeTab === 'linda-nina') return subId ? `linda-nina-${subId}` : 'linda-nina';
+  if (activeTab === 'ontology') return subId ? `ontology-${subId}` : 'ontology';
+  if (activeTab === 'objects') return 'objects';
+  if (activeTab === 'action-queues') return 'action-queues';
+  return selectedMetricId ?? 'overview';
+}

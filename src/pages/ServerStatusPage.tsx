@@ -24,6 +24,7 @@ import { CANONICAL_PORTS } from '../../shared/contracts/ports.constants';
 import { deriveTelemetrySummary } from './serverStatus/serverStatus.fp';
 import { OntologySection } from './server-status/ontology/OntologySection';
 import {
+  resolveActivePublicItemId,
   resolveServerStatusRoute,
   resolveServerStatusTab,
 } from './serverStatus/serverStatusNav.fp';
@@ -99,27 +100,12 @@ const ServerStatusPage: React.FC = () => {
       <div className="flex flex-1 min-h-0">
         <ExecutiveVSCodeSidebar
           publicOfficeOnly={true}
-          activePublicItemId={
-            activeTab === 'tui'
-              ? (selectedServiceId ?? 'tui')
-              : activeTab === 'stream'
-                ? 'stream'
-                : activeTab === 'role-approvals'
-                  ? 'role-approvals'
-                  : activeTab === 'linda-nina'
-                    ? subId
-                      ? `linda-nina-${subId}`
-                      : 'linda-nina'
-                    : activeTab === 'ontology'
-                      ? subId
-                        ? `ontology-${subId}`
-                        : 'ontology'
-                      : activeTab === 'objects'
-                        ? 'objects'
-                        : activeTab === 'action-queues'
-                          ? 'action-queues'
-                          : (selectedMetricId ?? 'overview')
-          }
+          activePublicItemId={resolveActivePublicItemId(
+            activeTab,
+            selectedServiceId,
+            subId,
+            selectedMetricId
+          )}
           onSelectPublicItem={id => navigate(resolveServerStatusRoute(id))}
           publicDrawerItems={[
             {
