@@ -6,20 +6,24 @@
 import { render as rtlRender, RenderOptions } from '@testing-library/react';
 import { ReactElement, ReactNode } from 'react';
 import { Provider } from 'react-redux';
+import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
+import { ThemeProvider } from '../../context/ThemeContext';
+import { LanguageProvider } from '../../context/LanguageContext';
+import { CurrencyProvider } from '../../context/CurrencyContext';
 
 /**
  * Wait for async operations with timeout
  */
 export async function waitForAsync(ms = 0) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+  return new Promise(resolve => setTimeout(resolve, ms));
 }
 
 /**
  * Flush all pending promises
  */
 export async function flushPromises() {
-  return new Promise((resolve) => {
+  return new Promise(resolve => {
     setTimeout(resolve, 0);
   });
 }
@@ -56,19 +60,17 @@ export function mockDate(date = new Date('2024-01-01')) {
 /**
  * Create mock function with call tracking
  */
-export function createSpyFunction<T extends (...args: unknown[]) => unknown>(
-  implementation?: T
-) {
+export function createSpyFunction<T extends (...args: unknown[]) => unknown>(implementation?: T) {
   const fn = vi.fn(implementation);
   return {
     fn,
     calls: () => fn.mock.calls,
     callCount: () => fn.mock.calls.length,
     lastCall: () => fn.mock.calls[fn.mock.calls.length - 1],
-    args: () => fn.mock.calls.map((call) => call[0]),
+    args: () => fn.mock.calls.map(call => call[0]),
     wasCalled: () => fn.mock.calls.length > 0,
     wasCalledWith: (...args: unknown[]) =>
-      fn.mock.calls.some((call) => JSON.stringify(call) === JSON.stringify(args)),
+      fn.mock.calls.some(call => JSON.stringify(call) === JSON.stringify(args)),
     reset: () => fn.mockClear(),
   };
 }
@@ -78,18 +80,27 @@ export function createSpyFunction<T extends (...args: unknown[]) => unknown>(
  */
 export function renderWithRedux(
   component: ReactElement,
-  { store, ...renderOptions }: { store?: Record<string, unknown> } & Omit<RenderOptions, 'wrapper'> = {}
+  {
+    store,
+    ...renderOptions
+  }: { store?: Record<string, unknown> } & Omit<RenderOptions, 'wrapper'> = {}
 ) {
-  const mockStore =
-    store ||
-    {
-      getState: vi.fn(),
-      dispatch: vi.fn(),
-      subscribe: vi.fn(),
-    };
+  const mockStore = store || {
+    getState: vi.fn(),
+    dispatch: vi.fn(),
+    subscribe: vi.fn(),
+  };
 
   const Wrapper = ({ children }: { children: ReactNode }) => (
-    <Provider store={mockStore}>{children}</Provider>
+    <Provider store={mockStore}>
+      <MemoryRouter>
+        <ThemeProvider>
+          <LanguageProvider>
+            <CurrencyProvider>{children}</CurrencyProvider>
+          </LanguageProvider>
+        </ThemeProvider>
+      </MemoryRouter>
+    </Provider>
   );
 
   return {
@@ -115,18 +126,27 @@ export function renderWithRouter(
  */
 export function renderWithProviders(
   component: ReactElement,
-  { store, ...renderOptions }: { store?: Record<string, unknown> } & Omit<RenderOptions, 'wrapper'> = {}
+  {
+    store,
+    ...renderOptions
+  }: { store?: Record<string, unknown> } & Omit<RenderOptions, 'wrapper'> = {}
 ) {
-  const mockStore =
-    store ||
-    {
-      getState: vi.fn(),
-      dispatch: vi.fn(),
-      subscribe: vi.fn(),
-    };
+  const mockStore = store || {
+    getState: vi.fn(),
+    dispatch: vi.fn(),
+    subscribe: vi.fn(),
+  };
 
   const Wrapper = ({ children }: { children: ReactNode }) => (
-    <Provider store={mockStore}>{children}</Provider>
+    <Provider store={mockStore}>
+      <MemoryRouter>
+        <ThemeProvider>
+          <LanguageProvider>
+            <CurrencyProvider>{children}</CurrencyProvider>
+          </LanguageProvider>
+        </ThemeProvider>
+      </MemoryRouter>
+    </Provider>
   );
 
   return {
@@ -152,7 +172,10 @@ export function dispatchAction(store: Record<string, unknown>, action: Record<st
 /**
  * Select from Redux store
  */
-export function selectFromStore(store: Record<string, unknown>, selector: (state: Record<string, unknown>) => unknown) {
+export function selectFromStore(
+  store: Record<string, unknown>,
+  selector: (state: Record<string, unknown>) => unknown
+) {
   const state = getReduxState(store) as Record<string, unknown>;
   return selector(state);
 }
@@ -169,10 +192,7 @@ export function createTestProps(overrides = {}) {
 /**
  * Wait for element to appear in DOM
  */
-export async function waitForElement(
-  selector: string,
-  options: { timeout?: number } = {}
-) {
+export async function waitForElement(selector: string, options: { timeout?: number } = {}) {
   const { timeout = 5000 } = options;
   const startTime = Date.now();
 
@@ -195,9 +215,7 @@ export async function waitForLoadingToFinish(options: { timeout?: number } = {})
 
   return waitFor(
     () => {
-      const loadingElements = document.querySelectorAll(
-        '[role="progressbar"], .loading, .spinner'
-      );
+      const loadingElements = document.querySelectorAll('[role="progressbar"], .loading, .spinner');
       return loadingElements.length === 0;
     },
     { timeout }
@@ -210,7 +228,7 @@ export async function waitForLoadingToFinish(options: { timeout?: number } = {})
 export function createTestContext(initialData = {}) {
   return {
     data: initialData,
-    update: vi.fn((data) => ({ ...initialData, ...data })),
+    update: vi.fn(data => ({ ...initialData, ...data })),
     reset: vi.fn(() => initialData),
   };
 }
@@ -218,11 +236,7 @@ export function createTestContext(initialData = {}) {
 /**
  * Create test error
  */
-export function createTestError(
-  message = 'Test error',
-  statusCode = 500,
-  details = {}
-) {
+export function createTestError(message = 'Test error', statusCode = 500, details = {}) {
   const error = new Error(message) as Error & { statusCode: number; details: unknown };
   error.statusCode = statusCode;
   error.details = details;
@@ -234,15 +248,15 @@ export function createTestError(
  */
 export function assertCalledWith(fn: { mock: { calls: unknown[][] } }, expectedArgs: unknown[]) {
   const calls = fn.mock.calls;
-  const found = calls.some((call: unknown[]) =>
-    JSON.stringify(call) === JSON.stringify(expectedArgs)
+  const found = calls.some(
+    (call: unknown[]) => JSON.stringify(call) === JSON.stringify(expectedArgs)
   );
 
   if (!found) {
     throw new Error(
       `Function was not called with expected arguments.\n` +
-      `Expected: ${JSON.stringify(expectedArgs)}\n` +
-      `Actual calls: ${JSON.stringify(calls)}`
+        `Expected: ${JSON.stringify(expectedArgs)}\n` +
+        `Actual calls: ${JSON.stringify(calls)}`
     );
   }
 }
@@ -253,24 +267,23 @@ export function assertCalledWith(fn: { mock: { calls: unknown[][] } }, expectedA
 export function mockConsole(methods = ['log', 'warn', 'error']) {
   const mocks: Record<string, unknown> = {};
 
-  methods.forEach((method) => {
-    mocks[method] = vi.spyOn(console, method as 'log' | 'warn' | 'error').mockImplementation(() => {});
+  methods.forEach(method => {
+    mocks[method] = vi
+      .spyOn(console, method as 'log' | 'warn' | 'error')
+      .mockImplementation(() => {});
   });
 
   return {
     mocks,
-    restore: () => Object.values(mocks).forEach((m) => (m as { mockRestore: () => void }).mockRestore()),
+    restore: () =>
+      Object.values(mocks).forEach(m => (m as { mockRestore: () => void }).mockRestore()),
   };
 }
 
 /**
  * Create test file
  */
-export function createTestFile(
-  content = 'test content',
-  name = 'test.txt',
-  type = 'text/plain'
-) {
+export function createTestFile(content = 'test content', name = 'test.txt', type = 'text/plain') {
   return new File([content], name, { type });
 }
 
@@ -292,4 +305,3 @@ export function createTestFormData(data: Record<string, any> = {}) {
 
   return formData;
 }
-
