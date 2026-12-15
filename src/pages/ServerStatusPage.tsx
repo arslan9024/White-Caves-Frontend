@@ -267,11 +267,6 @@ const ServerStatusPage: React.FC = () => {
               label: 'Action Queues (FIFO)',
               icon: <ListOrdered className="w-4 h-4 text-sky-500" />,
             },
-            {
-              id: 'action-queues',
-              label: 'Action Queues (FIFO)',
-              icon: <ListOrdered className="w-4 h-4 text-[#EF4444]" />,
-            },
           ]}
         />
         <div className="flex-1 min-w-0">
