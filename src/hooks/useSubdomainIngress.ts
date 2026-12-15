@@ -131,13 +131,18 @@ export function useSubdomainIngress(): void {
 
     // App subdomain (general CRM gateway) — requires auth but no specific role
     if (resolution.subdomain === 'app') {
-      if (location.pathname.startsWith('/server-status')) {
+      if (
+        location.pathname.startsWith('/server-status') ||
+        location.pathname.startsWith('/signin') ||
+        location.pathname.startsWith('/auth')
+      ) {
         onIngressOutro('skip-public-server-status');
         return;
       }
       if (resolution.requiresAuth && !user) {
         hasResolved.current = true;
-        const returnTo = encodeURIComponent(location.pathname + location.search);
+        const cleanPath = location.pathname.slice(0, 256);
+        const returnTo = encodeURIComponent(cleanPath);
         navigate(`/signin?redirect_uri=${returnTo}`, { replace: true });
         onIngressOutro('app-auth-required', '/signin');
       }
@@ -147,10 +152,12 @@ export function useSubdomainIngress(): void {
 
     // Portal subdomains (tenant, landlord, md) — require auth + role
     if (resolution.requiresAuth && !user) {
+      if (location.pathname.startsWith('/signin') || location.pathname.startsWith('/auth')) {
+        return;
+      }
       hasResolved.current = true;
-      const returnTo = encodeURIComponent(
-        resolution.targetPath || location.pathname + location.search
-      );
+      const cleanPath = (resolution.targetPath || location.pathname).slice(0, 256);
+      const returnTo = encodeURIComponent(cleanPath);
       navigate(`/signin?redirect_uri=${returnTo}`, { replace: true });
       onIngressOutro('portal-auth-required', '/signin');
       return;

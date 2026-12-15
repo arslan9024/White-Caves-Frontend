@@ -3,6 +3,7 @@ import {
   resolvePortalFromHost,
   buildAuthGatewayUrl,
   resolvePostLoginDestination,
+  sanitizeRedirectUrl,
   isTrustedWhiteCavesOrigin,
   AUTH_GATEWAY_ORIGIN,
   HUB_ORIGIN,
@@ -94,5 +95,19 @@ describe('subdomainRole.fp', () => {
         isProd: true,
       })
     ).toBe('https://captain.whitecaves.com');
+  });
+
+  it('unwraps nested redirect params, rejects /signin or /auth loops, and caps >512 chars', () => {
+    const nested =
+      'https://auth.whitecaves.com?redirect=' +
+      encodeURIComponent(
+        'https://auth.whitecaves.com/signin?redirect_uri=' +
+          encodeURIComponent('https://app.whitecaves.com/dashboard')
+      );
+    expect(sanitizeRedirectUrl(nested, true)).toBe('https://app.whitecaves.com/dashboard');
+    expect(sanitizeRedirectUrl('https://app.whitecaves.com/signin', true)).toBeNull();
+    expect(sanitizeRedirectUrl('https://app.whitecaves.com/auth/callback', true)).toBeNull();
+    const longUrl = `https://app.whitecaves.com/dashboard?q=${'a'.repeat(600)}`;
+    expect(sanitizeRedirectUrl(longUrl, true)).toBe('https://app.whitecaves.com');
   });
 });

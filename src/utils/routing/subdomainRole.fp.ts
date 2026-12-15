@@ -153,14 +153,52 @@ export interface PostLoginResolutionInput {
  * 2. Otherwise, pick the user's primary client role subdomain (`tenant`, `landlord`, `buyer`, `seller`)
  *    or `https://app.whitecaves.com` for staff/admin.
  */
+const MAX_REDIRECT_LENGTH = 512;
+const AUTH_LOOP_PATH_REGEX = /^\/(signin|signup|auth(\/|$))/i;
+
+/**
+ * Unwraps nested `redirect` / `redirect_uri` query params, rejects self-referential
+ * `/signin` or `/auth/*` loops, and enforces a 512-char ceiling.
+ */
+export function sanitizeRedirectUrl(
+  raw?: string | null,
+  isProd = process.env.NODE_ENV === 'production'
+): string | null {
+  if (!raw || typeof raw !== 'string') return null;
+  let current = raw.trim();
+  if (!current) return null;
+
+  for (let depth = 0; depth < 5; depth += 1) {
+    try {
+      const parsed = new URL(current);
+      const nested = parsed.searchParams.get('redirect') || parsed.searchParams.get('redirect_uri');
+      if (nested && nested !== current) {
+        current = nested.trim();
+        continue;
+      }
+      if (AUTH_LOOP_PATH_REGEX.test(parsed.pathname)) {
+        return null;
+      }
+      if (!isTrustedWhiteCavesOrigin(current, isProd)) {
+        return null;
+      }
+      return current.length <= MAX_REDIRECT_LENGTH ? current : parsed.origin;
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
 export function resolvePostLoginDestination({
   userRoles = [],
   defaultRole = null,
   redirectParam = null,
   isProd = process.env.NODE_ENV === 'production',
 }: PostLoginResolutionInput): string {
-  if (redirectParam && isTrustedWhiteCavesOrigin(redirectParam, isProd)) {
-    return redirectParam.trim();
+  const safeRedirect = sanitizeRedirectUrl(redirectParam, isProd);
+  if (safeRedirect) {
+    return safeRedirect;
   }
 
   const normalizedDefault = (defaultRole || '').toLowerCase().trim();
