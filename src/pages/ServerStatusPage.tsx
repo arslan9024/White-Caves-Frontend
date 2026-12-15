@@ -5,6 +5,7 @@ import {
   Activity,
   Cpu,
   Database,
+  FolderTree,
   Globe,
   LayoutDashboard,
   MessageSquare,
@@ -27,6 +28,7 @@ import {
 } from './serverStatus/ServerStatusOverview';
 import { useServerStatus } from './serverStatus/useServerStatus';
 import { LINDA_NINA_DRAWER_ITEM, LindaNinaSection } from './serverStatus/LindaNinaSection';
+import { ObjectTreeView } from './serverStatus/ObjectTreeView';
 import './ServerStatusPage.css';
 
 const RoleApprovalQueue = lazy(
@@ -58,7 +60,7 @@ const ServerStatusPage: React.FC = () => {
   const subId = segments[1] ?? null;
   const childId = segments[2] ?? null;
 
-  const activeTab: ServerStatusTab | 'stream' | 'role-approvals' | 'linda-nina' =
+  const activeTab: ServerStatusTab | 'stream' | 'role-approvals' | 'linda-nina' | 'objects' =
     section === 'tui-console' || section === 'tui'
       ? 'tui'
       : section === 'stream'
@@ -67,7 +69,9 @@ const ServerStatusPage: React.FC = () => {
           ? 'role-approvals'
           : section === 'linda-nina'
             ? 'linda-nina'
-            : 'overview';
+            : section === 'objects'
+              ? 'objects'
+              : 'overview';
   const selectedMetricId = activeTab === 'overview' ? subId : null;
   const selectedServiceId = activeTab === 'tui' ? (childId ?? subId) : null;
 
@@ -111,7 +115,9 @@ const ServerStatusPage: React.FC = () => {
                       ? subId
                         ? `linda-nina-${subId}`
                         : 'linda-nina'
-                      : (selectedMetricId ?? 'overview')
+                      : activeTab === 'objects'
+                        ? 'objects'
+                        : (selectedMetricId ?? 'overview')
             }
             onSelectPublicItem={id => {
               if (id === 'aicc-sanctum') {
@@ -122,6 +128,8 @@ const ServerStatusPage: React.FC = () => {
                 navigate('/server-status/stream');
               } else if (id === 'role-approvals') {
                 navigate('/server-status/role-approvals');
+              } else if (id === 'objects') {
+                navigate('/server-status/objects');
               } else if (id === 'linda-nina') {
                 navigate('/server-status/linda-nina/inbox');
               } else if (id.startsWith('linda-nina-')) {
@@ -269,6 +277,11 @@ const ServerStatusPage: React.FC = () => {
                 icon: <ShieldCheck className="w-4 h-4 text-amber-500" />,
               },
               LINDA_NINA_DRAWER_ITEM,
+              {
+                id: 'objects',
+                label: 'Discovered Objects (SSOT)',
+                icon: <FolderTree className="w-4 h-4 text-[#EF4444]" />,
+              },
             ]}
           />
         )}
@@ -306,6 +319,8 @@ const ServerStatusPage: React.FC = () => {
               </div>
             ) : activeTab === 'linda-nina' ? (
               <LindaNinaSection subId={subId} socketConnected={socketConnected} />
+            ) : activeTab === 'objects' ? (
+              <ObjectTreeView />
             ) : activeTab === 'role-approvals' ? (
               <Suspense
                 fallback={
