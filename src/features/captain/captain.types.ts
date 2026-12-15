@@ -1,5 +1,10 @@
 export type CaptainLeadAvailability =
-  'AVAILABLE_FOR_RENT' | 'AVAILABLE_FOR_SALE' | 'BOTH' | 'NOT_AVAILABLE';
+  | 'VACANT'
+  | 'AVAILABLE_FOR_RENT'
+  | 'AVAILABLE_FOR_SALE'
+  | 'AVAILABLE_IN_FUTURE'
+  | 'BOTH'
+  | 'NOT_AVAILABLE';
 
 export interface CaptainTaskItem {
   id: string;

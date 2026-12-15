@@ -162,6 +162,13 @@ export const CaptainFiveKeyUnlockCard: React.FC<CaptainFiveKeyUnlockCardProps> =
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
+                onClick={() => handleMarkAvailability('VACANT')}
+                className="rounded-md bg-white px-3 py-1.5 text-xs font-medium text-emerald-800 ring-1 ring-emerald-300 hover:bg-emerald-50"
+              >
+                Vacant
+              </button>
+              <button
+                type="button"
                 onClick={() => handleMarkAvailability('AVAILABLE_FOR_RENT')}
                 className="rounded-md bg-white px-3 py-1.5 text-xs font-medium text-slate-900 ring-1 ring-slate-300 hover:bg-slate-50"
               >
@@ -176,10 +183,17 @@ export const CaptainFiveKeyUnlockCard: React.FC<CaptainFiveKeyUnlockCardProps> =
               </button>
               <button
                 type="button"
+                onClick={() => handleMarkAvailability('AVAILABLE_IN_FUTURE')}
+                className="rounded-md bg-white px-3 py-1.5 text-xs font-medium text-amber-800 ring-1 ring-amber-300 hover:bg-amber-50"
+              >
+                Available in Future
+              </button>
+              <button
+                type="button"
                 onClick={() => handleMarkAvailability('NOT_AVAILABLE')}
                 className="rounded-md bg-white px-3 py-1.5 text-xs font-medium text-slate-600 ring-1 ring-slate-300 hover:bg-slate-50"
               >
-                Not Available
+                Occupied / Not Available
               </button>
             </div>
             {availabilityStatus && (
