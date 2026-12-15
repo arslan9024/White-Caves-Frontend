@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import './JobApplicants.css';
 
 export default function JobApplicants() {
   const [applications, setApplications] = useState<any[]>([]);
@@ -98,10 +97,7 @@ export default function JobApplicants() {
           <div key={application._id} className="application-card">
             <div className="application-header">
               <h3>{application.applicantName}</h3>
-              <span
-                className="status-badge"
-                style={{ backgroundColor: getStatusColor(application.status) }}
-              >
+              <span className="status-badge" data-status={application.status}>
                 {application.status}
               </span>
             </div>
@@ -235,4 +231,3 @@ export default function JobApplicants() {
     </div>
   );
 }
-

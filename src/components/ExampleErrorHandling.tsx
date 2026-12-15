@@ -3,7 +3,6 @@ import { useToast } from './Toast';
 import FormField from './ui/FormField/FormField';
 import { useFormValidation } from '../hooks/useFormValidation';
 import { apiClient } from '../utils/apiClient';
-import './ExampleErrorHandling.css';
 
 const ExampleErrorHandling = () => {
   const toast = useToast();

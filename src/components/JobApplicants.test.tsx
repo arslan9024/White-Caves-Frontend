@@ -1,6 +1,7 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import React from 'react';
 import { render } from '@testing-library/react';
+vi.mock('./JobApplicants.css', () => ({}));
 import Component from './JobApplicants';
 
 describe('JobApplicants Component', () => {
@@ -17,4 +18,3 @@ describe('JobApplicants Component', () => {
     }
   });
 });
-

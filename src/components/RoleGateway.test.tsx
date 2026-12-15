@@ -25,12 +25,18 @@ vi.mock('../store/navigationSlice', () => ({
   setActiveRole: (role: string) => ({ type: 'navigation/setActiveRole', payload: role }),
 }));
 
-const mockSafeStorage = {
+const mockSafeStorage = vi.hoisted(() => ({
+  get: vi.fn(() => null),
+  set: vi.fn(),
+  remove: vi.fn(),
   setJSON: vi.fn(),
   getJSON: vi.fn(() => null),
-};
+}));
 vi.mock('../utils/safeStorage', () => ({
   safeStorage: {
+    get: (...args: unknown[]) => mockSafeStorage.get(...args),
+    set: (...args: unknown[]) => mockSafeStorage.set(...args),
+    remove: (...args: unknown[]) => mockSafeStorage.remove(...args),
     setJSON: (...args: unknown[]) => mockSafeStorage.setJSON(...args),
     getJSON: (...args: unknown[]) => mockSafeStorage.getJSON(...args),
   },
@@ -67,6 +73,8 @@ vi.mock('./RoleGateway.styles', () => ({
   RoleIcon: ({ children, ...p }: React.PropsWithChildren) => <span {...p}>{children}</span>,
   RoleTitle: ({ children, ...p }: React.PropsWithChildren) => <strong {...p}>{children}</strong>,
   RoleDescription: ({ children, ...p }: React.PropsWithChildren) => <span {...p}>{children}</span>,
+  RoleSelectedMark: ({ children, ...p }: React.PropsWithChildren) => <span {...p}>{children}</span>,
+  RoleSelectionSummary: ({ children, ...p }: React.PropsWithChildren) => <p {...p}>{children}</p>,
   ActionButtons: ({ children, ...p }: React.PropsWithChildren) => (
     <div data-testid="action-buttons" {...p}>
       {children}
@@ -152,7 +160,7 @@ describe('RoleGateway', () => {
     it('shows checkmark on selected card', () => {
       render(<RoleGateway user={defaultUser} />);
       fireEvent.click(screen.getByText('Landlord'));
-      expect(screen.getByText('✓')).toBeInTheDocument();
+      expect(screen.getByText('✔')).toBeInTheDocument();
     });
 
     it('can change selection before confirming', () => {
@@ -160,7 +168,7 @@ describe('RoleGateway', () => {
       fireEvent.click(screen.getByText('Buyer'));
       fireEvent.click(screen.getByText('Seller'));
       // Checkmark appears on the Seller card, not on Buyer
-      expect(screen.getByText('✓')).toBeInTheDocument();
+      expect(screen.getByText('✔')).toBeInTheDocument();
       expect(screen.getByText(/You selected:/)).toBeInTheDocument();
     });
   });
@@ -224,20 +232,21 @@ describe('RoleGateway', () => {
       expect(mockSafeStorage.setJSON).toHaveBeenCalledWith(
         'userRole',
         expect.objectContaining({
-          role: 'md',
+          role: 'lion',
           locked: true,
-          isSuperAdmin: true,
+          isOwner: true,
+          isSuperUser: true,
         })
       );
       expect(mockDispatch).toHaveBeenCalledWith({
         type: 'navigation/setActiveRole',
-        payload: 'md',
+        payload: 'lion',
       });
       expect(mockNavigate).toHaveBeenCalledWith('/profile');
     });
 
     it('does not auto-redirect non-superadmin user', () => {
-      render(<RoleGateway user={{ email: 'admin@test.com', role: 'admin' }} />);
+      render(<RoleGateway user={{ email: 'agent@test.com', role: 'agent' }} />);
 
       // Non-superadmin users should NOT be auto-redirected
       expect(mockNavigate).not.toHaveBeenCalled();
@@ -297,4 +306,3 @@ describe('RoleGuard', () => {
     expect(mockNavigate).toHaveBeenCalledWith('/profile');
   });
 });
-

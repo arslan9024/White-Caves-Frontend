@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import './PerformanceTracker.css';
 
 export default function PerformanceTracker({ userId }: { userId: string }) {
   const [performance, setPerformance] = useState<any>(null);

@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import './PassportUpload.css';
 const Loading = () => <div>Loading...</div>;
 
 interface PassportUploadProps {
