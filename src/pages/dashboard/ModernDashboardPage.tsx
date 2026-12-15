@@ -10,7 +10,6 @@ import { ExecutiveAIVSCodeSidebar } from '../../components/dashboard/ExecutiveAI
 import { GlobalEntityCommandPalette } from '../../components/dashboard/GlobalEntityCommandPalette';
 import { CorporateDepartmentsProvider } from '../../context/CorporateDepartmentsContext';
 import { ErmsProvider } from '../../context/ErmsContext';
-import { VSCodeBreadcrumbs } from '../../components/dashboard/VSCodeBreadcrumbs';
 import { DashboardContentRouter } from './DashboardContentRouter';
 import { GoLiveLeasingCommandStrip } from '../../components/dashboard/GoLiveLeasingCommandStrip';
 import { AgentDashboard } from '../../components/dashboard/AgentDashboard/AgentDashboard';
@@ -207,7 +206,6 @@ export const ModernDashboardPage: FC = () => {
               </button>
             )}
           </div>
-          {!isZenWorkspace && <VSCodeBreadcrumbs onNavigate={navigate} />}
 
           {isCommandPaletteOpen && (
             <GlobalEntityCommandPalette

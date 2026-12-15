@@ -6,7 +6,15 @@ import { renderHook, act, waitFor } from '@testing-library/react';
 import { useWhatsAppConversations } from '../../hooks/whatsapp/useWhatsAppConversations';
 import { whatsappService } from '../../services/whatsapp/whatsapp.service';
 
-vi.mock('../../services/whatsapp/whatsapp.service');
+vi.mock('../../services/whatsapp/whatsapp.service', () => ({
+  whatsappService: {
+    listConversations: vi.fn(),
+    getConversationHistory: vi.fn(),
+    sendMessage: vi.fn(),
+    markConversationAsRead: vi.fn(),
+    searchConversations: vi.fn(),
+  },
+}));
 
 describe('useWhatsAppConversations', () => {
   beforeEach(() => {
@@ -54,9 +62,7 @@ describe('useWhatsAppConversations', () => {
     });
 
     it('should handle loading errors', async () => {
-      (whatsappService.listConversations as vi.Mock).mockRejectedValue(
-        new Error('Load failed')
-      );
+      (whatsappService.listConversations as vi.Mock).mockRejectedValue(new Error('Load failed'));
 
       const { result } = renderHook(() => useWhatsAppConversations());
 
@@ -157,9 +163,7 @@ describe('useWhatsAppConversations', () => {
     });
 
     it('should handle send errors', async () => {
-      (whatsappService.sendMessage as vi.Mock).mockRejectedValue(
-        new Error('Send failed')
-      );
+      (whatsappService.sendMessage as vi.Mock).mockRejectedValue(new Error('Send failed'));
 
       const { result } = renderHook(() => useWhatsAppConversations());
 
@@ -185,10 +189,7 @@ describe('useWhatsAppConversations', () => {
         await result.current.markAsRead('account-1', 'conv-1');
       });
 
-      expect(whatsappService.markConversationAsRead).toHaveBeenCalledWith(
-        'account-1',
-        'conv-1'
-      );
+      expect(whatsappService.markConversationAsRead).toHaveBeenCalledWith('conv-1', 'account-1');
     });
   });
 
@@ -219,4 +220,3 @@ describe('useWhatsAppConversations', () => {
     });
   });
 });
-

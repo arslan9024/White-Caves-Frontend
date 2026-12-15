@@ -18,7 +18,6 @@ import {
 import { ExecutiveTopNavbar } from '../components/dashboard/ExecutiveTopNavbar';
 import { ExecutiveVSCodeSidebar } from '../components/dashboard/ExecutiveVSCodeSidebar';
 import { ExecutiveAIVSCodeSidebar } from '../components/dashboard/ExecutiveAIVSCodeSidebar';
-import { GlobalBreadcrumbBar } from '../components/navigation/GlobalBreadcrumbBar';
 import { useSidebarToggles } from './dashboard/ModernDashboardPage.logic';
 import { CANONICAL_PORTS } from '../../shared/contracts/ports.constants';
 import { deriveTelemetrySummary } from './serverStatus/serverStatus.fp';
@@ -96,7 +95,6 @@ const ServerStatusPage: React.FC = () => {
           }
         }}
       />
-      <GlobalBreadcrumbBar onNavigate={navigate} />
       <div className="flex flex-1 min-h-0">
         <ExecutiveVSCodeSidebar
           publicOfficeOnly={true}
