@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useStripe, Elements, PaymentElement, useElements } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
-import './Checkout.css';
 
 let stripePromise: ReturnType<typeof loadStripe> | null = null;
 if (import.meta.env.VITE_STRIPE_PUBLIC_KEY) {
@@ -184,4 +183,3 @@ export default function Checkout({ property, amount, onSuccess, onCancel }: Chec
     </div>
   );
 }
-

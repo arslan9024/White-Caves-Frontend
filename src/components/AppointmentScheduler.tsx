@@ -1,7 +1,4 @@
 import React, { useState } from 'react';
-import DatePicker from 'react-datepicker';
-import 'react-datepicker/dist/react-datepicker.css';
-import './AppointmentScheduler.css';
 
 interface AppointmentSchedulerProps {
   propertyId: string | number;
@@ -45,15 +42,12 @@ export default function AppointmentScheduler({ propertyId, agentId }: Appointmen
   return (
     <div className="appointment-scheduler">
       <h3>{isRescheduling ? 'Reschedule Viewing' : 'Schedule Viewing'}</h3>
-      <DatePicker
-        selected={selectedDate}
-        onChange={(date: Date | null) => setSelectedDate(date)}
-        showTimeSelect
-        timeFormat="HH:mm"
-        timeIntervals={60}
-        dateFormat="MMMM d, yyyy h:mm aa"
-        minDate={new Date()}
-        placeholderText="Select date and time"
+      <input
+        type="datetime-local"
+        value={selectedDate ? selectedDate.toISOString().slice(0, 16) : ''}
+        onChange={e => setSelectedDate(e.target.value ? new Date(e.target.value) : null)}
+        min={new Date().toISOString().slice(0, 16)}
+        aria-label="Select date and time"
         className="date-picker"
       />
       <button onClick={handleSchedule} disabled={!selectedDate}>
@@ -62,4 +56,3 @@ export default function AppointmentScheduler({ propertyId, agentId }: Appointmen
     </div>
   );
 }
-

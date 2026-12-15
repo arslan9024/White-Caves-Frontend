@@ -5,9 +5,14 @@ import { setUser } from '../../store/userSlice';
 import { setActiveRole, closeAllMenus, setTheme } from '../../store/navigationSlice';
 import { auth } from '../../config/firebase';
 import { signOut } from 'firebase/auth';
-import './UniversalProfile.css';
 
-export default function UniversalProfile({ variant = 'default', showSignIn = true }: { variant?: string; showSignIn?: boolean }) {
+export default function UniversalProfile({
+  variant = 'default',
+  showSignIn = true,
+}: {
+  variant?: string;
+  showSignIn?: boolean;
+}) {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const user = useSelector((state: any) => state.user.currentUser);
@@ -128,7 +133,7 @@ export default function UniversalProfile({ variant = 'default', showSignIn = tru
               <span className="profile-name">{user.displayName || user.name || 'User'}</span>
               <span className="profile-email">{user.email}</span>
               {roleInfo && (
-                <span className="profile-role" style={{ color: roleInfo.color }}>
+                <span className="profile-role">
                   {roleInfo.icon} {roleInfo.label}
                 </span>
               )}
@@ -178,4 +183,3 @@ export default function UniversalProfile({ variant = 'default', showSignIn = tru
     </div>
   );
 }
-

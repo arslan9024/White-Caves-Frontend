@@ -1,6 +1,9 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render } from '@testing-library/react';
 import React from 'react';
+
+vi.mock('../Checkout.css', () => ({}));
+
 import Checkout from '../Checkout';
 
 describe('Checkout Component', () => {
@@ -9,4 +12,3 @@ describe('Checkout Component', () => {
     expect(container).toBeDefined();
   });
 });
-

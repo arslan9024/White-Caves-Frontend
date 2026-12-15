@@ -1,6 +1,13 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import React from 'react';
+
+vi.mock('react-datepicker', () => ({
+  default: (props: Record<string, unknown>) => <input data-testid="date-picker" {...props} />,
+}));
+vi.mock('react-datepicker/dist/react-datepicker.css', () => ({}));
+vi.mock('../AppointmentScheduler.css', () => ({}));
+
 import AppointmentScheduler from '../AppointmentScheduler';
 
 describe('AppointmentScheduler Component', () => {
@@ -9,4 +16,3 @@ describe('AppointmentScheduler Component', () => {
     expect(screen.getByText('Schedule Viewing')).toBeDefined();
   });
 });
-

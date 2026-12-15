@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import './ServiceTracker.css';
 const Loading = () => <div>Loading...</div>;
 
 export default function ServiceTracker({
@@ -111,14 +110,7 @@ export default function ServiceTracker({
   return (
     <div className="service-tracker">
       <h2>Service History</h2>
-      {errorMsg && (
-        <div
-          className="error-banner"
-          style={{ color: 'var(--accent-red, #EF4444)', marginBottom: '12px', fontWeight: 600 }}
-        >
-          {errorMsg}
-        </div>
-      )}
+      {errorMsg && <div className="error-banner text-red-500 mb-3 font-semibold">{errorMsg}</div>}
 
       <form onSubmit={handleSubmit} className="service-form">
         <select
