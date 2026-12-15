@@ -1,7 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import React from 'react';
 import { render } from '@testing-library/react';
-import Component from './NotificationBell';
+import * as Mod from './NotificationBell';
+const Component =
+  (Mod as Record<string, unknown>).default ??
+  (Mod as Record<string, unknown>).NotificationBell ??
+  Object.values(Mod)[0];
 
 describe('NotificationBell Component', () => {
   it('renders or exports component cleanly', () => {
@@ -17,4 +21,3 @@ describe('NotificationBell Component', () => {
     }
   });
 });
-

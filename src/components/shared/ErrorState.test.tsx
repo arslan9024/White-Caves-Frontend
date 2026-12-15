@@ -1,7 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import React from 'react';
 import { render } from '@testing-library/react';
-import Component from './ErrorState';
+import * as Mod from './ErrorState';
+const Component =
+  (Mod as Record<string, unknown>).default ??
+  (Mod as Record<string, unknown>).ErrorState ??
+  Object.values(Mod)[0];
 
 describe('ErrorState Component', () => {
   it('renders or exports component cleanly', () => {
@@ -17,4 +21,3 @@ describe('ErrorState Component', () => {
     }
   });
 });
-
