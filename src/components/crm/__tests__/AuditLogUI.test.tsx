@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import React from 'react';
-import { AuditLogUI } from '../AuditLogUI';
+import AuditLogUI from '../AuditLogUI';
 
 describe('AuditLogUI Component', () => {
   it('renders AuditLogUI component without crashing', () => {
@@ -20,4 +20,3 @@ describe('AuditLogUI Component', () => {
     expect(container).toBeDefined();
   });
 });
-

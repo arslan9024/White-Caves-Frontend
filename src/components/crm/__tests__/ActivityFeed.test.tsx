@@ -11,10 +11,16 @@ describe('ActivityFeed Component', () => {
 
   it('renders activity items when provided', () => {
     const mockActivities = [
-      { id: 1, title: 'Lead Contacted', timestamp: new Date().toISOString(), type: 'call' },
+      {
+        id: 1,
+        title: 'Lead Contacted',
+        description: 'Lead Contacted',
+        message: 'Lead Contacted',
+        timestamp: new Date().toISOString(),
+        type: 'call',
+      },
     ];
     render(<ActivityFeed activities={mockActivities} />);
     expect(screen.getByText('Lead Contacted')).toBeDefined();
   });
 });
-
