@@ -2,6 +2,7 @@ import React, { FC, Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
 import AppShell from './components/layout/AppShell';
+import AppLayout from './components/layout/AppLayout/AppLayout';
 import { PageLoader } from './components/layout/PageLoader';
 import { detectPortalSubdomain } from './utils/hunterPortal';
 
@@ -25,6 +26,23 @@ const SellerPortalView = lazy(() => import('./portals/seller'));
 const HunterPortalWorkspace = lazy(() => import('./components/hunter/HunterPortalWorkspace'));
 
 export const AppRouter: FC = () => {
+  const isCaptainSubdomain =
+    typeof window !== 'undefined' &&
+    (window.location.hostname.toLowerCase().startsWith('captain.') ||
+      new URLSearchParams(window.location.search).get('portal')?.toLowerCase() === 'captain');
+
+  if (isCaptainSubdomain) {
+    return (
+      <BrowserRouter>
+        <AppLayout userRole="CAPTAIN">
+          <Suspense fallback={<PageLoader />}>
+            <CaptainWorkspacePage />
+          </Suspense>
+        </AppLayout>
+      </BrowserRouter>
+    );
+  }
+
   if (detectPortalSubdomain() === 'hunter') {
     return (
       <BrowserRouter>
