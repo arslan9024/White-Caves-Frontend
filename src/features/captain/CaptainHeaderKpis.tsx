@@ -15,7 +15,7 @@ export const CaptainHeaderKpis: React.FC<CaptainHeaderKpisProps> = ({
   kpis,
 }) => (
   <>
-    <header className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-slate-900 p-6 text-white">
+    <header className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-6 text-slate-900 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-white">
       <div>
         <div className="flex items-center gap-2">
           <span className="rounded-full bg-red-500 px-3 py-0.5 text-xs font-bold uppercase tracking-wide text-white">
