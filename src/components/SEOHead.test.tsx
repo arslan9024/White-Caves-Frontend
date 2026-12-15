@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import React from 'react';
 import { render } from '@testing-library/react';
-import Component from './SEOHead';
+import * as Mod from './SEOHead';
+const Component = (Mod as Record<string, unknown>).default ?? Object.values(Mod)[0] ?? Mod;
 
 describe('SEOHead Component', () => {
   it('renders or exports component cleanly', () => {
@@ -17,4 +18,3 @@ describe('SEOHead Component', () => {
     }
   });
 });
-

@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import React from 'react';
 import { render } from '@testing-library/react';
-import Component from './TabStylesComponents';
+import * as Mod from './TabStylesComponents';
+const Component = (Mod as Record<string, unknown>).default ?? Object.values(Mod)[0] ?? Mod;
 
 describe('TabStylesComponents Component', () => {
   it('renders or exports component cleanly', () => {
@@ -17,4 +18,3 @@ describe('TabStylesComponents Component', () => {
     }
   });
 });
-

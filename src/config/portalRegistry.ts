@@ -1,8 +1,10 @@
-export type PortalId = 'md' | 'employee' | 'landlord' | 'tenant' | 'buyer' | 'seller';
+export type PortalId = 'md' | 'employee' | 'captain' | 'landlord' | 'tenant' | 'buyer' | 'seller';
 
 export type UserRole =
   | 'MANAGING_DIRECTOR'
   | 'SUPER_ADMIN'
+  | 'ACTING_CAPTAIN'
+  | 'SQUAD_CAPTAIN'
   | 'BROKER'
   | 'MANAGER'
   | 'SUPERVISOR'
@@ -47,6 +49,16 @@ export const PORTAL_REGISTRY: Record<PortalId, PortalConfig> = {
     description: 'My Listings, Available Inventory, Personal KPIs, Lead Pipeline & OCR Queue',
     defaultRoute: '/employee/workspace',
     allowedRoles: ['BROKER', 'MANAGER', 'SUPERVISOR', 'STAFF', 'MANAGING_DIRECTOR', 'SUPER_ADMIN'],
+    accentColor: '#EF4444',
+  },
+  captain: {
+    id: 'captain',
+    subdomain: 'captain.whitecaves.com',
+    label: 'Captain Workspace & 5-Key Unlocker',
+    shortLabel: 'Captain',
+    description: 'DAMAC Hills 2 5-Key Inventory Unlocker, Squad KPIs & Lead Conversion',
+    defaultRoute: '/captain',
+    allowedRoles: ['ACTING_CAPTAIN', 'SQUAD_CAPTAIN', 'MANAGING_DIRECTOR', 'SUPER_ADMIN'],
     accentColor: '#EF4444',
   },
   landlord: {
@@ -150,9 +162,7 @@ export function getPortalUrl(portalId: PortalId): string {
 
   const hostname = window.location.hostname.toLowerCase();
   const isLocal =
-    hostname === 'localhost' ||
-    hostname === '127.0.0.1' ||
-    hostname.endsWith('.localhost');
+    hostname === 'localhost' || hostname === '127.0.0.1' || hostname.endsWith('.localhost');
   if (isLocal) {
     if (hostname.endsWith('.localhost')) {
       return `${window.location.protocol}//${portalId}.localhost:${window.location.port || '5173'}${config.defaultRoute}`;
@@ -161,4 +171,3 @@ export function getPortalUrl(portalId: PortalId): string {
   }
   return `https://${config.subdomain}${config.defaultRoute}`;
 }
-
