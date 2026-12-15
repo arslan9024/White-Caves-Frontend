@@ -3,7 +3,7 @@
  * @description Viewport-bounded React Flow DAG canvas with TB/LR direction & Reset View
  * @compliance AEG-042 (< 350 lines), AEG-056 (Zero Inline CSS)
  */
-import React, { useCallback, useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import {
   Background,
   Controls,
@@ -15,7 +15,7 @@ import {
   type Node,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { ArrowDownUp, ArrowLeftRight, RotateCcw } from 'lucide-react';
+import { AlertTriangle, ArrowDownUp, ArrowLeftRight, RotateCcw } from 'lucide-react';
 import type { OntologyLayoutDirection } from '../../../utils/ontologyTreeLayout.fp';
 import { OntologyObjectNodeCard } from './OntologyObjectNodeCard';
 
@@ -39,6 +39,7 @@ const OntologyGraphCanvasInner: React.FC<OntologyGraphCanvasProps> = ({
   onSelectObject,
 }) => {
   const { fitView } = useReactFlow();
+  const containerRef = useRef<HTMLDivElement>(null);
   const defaultViewport = useMemo(() => ({ x: 40, y: 40, zoom: 0.85 }), []);
 
   useEffect(() => {
@@ -48,12 +49,27 @@ const OntologyGraphCanvasInner: React.FC<OntologyGraphCanvasProps> = ({
     return () => window.clearTimeout(timer);
   }, [direction, nodes.length, fitView]);
 
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => {
+      if (el.clientWidth > 0 && el.clientHeight > 0) {
+        void fitView({ padding: 0.2, duration: 200 });
+      }
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [fitView]);
+
   const handleResetView = useCallback(() => {
     void fitView({ padding: 0.2, duration: 300 });
   }, [fitView]);
 
   return (
-    <div className="h-[calc(100vh-210px)] min-h-[560px] w-full relative overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
+    <div
+      ref={containerRef}
+      className="h-[calc(100vh-210px)] min-h-[560px] w-full relative overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950"
+    >
       <div className="absolute right-3 top-3 z-10 flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white/95 p-1 shadow-sm backdrop-blur dark:border-slate-700 dark:bg-slate-900/95">
         <button
           type="button"
@@ -92,21 +108,33 @@ const OntologyGraphCanvasInner: React.FC<OntologyGraphCanvasProps> = ({
         </button>
       </div>
 
-      <ReactFlow
-        nodes={nodes}
-        edges={edges}
-        nodeTypes={NODE_TYPES}
-        defaultViewport={defaultViewport}
-        fitView
-        fitViewOptions={{ padding: 0.2 }}
-        minZoom={0.1}
-        maxZoom={1.5}
-        onNodeClick={(_, node) => onSelectObject?.(node.id)}
-      >
-        <Background gap={16} size={1} />
-        <Controls />
-        <MiniMap zoomable pannable />
-      </ReactFlow>
+      {nodes.length === 0 ? (
+        <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-6 text-center text-slate-500 dark:text-slate-400">
+          <AlertTriangle className="h-8 w-8 text-amber-500" />
+          <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+            No ontology nodes match the current filter
+          </p>
+          <p className="text-xs">
+            Adjust the branch filter, layer depth, or search query to render the DAG.
+          </p>
+        </div>
+      ) : (
+        <ReactFlow
+          nodes={nodes}
+          edges={edges}
+          nodeTypes={NODE_TYPES}
+          defaultViewport={defaultViewport}
+          fitView
+          fitViewOptions={{ padding: 0.2 }}
+          minZoom={0.1}
+          maxZoom={1.5}
+          onNodeClick={(_, node) => onSelectObject?.(node.id)}
+        >
+          <Background gap={16} size={1} />
+          <Controls />
+          <MiniMap zoomable pannable />
+        </ReactFlow>
+      )}
     </div>
   );
 };

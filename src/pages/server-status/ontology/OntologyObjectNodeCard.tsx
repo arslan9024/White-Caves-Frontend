@@ -15,6 +15,7 @@ export interface OntologyNodeCardData extends Record<string, unknown> {
   parentCount: number;
   childCount: number;
   isShared: boolean;
+  direction?: 'TB' | 'LR';
   isDimmed?: boolean;
 }
 
@@ -48,6 +49,10 @@ export const OntologyObjectNodeCard: React.FC<NodeProps<OntologyFlowNode>> = ({
 }) => {
   const cardStyle = STEREOTYPE_STYLES[data.stereotype] ?? STEREOTYPE_STYLES.DOMAIN_ENTITY;
   const isRoot = data.stereotype === 'ROOT';
+  const isHorizontal = data.direction === 'LR';
+  const targetPos = isHorizontal ? Position.Left : Position.Top;
+  const sourcePos = isHorizontal ? Position.Right : Position.Bottom;
+  const relationsCount = (data.parentCount ?? 0) + (data.childCount ?? 0);
 
   return (
     <div
@@ -60,7 +65,7 @@ export const OntologyObjectNodeCard: React.FC<NodeProps<OntologyFlowNode>> = ({
       {!isRoot ? (
         <Handle
           type="target"
-          position={Position.Top}
+          position={targetPos}
           className="!w-2 !h-2 !bg-slate-400 dark:!bg-slate-500 !border-0"
         />
       ) : null}
@@ -92,13 +97,13 @@ export const OntologyObjectNodeCard: React.FC<NodeProps<OntologyFlowNode>> = ({
               DAG
             </span>
           ) : null}
-          {data.childCount > 0 ? <span>{data.childCount} children</span> : null}
+          {relationsCount > 0 ? <span>{relationsCount} links</span> : null}
         </div>
       </div>
 
       <Handle
         type="source"
-        position={Position.Bottom}
+        position={sourcePos}
         className="!w-2 !h-2 !bg-slate-400 dark:!bg-slate-500 !border-0"
       />
     </div>
