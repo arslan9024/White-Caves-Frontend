@@ -11,7 +11,7 @@ import type { DomainTreeNode } from '../../shared/domain/whiteCavesMasterTree.ty
 export type OntologyBranchFilter = 'ALL' | 'THE_HUB' | 'AICC_SANCTUM';
 
 const NODE_WIDTH = 260;
-const NODE_HEIGHT = 64;
+const NODE_HEIGHT = 72;
 
 export function buildOntologyFlowElements(
   branchFilter: OntologyBranchFilter,
@@ -19,7 +19,8 @@ export function buildOntologyFlowElements(
   sourceNodes: readonly Pick<
     DomainTreeNode,
     'id' | 'name' | 'level' | 'stereotype' | 'parentIds' | 'childIds'
-  >[] = WHITE_CAVES_MASTER_TREE
+  >[] = WHITE_CAVES_MASTER_TREE,
+  searchQuery = ''
 ): { nodes: Node[]; edges: Edge[] } {
   const visibleNodes = sourceNodes.filter(node => {
     if (node.level > maxLevel) return false;
@@ -62,23 +63,30 @@ export function buildOntologyFlowElements(
 
   dagre.layout(g);
 
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
   const nodes: Node[] = visibleNodes.map(node => {
     const pos = g.node(node.id);
     const isShared = node.parentIds.length > 1;
+    const matchesQuery =
+      !normalizedQuery ||
+      node.name.toLowerCase().includes(normalizedQuery) ||
+      node.id.toLowerCase().includes(normalizedQuery) ||
+      node.stereotype.toLowerCase().includes(normalizedQuery);
+
     return {
       id: node.id,
+      type: 'ontologyNode',
       position: { x: pos.x - NODE_WIDTH / 2, y: pos.y - NODE_HEIGHT / 2 },
-      data: { label: `${node.name} (L${node.level})` },
-      style: {
-        width: NODE_WIDTH,
-        minHeight: NODE_HEIGHT,
-        fontSize: '11px',
-        fontWeight: 600,
-        borderRadius: '8px',
-        padding: '8px 10px',
-        background: node.stereotype === 'ROOT' ? '#0F172A' : '#FFFFFF',
-        color: node.stereotype === 'ROOT' ? '#FFFFFF' : '#0F172A',
-        border: isShared ? '2px dashed #EF4444' : '1px solid #CBD5E1',
+      data: {
+        label: `${node.name} (L${node.level})`,
+        name: node.name,
+        level: node.level,
+        stereotype: node.stereotype,
+        parentCount: node.parentIds.length,
+        childCount: node.childIds.length,
+        isShared,
+        isDimmed: !matchesQuery,
       },
     };
   });
