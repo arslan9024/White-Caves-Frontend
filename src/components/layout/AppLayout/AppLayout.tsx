@@ -15,7 +15,12 @@ const SIDEBAR_COLLAPSED = 70;
 const STORAGE_KEY = 'wc-sidebar-width';
 const COLLAPSED_KEY = 'wc-sidebar-collapsed';
 
-const DashboardAppLayout = ({ children, user, onLogout, userRole = 'owner' }: {
+const DashboardAppLayout = ({
+  children,
+  user,
+  onLogout,
+  userRole = 'owner',
+}: {
   children?: React.ReactNode;
   user?: any;
   onLogout?: () => void;
@@ -30,7 +35,16 @@ const DashboardAppLayout = ({ children, user, onLogout, userRole = 'owner' }: {
     return saved ? parseInt(saved, 10) : SIDEBAR_DEFAULT;
   });
 
+  const isCaptainRole =
+    userRole === 'CAPTAIN' ||
+    userRole === 'ACTING_CAPTAIN' ||
+    userRole === 'SQUAD_CAPTAIN' ||
+    user?.role === 'CAPTAIN' ||
+    user?.role === 'ACTING_CAPTAIN' ||
+    user?.role === 'SQUAD_CAPTAIN';
+
   const [isCollapsed, setIsCollapsed] = useState(() => {
+    if (isCaptainRole) return false;
     return localStorage.getItem(COLLAPSED_KEY) === 'true';
   });
 
@@ -62,6 +76,13 @@ const DashboardAppLayout = ({ children, user, onLogout, userRole = 'owner' }: {
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, sidebarWidth.toString());
   }, [sidebarWidth]);
+
+  useEffect(() => {
+    if (isCaptainRole && !isMobile) {
+      setIsCollapsed(false);
+      setSidebarOpen(true);
+    }
+  }, [isCaptainRole, isMobile]);
 
   useEffect(() => {
     localStorage.setItem(COLLAPSED_KEY, isCollapsed.toString());
@@ -132,9 +153,8 @@ const DashboardAppLayout = ({ children, user, onLogout, userRole = 'owner' }: {
 
       <div
         className={`dashboard-app-layout ${sidebarOpen ? 'sidebar-open' : 'sidebar-closed'} ${isTablet ? 'tablet' : ''} ${isMobile ? 'mobile' : ''} ${isCollapsed ? 'collapsed' : ''}`}
-        style={{ '--sidebar-width': `${currentWidth}px` } as React.CSSProperties}
       >
-        <div className="sidebar-container" style={{ width: currentWidth }}>
+        <div className="sidebar-container">
           <AssistantHubSidebar
             isOpen={sidebarOpen}
             onClose={() => setSidebarOpen(false)}
@@ -176,4 +196,3 @@ const DashboardAppLayout = ({ children, user, onLogout, userRole = 'owner' }: {
 };
 
 export default DashboardAppLayout;
-

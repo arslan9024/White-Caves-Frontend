@@ -6,6 +6,7 @@ import { CaptainHeaderKpis } from './CaptainHeaderKpis';
 import { CaptainFiveKeyUnlockCard } from './CaptainFiveKeyUnlockCard';
 import { CaptainTasksQueue } from './CaptainTasksQueue';
 import { CaptainProfileCard } from './CaptainProfileCard';
+import { HunterLeaderboardCard } from '../../components/hunter/HunterLeaderboardCard';
 
 export const CaptainWorkspacePage: React.FC = () => {
   const [data, setData] = useState<CaptainDashboardResponse | null>(null);
@@ -51,6 +52,20 @@ export const CaptainWorkspacePage: React.FC = () => {
       </div>
 
       <CaptainProfileCard captain={captain} onUpdated={setData} />
+
+      <HunterLeaderboardCard
+        currentHunter={{
+          hunterId: captain.id,
+          name: captain.name,
+          rank:
+            captain.role === 'SQUAD_CAPTAIN' ? 'ELITE_PARTNER_CAPTAIN' : 'CERTIFIED_AGENT_PROMOTED',
+          totalXP: (kpis.annualUnlocks ?? 0) * 500 + kpis.annualWarmLeads * 100,
+          monthlyGrossAED: progress.monthlyCommissionAed,
+          annualGrossAED: progress.monthlyCommissionAed * 12,
+          hunterNetAED: Math.round(progress.monthlyCommissionAed * progress.currentSplit),
+          customMonthlyGoalAED: progress.monthlyTargetAed,
+        }}
+      />
     </div>
   );
 };
