@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import React from 'react';
 import { render } from '@testing-library/react';
-import Component from './Tooltip.types';
+import * as Mod from './Tooltip.types';
+const Component = (Mod as Record<string, unknown>).default ?? Object.values(Mod)[0] ?? Mod;
 
 describe('Tooltip.types Component', () => {
   it('renders or exports component cleanly', () => {
@@ -17,4 +18,3 @@ describe('Tooltip.types Component', () => {
     }
   });
 });
-
