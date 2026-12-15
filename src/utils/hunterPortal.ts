@@ -6,11 +6,11 @@ export function detectPortalSubdomain(
 ): PortalSubdomain {
   const params = new URLSearchParams(search);
   const portalParam = params.get('portal')?.toLowerCase();
-  if (portalParam === 'hunter') return 'hunter';
+  if (portalParam === 'hunter' || portalParam === 'captain') return 'hunter';
   if (portalParam === 'employee') return 'employee';
 
   const host = hostname.toLowerCase();
-  if (host.startsWith('hunter.')) return 'hunter';
+  if (host.startsWith('hunter.') || host.startsWith('captain.')) return 'hunter';
   if (host.startsWith('employee.')) return 'employee';
   return 'executive';
 }
