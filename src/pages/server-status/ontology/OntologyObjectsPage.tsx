@@ -3,27 +3,23 @@
  * @description Interactive React Flow DAG + Level 0-4 filter + Branch highlighter + Node Inspector
  * @compliance AEG-042 (< 350 lines), AEG-056 (Zero Inline CSS)
  */
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Background, Controls, MiniMap, ReactFlow, type Node } from '@xyflow/react';
-import '@xyflow/react/dist/style.css';
-import { Search, X, GitFork, Layers, Share2, Network, ListTree } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Columns2, Search, X, GitFork, Layers, Share2, Network, ListTree } from 'lucide-react';
 import { WHITE_CAVES_MASTER_TREE } from '../../../../shared/domain/whiteCavesMasterTree.constants';
 import { fetchOntologyObjects, type OntologyObjectNode } from '../../../utils/ontologyApi.fp';
 import {
   buildOntologyFlowElements,
   type OntologyBranchFilter,
+  type OntologyLayoutDirection,
 } from '../../../utils/ontologyTreeLayout.fp';
-import { OntologyObjectNodeCard } from './OntologyObjectNodeCard';
+import { OntologyGraphCanvas } from './OntologyGraphCanvas';
 import { OntologyTreeListView } from './OntologyTreeListView';
-
-const NODE_TYPES = {
-  ontologyNode: OntologyObjectNodeCard,
-};
 
 export const OntologyObjectsPage: React.FC = () => {
   const [branchFilter, setBranchFilter] = useState<OntologyBranchFilter>('ALL');
   const [maxLevel, setMaxLevel] = useState<number>(3);
-  const [viewMode, setViewMode] = useState<'GRAPH' | 'TREE'>('GRAPH');
+  const [viewMode, setViewMode] = useState<'GRAPH' | 'TREE' | 'SPLIT'>('GRAPH');
+  const [direction, setDirection] = useState<OntologyLayoutDirection>('TB');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [objects, setObjects] = useState<OntologyObjectNode[]>([]);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
@@ -57,8 +53,8 @@ export const OntologyObjectsPage: React.FC = () => {
   );
 
   const { nodes, edges } = useMemo(
-    () => buildOntologyFlowElements(branchFilter, maxLevel, activeSource, searchQuery),
-    [branchFilter, maxLevel, activeSource, searchQuery]
+    () => buildOntologyFlowElements(branchFilter, maxLevel, activeSource, searchQuery, direction),
+    [branchFilter, maxLevel, activeSource, searchQuery, direction]
   );
 
   const sharedDagCount = useMemo(() => edges.filter(edge => edge.animated).length, [edges]);
@@ -67,10 +63,6 @@ export const OntologyObjectsPage: React.FC = () => {
     () => (selectedNodeId ? (activeSource.find(item => item.id === selectedNodeId) ?? null) : null),
     [activeSource, selectedNodeId]
   );
-
-  const handleNodeClick = useCallback((_: React.MouseEvent, node: Node) => {
-    setSelectedNodeId(node.id);
-  }, []);
 
   return (
     <div className="flex flex-col h-[calc(100vh-14rem)] gap-3">
@@ -161,6 +153,18 @@ export const OntologyObjectsPage: React.FC = () => {
             <ListTree className="w-3.5 h-3.5" />
             Tree List
           </button>
+          <button
+            type="button"
+            onClick={() => setViewMode('SPLIT')}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold transition-colors ${
+              viewMode === 'SPLIT'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+            }`}
+          >
+            <Columns2 className="w-3.5 h-3.5" />
+            Split View
+          </button>
         </div>
       </div>
 
@@ -190,23 +194,14 @@ export const OntologyObjectsPage: React.FC = () => {
             </div>
           ) : null}
           {viewMode === 'GRAPH' ? (
-            <div className="w-full h-[600px]">
-              <ReactFlow
-                nodes={nodes}
-                edges={edges}
-                nodeTypes={NODE_TYPES}
-                onNodeClick={handleNodeClick}
-                fitView
-                fitViewOptions={{ padding: 0.2 }}
-                minZoom={0.1}
-                maxZoom={1.5}
-              >
-                <Background />
-                <Controls />
-                <MiniMap zoomable pannable />
-              </ReactFlow>
-            </div>
-          ) : (
+            <OntologyGraphCanvas
+              nodes={nodes}
+              edges={edges}
+              direction={direction}
+              onChangeDirection={setDirection}
+              onSelectObject={setSelectedNodeId}
+            />
+          ) : viewMode === 'TREE' ? (
             <OntologyTreeListView
               items={activeSource}
               branchFilter={branchFilter}
@@ -215,6 +210,28 @@ export const OntologyObjectsPage: React.FC = () => {
               selectedNodeId={selectedNodeId}
               onSelectNode={setSelectedNodeId}
             />
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 p-3">
+              <div className="lg:col-span-7">
+                <OntologyGraphCanvas
+                  nodes={nodes}
+                  edges={edges}
+                  direction={direction}
+                  onChangeDirection={setDirection}
+                  onSelectObject={setSelectedNodeId}
+                />
+              </div>
+              <div className="lg:col-span-5 max-h-[calc(100vh-210px)] overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-800">
+                <OntologyTreeListView
+                  items={activeSource}
+                  branchFilter={branchFilter}
+                  maxLevel={maxLevel}
+                  searchQuery={searchQuery}
+                  selectedNodeId={selectedNodeId}
+                  onSelectNode={setSelectedNodeId}
+                />
+              </div>
+            </div>
           )}
         </div>
 
