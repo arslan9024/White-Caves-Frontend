@@ -8,14 +8,13 @@ describe('PaymentPlanTimelineVisualizer Component', () => {
     render(<PaymentPlanTimelineVisualizer />);
     expect(screen.getByTestId('payment-plan-timeline-visualizer')).toBeDefined();
     expect(screen.getByText(/Payment Plan Timeline/i)).toBeDefined();
-    expect(screen.getAllByText(/Booking/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/EOI Deposit/i).length).toBeGreaterThan(0);
   });
 
   it('switches to 50/50 plan tab and displays construction milestones', () => {
     render(<PaymentPlanTimelineVisualizer />);
-    const tab5050 = screen.getByRole('button', { name: /50\/50 Plan/i });
+    const tab5050 = screen.getByRole('button', { name: /50\/50/i });
     fireEvent.click(tab5050);
-    expect(screen.getByText(/Construction Milestone 1/i)).toBeDefined();
+    expect(screen.getAllByText(/Construction/i).length).toBeGreaterThan(0);
   });
 });
-

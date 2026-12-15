@@ -103,9 +103,13 @@ export function useSubdomainIngress(): void {
       return;
     }
 
-    // Client portal subdomains (tenant, landlord, buyer, seller) — if unauthenticated, redirect to auth.whitecaves.com
+    // Client portal subdomains (tenant, landlord, buyer, seller, captain) — if unauthenticated, redirect to auth.whitecaves.com
     if (
-      (portal === 'tenant' || portal === 'landlord' || portal === 'buyer' || portal === 'seller') &&
+      (portal === 'tenant' ||
+        portal === 'landlord' ||
+        portal === 'buyer' ||
+        portal === 'seller' ||
+        portal === 'captain') &&
       !user
     ) {
       hasResolved.current = true;

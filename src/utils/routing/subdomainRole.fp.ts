@@ -3,17 +3,19 @@
  * Compliant with AEGIS V6.0 (AEG-042 <350 lines, AEG-046 OOP/FP split).
  */
 
-export type PortalRole = 'hub' | 'auth' | 'tenant' | 'landlord' | 'buyer' | 'seller';
-export type ClientPortalRole = 'tenant' | 'landlord' | 'buyer' | 'seller';
+export type PortalRole = 'hub' | 'auth' | 'tenant' | 'landlord' | 'buyer' | 'seller' | 'captain';
+export type ClientPortalRole = 'tenant' | 'landlord' | 'buyer' | 'seller' | 'captain';
 
 export const AUTH_GATEWAY_ORIGIN = 'https://auth.whitecaves.com';
 export const HUB_ORIGIN = 'https://app.whitecaves.com';
+export const CAPTAIN_ORIGIN = 'https://captain.whitecaves.com';
 
 const CLIENT_ROLE_ORIGINS: Record<ClientPortalRole, string> = {
   tenant: 'https://tenant.whitecaves.com',
   landlord: 'https://landlord.whitecaves.com',
   buyer: 'https://buyer.whitecaves.com',
   seller: 'https://seller.whitecaves.com',
+  captain: CAPTAIN_ORIGIN,
 };
 
 const VALID_PORTAL_ROLES: ReadonlySet<string> = new Set<PortalRole>([
@@ -23,6 +25,7 @@ const VALID_PORTAL_ROLES: ReadonlySet<string> = new Set<PortalRole>([
   'landlord',
   'buyer',
   'seller',
+  'captain',
 ]);
 
 const CLIENT_ROLES: ReadonlySet<string> = new Set<ClientPortalRole>([
@@ -30,6 +33,14 @@ const CLIENT_ROLES: ReadonlySet<string> = new Set<ClientPortalRole>([
   'landlord',
   'buyer',
   'seller',
+  'captain',
+]);
+
+const CAPTAIN_ROLE_ALIASES: ReadonlySet<string> = new Set([
+  'captain',
+  'acting_captain',
+  'squad_captain',
+  'hunter',
 ]);
 
 export function isLocalDevHost(hostname: string): boolean {
@@ -55,7 +66,7 @@ export function resolvePortalFromHost(
     }
   }
 
-  for (const role of ['auth', 'tenant', 'landlord', 'buyer', 'seller'] as const) {
+  for (const role of ['auth', 'tenant', 'landlord', 'buyer', 'seller', 'captain'] as const) {
     if (
       cleanHost === `${role}.whitecaves.com` ||
       cleanHost.startsWith(`${role}.`) ||
@@ -153,8 +164,19 @@ export function resolvePostLoginDestination({
   }
 
   const normalizedDefault = (defaultRole || '').toLowerCase().trim();
+  if (CAPTAIN_ROLE_ALIASES.has(normalizedDefault)) {
+    return CAPTAIN_ORIGIN;
+  }
   if (CLIENT_ROLES.has(normalizedDefault)) {
     return CLIENT_ROLE_ORIGINS[normalizedDefault as ClientPortalRole];
+  }
+
+  const matchedCaptainRole = userRoles
+    .map(r => r.toLowerCase().trim())
+    .find(r => CAPTAIN_ROLE_ALIASES.has(r));
+
+  if (matchedCaptainRole) {
+    return CAPTAIN_ORIGIN;
   }
 
   const matchedClientRole = userRoles
@@ -177,6 +199,7 @@ export function getPortalPathForRole(role: ClientPortalRole): string {
     landlord: '/landlord-portal',
     buyer: '/buyer-portal',
     seller: '/seller-portal',
+    captain: '/captain',
   };
   return map[role];
 }
