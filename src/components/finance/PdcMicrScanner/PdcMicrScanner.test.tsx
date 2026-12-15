@@ -7,10 +7,10 @@ describe('PdcMicrScanner Component', () => {
   it('renders PDC cheque vault and MICR OCR scanner upload area', () => {
     render(<PdcMicrScanner />);
     expect(screen.getByTestId('pdc-micr-scanner')).toBeDefined();
-    expect(screen.getByText(/PDC Cheque Vault & MICR Line OCR Scanner/i)).toBeDefined();
-    expect(screen.getByText(/Bank Clearance Active/i)).toBeDefined();
-    expect(screen.getByText(/Scan or Upload Emirates NBD \/ FAB PDC Cheque/i)).toBeDefined();
-    expect(screen.getByText(/Automated MICR routing code extraction & 7-day deposit alert/i)).toBeDefined();
+    expect(screen.getByText(/PDC MICR Scanner/i)).toBeDefined();
+    expect(screen.getByText(/^OCR \+ MICR$/i)).toBeDefined();
+    expect(screen.getByText(/Emirates NBD/i)).toBeDefined();
+    expect(screen.getByText(/Cheque #002841/i)).toBeDefined();
+    expect(screen.getByRole('button', { name: /Scan Cheque \(OCR \+ MICR\)/i })).toBeDefined();
   });
 });
-

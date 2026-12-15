@@ -8,8 +8,8 @@ import { whatsappService } from '../../services/whatsapp/whatsapp.service';
 
 vi.mock('../../services/whatsapp/whatsapp.service', () => ({
   whatsappService: {
-    listConversations: vi.fn(),
-    getConversationHistory: vi.fn(),
+    getConversations: vi.fn(),
+    getConversationMessages: vi.fn(),
     sendMessage: vi.fn(),
     markConversationAsRead: vi.fn(),
     searchConversations: vi.fn(),
@@ -44,8 +44,8 @@ describe('useWhatsAppConversations', () => {
         },
       ];
 
-      (whatsappService.listConversations as vi.Mock).mockResolvedValue({
-        data: { conversations: mockConversations },
+      (whatsappService.getConversations as vi.Mock).mockResolvedValue({
+        data: mockConversations,
       });
 
       const { result } = renderHook(() => useWhatsAppConversations());
@@ -62,7 +62,7 @@ describe('useWhatsAppConversations', () => {
     });
 
     it('should handle loading errors', async () => {
-      (whatsappService.listConversations as vi.Mock).mockRejectedValue(new Error('Load failed'));
+      (whatsappService.getConversations as vi.Mock).mockRejectedValue(new Error('Load failed'));
 
       const { result } = renderHook(() => useWhatsAppConversations());
 
@@ -89,8 +89,8 @@ describe('useWhatsAppConversations', () => {
         },
       ];
 
-      (whatsappService.listConversations as vi.Mock).mockResolvedValue({
-        data: { conversations: mockConversations },
+      (whatsappService.getConversations as vi.Mock).mockResolvedValue({
+        data: mockConversations,
       });
 
       const { result } = renderHook(() => useWhatsAppConversations());
@@ -113,16 +113,31 @@ describe('useWhatsAppConversations', () => {
 
   describe('loadMessages', () => {
     it('should load message history', async () => {
+      const mockConversations = [
+        {
+          conversationId: 'conv-1',
+          recipientPhone: '+1234567890',
+          recipientName: 'John Doe',
+          unreadCount: 0,
+        },
+      ];
       const mockMessages = [
         { id: 'msg-1', text: 'Hi', isOwn: false, timestamp: new Date() },
         { id: 'msg-2', text: 'Hello', isOwn: true, timestamp: new Date() },
       ];
 
-      (whatsappService.getConversationHistory as vi.Mock).mockResolvedValue({
-        data: { messages: mockMessages },
+      (whatsappService.getConversations as vi.Mock).mockResolvedValue({
+        data: mockConversations,
+      });
+      (whatsappService.getConversationMessages as vi.Mock).mockResolvedValue({
+        data: mockMessages,
       });
 
       const { result } = renderHook(() => useWhatsAppConversations());
+
+      await act(async () => {
+        await result.current.loadConversations('account-1');
+      });
 
       await act(async () => {
         await result.current.loadMessages('account-1', '+1234567890', 50);
@@ -198,17 +213,27 @@ describe('useWhatsAppConversations', () => {
       const mockResults = [
         {
           conversationId: 'conv-1',
-          recipientNumber: '+1234567890',
+          recipientPhone: '+1234567890',
           recipientName: 'John',
+          unreadCount: 0,
+        },
+        {
+          conversationId: 'conv-2',
+          recipientPhone: '+0987654321',
+          recipientName: 'Jane',
           unreadCount: 0,
         },
       ];
 
-      (whatsappService.searchConversations as vi.Mock).mockResolvedValue({
-        data: { conversations: mockResults },
+      (whatsappService.getConversations as vi.Mock).mockResolvedValue({
+        data: mockResults,
       });
 
       const { result } = renderHook(() => useWhatsAppConversations());
+
+      await act(async () => {
+        await result.current.loadConversations('account-1');
+      });
 
       await act(async () => {
         await result.current.searchConversations('John');
