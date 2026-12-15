@@ -57,7 +57,7 @@ export const PublicOfficeDrawer: FC<PublicOfficeDrawerProps> = ({
           {items.map(item => {
             const isActive = item.id === activeItemId;
             const hasChildren = Boolean(item.children && item.children.length > 0);
-            const isExpanded = Boolean(expandedGroups[item.id]);
+            const isExpanded = expandedGroups[item.id] ?? true;
             return (
               <div key={item.id} className="space-y-1">
                 <button
@@ -95,7 +95,7 @@ export const PublicOfficeDrawer: FC<PublicOfficeDrawerProps> = ({
                     {item.children!.map(child => {
                       const isChildActive = child.id === activeItemId;
                       const hasGrandChildren = Boolean(child.children && child.children.length > 0);
-                      const isChildExpanded = Boolean(expandedGroups[child.id]);
+                      const isChildExpanded = expandedGroups[child.id] ?? true;
                       return (
                         <div key={child.id} className="space-y-0.5">
                           <button

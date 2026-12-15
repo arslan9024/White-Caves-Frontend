@@ -96,173 +96,193 @@ const ServerStatusPage: React.FC = () => {
       />
       <GlobalBreadcrumbBar onNavigate={navigate} />
       <div className="flex flex-1 min-h-0">
-        {!isLeftCollapsed && (
-          <ExecutiveVSCodeSidebar
-            publicOfficeOnly={true}
-            activePublicItemId={
-              activeTab === 'tui'
-                ? (selectedServiceId ?? 'tui')
-                : activeTab === 'stream'
-                  ? 'stream'
-                  : activeTab === 'role-approvals'
-                    ? 'role-approvals'
-                    : activeTab === 'linda-nina'
-                      ? subId
-                        ? `linda-nina-${subId}`
-                        : 'linda-nina'
-                      : activeTab === 'objects'
-                        ? 'objects'
-                        : activeTab === 'action-queues'
-                          ? 'action-queues'
-                          : (selectedMetricId ?? 'overview')
-            }
-            onSelectPublicItem={id => navigate(resolveServerStatusRoute(id))}
-            publicDrawerItems={[
-              {
-                id: 'overview',
-                label: 'Overview & Telemetry',
-                icon: <Activity className="w-4 h-4" />,
-                children: [
-                  {
-                    id: 'aicc-sanctum',
-                    label: 'AICC-Sanctum',
-                    icon: <ShieldCheck className="w-3.5 h-3.5 text-[#E31E24]" />,
-                  },
-                  {
-                    id: 'overall',
-                    label: 'Overall Health',
-                    icon: <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />,
-                  },
-                  {
-                    id: 'database',
-                    label: 'Database (Prisma)',
-                    icon: <Database className="w-3.5 h-3.5 text-sky-500" />,
-                  },
-                  {
-                    id: 'tunnel',
-                    label: 'Cloudflare Tunnel',
-                    icon: <Globe className="w-3.5 h-3.5 text-amber-500" />,
-                  },
-                  {
-                    id: 'linda',
-                    label: 'Linda WhatsApp',
-                    icon: <MessageSquare className="w-3.5 h-3.5 text-emerald-500" />,
-                  },
-                  {
-                    id: 'dh2',
-                    label: 'DH2 Inventory & Queue',
-                    icon: <Activity className="w-3.5 h-3.5 text-red-500" />,
-                  },
-                  {
-                    id: 'memory',
-                    label: 'Memory (RSS / Heap)',
-                    icon: <Cpu className="w-3.5 h-3.5 text-purple-500" />,
-                  },
-                ],
-              },
-              {
-                id: 'tui',
-                label: 'TUI Console',
-                icon: <Terminal className="w-4 h-4" />,
-                children: [
-                  {
-                    id: 'tui-workbench',
-                    label: 'Split Workbench',
-                    icon: <Terminal className="w-3.5 h-3.5 text-emerald-500" />,
-                  },
-                  {
-                    id: 'tui-logs',
-                    label: 'Nodemon & Runtime Logs',
-                    icon: <Activity className="w-3.5 h-3.5 text-sky-500" />,
-                  },
-                  {
-                    id: 'tui-campaigns',
-                    label: 'Campaign & Linda Feed',
-                    icon: <MessageSquare className="w-3.5 h-3.5 text-purple-500" />,
-                    children: [
-                      {
-                        id: 'whatsapp-fleet',
-                        label: 'WhatsApp Fleet Live',
-                        icon: <MessageSquare className="w-3.5 h-3.5 text-emerald-500" />,
-                      },
-                      {
-                        id: 'linda-campaigns',
-                        label: 'Linda & DH2 Campaigns',
-                        icon: <Activity className="w-3.5 h-3.5 text-amber-500" />,
-                      },
-                      {
-                        id: 'live-campaign-monitor',
-                        label: 'Live Campaign Monitor',
-                        icon: <Activity className="w-3.5 h-3.5 text-emerald-500" />,
-                      },
-                      {
-                        id: 'campaign-results',
-                        label: 'Campaign Results',
-                        icon: <Activity className="w-3.5 h-3.5 text-sky-500" />,
-                      },
-                    ],
-                  },
-                  {
-                    id: 'tui-server',
-                    label: 'White Caves Server (:5001)',
-                    icon: <Activity className="w-3.5 h-3.5 text-emerald-500" />,
-                  },
-                  {
-                    id: 'tui-crm',
-                    label: 'CRM Frontend (:3000)',
-                    icon: <Activity className="w-3.5 h-3.5 text-sky-500" />,
-                  },
-                  {
-                    id: 'tui-web',
-                    label: 'Public Web Portal (:3001)',
-                    icon: <Globe className="w-3.5 h-3.5 text-indigo-500" />,
-                  },
-                  {
-                    id: 'tui-aegis',
-                    label: 'Aegis Control UI (:3333)',
-                    icon: <Cpu className="w-3.5 h-3.5 text-purple-500" />,
-                  },
-                  {
-                    id: 'tui-tunnel',
-                    label: 'Cloudflare Tunnel',
-                    icon: <Globe className="w-3.5 h-3.5 text-amber-500" />,
-                  },
-                  {
-                    id: 'tui-command-bar',
-                    label: 'Sovereign Command Bar',
-                    icon: <Terminal className="w-3.5 h-3.5 text-red-500" />,
-                  },
-                ],
-              },
-              {
-                id: 'stream',
-                label: 'Live Socket.io Telemetry Stream',
-                icon: <Server className="w-4 h-4" />,
-              },
-              {
-                id: 'role-approvals',
-                label: 'Role Approvals',
-                icon: <ShieldCheck className="w-4 h-4 text-amber-500" />,
-              },
-              LINDA_NINA_DRAWER_ITEM,
-              {
-                id: 'objects',
-                label: 'Discovered Objects (SSOT)',
-                icon: <FolderTree className="w-4 h-4 text-[#EF4444]" />,
-              },
-              {
-                id: 'action-queues',
-                label: 'Action Queues (FIFO)',
-                icon: <ListOrdered className="w-4 h-4 text-sky-500" />,
-              },
-              {
-                id: 'action-queues',
-                label: 'Action Queues (FIFO)',
-                icon: <ListOrdered className="w-4 h-4 text-[#EF4444]" />,
-              },
-            ]}
-          />
-        )}
+        <ExecutiveVSCodeSidebar
+          publicOfficeOnly={true}
+          activePublicItemId={
+            activeTab === 'tui'
+              ? (selectedServiceId ?? 'tui')
+              : activeTab === 'stream'
+                ? 'stream'
+                : activeTab === 'role-approvals'
+                  ? 'role-approvals'
+                  : activeTab === 'linda-nina'
+                    ? subId
+                      ? `linda-nina-${subId}`
+                      : 'linda-nina'
+                    : activeTab === 'objects'
+                      ? 'objects'
+                      : activeTab === 'action-queues'
+                        ? 'action-queues'
+                        : (selectedMetricId ?? 'overview')
+          }
+          onSelectPublicItem={id => navigate(resolveServerStatusRoute(id))}
+          publicDrawerItems={[
+            {
+              id: 'overview',
+              label: 'Overview & Telemetry',
+              icon: <Activity className="w-4 h-4" />,
+              children: [
+                {
+                  id: 'aicc-sanctum',
+                  label: 'AICC-Sanctum',
+                  icon: <ShieldCheck className="w-3.5 h-3.5 text-[#E31E24]" />,
+                },
+                {
+                  id: 'overall',
+                  label: 'Overall Health',
+                  icon: <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />,
+                },
+                {
+                  id: 'database',
+                  label: 'Database (Prisma)',
+                  icon: <Database className="w-3.5 h-3.5 text-sky-500" />,
+                },
+                {
+                  id: 'tunnel',
+                  label: 'Cloudflare Tunnel',
+                  icon: <Globe className="w-3.5 h-3.5 text-amber-500" />,
+                },
+                {
+                  id: 'linda',
+                  label: 'Linda WhatsApp',
+                  icon: <MessageSquare className="w-3.5 h-3.5 text-emerald-500" />,
+                },
+                {
+                  id: 'dh2',
+                  label: 'DH2 Inventory & Queue',
+                  icon: <Activity className="w-3.5 h-3.5 text-red-500" />,
+                },
+                {
+                  id: 'memory',
+                  label: 'Memory (RSS / Heap)',
+                  icon: <Cpu className="w-3.5 h-3.5 text-purple-500" />,
+                },
+              ],
+            },
+            {
+              id: 'tui',
+              label: 'TUI Console',
+              icon: <Terminal className="w-4 h-4" />,
+              children: [
+                {
+                  id: 'tui-workbench',
+                  label: 'Split Workbench',
+                  icon: <Terminal className="w-3.5 h-3.5 text-emerald-500" />,
+                },
+                {
+                  id: 'tui-logs',
+                  label: 'Nodemon & Runtime Logs',
+                  icon: <Activity className="w-3.5 h-3.5 text-sky-500" />,
+                },
+                {
+                  id: 'tui-campaigns',
+                  label: 'Campaign & Linda Feed',
+                  icon: <MessageSquare className="w-3.5 h-3.5 text-purple-500" />,
+                  children: [
+                    {
+                      id: 'whatsapp-fleet',
+                      label: 'WhatsApp Fleet Live',
+                      icon: <MessageSquare className="w-3.5 h-3.5 text-emerald-500" />,
+                    },
+                    {
+                      id: 'linda-campaigns',
+                      label: 'Linda & DH2 Campaigns',
+                      icon: <Activity className="w-3.5 h-3.5 text-amber-500" />,
+                    },
+                    {
+                      id: 'live-campaign-monitor',
+                      label: 'Live Campaign Monitor',
+                      icon: <Activity className="w-3.5 h-3.5 text-emerald-500" />,
+                    },
+                    {
+                      id: 'campaign-results',
+                      label: 'Campaign Results',
+                      icon: <Activity className="w-3.5 h-3.5 text-sky-500" />,
+                    },
+                  ],
+                },
+                {
+                  id: 'tui-server',
+                  label: 'White Caves Server (:5001)',
+                  icon: <Activity className="w-3.5 h-3.5 text-emerald-500" />,
+                },
+                {
+                  id: 'tui-crm',
+                  label: 'CRM Frontend (:3000)',
+                  icon: <Activity className="w-3.5 h-3.5 text-sky-500" />,
+                },
+                {
+                  id: 'tui-web',
+                  label: 'Public Web Portal (:3001)',
+                  icon: <Globe className="w-3.5 h-3.5 text-indigo-500" />,
+                },
+                {
+                  id: 'tui-aegis',
+                  label: 'Aegis Control UI (:3333)',
+                  icon: <Cpu className="w-3.5 h-3.5 text-purple-500" />,
+                },
+                {
+                  id: 'tui-tunnel',
+                  label: 'Cloudflare Tunnel',
+                  icon: <Globe className="w-3.5 h-3.5 text-amber-500" />,
+                },
+                {
+                  id: 'tui-command-bar',
+                  label: 'Sovereign Command Bar',
+                  icon: <Terminal className="w-3.5 h-3.5 text-red-500" />,
+                },
+              ],
+            },
+            {
+              id: 'stream',
+              label: 'Live Socket.io Telemetry Stream',
+              icon: <Server className="w-4 h-4" />,
+            },
+            {
+              id: 'ontology',
+              label: 'SRE Ontology Hub',
+              icon: <Database className="w-4 h-4" />,
+              children: [
+                {
+                  id: 'ontology-objects',
+                  label: 'Objects',
+                  icon: <Database className="w-3.5 h-3.5 text-red-500" />,
+                },
+                {
+                  id: 'ontology-actors',
+                  label: 'Actors',
+                  icon: <ShieldCheck className="w-3.5 h-3.5 text-sky-500" />,
+                },
+                {
+                  id: 'ontology-actions',
+                  label: 'Actions',
+                  icon: <Activity className="w-3.5 h-3.5 text-emerald-500" />,
+                },
+              ],
+            },
+            {
+              id: 'role-approvals',
+              label: 'Role Approvals',
+              icon: <ShieldCheck className="w-4 h-4 text-amber-500" />,
+            },
+            LINDA_NINA_DRAWER_ITEM,
+            {
+              id: 'objects',
+              label: 'Discovered Objects (SSOT)',
+              icon: <FolderTree className="w-4 h-4 text-[#EF4444]" />,
+            },
+            {
+              id: 'action-queues',
+              label: 'Action Queues (FIFO)',
+              icon: <ListOrdered className="w-4 h-4 text-sky-500" />,
+            },
+            {
+              id: 'action-queues',
+              label: 'Action Queues (FIFO)',
+              icon: <ListOrdered className="w-4 h-4 text-[#EF4444]" />,
+            },
+          ]}
+        />
         <div className="flex-1 min-w-0">
           <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
             {error && (

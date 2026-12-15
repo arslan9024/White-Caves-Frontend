@@ -18,6 +18,10 @@ export function resolveServerStatusRoute(id: string): string {
   if (id === 'stream') return '/server-status/stream';
   if (id === 'role-approvals') return '/server-status/role-approvals';
   if (id === 'objects') return '/server-status/objects';
+  if (id === 'ontology') return '/server-status/ontology/objects';
+  if (id === 'ontology-objects') return '/server-status/ontology/objects';
+  if (id === 'ontology-actors') return '/server-status/ontology/actors';
+  if (id === 'ontology-actions') return '/server-status/ontology/actions';
   if (id === 'action-queues') return '/server-status/action-queues';
   if (id === 'linda-nina') return '/server-status/linda-nina/inbox';
   if (id.startsWith('linda-nina-')) {
