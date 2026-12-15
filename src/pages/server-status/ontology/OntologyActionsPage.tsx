@@ -15,8 +15,8 @@ import {
   X,
 } from 'lucide-react';
 import { fetchOntologyActions, type OntologyActionNode } from '../../../utils/ontologyApi.fp';
-import { buildActionFlowElements } from '../../../utils/ontologyActorActionLayout.fp';
-import type { OntologyLayoutDirection } from '../../../utils/ontologyTreeLayout.fp';
+import { buildActionOntologyDag } from '../../../features/server-status/ontology/ontologyActorActionMappers.fp';
+import type { OntologyLayoutDirection } from '../../../features/server-status/ontology/ontologyGraphLayout.fp';
 import { OntologyGraphCanvas } from './OntologyGraphCanvas';
 
 export const OntologyActionsPage: React.FC = () => {
@@ -59,7 +59,7 @@ export const OntologyActionsPage: React.FC = () => {
   }, [actions, searchQuery]);
 
   const { nodes, edges } = useMemo(
-    () => buildActionFlowElements(actions, searchQuery, direction),
+    () => buildActionOntologyDag(actions, searchQuery, direction),
     [actions, searchQuery, direction]
   );
 

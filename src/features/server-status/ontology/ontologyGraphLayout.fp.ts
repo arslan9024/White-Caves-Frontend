@@ -14,10 +14,110 @@ export type OntologyLayoutDirection = 'TB' | 'LR';
 export interface OntologyRelationship {
   source: string;
   target: string;
+  animated?: boolean;
+}
+
+export interface OntologyDagNodeSeed {
+  id: string;
+  name: string;
+  level: number;
+  stereotype: string;
+  isShared?: boolean;
+  isDimmed?: boolean;
 }
 
 export const ONTOLOGY_NODE_WIDTH = 260;
 export const ONTOLOGY_NODE_HEIGHT = 76;
+
+export function buildGenericOntologyDagLayout<T extends OntologyDagNodeSeed>(
+  seeds: readonly T[],
+  relationships: readonly OntologyRelationship[],
+  direction: OntologyLayoutDirection = 'TB'
+): { nodes: Node[]; edges: Edge[] } {
+  const dedupedById = new Map<string, T>();
+  for (const seed of seeds) {
+    if (seed.id && !dedupedById.has(seed.id)) {
+      dedupedById.set(seed.id, seed);
+    }
+  }
+
+  const visibleNodes = Array.from(dedupedById.values());
+  const visibleIds = new Set(visibleNodes.map(n => n.id));
+  const parentCounts = new Map<string, number>();
+  const childCounts = new Map<string, number>();
+
+  const g = new dagre.graphlib.Graph();
+  g.setDefaultEdgeLabel(() => ({}));
+  g.setGraph({ rankdir: direction, nodesep: 48, ranksep: 80 });
+
+  for (const node of visibleNodes) {
+    g.setNode(node.id, { width: ONTOLOGY_NODE_WIDTH, height: ONTOLOGY_NODE_HEIGHT });
+    parentCounts.set(node.id, 0);
+    childCounts.set(node.id, 0);
+  }
+
+  const edges: Edge[] = [];
+  const seenEdges = new Set<string>();
+
+  for (const rel of relationships) {
+    if (!visibleIds.has(rel.source) || !visibleIds.has(rel.target) || rel.source === rel.target) {
+      continue;
+    }
+    const edgeId = `${rel.source}->${rel.target}`;
+    if (seenEdges.has(edgeId)) continue;
+    seenEdges.add(edgeId);
+
+    g.setEdge(rel.source, rel.target);
+    childCounts.set(rel.source, (childCounts.get(rel.source) ?? 0) + 1);
+    parentCounts.set(rel.target, (parentCounts.get(rel.target) ?? 0) + 1);
+
+    const isShared = Boolean(rel.animated);
+    edges.push({
+      id: edgeId,
+      source: rel.source,
+      target: rel.target,
+      animated: isShared,
+      style: isShared
+        ? { stroke: '#EF4444', strokeDasharray: '5 4', strokeWidth: 1.8 }
+        : { stroke: '#64748B', strokeWidth: 1.5 },
+    });
+  }
+
+  if (visibleNodes.length > 0) {
+    dagre.layout(g);
+  }
+
+  const isHorizontal = direction === 'LR';
+  const nodes: Node[] = visibleNodes.map((node, index) => {
+    const pos = g.node(node.id);
+    const x = pos && Number.isFinite(pos.x) ? pos.x - ONTOLOGY_NODE_WIDTH / 2 : index * 40;
+    const y = pos && Number.isFinite(pos.y) ? pos.y - ONTOLOGY_NODE_HEIGHT / 2 : index * 40;
+    const parentCount = parentCounts.get(node.id) ?? 0;
+
+    return {
+      id: node.id,
+      type: 'ontologyNode',
+      position: { x, y },
+      width: ONTOLOGY_NODE_WIDTH,
+      height: ONTOLOGY_NODE_HEIGHT,
+      sourcePosition: isHorizontal ? Position.Right : Position.Bottom,
+      targetPosition: isHorizontal ? Position.Left : Position.Top,
+      data: {
+        label: `${node.name} (L${node.level})`,
+        name: node.name,
+        level: node.level,
+        stereotype: node.stereotype,
+        parentCount,
+        childCount: childCounts.get(node.id) ?? 0,
+        isShared: node.isShared ?? parentCount > 1,
+        direction,
+        isDimmed: Boolean(node.isDimmed),
+      },
+    };
+  });
+
+  return { nodes, edges };
+}
 
 export function buildOntologyDagLayout(
   objects: readonly Pick<

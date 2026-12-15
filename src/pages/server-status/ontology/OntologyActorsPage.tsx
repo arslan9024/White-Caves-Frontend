@@ -6,8 +6,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Columns2, LayoutGrid, Network, Search, Shield, Users, X } from 'lucide-react';
 import { fetchOntologyActors, type OntologyActorNode } from '../../../utils/ontologyApi.fp';
-import { buildActorFlowElements } from '../../../utils/ontologyActorActionLayout.fp';
-import type { OntologyLayoutDirection } from '../../../utils/ontologyTreeLayout.fp';
+import { buildActorOntologyDag } from '../../../features/server-status/ontology/ontologyActorActionMappers.fp';
+import type { OntologyLayoutDirection } from '../../../features/server-status/ontology/ontologyGraphLayout.fp';
 import { OntologyGraphCanvas } from './OntologyGraphCanvas';
 
 export const OntologyActorsPage: React.FC = () => {
@@ -56,7 +56,7 @@ export const OntologyActorsPage: React.FC = () => {
   );
 
   const { nodes, edges } = useMemo(
-    () => buildActorFlowElements(actors, query, direction),
+    () => buildActorOntologyDag(actors, query, direction),
     [actors, query, direction]
   );
 
