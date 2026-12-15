@@ -15,6 +15,9 @@ const SettingsView = lazy(() => import('./views/SettingsView'));
 const FeatureStatusView = lazy(() => import('./views/FeatureStatusView'));
 const MdPortalView = lazy(() => import('./portals/md'));
 const EmployeePortalView = lazy(() => import('./portals/employee'));
+const CaptainWorkspacePage = lazy(() =>
+  import('./features/captain/CaptainWorkspacePage').then(m => ({ default: m.CaptainWorkspacePage }))
+);
 const LandlordPortalView = lazy(() => import('./portals/landlord'));
 const TenantPortalView = lazy(() => import('./portals/tenant'));
 const BuyerPortalView = lazy(() => import('./portals/buyer'));
@@ -105,6 +108,14 @@ export const AppRouter: FC = () => {
             element={
               <Suspense fallback={<PageLoader />}>
                 <EmployeePortalView />
+              </Suspense>
+            }
+          />
+          <Route
+            path="captain"
+            element={
+              <Suspense fallback={<PageLoader />}>
+                <CaptainWorkspacePage />
               </Suspense>
             }
           />
