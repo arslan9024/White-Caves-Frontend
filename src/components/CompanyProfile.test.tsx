@@ -4,7 +4,8 @@
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { screen, fireEvent, waitFor } from '@testing-library/react';
+import { renderWithProviders } from '../__tests__/utils/test-helpers';
 import React from 'react';
 
 /* ── Mocks ──────────────────────────────────────────────── */
@@ -60,72 +61,72 @@ describe('CompanyProfile', () => {
   // ─────────────── Rendering ───────────────
   describe('rendering', () => {
     it('renders profile section', () => {
-      render(<CompanyProfile />);
+      renderWithProviders(<CompanyProfile />);
       expect(screen.getByTestId('profile-section')).toBeInTheDocument();
     });
 
     it('renders company name', () => {
-      render(<CompanyProfile />);
+      renderWithProviders(<CompanyProfile />);
       expect(screen.getByText('White Caves Real Estate LLC')).toBeInTheDocument();
     });
 
     it('renders tagline', () => {
-      render(<CompanyProfile />);
+      renderWithProviders(<CompanyProfile />);
       expect(screen.getByText("Dubai's Premier Luxury Property Partner")).toBeInTheDocument();
     });
 
     it('renders company logo', () => {
-      render(<CompanyProfile />);
+      renderWithProviders(<CompanyProfile />);
       expect(screen.getByTestId('company-logo')).toBeInTheDocument();
     });
 
     it('renders all 4 profile cards', () => {
-      render(<CompanyProfile />);
+      renderWithProviders(<CompanyProfile />);
       const cards = screen.getAllByTestId('profile-card');
       expect(cards).toHaveLength(4);
     });
 
     it('shows Who We Are card', () => {
-      render(<CompanyProfile />);
+      renderWithProviders(<CompanyProfile />);
       expect(screen.getByText('Who We Are')).toBeInTheDocument();
     });
 
     it('shows Our Mission card', () => {
-      render(<CompanyProfile />);
+      renderWithProviders(<CompanyProfile />);
       expect(screen.getByText('Our Mission')).toBeInTheDocument();
     });
 
     it('shows Our Vision card', () => {
-      render(<CompanyProfile />);
+      renderWithProviders(<CompanyProfile />);
       expect(screen.getByText('Our Vision')).toBeInTheDocument();
     });
 
     it('shows RERA Licensed card', () => {
-      render(<CompanyProfile />);
-      expect(screen.getByText('RERA Licensed')).toBeInTheDocument();
+      renderWithProviders(<CompanyProfile />);
+      expect(screen.getByText('RERA & DET Certified')).toBeInTheDocument();
     });
   });
 
   // ─────────────── Services ───────────────
   describe('services', () => {
     it('renders services section', () => {
-      render(<CompanyProfile />);
+      renderWithProviders(<CompanyProfile />);
       expect(screen.getByText('Our Services')).toBeInTheDocument();
     });
 
     it('lists all 8 services', () => {
-      render(<CompanyProfile />);
+      renderWithProviders(<CompanyProfile />);
       const items = screen.getAllByTestId('service-item');
       expect(items).toHaveLength(8);
     });
 
     it('includes Property Sales', () => {
-      render(<CompanyProfile />);
+      renderWithProviders(<CompanyProfile />);
       expect(screen.getByText('Property Sales & Purchases')).toBeInTheDocument();
     });
 
     it('includes Investment Advisory', () => {
-      render(<CompanyProfile />);
+      renderWithProviders(<CompanyProfile />);
       expect(screen.getByText('Investment Advisory')).toBeInTheDocument();
     });
   });
@@ -133,35 +134,35 @@ describe('CompanyProfile', () => {
   // ─────────────── Stats ───────────────
   describe('stats', () => {
     it('renders stats bar', () => {
-      render(<CompanyProfile />);
+      renderWithProviders(<CompanyProfile />);
       expect(screen.getByTestId('stats-bar')).toBeInTheDocument();
     });
 
     it('shows 4 stat blocks', () => {
-      render(<CompanyProfile />);
+      renderWithProviders(<CompanyProfile />);
       expect(screen.getAllByTestId('stat-block')).toHaveLength(4);
     });
 
     it('displays 500+ properties', () => {
-      render(<CompanyProfile />);
+      renderWithProviders(<CompanyProfile />);
       expect(screen.getByText('500+')).toBeInTheDocument();
       expect(screen.getByText('Properties Listed')).toBeInTheDocument();
     });
 
     it('displays 1000+ clients', () => {
-      render(<CompanyProfile />);
+      renderWithProviders(<CompanyProfile />);
       expect(screen.getByText('1000+')).toBeInTheDocument();
       expect(screen.getByText('Happy Clients')).toBeInTheDocument();
     });
 
     it('displays 15+ years', () => {
-      render(<CompanyProfile />);
+      renderWithProviders(<CompanyProfile />);
       expect(screen.getByText('15+')).toBeInTheDocument();
       expect(screen.getByText('Years Experience')).toBeInTheDocument();
     });
 
     it('displays 50+ agents', () => {
-      render(<CompanyProfile />);
+      renderWithProviders(<CompanyProfile />);
       expect(screen.getByText('50+')).toBeInTheDocument();
       expect(screen.getByText('Expert Agents')).toBeInTheDocument();
     });
@@ -170,23 +171,23 @@ describe('CompanyProfile', () => {
   // ─────────────── Contact Info ───────────────
   describe('contact info', () => {
     it('renders contact section', () => {
-      render(<CompanyProfile />);
+      renderWithProviders(<CompanyProfile />);
       expect(screen.getByText('Contact Information')).toBeInTheDocument();
     });
 
     it('shows head office address', () => {
-      render(<CompanyProfile />);
+      renderWithProviders(<CompanyProfile />);
       expect(screen.getByText(/Office D-72.*Port Saeed/)).toBeInTheDocument();
     });
 
     it('shows phone number', () => {
-      render(<CompanyProfile />);
+      renderWithProviders(<CompanyProfile />);
       const phones = screen.getAllByText('+971-56-361-6136');
       expect(phones.length).toBeGreaterThanOrEqual(1);
     });
 
     it('shows email address', () => {
-      render(<CompanyProfile />);
+      renderWithProviders(<CompanyProfile />);
       expect(screen.getByText('admin@whitecaves.com')).toBeInTheDocument();
     });
   });
@@ -194,7 +195,7 @@ describe('CompanyProfile', () => {
   // ─────────────── PDF Download ───────────────
   describe('PDF download', () => {
     it('renders download button', () => {
-      render(<CompanyProfile />);
+      renderWithProviders(<CompanyProfile />);
       expect(screen.getByTestId('download-btn')).toBeInTheDocument();
     });
 
@@ -202,7 +203,7 @@ describe('CompanyProfile', () => {
       const mockFetch = vi.fn().mockResolvedValue({ ok: true });
       vi.stubGlobal('fetch', mockFetch);
 
-      render(<CompanyProfile />);
+      renderWithProviders(<CompanyProfile />);
       fireEvent.click(screen.getByTestId('download-btn'));
 
       await waitFor(() => {
@@ -217,7 +218,7 @@ describe('CompanyProfile', () => {
       const mockFetch = vi.fn().mockResolvedValue({ ok: false });
       vi.stubGlobal('fetch', mockFetch);
 
-      render(<CompanyProfile />);
+      renderWithProviders(<CompanyProfile />);
       fireEvent.click(screen.getByTestId('download-btn'));
 
       await waitFor(() => {
@@ -230,7 +231,7 @@ describe('CompanyProfile', () => {
       const mockFetch = vi.fn().mockRejectedValue(new Error('Network error'));
       vi.stubGlobal('fetch', mockFetch);
 
-      render(<CompanyProfile />);
+      renderWithProviders(<CompanyProfile />);
       fireEvent.click(screen.getByTestId('download-btn'));
 
       await waitFor(() => {
@@ -244,7 +245,7 @@ describe('CompanyProfile', () => {
       vi.stubGlobal('fetch', mockFetch);
 
       // Render FIRST so React can create DOM elements normally
-      render(<CompanyProfile />);
+      renderWithProviders(<CompanyProfile />);
 
       // Now mock createElement AFTER render, before click
       const clickSpy = vi.fn();
@@ -268,4 +269,3 @@ describe('CompanyProfile', () => {
     });
   });
 });
-

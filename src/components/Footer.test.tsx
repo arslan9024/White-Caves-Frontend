@@ -4,9 +4,9 @@
  *        popular areas, social links, RERA/DLD badges, legal, app buttons
  */
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { MemoryRouter } from 'react-router-dom';
+import { renderWithProviders } from '../__tests__/utils/test-helpers';
 import Footer from './Footer';
 
 // Mock SocialLinks
@@ -57,12 +57,7 @@ vi.mock('./Footer.styles', () => {
   };
 });
 
-const renderFooter = () =>
-  render(
-    <MemoryRouter>
-      <Footer />
-    </MemoryRouter>
-  );
+const renderFooter = () => renderWithProviders(<Footer />);
 
 describe('Footer', () => {
   beforeEach(() => {
@@ -204,12 +199,13 @@ describe('Footer', () => {
 
     it('renders RERA badge', () => {
       renderFooter();
-      expect(screen.getByTestId('badge-rera')).toHaveTextContent('RERA Licensed');
+      expect(screen.getByLabelText('RERA Broker License Verification')).toBeInTheDocument();
+      expect(screen.getByText(/RERA ORN:/)).toBeInTheDocument();
     });
 
     it('renders DLD badge', () => {
       renderFooter();
-      expect(screen.getByTestId('badge-dld')).toHaveTextContent('Dubai Land Department Registered');
+      expect(screen.getByTitle('Verified by DLD')).toBeInTheDocument();
     });
   });
 
@@ -263,4 +259,3 @@ describe('Footer', () => {
     });
   });
 });
-
