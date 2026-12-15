@@ -20,9 +20,9 @@ let mockAuthValue: unknown = { currentUser: null };
 
 vi.mock('firebase/auth', () => ({
   signInWithPopup: (...args: unknown[]) => mockSignInWithPopup(...args),
-  GoogleAuthProvider: vi.fn().mockImplementation(() => ({
-    addScope: vi.fn(),
-  })),
+  GoogleAuthProvider: vi.fn().mockImplementation(function () {
+    return { addScope: vi.fn() };
+  }),
 }));
 
 vi.mock('../../../../config/firebase', () => ({
@@ -335,4 +335,3 @@ describe('GoogleLoginButton', () => {
     });
   });
 });
-

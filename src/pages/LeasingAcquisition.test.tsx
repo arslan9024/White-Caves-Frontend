@@ -5,6 +5,10 @@ import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import { LeasingAcquisition } from './LeasingAcquisition';
 
+vi.mock('../components/leasing/EmployeeLeasingPipeline', () => ({
+  EmployeeLeasingPipelineView: () => <div data-testid="employee-leasing-pipeline" />,
+}));
+
 // ── minimal Redux store (LeasingAcquisition renders without Redux but Provider avoids warnings) ──
 
 const makeStore = () =>
