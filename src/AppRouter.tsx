@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
 import AppShell from './components/layout/AppShell';
 import { PageLoader } from './components/layout/PageLoader';
+import { detectPortalSubdomain } from './utils/hunterPortal';
 
 // Lazy loaded chunks
 const HomeView = lazy(() => import('./views/HomeView'));
@@ -18,8 +19,19 @@ const LandlordPortalView = lazy(() => import('./portals/landlord'));
 const TenantPortalView = lazy(() => import('./portals/tenant'));
 const BuyerPortalView = lazy(() => import('./portals/buyer'));
 const SellerPortalView = lazy(() => import('./portals/seller'));
+const HunterPortalWorkspace = lazy(() => import('./components/hunter/HunterPortalWorkspace'));
 
 export const AppRouter: FC = () => {
+  if (detectPortalSubdomain() === 'hunter') {
+    return (
+      <BrowserRouter>
+        <Suspense fallback={<PageLoader />}>
+          <HunterPortalWorkspace />
+        </Suspense>
+      </BrowserRouter>
+    );
+  }
+
   return (
     <BrowserRouter>
       <Routes>
@@ -133,4 +145,3 @@ export const AppRouter: FC = () => {
     </BrowserRouter>
   );
 };
-
