@@ -61,13 +61,16 @@ export function useSubdomainIngress(): void {
   const user = useAppSelector(selectSessionUser);
   const isAuthLoading = useAppSelector(state => state.user.isLoading);
   const hasResolved = useRef(false);
+  const lastResolvedKey = useRef<string | null>(null);
 
   useEffect(() => {
     if (!onIngressIntro()) return;
     if (isAuthLoading) return;
-    if (hasResolved.current) return;
 
     const portal = resolvePortalFromHost();
+    const resolutionKey = `${portal}|${user?.id ?? 'anon'}|${location.pathname}|${location.search}`;
+    if (hasResolved.current && lastResolvedKey.current === resolutionKey) return;
+    lastResolvedKey.current = resolutionKey;
     const resolution = resolveSubdomainIngress();
 
     // Auth subdomain (auth.whitecaves.com) — if already authenticated, redirect via resolvePostLoginDestination

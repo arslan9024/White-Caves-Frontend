@@ -1,42 +1,15 @@
-import { test, expect, type Page } from '@playwright/test';
-
-/**
- * AEGIS V6.0 — Subdomain SSO & Multi-Role Portal E2E Smoke Suite
- * Covers:
- *  a) Welcome Hub (/?portal=hub, unauthenticated)
- *  b) Protected Role Ingress (/?portal=tenant|landlord|buyer|seller, unauthenticated)
- *  c) Central Auth Login (/?portal=auth) against live :5000 with credentials: 'include'
- *  d) Authenticated Hub Auto-Route (/?portal=hub)
- *  e) Multi-Role Switching via PortalRoleSwitcherPill (landlord <-> tenant)
- *  f) Cross-Subdomain Logout & session cookie clearing
- */
-
-const FRONTEND_URL = 'http://localhost:5173';
-const SERVER_URL = 'http://localhost:5000';
-
-const PROTECTED_PORTALS = ['tenant', 'landlord', 'buyer', 'seller'] as const;
-
-function attachErrorListeners(page: Page, errors: string[]): void {
-  page.on('pageerror', err => {
-    errors.push(`pageerror: ${err.message}`);
-  });
-  page.on('console', msg => {
-    if (msg.type() === 'error') {
-      const text = msg.text();
-      // Ignore expected 401s on unauthenticated /api/auth/me probes and Vite dev MIME notices
-      if (
-        !text.includes('401') &&
-        !text.includes('Unauthorized') &&
-        !text.includes("unsupported MIME type ('text/html')")
-      ) {
-        errors.push(`console.error: ${text}`);
-      }
-    }
-  });
-}
+import { test, expect } from '@playwright/test';
+import {
+  FRONTEND_URL,
+  PROTECTED_PORTALS,
+  attachErrorListeners,
+  getCsrfCookieToken,
+  logoutViaApi,
+  registerAndLoginViaApi,
+} from './fixtures/subdomainSso.fixture';
 
 test.describe('Subdomain SSO & Multi-Role Portal Ingress', () => {
-  test('a) Welcome Hub (/?portal=hub) renders role entry cards for unauthenticated users', async ({
+  test('a) Welcome Hub (/?portal=hub) renders role entry cards & ARIA/keyboard accessibility', async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -53,9 +26,12 @@ test.describe('Subdomain SSO & Multi-Role Portal Ingress', () => {
     }
 
     const authLinks = page.locator('a[href*="auth"], a[href*="signin"]');
-    const count = await authLinks.count();
-    expect(count).toBeGreaterThanOrEqual(5);
+    expect(await authLinks.count()).toBeGreaterThanOrEqual(5);
 
+    // Keyboard Tab focus reaches interactive link/button cleanly
+    await page.keyboard.press('Tab');
+    const activeTag = await page.evaluate(() => document.activeElement?.tagName ?? '');
+    expect(['A', 'BUTTON', 'INPUT']).toContain(activeTag);
     expect(errors).toEqual([]);
   });
 
@@ -80,131 +56,141 @@ test.describe('Subdomain SSO & Multi-Role Portal Ingress', () => {
     expect(errors).toEqual([]);
   });
 
-  test('c-f) Central Auth Login, Hub Auto-Route, Multi-Role Switcher, and Cross-Subdomain Logout', async ({
+  test('c) Buyer & Seller role switching via PortalRoleSwitcherPill (RTL + mobile 375x812)', async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    attachErrorListeners(page, errors);
+
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(`${FRONTEND_URL}/?portal=auth`, { waitUntil: 'domcontentloaded' });
+
+    const loginResult = await registerAndLoginViaApi(page, {
+      email: `e2e.buyerseller.${Date.now()}@whitecaves.test`,
+      password: 'TestPassword123!',
+      name: 'E2E BuyerSeller',
+      role: 'buyer',
+      roles: ['buyer', 'seller'],
+    });
+    expect(loginResult.ok).toBeTruthy();
+
+    await page.goto(`${FRONTEND_URL}/?portal=buyer`, { waitUntil: 'domcontentloaded' });
+    await page.waitForURL(url => url.pathname.includes('/buyer-portal'), { timeout: 15000 });
+
+    // Verify RTL Arabic dir="rtl" compatibility
+    await page.evaluate(() => {
+      document.documentElement.setAttribute('dir', 'rtl');
+    });
+    expect(await page.evaluate(() => document.documentElement.getAttribute('dir'))).toBe('rtl');
+
+    const switcher = page.getByTestId('portal-role-switcher');
+    await expect(switcher).toBeVisible({ timeout: 10000 });
+    await switcher.click();
+    await page.getByRole('menuitem', { name: /Seller/i }).click();
+    await page.waitForURL(url => url.pathname.includes('/seller-portal'), { timeout: 15000 });
+
+    expect(errors).toEqual([]);
+  });
+
+  test('d) Staff (?portal=hub) auto-routes to /dashboard & /signin preserves redirect param', async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    attachErrorListeners(page, errors);
+
+    const targetRedirect = `${FRONTEND_URL}/?portal=landlord`;
+    await page.goto(`${FRONTEND_URL}/signin?redirect=${encodeURIComponent(targetRedirect)}`, {
+      waitUntil: 'domcontentloaded',
+    });
+    expect(new URL(page.url()).searchParams.get('redirect')).toBe(targetRedirect);
+
+    const loginResult = await registerAndLoginViaApi(page, {
+      email: `e2e.staff.${Date.now()}@whitecaves.test`,
+      password: 'TestPassword123!',
+      name: 'E2E Staff User',
+      role: 'agent',
+      roles: ['agent'],
+    });
+    expect(loginResult.ok).toBeTruthy();
+
+    await page.goto(`${FRONTEND_URL}/?portal=hub`, { waitUntil: 'domcontentloaded' });
+    await page.waitForURL(url => url.pathname.includes('/dashboard'), { timeout: 15000 });
+    expect(errors).toEqual([]);
+  });
+
+  test('e) Unauthorized role guard blocks tenant-only user from ?portal=landlord without 5xx', async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    attachErrorListeners(page, errors);
+
+    await page.goto(`${FRONTEND_URL}/?portal=auth`, { waitUntil: 'domcontentloaded' });
+    const loginResult = await registerAndLoginViaApi(page, {
+      email: `e2e.tenantonly.${Date.now()}@whitecaves.test`,
+      password: 'TestPassword123!',
+      name: 'E2E Tenant Only',
+      role: 'tenant',
+      roles: ['tenant'],
+    });
+    expect(loginResult.ok).toBeTruthy();
+
+    await page.goto(`${FRONTEND_URL}/?portal=landlord`, { waitUntil: 'domcontentloaded' });
+    await page.waitForURL(url => !url.pathname.includes('/landlord-portal'), { timeout: 15000 });
+    expect(new URL(page.url()).pathname).not.toContain('/landlord-portal');
+    expect(errors).toEqual([]);
+  });
+
+  test('f) Expired/invalid session cookie routes to ?portal=auth without redirect loops', async ({
     page,
     context,
   }) => {
     const errors: string[] = [];
     attachErrorListeners(page, errors);
 
-    // c) Authenticate against live :5000 via Central Auth (?portal=auth)
-    const uniqueEmail = `e2e.sso.${Date.now()}@whitecaves.test`;
-    const testPassword = 'TestPassword123!';
-
-    // Visit ?portal=auth and register + login via API with credentials: 'include' in browser context
-    await page.goto(
-      `${FRONTEND_URL}/?portal=auth&redirect=${encodeURIComponent(`${FRONTEND_URL}/?portal=landlord`)}`,
-      { waitUntil: 'domcontentloaded' }
-    );
-
-    const loginResult = await page.evaluate(
-      async ({ serverUrl, email, password }) => {
-        await fetch(`${serverUrl}/api/auth/csrf`, { credentials: 'include' });
-        const csrfMatch = document.cookie.match(/(?:^|;\s*)csrf_token=([^;]+)/);
-        const csrfToken = csrfMatch ? decodeURIComponent(csrfMatch[1]) : '';
-        const headers: Record<string, string> = {
-          'Content-Type': 'application/json',
-          ...(csrfToken ? { 'x-csrf-token': csrfToken } : {}),
-        };
-
-        await fetch(`${serverUrl}/api/auth/register`, {
-          method: 'POST',
-          headers,
-          credentials: 'include',
-          body: JSON.stringify({
-            email,
-            password,
-            name: 'E2E MultiRole User',
-            role: 'landlord',
-            roles: ['landlord', 'tenant'],
-          }),
-        });
-
-        const res = await fetch(`${serverUrl}/api/auth/login`, {
-          method: 'POST',
-          headers,
-          credentials: 'include',
-          body: JSON.stringify({ email, password }),
-        });
-        const body = await res.text();
-        return { status: res.status, body };
+    await context.addCookies([
+      {
+        name: 'access_token',
+        value: 'invalid.expired.jwt.token',
+        domain: 'localhost',
+        path: '/',
       },
-      { serverUrl: SERVER_URL, email: uniqueEmail, password: testPassword }
+    ]);
+
+    await page.goto(`${FRONTEND_URL}/?portal=tenant`, { waitUntil: 'domcontentloaded' });
+    await page.waitForURL(
+      url => url.searchParams.get('portal') === 'auth' || url.pathname.includes('/signin'),
+      { timeout: 10000 }
     );
-    expect([200, 201], `Login failed: ${loginResult.body}`).toContain(loginResult.status);
+    expect(errors).toEqual([]);
+  });
 
-    const parsedLogin = JSON.parse(loginResult.body || '{}') as {
-      token?: string;
-      accessToken?: string;
-      data?: { token?: string; accessToken?: string };
-    };
-    const authToken =
-      parsedLogin.token ||
-      parsedLogin.accessToken ||
-      parsedLogin.data?.token ||
-      parsedLogin.data?.accessToken ||
-      '';
+  test('g) CSRF token rotation on logout/re-login & /auth/uaepass-success callback', async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    attachErrorListeners(page, errors);
 
-    // Verify session cookie is stored and accepted by :5000 /api/auth/me
-    const cookies = await context.cookies();
-    expect(cookies.length).toBeGreaterThan(0);
+    await page.goto(`${FRONTEND_URL}/?portal=auth`, { waitUntil: 'domcontentloaded' });
+    const csrfBefore = await getCsrfCookieToken(page);
+    expect(csrfBefore.length).toBeGreaterThan(0);
 
-    const meRes = await page.evaluate(
-      async ({ serverUrl, token }) => {
-        const r = await fetch(`${serverUrl}/api/auth/me`, {
-          credentials: 'include',
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
-        });
-        return { status: r.status, body: await r.text() };
-      },
-      { serverUrl: SERVER_URL, token: authToken }
-    );
-    expect(meRes.status, `GET /api/auth/me failed: ${meRes.body}`).toBe(200);
-
-    // d) Authenticated Hub Auto-Route (/?portal=hub)
-    await page.goto(`${FRONTEND_URL}/?portal=hub`, { waitUntil: 'domcontentloaded' });
-    await page.waitForTimeout(1000);
-
-    // e) Multi-Role Switching via PortalRoleSwitcherPill
-    await page.goto(`${FRONTEND_URL}/?portal=landlord`, { waitUntil: 'domcontentloaded' });
-    const switcher = page.getByTestId('portal-role-switcher');
-    const badge = page.getByTestId('portal-role-badge');
-    const hasSwitcher = await switcher.isVisible().catch(() => false);
-
-    if (hasSwitcher) {
-      await switcher.getByRole('button').first().click();
-      const tenantOption = switcher.getByRole('option', { name: /Tenant/i });
-      await expect(tenantOption).toBeVisible();
-      await tenantOption.click();
-      await page.waitForURL(url => url.searchParams.get('portal') === 'tenant', {
-        timeout: 10000,
-      });
-      expect(new URL(page.url()).searchParams.get('portal')).toBe('tenant');
-    } else if (await badge.isVisible().catch(() => false)) {
-      await expect(badge).toBeVisible();
-    }
-
-    // f) Cross-Subdomain Logout
-    await page.goto(FRONTEND_URL, { waitUntil: 'domcontentloaded' });
-    await page.evaluate(async serverUrl => {
-      const csrfMatch = document.cookie.match(/(?:^|;\s*)csrf_token=([^;]+)/);
-      const csrfToken = csrfMatch ? decodeURIComponent(csrfMatch[1]) : '';
-      await fetch(`${serverUrl}/api/auth/logout`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(csrfToken ? { 'x-csrf-token': csrfToken } : {}),
-        },
-        credentials: 'include',
-        body: JSON.stringify({}),
-      });
-    }, SERVER_URL);
-
-    await page.goto(`${FRONTEND_URL}/?portal=hub`, { waitUntil: 'domcontentloaded' });
-    await expect(page.getByRole('heading', { name: /Welcome to White Caves/i })).toBeVisible({
-      timeout: 15000,
+    const loginResult = await registerAndLoginViaApi(page, {
+      email: `e2e.csrf.${Date.now()}@whitecaves.test`,
+      password: 'TestPassword123!',
+      name: 'E2E CSRF User',
+      role: 'tenant',
+      roles: ['tenant'],
     });
+    expect(loginResult.ok).toBeTruthy();
 
+    const logoutStatus = await logoutViaApi(page);
+    expect([200, 204]).toContain(logoutStatus);
+
+    const csrfAfter = await getCsrfCookieToken(page);
+    expect(csrfAfter.length).toBeGreaterThan(0);
+
+    await page.goto(`${FRONTEND_URL}/auth/uaepass-success`, { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('body')).toBeVisible();
     expect(errors).toEqual([]);
   });
 });

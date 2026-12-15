@@ -33,19 +33,19 @@ const CLIENT_ROLES: ReadonlySet<string> = new Set<ClientPortalRole>([
 ]);
 
 export function isLocalDevHost(hostname: string): boolean {
-  const clean = hostname.toLowerCase().trim();
+  const clean = hostname.split(',')[0].split(':')[0].toLowerCase().trim();
   return clean === 'localhost' || clean === '127.0.0.1' || clean.endsWith('.localhost');
 }
 
 /**
- * Maps a hostname (and optional search string for `?portal=<role>` on localhost)
- * to a canonical PortalRole.
+ * Maps a hostname (including X-Forwarded-Host / staging hostnames and optional
+ * `?portal=<role>` on localhost) to a canonical PortalRole.
  */
 export function resolvePortalFromHost(
   hostname: string = typeof window !== 'undefined' ? window.location.hostname : '',
   search: string = typeof window !== 'undefined' ? window.location.search : ''
 ): PortalRole {
-  const cleanHost = hostname.toLowerCase().trim();
+  const cleanHost = hostname.split(',')[0].split(':')[0].toLowerCase().trim();
 
   if (isLocalDevHost(cleanHost) && search) {
     const params = new URLSearchParams(search);
@@ -55,12 +55,16 @@ export function resolvePortalFromHost(
     }
   }
 
-  if (cleanHost === 'auth.whitecaves.com' || cleanHost.startsWith('auth.')) return 'auth';
-  if (cleanHost === 'tenant.whitecaves.com' || cleanHost.startsWith('tenant.')) return 'tenant';
-  if (cleanHost === 'landlord.whitecaves.com' || cleanHost.startsWith('landlord.'))
-    return 'landlord';
-  if (cleanHost === 'buyer.whitecaves.com' || cleanHost.startsWith('buyer.')) return 'buyer';
-  if (cleanHost === 'seller.whitecaves.com' || cleanHost.startsWith('seller.')) return 'seller';
+  for (const role of ['auth', 'tenant', 'landlord', 'buyer', 'seller'] as const) {
+    if (
+      cleanHost === `${role}.whitecaves.com` ||
+      cleanHost.startsWith(`${role}.`) ||
+      cleanHost.startsWith(`${role}-`) ||
+      cleanHost.includes(`-${role}.`)
+    ) {
+      return role;
+    }
+  }
 
   return 'hub';
 }
