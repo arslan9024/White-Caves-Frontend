@@ -1,0 +1,67 @@
+.bottom-status-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  width: 100%;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  background-color: var(--card-dark, #0f172a);
+  color: var(--text-muted, #cbd5e1);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 12px;
+  line-height: 1;
+  box-sizing: border-box;
+}
+
+.bottom-status-bar[dir='rtl'] {
+  flex-direction: row-reverse;
+}
+
+.bottom-status-bar__left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.bottom-status-bar__indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background-color: #22c55e;
+  flex-shrink: 0;
+}
+
+.bottom-status-bar__label {
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.bottom-status-bar__message {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bottom-status-bar__right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.bottom-status-bar__badge {
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background-color: rgba(239, 68, 68, 0.16);
+  color: #fca5a5;
+  font-weight: 600;
+  font-size: 11px;
+}

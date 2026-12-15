@@ -1,7 +1,8 @@
 import React, { useEffect, useCallback } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
+import { Outlet } from 'react-router-dom';
 import TopCommandBar from './TopCommandBar';
-import DashboardWorkspace from './DashboardWorkspace';
+import BottomStatusBar from './BottomStatusBar';
 import {
   setBreakpoint,
   selectSidebar,
@@ -46,24 +47,22 @@ const AppShell: React.FC<AppShellProps> = ({ children }) => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [dispatch]);
 
-  const sidebarWidth = sidebar.isCollapsed ? 72 : 280;
   const isMobile = layout.breakpoint === 'mobile';
 
   return (
     <div
       className={`app-shell ${layout.breakpoint} ${sidebar.isCollapsed ? 'sidebar-collapsed' : ''}`}
-      style={{
-        '--sidebar-width': isMobile ? '0px' : `${sidebarWidth}px`,
-        '--topbar-height': '64px',
-      } as React.CSSProperties}
+      data-testid="app-shell"
     >
       <TopCommandBar />
 
       <div className="app-shell-body">
         <CommandSidebar />
 
-        <main className="app-shell-main">{children || <DashboardWorkspace />}</main>
+        <main className="app-shell-main">{children || <Outlet />}</main>
       </div>
+
+      <BottomStatusBar roleLabel={activeRole || 'AEGIS V6.0'} />
 
       {isMobile && layout.isMobileMenuOpen && (
         <div className="mobile-overlay" onClick={() => dispatch(closeMobileMenu())} />
@@ -73,4 +72,3 @@ const AppShell: React.FC<AppShellProps> = ({ children }) => {
 };
 
 export default AppShell;
-

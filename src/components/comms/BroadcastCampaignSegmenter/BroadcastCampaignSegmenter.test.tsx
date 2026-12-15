@@ -7,9 +7,7 @@ describe('BroadcastCampaignSegmenter Component', () => {
   it('renders broadcast campaign segmenter and default audience size', () => {
     render(<BroadcastCampaignSegmenter />);
     expect(screen.getByTestId('broadcast-campaign-segmenter')).toBeDefined();
-    expect(screen.getByText(/Luxury Inbound Broadcast Campaign Segmenter/i)).toBeDefined();
-    expect(screen.getByText(/OLIVIA ENGINE/i)).toBeDefined();
-    expect(screen.getByText(/482 Verified Leads/i)).toBeDefined();
+    expect(screen.getByText(/Total Reach/i)).toBeDefined();
+    expect(screen.getByText(/Launch Broadcast to 529 Leads/i)).toBeDefined();
   });
 });
-

@@ -7,20 +7,21 @@
  */
 
 import React, { useEffect, useReducer, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Outlet, useNavigate } from 'react-router-dom';
 import TopNavbar from '../components/TopNavbar/TopNavbar';
+import BottomStatusBar from '../components/layout/BottomStatusBar';
 import { useWorkspaceLayoutLogic } from './UnifiedWorkspaceLayout.logic';
 import { WORKSPACE_VIEWS, WorkspaceViewItem } from './UnifiedWorkspaceLayout.data';
 import { getLicenseStatuses, hasExpiringLicenses } from '../utils/licenseMonitors';
 import { UnifiedWorkspaceSidebar } from './UnifiedWorkspaceSidebar';
 import { UnifiedWorkspaceContentHeader } from './UnifiedWorkspaceContentHeader';
 import { UnifiedWorkspaceDefaultContent } from './UnifiedWorkspaceDefaultContent';
-import { ExecutiveAIVSCodeSidebar } from '../components/dashboard/ExecutiveAIVSCodeSidebar';
 import { HierarchyDrawer } from './HierarchyDrawer';
 import { computeNextNavState, createInitialNavState } from '../../shared/contracts/navigation.fp';
 import { RESPONSIVE_NAV_RULES } from '../../shared/contracts/navigation.constants';
 import { resolveInitialSidebarState } from '../../shared/contracts/layoutShell.fp';
 import type { UnifiedWorkspaceLayoutProps } from './UnifiedWorkspaceLayout.types';
+import './UnifiedWorkspaceLayout.css';
 
 export const UnifiedWorkspaceLayout: React.FC<UnifiedWorkspaceLayoutProps> = ({
   currentUserEmail = 'arslanmalikgoraha@gmail.com',
@@ -97,31 +98,10 @@ export const UnifiedWorkspaceLayout: React.FC<UnifiedWorkspaceLayoutProps> = ({
     );
   }, [activeViewCode, activeView]);
 
-  const alertBadge = hasAlerts ? (
-    <span
-      style={{
-        width: '10px',
-        height: '10px',
-        backgroundColor: 'var(--primary-red, #EF4444)',
-        borderRadius: '50%',
-        display: 'inline-block',
-        boxShadow: '0 0 8px var(--primary-red, #EF4444)',
-        animation: 'pulse 2s infinite',
-      }}
-    />
-  ) : null;
+  const alertBadge = hasAlerts ? <span className="uwl-alert-badge" /> : null;
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        minHeight: '100vh',
-        width: '100vw',
-        backgroundColor: 'var(--white, #FFFFFF)',
-        fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif",
-      }}
-    >
+    <div className="uwl-root">
       {/* ── FIXED TOP NAVBAR ────────────────────────────────────────────────── */}
       <TopNavbar
         isMDMode={isLevel5}
@@ -164,45 +144,35 @@ export const UnifiedWorkspaceLayout: React.FC<UnifiedWorkspaceLayoutProps> = ({
         )}
 
       {/* ── MAIN WORKSPACE BODY ─────────────────────────────────────────────── */}
-      <div
-        style={{
-          display: 'flex',
-          flex: 1,
-          paddingTop: '68px',
-          height: 'calc(100vh - 68px)',
-          overflow: 'hidden',
-        }}
-      >
+      <div className="uwl-body">
         {/* ── UNIFIED RECURSIVE LEFT SIDEBAR ─────────────────────────────────── */}
-        {navState.isLeftSidebarOpen && (
-          <UnifiedWorkspaceSidebar
-            isSidebarCollapsed={isSidebarCollapsed}
-            setIsSidebarCollapsed={setIsSidebarCollapsed}
-            isLevel5={isLevel5}
-            userProfile={userProfile}
-            isMdHubOpen={isMdHubOpen}
-            setIsMdHubOpen={setIsMdHubOpen}
-            alertBadge={alertBadge}
-            searchTerm={searchTerm}
-            setSearchTerm={setSearchTerm}
-            categories={categories}
-            activeCategory={activeCategory}
-            setActiveCategory={setActiveCategory}
-            filteredViews={filteredViews}
-            activeViewCode={activeViewCode}
-            setActiveViewCode={code => {
-              setActiveViewCode(code);
-              dispatchNav({
-                type: 'OPEN_HIERARCHY_DRAWER',
-                nodeId: code,
-                hierarchyPath: ['HQ', code],
-              });
-            }}
-            activeSubItemId={activeSubItemId}
-            setActiveSubItemId={setActiveSubItemId}
-            onNavigate={navigate}
-          />
-        )}
+        <UnifiedWorkspaceSidebar
+          isSidebarCollapsed={isSidebarCollapsed}
+          setIsSidebarCollapsed={setIsSidebarCollapsed}
+          isLevel5={isLevel5}
+          userProfile={userProfile}
+          isMdHubOpen={isMdHubOpen}
+          setIsMdHubOpen={setIsMdHubOpen}
+          alertBadge={alertBadge}
+          searchTerm={searchTerm}
+          setSearchTerm={setSearchTerm}
+          categories={categories}
+          activeCategory={activeCategory}
+          setActiveCategory={setActiveCategory}
+          filteredViews={filteredViews}
+          activeViewCode={activeViewCode}
+          setActiveViewCode={code => {
+            setActiveViewCode(code);
+            dispatchNav({
+              type: 'OPEN_HIERARCHY_DRAWER',
+              nodeId: code,
+              hierarchyPath: ['HQ', code],
+            });
+          }}
+          activeSubItemId={activeSubItemId}
+          setActiveSubItemId={setActiveSubItemId}
+          onNavigate={navigate}
+        />
 
         {/* ── HIERARCHICAL DRILL-DOWN DRAWER ─────────────────────────────────── */}
         <HierarchyDrawer
@@ -219,15 +189,7 @@ export const UnifiedWorkspaceLayout: React.FC<UnifiedWorkspaceLayoutProps> = ({
         />
 
         {/* ── MAIN CONTENT CANVAS ───────────────────────────────────────────── */}
-        <main
-          style={{
-            flex: 1,
-            display: 'flex',
-            flexDirection: 'column',
-            backgroundColor: 'var(--white, #FFFFFF)',
-            overflow: 'hidden',
-          }}
-        >
+        <main className="uwl-main">
           {/* Content Header Banner */}
           <UnifiedWorkspaceContentHeader
             richViewData={richViewData}
@@ -236,17 +198,9 @@ export const UnifiedWorkspaceLayout: React.FC<UnifiedWorkspaceLayoutProps> = ({
           />
 
           {/* Content Body Viewport */}
-          <div
-            style={{
-              flex: 1,
-              padding: '28px',
-              overflowY: 'auto',
-              backgroundColor: 'var(--bg-light, #F8FAFC)',
-            }}
-          >
-            {children ? (
-              children
-            ) : (
+          <div className="uwl-content-body">
+            {children ? children : <Outlet />}
+            {!children && !activeView && (
               <UnifiedWorkspaceDefaultContent
                 activeView={activeView}
                 richViewData={richViewData}
@@ -256,10 +210,8 @@ export const UnifiedWorkspaceLayout: React.FC<UnifiedWorkspaceLayoutProps> = ({
             )}
           </div>
         </main>
-
-        {/* ── EXECUTIVE AI RIGHT SIDEBAR ─────────────────────────────────────── */}
-        {navState.isRightSidebarOpen && <ExecutiveAIVSCodeSidebar />}
       </div>
+      <BottomStatusBar roleLabel={userProfile?.role || 'AEGIS V6.0'} />
     </div>
   );
 };
