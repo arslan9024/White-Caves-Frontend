@@ -8,7 +8,7 @@ import { NavLink, Outlet } from 'react-router-dom';
 import { Boxes, Users, Zap } from 'lucide-react';
 import { fetchOntologySummary, type OntologySummary } from '../../../utils/ontologyApi.fp';
 
-export const OntologyLayout: React.FC = () => {
+export const OntologyLayout: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
   const [summary, setSummary] = useState<OntologySummary | null>(null);
 
   useEffect(() => {
@@ -80,9 +80,7 @@ export const OntologyLayout: React.FC = () => {
           })}
         </nav>
       </header>
-      <main className="flex-1 overflow-auto p-6">
-        <Outlet />
-      </main>
+      <main className="flex-1 overflow-auto p-6">{children ?? <Outlet />}</main>
     </div>
   );
 };

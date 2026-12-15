@@ -60,36 +60,40 @@ export const PublicOfficeDrawer: FC<PublicOfficeDrawerProps> = ({
             const isExpanded = expandedGroups[item.id] ?? true;
             return (
               <div key={item.id} className="space-y-1">
-                <button
-                  type="button"
-                  data-testid={`public-drawer-item-${item.id}`}
-                  aria-expanded={hasChildren ? isExpanded : undefined}
-                  onClick={() => {
-                    if (hasChildren) {
-                      setExpandedGroups(prev => ({
-                        ...prev,
-                        [item.id]: !prev[item.id],
-                      }));
-                    }
-                    onSelectItem?.(item.id);
-                  }}
-                  className={`w-full min-h-[44px] flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left text-xs font-semibold transition-colors cursor-pointer ${
+                <div
+                  className={`w-full min-h-[44px] flex items-center justify-between gap-1 rounded-xl text-xs font-semibold transition-colors ${
                     isActive
                       ? 'bg-red-600 text-white'
                       : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
                   }`}
                 >
-                  <span className="flex items-center gap-2.5 min-w-0">
+                  <button
+                    type="button"
+                    data-testid={`public-drawer-item-${item.id}`}
+                    onClick={() => onSelectItem?.(item.id)}
+                    className="flex-1 min-w-0 flex items-center gap-2.5 px-3 py-2 text-left cursor-pointer"
+                  >
                     {item.icon}
                     <span className="truncate">{item.label}</span>
-                  </span>
-                  {hasChildren &&
-                    (isExpanded ? (
-                      <ChevronDown size={14} className="shrink-0 opacity-75" />
-                    ) : (
-                      <ChevronRight size={14} className="shrink-0 opacity-75" />
-                    ))}
-                </button>
+                  </button>
+                  {hasChildren && (
+                    <button
+                      type="button"
+                      data-testid={`public-drawer-toggle-${item.id}`}
+                      aria-expanded={isExpanded}
+                      aria-label={isExpanded ? `Collapse ${item.label}` : `Expand ${item.label}`}
+                      onClick={() =>
+                        setExpandedGroups(prev => ({
+                          ...prev,
+                          [item.id]: !prev[item.id],
+                        }))
+                      }
+                      className="p-2 mr-1 rounded-lg opacity-75 hover:opacity-100 cursor-pointer shrink-0"
+                    >
+                      {isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+                    </button>
+                  )}
+                </div>
                 {hasChildren && isExpanded && (
                   <div className="pl-4 space-y-0.5 border-l border-slate-200 dark:border-slate-800 ml-3">
                     {item.children!.map(child => {

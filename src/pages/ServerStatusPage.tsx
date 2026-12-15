@@ -22,6 +22,7 @@ import { GlobalBreadcrumbBar } from '../components/navigation/GlobalBreadcrumbBa
 import { useSidebarToggles } from './dashboard/ModernDashboardPage.logic';
 import { CANONICAL_PORTS } from '../../shared/contracts/ports.constants';
 import { deriveTelemetrySummary } from './serverStatus/serverStatus.fp';
+import { OntologySection } from './server-status/ontology/OntologySection';
 import {
   resolveServerStatusRoute,
   resolveServerStatusTab,
@@ -109,11 +110,15 @@ const ServerStatusPage: React.FC = () => {
                     ? subId
                       ? `linda-nina-${subId}`
                       : 'linda-nina'
-                    : activeTab === 'objects'
-                      ? 'objects'
-                      : activeTab === 'action-queues'
-                        ? 'action-queues'
-                        : (selectedMetricId ?? 'overview')
+                    : activeTab === 'ontology'
+                      ? subId
+                        ? `ontology-${subId}`
+                        : 'ontology'
+                      : activeTab === 'objects'
+                        ? 'objects'
+                        : activeTab === 'action-queues'
+                          ? 'action-queues'
+                          : (selectedMetricId ?? 'overview')
           }
           onSelectPublicItem={id => navigate(resolveServerStatusRoute(id))}
           publicDrawerItems={[
@@ -317,6 +322,8 @@ const ServerStatusPage: React.FC = () => {
               </div>
             ) : activeTab === 'linda-nina' ? (
               <LindaNinaSection subId={subId} socketConnected={socketConnected} />
+            ) : activeTab === 'ontology' ? (
+              <OntologySection subId={subId} />
             ) : activeTab === 'objects' ? (
               <ArchitectureTreePage />
             ) : activeTab === 'action-queues' ? (

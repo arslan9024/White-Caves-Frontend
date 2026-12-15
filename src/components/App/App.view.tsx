@@ -15,10 +15,6 @@ import { RoleGateway } from './App.pages';
 import { PendingApprovalPage } from './App.pages';
 import { SignInPage } from './App.pages';
 import { ServerStatusPage } from './App.pages';
-import { OntologyLayout } from '../../pages/server-status/ontology/OntologyLayout';
-import { OntologyObjectsPage } from '../../pages/server-status/ontology/OntologyObjectsPage';
-import { OntologyActorsPage } from '../../pages/server-status/ontology/OntologyActorsPage';
-import { OntologyActionsPage } from '../../pages/server-status/ontology/OntologyActionsPage';
 import { ArchitectureTreePage } from '../../pages/dashboard/architecture-tree/ArchitectureTreePage';
 import { BuildStatusBadge } from '../BuildStatusBadge';
 import { LindaWhatsAppCRMPage } from './App.pages';
@@ -129,12 +125,6 @@ export function AppView() {
                 'admin',
               ])}
             />
-            <Route path="/server-status/ontology" element={<OntologyLayout />}>
-              <Route index element={<Navigate to="/server-status/ontology/objects" replace />} />
-              <Route path="objects" element={<OntologyObjectsPage />} />
-              <Route path="actors" element={<OntologyActorsPage />} />
-              <Route path="actions" element={<OntologyActionsPage />} />
-            </Route>
             <Route path="/server-status/*" element={<ServerStatusPage />} />
             <Route path="/status-server" element={<ServerStatusPage />} />
 
