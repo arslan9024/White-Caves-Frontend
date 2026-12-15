@@ -8,6 +8,7 @@ import {
   FolderTree,
   Globe,
   LayoutDashboard,
+  ListOrdered,
   MessageSquare,
   RefreshCw,
   Server,
@@ -21,6 +22,10 @@ import { GlobalBreadcrumbBar } from '../components/navigation/GlobalBreadcrumbBa
 import { useSidebarToggles } from './dashboard/ModernDashboardPage.logic';
 import { CANONICAL_PORTS } from '../../shared/contracts/ports.constants';
 import { deriveTelemetrySummary } from './serverStatus/serverStatus.fp';
+import {
+  resolveServerStatusRoute,
+  resolveServerStatusTab,
+} from './serverStatus/serverStatusNav.fp';
 import { TuiConsoleTab } from './serverStatus/TuiConsoleTab';
 import {
   ServerStatusOverviewSection,
@@ -29,6 +34,7 @@ import {
 import { useServerStatus } from './serverStatus/useServerStatus';
 import { LINDA_NINA_DRAWER_ITEM, LindaNinaSection } from './serverStatus/LindaNinaSection';
 import { ObjectTreeView } from './serverStatus/ObjectTreeView';
+import { ActionQueuesView } from './serverStatus/ActionQueuesView';
 import './ServerStatusPage.css';
 
 const RoleApprovalQueue = lazy(
@@ -60,18 +66,7 @@ const ServerStatusPage: React.FC = () => {
   const subId = segments[1] ?? null;
   const childId = segments[2] ?? null;
 
-  const activeTab: ServerStatusTab | 'stream' | 'role-approvals' | 'linda-nina' | 'objects' =
-    section === 'tui-console' || section === 'tui'
-      ? 'tui'
-      : section === 'stream'
-        ? 'stream'
-        : section === 'role-approvals'
-          ? 'role-approvals'
-          : section === 'linda-nina'
-            ? 'linda-nina'
-            : section === 'objects'
-              ? 'objects'
-              : 'overview';
+  const activeTab = resolveServerStatusTab(section);
   const selectedMetricId = activeTab === 'overview' ? subId : null;
   const selectedServiceId = activeTab === 'tui' ? (childId ?? subId) : null;
 
@@ -117,38 +112,11 @@ const ServerStatusPage: React.FC = () => {
                         : 'linda-nina'
                       : activeTab === 'objects'
                         ? 'objects'
-                        : (selectedMetricId ?? 'overview')
+                        : activeTab === 'action-queues'
+                          ? 'action-queues'
+                          : (selectedMetricId ?? 'overview')
             }
-            onSelectPublicItem={id => {
-              if (id === 'aicc-sanctum') {
-                navigate('/aicc-sanctum');
-              } else if (id === 'tui') {
-                navigate('/server-status/tui-console');
-              } else if (id === 'stream') {
-                navigate('/server-status/stream');
-              } else if (id === 'role-approvals') {
-                navigate('/server-status/role-approvals');
-              } else if (id === 'objects') {
-                navigate('/server-status/objects');
-              } else if (id === 'linda-nina') {
-                navigate('/server-status/linda-nina/inbox');
-              } else if (id.startsWith('linda-nina-')) {
-                navigate(`/server-status/linda-nina/${id.replace('linda-nina-', '')}`);
-              } else if (
-                id === 'whatsapp-fleet' ||
-                id === 'linda-campaigns' ||
-                id === 'live-campaign-monitor' ||
-                id === 'campaign-results'
-              ) {
-                navigate(`/server-status/tui-console/tui-campaigns/${id}`);
-              } else if (id.startsWith('tui-')) {
-                navigate(`/server-status/tui-console/${id}`);
-              } else if (id === 'overview') {
-                navigate('/server-status/overview');
-              } else {
-                navigate(`/server-status/overview/${id}`);
-              }
-            }}
+            onSelectPublicItem={id => navigate(resolveServerStatusRoute(id))}
             publicDrawerItems={[
               {
                 id: 'overview',
@@ -282,6 +250,11 @@ const ServerStatusPage: React.FC = () => {
                 label: 'Discovered Objects (SSOT)',
                 icon: <FolderTree className="w-4 h-4 text-[#EF4444]" />,
               },
+              {
+                id: 'action-queues',
+                label: 'Action Queues (FIFO)',
+                icon: <ListOrdered className="w-4 h-4 text-[#EF4444]" />,
+              },
             ]}
           />
         )}
@@ -321,6 +294,8 @@ const ServerStatusPage: React.FC = () => {
               <LindaNinaSection subId={subId} socketConnected={socketConnected} />
             ) : activeTab === 'objects' ? (
               <ObjectTreeView />
+            ) : activeTab === 'action-queues' ? (
+              <ActionQueuesView />
             ) : activeTab === 'role-approvals' ? (
               <Suspense
                 fallback={
