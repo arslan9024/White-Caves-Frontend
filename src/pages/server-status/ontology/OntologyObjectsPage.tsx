@@ -3,9 +3,10 @@
  * @description Interactive React Flow DAG + Level 0-4 filter + Branch highlighter
  * @compliance AEG-042 (< 350 lines), AEG-056 (Zero Inline CSS)
  */
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Background, Controls, ReactFlow } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
+import { fetchOntologyObjects, type OntologyObjectNode } from '../../../utils/ontologyApi.fp';
 import {
   buildOntologyFlowElements,
   type OntologyBranchFilter,
@@ -14,10 +15,28 @@ import {
 export const OntologyObjectsPage: React.FC = () => {
   const [branchFilter, setBranchFilter] = useState<OntologyBranchFilter>('ALL');
   const [maxLevel, setMaxLevel] = useState<number>(3);
+  const [objects, setObjects] = useState<OntologyObjectNode[]>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchOntologyObjects()
+      .then(data => {
+        if (active) setObjects(data);
+      })
+      .catch(err => {
+        if (active)
+          setError(err instanceof Error ? err.message : 'Failed to load ontology objects');
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const { nodes, edges } = useMemo(
-    () => buildOntologyFlowElements(branchFilter, maxLevel),
-    [branchFilter, maxLevel]
+    () =>
+      buildOntologyFlowElements(branchFilter, maxLevel, objects.length > 0 ? objects : undefined),
+    [branchFilter, maxLevel, objects]
   );
 
   return (
@@ -63,6 +82,7 @@ export const OntologyObjectsPage: React.FC = () => {
       </div>
 
       <div className="flex-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+        {error ? <div className="p-4 text-xs text-red-600 dark:text-red-400">{error}</div> : null}
         <ReactFlow nodes={nodes} edges={edges} fitView>
           <Background />
           <Controls />

@@ -3,17 +3,49 @@
  * @description Shared 3-tab header (Objects, Actors, Actions) + live counts badge + Outlet
  * @compliance AEG-042 (< 350 lines), AEG-056 (Zero Inline CSS)
  */
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { Boxes, Users, Zap } from 'lucide-react';
-
-const ONTOLOGY_TABS = [
-  { to: '/server-status/ontology/objects', label: 'Objects', count: 12, icon: Boxes },
-  { to: '/server-status/ontology/actors', label: 'Actors', count: 8, icon: Users },
-  { to: '/server-status/ontology/actions', label: 'Actions', count: 3, icon: Zap },
-] as const;
+import { fetchOntologySummary, type OntologySummary } from '../../../utils/ontologyApi.fp';
 
 export const OntologyLayout: React.FC = () => {
+  const [summary, setSummary] = useState<OntologySummary | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchOntologySummary()
+      .then(data => {
+        if (active) setSummary(data);
+      })
+      .catch(() => {
+        // Keep null summary on network error
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const tabs = [
+    {
+      to: '/server-status/ontology/objects',
+      label: 'Objects',
+      count: summary?.objectCount ?? 0,
+      icon: Boxes,
+    },
+    {
+      to: '/server-status/ontology/actors',
+      label: 'Actors',
+      count: summary?.actorCount ?? 0,
+      icon: Users,
+    },
+    {
+      to: '/server-status/ontology/actions',
+      label: 'Actions',
+      count: summary?.actionCount ?? 0,
+      icon: Zap,
+    },
+  ] as const;
+
   return (
     <div className="flex flex-col h-full bg-slate-50 dark:bg-slate-950">
       <header className="flex flex-wrap items-center justify-between gap-4 px-6 py-4 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
@@ -24,7 +56,7 @@ export const OntologyLayout: React.FC = () => {
           </p>
         </div>
         <nav className="flex items-center gap-2" aria-label="Ontology Tabs">
-          {ONTOLOGY_TABS.map(tab => {
+          {tabs.map(tab => {
             const Icon = tab.icon;
             return (
               <NavLink

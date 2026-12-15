@@ -19,6 +19,7 @@ import { OntologyLayout } from '../../pages/server-status/ontology/OntologyLayou
 import { OntologyObjectsPage } from '../../pages/server-status/ontology/OntologyObjectsPage';
 import { OntologyActorsPage } from '../../pages/server-status/ontology/OntologyActorsPage';
 import { OntologyActionsPage } from '../../pages/server-status/ontology/OntologyActionsPage';
+import { ArchitectureTreePage } from '../../pages/dashboard/architecture-tree/ArchitectureTreePage';
 import { BuildStatusBadge } from '../BuildStatusBadge';
 import { LindaWhatsAppCRMPage } from './App.pages';
 import { ModernDashboardPage } from './App.pages';
@@ -136,6 +137,8 @@ export function AppView() {
             </Route>
             <Route path="/server-status/*" element={<ServerStatusPage />} />
             <Route path="/status-server" element={<ServerStatusPage />} />
+
+            <Route path="/dashboard/architecture-tree" element={<ArchitectureTreePage />} />
 
             {/* ==================== INBOX2 WHATSAPP WEB CLONE ==================== */}
             <Route

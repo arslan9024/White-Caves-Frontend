@@ -1,0 +1,48 @@
+/**
+ * @file src/pages/dashboard/architecture-tree/architectureTree.css
+ * @description Dedicated stylesheet for /dashboard/architecture-tree React Flow nodes (AEG-056)
+ */
+
+.arch-dag-node {
+  width: 270px;
+  min-height: 74px;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 0.08);
+}
+
+.arch-dag-node--root {
+  background-color: #0f172a;
+  color: #ffffff;
+  border: 2px solid #ef4444;
+}
+
+.arch-dag-node--shared {
+  background-color: #fff1f2;
+  color: #0f172a;
+  border: 2px dashed #ef4444;
+}
+
+.arch-dag-node--hub {
+  background-color: #f8fafc;
+  color: #0f172a;
+  border: 1.5px solid #334155;
+}
+
+.arch-dag-node--sanctum {
+  background-color: #eff6ff;
+  color: #0f172a;
+  border: 1.5px solid #2563eb;
+}
+
+.arch-dag-node--default {
+  background-color: #ffffff;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+}

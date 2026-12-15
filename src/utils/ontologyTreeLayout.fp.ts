@@ -15,9 +15,13 @@ const NODE_HEIGHT = 64;
 
 export function buildOntologyFlowElements(
   branchFilter: OntologyBranchFilter,
-  maxLevel: number
+  maxLevel: number,
+  sourceNodes: readonly Pick<
+    DomainTreeNode,
+    'id' | 'name' | 'level' | 'stereotype' | 'parentIds' | 'childIds'
+  >[] = WHITE_CAVES_MASTER_TREE
 ): { nodes: Node[]; edges: Edge[] } {
-  const visibleNodes = WHITE_CAVES_MASTER_TREE.filter((node: DomainTreeNode) => {
+  const visibleNodes = sourceNodes.filter(node => {
     if (node.level > maxLevel) return false;
     if (branchFilter === 'THE_HUB') {
       return node.id !== 'AICC_SANCTUM' && node.id !== 'SOVEREIGN_COUNCIL';
