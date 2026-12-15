@@ -8,6 +8,13 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
 
+vi.mock('@googlemaps/js-api-loader', () => ({
+  Loader: class {
+    load = vi.fn().mockResolvedValue(undefined);
+    importLibrary = vi.fn().mockResolvedValue({});
+  },
+}));
+
 // ── Mocks ────────────────────────────────────────────────────────
 
 const mockProperties = [
@@ -277,4 +284,3 @@ describe('InteractiveMap', () => {
     expect(screen.getByText('Avg. AED 3.5M')).toBeInTheDocument();
   });
 });
-
