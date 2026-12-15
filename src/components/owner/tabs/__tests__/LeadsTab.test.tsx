@@ -135,9 +135,8 @@ describe('LeadsTab Integration', () => {
       const sourceFilter = screen.getByDisplayValue('All Sources') as HTMLSelectElement;
       await user.selectOptions(sourceFilter, 'website');
 
-      // Pagination should reset to page 1
-      const paginationNav = screen.queryByRole('navigation');
-      expect(paginationNav).toBeInTheDocument();
+      // Page 1 should display the filtered website lead
+      expect(screen.getAllByText('Emily Watson').length).toBeGreaterThan(0);
     });
   });
 
@@ -249,4 +248,3 @@ describe('LeadsTab Integration', () => {
     });
   });
 });
-

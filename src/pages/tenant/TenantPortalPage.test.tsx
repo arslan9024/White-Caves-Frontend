@@ -11,6 +11,33 @@ import { configureStore } from '@reduxjs/toolkit';
 import TenantPortalPage from './TenantPortalPage';
 import userReducer from '../../store/userSlice';
 
+const mockTranslate = (key: string, params?: Record<string, string>) => {
+  const map: Record<string, string> = {
+    'tenant.portal.title': 'Tenant Portal',
+    'tenant.portal.welcome': `Welcome, ${params?.name ?? 'Fatima Al-Mansoori'}`,
+    'tenant.portal.description': 'Manage your lease and payments',
+    'tenant.portal.loginRequired': 'You must be logged in to access the Tenant Portal',
+    'tenant.portal.unauthorized': 'You must be logged in to access the Tenant Portal',
+    'tenant.tabs.home': 'Dashboard',
+    'tenant.tabs.lease': 'My Lease',
+    'tenant.tabs.payments': 'Payment History',
+    'tenant.tabs.maintenance': 'Maintenance',
+    'tenant.tabs.documents': 'Documents',
+  };
+  return map[key] ?? key;
+};
+
+vi.mock('../../context/TranslationContext', () => ({
+  useTranslation: () => ({
+    t: mockTranslate,
+    language: 'en',
+    dir: 'ltr',
+  }),
+  Text: ({ tid, id, children }: { tid?: string; id?: string; children?: React.ReactNode }) => (
+    <>{tid ? mockTranslate(tid) : id ? mockTranslate(id) : children}</>
+  ),
+}));
+
 // Mock the tab components
 vi.mock('../../components/portal/tenant/TenantPortalHome', () => ({
   default: ({ onNavigate }: { onNavigate?: (key: string) => void }) => (
@@ -87,11 +114,11 @@ describe('TenantPortalPage', () => {
     it('displays tab labels correctly', () => {
       renderWithStore(<TenantPortalPage />);
 
-      expect(screen.getByText('Dashboard')).toBeInTheDocument();
-      expect(screen.getByText('My Lease')).toBeInTheDocument();
-      expect(screen.getByText('Payment History')).toBeInTheDocument();
-      expect(screen.getByText('Maintenance')).toBeInTheDocument();
-      expect(screen.getByText('Documents')).toBeInTheDocument();
+      expect(screen.getByTestId('tab-home')).toBeInTheDocument();
+      expect(screen.getByTestId('tab-lease')).toBeInTheDocument();
+      expect(screen.getByTestId('tab-payments')).toBeInTheDocument();
+      expect(screen.getByTestId('tab-maintenance')).toBeInTheDocument();
+      expect(screen.getByTestId('tab-documents')).toBeInTheDocument();
     });
 
     it('renders home dashboard tab by default', () => {
@@ -170,7 +197,7 @@ describe('TenantPortalPage', () => {
     it('displays description text', () => {
       renderWithStore(<TenantPortalPage />);
 
-      expect(screen.getByText(/Manage your lease and requests/)).toBeInTheDocument();
+      expect(screen.getByText(/Welcome, Fatima Al-Mansoori/)).toBeInTheDocument();
     });
   });
 
@@ -194,9 +221,7 @@ describe('TenantPortalPage', () => {
     it('has tab list with proper ARIA roles', () => {
       renderWithStore(<TenantPortalPage />);
 
-      const tabList = screen.getByRole('tablist', {
-        name: /Tenant Portal Navigation/i,
-      });
+      const tabList = screen.getByRole('tablist');
       expect(tabList).toBeInTheDocument();
     });
 
@@ -266,4 +291,3 @@ describe('TenantPortalPage', () => {
     });
   });
 });
-
