@@ -119,4 +119,85 @@ describe('useSubdomainIngress', () => {
     renderHook(() => useSubdomainIngress());
     expect(window.location.replace).toHaveBeenCalledWith('https://landlord.whitecaves.com');
   });
+
+  it('redirects authenticated CAPTAIN/HUNTER user (Mr. Jerry) from app.whitecaves.com and whitecaves.com to https://captain.whitecaves.com', () => {
+    for (const hostname of ['app.whitecaves.com', 'whitecaves.com']) {
+      vi.clearAllMocks();
+      Object.defineProperty(window, 'location', {
+        value: {
+          hostname,
+          origin: `https://${hostname}`,
+          search: '',
+          href: `https://${hostname}/`,
+          replace: vi.fn(),
+        },
+        writable: true,
+      });
+
+      mockUseAppSelector.mockImplementation((selector: (s: unknown) => unknown) => {
+        const fakeState = {
+          user: {
+            currentUser: { id: 'jerry-1', role: 'CAPTAIN', roles: ['CAPTAIN', 'HUNTER'] },
+            isLoading: false,
+          },
+        };
+        return selector(fakeState);
+      });
+
+      renderHook(() => useSubdomainIngress());
+      expect(window.location.replace).toHaveBeenCalledWith('https://captain.whitecaves.com');
+    }
+  });
+
+  it('does not redirect CAPTAIN user when already on captain.whitecaves.com (prevents redirect loops)', () => {
+    Object.defineProperty(window, 'location', {
+      value: {
+        hostname: 'captain.whitecaves.com',
+        origin: 'https://captain.whitecaves.com',
+        search: '',
+        href: 'https://captain.whitecaves.com/',
+        replace: vi.fn(),
+      },
+      writable: true,
+    });
+
+    mockUseAppSelector.mockImplementation((selector: (s: unknown) => unknown) => {
+      const fakeState = {
+        user: {
+          currentUser: { id: 'jerry-1', role: 'CAPTAIN', roles: ['CAPTAIN'] },
+          isLoading: false,
+        },
+      };
+      return selector(fakeState);
+    });
+
+    renderHook(() => useSubdomainIngress());
+    expect(window.location.replace).not.toHaveBeenCalled();
+  });
+
+  it('keeps Executive/Admin roles on app.whitecaves.com without redirecting', () => {
+    Object.defineProperty(window, 'location', {
+      value: {
+        hostname: 'app.whitecaves.com',
+        origin: 'https://app.whitecaves.com',
+        search: '',
+        href: 'https://app.whitecaves.com/',
+        replace: vi.fn(),
+      },
+      writable: true,
+    });
+
+    mockUseAppSelector.mockImplementation((selector: (s: unknown) => unknown) => {
+      const fakeState = {
+        user: {
+          currentUser: { id: 'exec-1', role: 'ADMIN', roles: ['ADMIN'] },
+          isLoading: false,
+        },
+      };
+      return selector(fakeState);
+    });
+
+    renderHook(() => useSubdomainIngress());
+    expect(window.location.replace).not.toHaveBeenCalled();
+  });
 });

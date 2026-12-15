@@ -43,6 +43,13 @@ const CAPTAIN_ROLE_ALIASES: ReadonlySet<string> = new Set([
   'hunter',
 ]);
 
+export function isCaptainRole(role?: string | null, roles?: readonly string[]): boolean {
+  const normalized = (role || '').toLowerCase().trim();
+  if (CAPTAIN_ROLE_ALIASES.has(normalized)) return true;
+  if (!Array.isArray(roles)) return false;
+  return roles.some(r => CAPTAIN_ROLE_ALIASES.has((r || '').toLowerCase().trim()));
+}
+
 export function isLocalDevHost(hostname: string): boolean {
   const clean = hostname.split(',')[0].split(':')[0].toLowerCase().trim();
   return clean === 'localhost' || clean === '127.0.0.1' || clean.endsWith('.localhost');

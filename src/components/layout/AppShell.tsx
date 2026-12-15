@@ -12,7 +12,7 @@ import {
 import { selectActiveRole } from '../../store/slices/accessControlSlice';
 import './AppShell.css';
 
-const CommandSidebar: React.FC<any> = () => null;
+const CommandSidebar: React.FC = () => null;
 
 interface AppShellProps {
   children?: React.ReactNode;

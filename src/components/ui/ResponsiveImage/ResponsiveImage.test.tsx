@@ -15,14 +15,19 @@ type IntersectionCallback = (entries: Partial<IntersectionObserverEntry>[]) => v
 let observerCallback: IntersectionCallback;
 let observerDisconnect: ReturnType<typeof vi.fn>;
 
-const MockIntersectionObserver = vi.fn((cb: IntersectionCallback) => {
+const MockIntersectionObserver = vi.fn(function (
+  this: {
+    observe: ReturnType<typeof vi.fn>;
+    unobserve: ReturnType<typeof vi.fn>;
+    disconnect: ReturnType<typeof vi.fn>;
+  },
+  cb: IntersectionCallback
+) {
   observerCallback = cb;
   observerDisconnect = vi.fn();
-  return {
-    observe: vi.fn(),
-    unobserve: vi.fn(),
-    disconnect: observerDisconnect,
-  };
+  this.observe = vi.fn();
+  this.unobserve = vi.fn();
+  this.disconnect = observerDisconnect;
 });
 
 beforeEach(() => {
@@ -62,9 +67,7 @@ function fireImgError() {
 describe('ResponsiveImage', () => {
   describe('Rendering', () => {
     it('renders without crashing with minimal props', () => {
-      const { container } = render(
-        <ResponsiveImage src="/img/hero.jpg" alt="Hero image" />,
-      );
+      const { container } = render(<ResponsiveImage src="/img/hero.jpg" alt="Hero image" />);
       expect(container.firstChild).toBeTruthy();
     });
 
@@ -78,9 +81,7 @@ describe('ResponsiveImage', () => {
     });
 
     it('renders img immediately when priority is true', () => {
-      render(
-        <ResponsiveImage src="/img/hero.jpg" alt="Hero" priority />,
-      );
+      render(<ResponsiveImage src="/img/hero.jpg" alt="Hero" priority />);
       // Priority = eager load, no IntersectionObserver needed
       const img = document.querySelector('img');
       expect(img).toBeTruthy();
@@ -90,16 +91,12 @@ describe('ResponsiveImage', () => {
 
   describe('Accessibility', () => {
     it('passes alt text to the img element', () => {
-      render(
-        <ResponsiveImage src="/test.jpg" alt="A luxury villa" priority />,
-      );
+      render(<ResponsiveImage src="/test.jpg" alt="A luxury villa" priority />);
       expect(screen.getByAltText('A luxury villa')).toBeTruthy();
     });
 
     it('shows alt text in error fallback via aria-label', () => {
-      render(
-        <ResponsiveImage src="/broken.jpg" alt="Missing photo" priority />,
-      );
+      render(<ResponsiveImage src="/broken.jpg" alt="Missing photo" priority />);
       fireImgError();
       const fallback = screen.getByRole('img', { name: 'Missing photo' });
       expect(fallback).toBeTruthy();
@@ -108,9 +105,7 @@ describe('ResponsiveImage', () => {
 
   describe('Skeleton placeholder', () => {
     it('shows skeleton before image loads (default showSkeleton=true)', () => {
-      const { container } = render(
-        <ResponsiveImage src="/test.jpg" alt="Test" priority />,
-      );
+      const { container } = render(<ResponsiveImage src="/test.jpg" alt="Test" priority />);
       // Skeleton is rendered as a sibling div before the img, positioned absolutely
       // It uses a shimmer animation. The img exists but is not yet loaded.
       const img = container.querySelector('img');
@@ -123,12 +118,7 @@ describe('ResponsiveImage', () => {
 
     it('hides skeleton when showSkeleton=false', () => {
       const { container } = render(
-        <ResponsiveImage
-          src="/test.jpg"
-          alt="Test"
-          priority
-          showSkeleton={false}
-        />,
+        <ResponsiveImage src="/test.jpg" alt="Test" priority showSkeleton={false} />
       );
       const skeleton = container.querySelector('[class*="Skeleton"]');
       expect(skeleton).toBeNull();
@@ -137,23 +127,14 @@ describe('ResponsiveImage', () => {
 
   describe('Error fallback', () => {
     it('shows "Image unavailable" when image fails to load', () => {
-      render(
-        <ResponsiveImage src="/broken.jpg" alt="Broken" priority />,
-      );
+      render(<ResponsiveImage src="/broken.jpg" alt="Broken" priority />);
       fireImgError();
       expect(screen.getByText('Image unavailable')).toBeTruthy();
     });
 
     it('calls onError callback on image failure', () => {
       const onError = vi.fn();
-      render(
-        <ResponsiveImage
-          src="/broken.jpg"
-          alt="Broken"
-          priority
-          onError={onError}
-        />,
-      );
+      render(<ResponsiveImage src="/broken.jpg" alt="Broken" priority onError={onError} />);
       fireImgError();
       // The hook tries fallbackSrc first; with no fallback it errors immediately
       expect(onError).toHaveBeenCalled();
@@ -161,12 +142,7 @@ describe('ResponsiveImage', () => {
 
     it('tries fallbackSrc before entering error state', () => {
       render(
-        <ResponsiveImage
-          src="/broken.jpg"
-          alt="FB Test"
-          priority
-          fallbackSrc="/fallback.jpg"
-        />,
+        <ResponsiveImage src="/broken.jpg" alt="FB Test" priority fallbackSrc="/fallback.jpg" />
       );
       const img = document.querySelector('img') as HTMLImageElement;
       // Simulate first error — hook should swap to fallback
@@ -187,7 +163,7 @@ describe('ResponsiveImage', () => {
             { src: '/img/lg.jpg', width: 1024 },
           ]}
           sizes="(max-width: 640px) 100vw, 50vw"
-        />,
+        />
       );
       const img = document.querySelector('img') as HTMLImageElement;
       expect(img.srcset).toBe('/img/sm.jpg 320w, /img/lg.jpg 1024w');
@@ -204,40 +180,26 @@ describe('ResponsiveImage', () => {
             { src: '/img/sm.webp', width: 320 },
             { src: '/img/lg.webp', width: 1024 },
           ]}
-        />,
+        />
       );
       const picture = container.querySelector('picture');
       expect(picture).toBeTruthy();
       const source = picture?.querySelector('source[type="image/webp"]');
       expect(source).toBeTruthy();
-      expect(source?.getAttribute('srcSet')).toBe(
-        '/img/sm.webp 320w, /img/lg.webp 1024w',
-      );
+      expect(source?.getAttribute('srcSet')).toBe('/img/sm.webp 320w, /img/lg.webp 1024w');
     });
   });
 
   describe('Quality & style props', () => {
     it('appends ?q= parameter to src when quality is set', () => {
-      render(
-        <ResponsiveImage
-          src="/img/hero.jpg"
-          alt="Quality test"
-          priority
-          quality={80}
-        />,
-      );
+      render(<ResponsiveImage src="/img/hero.jpg" alt="Quality test" priority quality={80} />);
       const img = document.querySelector('img') as HTMLImageElement;
       expect(img.src).toContain('q=80');
     });
 
     it('appends &q= when src already has query params', () => {
       render(
-        <ResponsiveImage
-          src="/img/hero.jpg?w=800"
-          alt="Quality test 2"
-          priority
-          quality={75}
-        />,
+        <ResponsiveImage src="/img/hero.jpg?w=800" alt="Quality test 2" priority quality={75} />
       );
       const img = document.querySelector('img') as HTMLImageElement;
       expect(img.src).toContain('&q=75');
@@ -245,14 +207,9 @@ describe('ResponsiveImage', () => {
 
     it('forwards className to container', () => {
       const { container } = render(
-        <ResponsiveImage
-          src="/t.jpg"
-          alt="Class test"
-          className="my-custom-class"
-        />,
+        <ResponsiveImage src="/t.jpg" alt="Class test" className="my-custom-class" />
       );
       expect(container.querySelector('.my-custom-class')).toBeTruthy();
     });
   });
 });
-

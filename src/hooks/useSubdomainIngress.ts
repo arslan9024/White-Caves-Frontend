@@ -8,6 +8,9 @@ import { selectSessionUser } from '../store/selectors/sessionSelectors';
 import { resolveSubdomainIngress } from '../utils/subdomainIngressResolver';
 import {
   buildAuthGatewayUrl,
+  CAPTAIN_ORIGIN,
+  isCaptainRole,
+  isLocalDevHost,
   resolvePortalFromHost,
   resolvePostLoginDestination,
 } from '../utils/routing/subdomainRole.fp';
@@ -120,6 +123,23 @@ export function useSubdomainIngress(): void {
         window.location.replace(gatewayUrl);
       }
       onIngressOutro('portal-auth-gateway-redirect', gatewayUrl);
+      return;
+    }
+
+    // Captain / Hunter roles (e.g. Mr. Jerry) visiting app.whitecaves.com or whitecaves.com
+    // must be routed to https://captain.whitecaves.com without redirect loops.
+    if (
+      user &&
+      portal === 'hub' &&
+      typeof window !== 'undefined' &&
+      !isLocalDevHost(window.location.hostname) &&
+      isCaptainRole(user.role, (user as { roles?: string[] }).roles)
+    ) {
+      hasResolved.current = true;
+      if (window.location.origin !== CAPTAIN_ORIGIN) {
+        window.location.replace(CAPTAIN_ORIGIN);
+      }
+      onIngressOutro('captain-hub-redirect', CAPTAIN_ORIGIN);
       return;
     }
 
