@@ -66,6 +66,8 @@
     "vercel-build": "vite build",
     "vercel-deploy": "echo 'Deployment successful'",
     "test": "cross-env NODE_OPTIONS=--max-old-space-size=4096 vitest run --pool=forks",
+    "test:fast": "cross-env NODE_OPTIONS=--max-old-space-size=4096 vitest run --pool=forks --environment=node fp.test.ts",
+    "test:stress": "cross-env NODE_OPTIONS=--max-old-space-size=4096 vitest run --pool=forks --grep=\"stress|fuzz\"",
     "test:watch": "vitest",
     "typecheck": "cross-env NODE_OPTIONS=--max-old-space-size=8192 tsc --noEmit --skipLibCheck",
     "validate:structure": "node scripts/validate-structure.ts",

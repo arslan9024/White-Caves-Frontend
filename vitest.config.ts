@@ -20,6 +20,7 @@ export default defineConfig({
     environmentMatchGlobs: [
       ['**/*.fp.test.ts', 'node'],
       ['**/*.logic.test.ts', 'node'],
+      ['server/**/*.test.ts', 'node'],
     ],
     setupFiles: ['./src/test/setup.ts'],
     testTimeout: 15000,
