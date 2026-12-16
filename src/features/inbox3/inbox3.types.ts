@@ -56,4 +56,5 @@ export interface Inbox3Message {
   };
   reactions?: { emoji: string; fromMe: boolean }[];
   isOptimistic?: boolean;
+  clientTempId?: string;
 }

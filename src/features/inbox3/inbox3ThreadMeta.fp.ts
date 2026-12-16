@@ -44,3 +44,62 @@ export function extractDh2CampaignTag(tags?: string[]): string | null {
   const match = tags.find(t => /dh2/i.test(t));
   return match ?? null;
 }
+
+export interface Inbox3FilterableThread {
+  readonly id: string;
+  readonly simId?: string | null;
+  readonly leadHeatTier?: LeadHeatTier | null;
+  readonly unreadCount?: number;
+}
+
+export function filterInbox3Threads<T extends Inbox3FilterableThread>(
+  threads: readonly T[],
+  criteria: {
+    selectedSimId?: string | 'ALL';
+    selectedHeatTier?: LeadHeatTier | 'ALL';
+  }
+): T[] {
+  const { selectedSimId = 'ALL', selectedHeatTier = 'ALL' } = criteria;
+  return threads.filter(t => {
+    if (selectedSimId !== 'ALL' && t.simId !== selectedSimId) return false;
+    if (selectedHeatTier !== 'ALL' && t.leadHeatTier !== selectedHeatTier) return false;
+    return true;
+  });
+}
+
+export interface Inbox3FilterCounts {
+  readonly total: number;
+  readonly unread: number;
+  readonly bySim: Record<string, { total: number; unread: number }>;
+  readonly byHeatTier: Record<LeadHeatTier, { total: number; unread: number }>;
+}
+
+export function computeInbox3FilterCounts(
+  threads: readonly Inbox3FilterableThread[]
+): Inbox3FilterCounts {
+  const bySim: Record<string, { total: number; unread: number }> = {};
+  const byHeatTier: Record<LeadHeatTier, { total: number; unread: number }> = {
+    ICE_COLD: { total: 0, unread: 0 },
+    COLD: { total: 0, unread: 0 },
+    WARM: { total: 0, unread: 0 },
+    HOT: { total: 0, unread: 0 },
+  };
+  let unread = 0;
+
+  for (const t of threads) {
+    const u = t.unreadCount ?? 0;
+    unread += u;
+    if (t.simId) {
+      const curr = bySim[t.simId] ?? { total: 0, unread: 0 };
+      bySim[t.simId] = { total: curr.total + 1, unread: curr.unread + u };
+    }
+    if (t.leadHeatTier && byHeatTier[t.leadHeatTier]) {
+      byHeatTier[t.leadHeatTier] = {
+        total: byHeatTier[t.leadHeatTier].total + 1,
+        unread: byHeatTier[t.leadHeatTier].unread + u,
+      };
+    }
+  }
+
+  return { total: threads.length, unread, bySim, byHeatTier };
+}

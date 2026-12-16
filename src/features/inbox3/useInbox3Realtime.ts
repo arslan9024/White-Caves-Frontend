@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { io } from 'socket.io-client';
+import { inbox3Keys, DEFAULT_INBOX3_STATUS } from './useInbox3Queries';
 import type { Inbox3Message, Inbox3Status } from './inbox3.types';
 import type {
   LeadTierUpdatedPayload,
@@ -10,9 +12,7 @@ import type {
 interface UseInbox3RealtimeOptions {
   apiBase: string;
   activeChatId: string | null;
-  onRefreshChats: () => void;
-  setMessages: React.Dispatch<React.SetStateAction<Inbox3Message[]>>;
-  setStatus: React.Dispatch<React.SetStateAction<Inbox3Status>>;
+  messageLimit: number;
   handleLeadTierUpdated: (payload: LeadTierUpdatedPayload) => void;
   handleAck: (payload: LindaAckPayload) => void;
   handlePairingReset: (payload: LindaPairingResetPayload) => void;
@@ -22,30 +22,42 @@ interface UseInbox3RealtimeOptions {
 export function useInbox3Realtime({
   apiBase,
   activeChatId,
-  onRefreshChats,
-  setMessages,
-  setStatus,
+  messageLimit,
   handleLeadTierUpdated,
   handleAck,
   handlePairingReset,
   handleSessionReady,
 }: UseInbox3RealtimeOptions) {
+  const queryClient = useQueryClient();
   const activeChatIdRef = useRef(activeChatId);
-  const onRefreshChatsRef = useRef(onRefreshChats);
+  const messageLimitRef = useRef(messageLimit);
 
   useEffect(() => {
     activeChatIdRef.current = activeChatId;
-    onRefreshChatsRef.current = onRefreshChats;
-  }, [activeChatId, onRefreshChats]);
+    messageLimitRef.current = messageLimit;
+  }, [activeChatId, messageLimit]);
 
   useEffect(() => {
     const socket = io(apiBase || window.location.origin, { transports: ['polling', 'websocket'] });
-    const onNewMessage = (msg: Inbox3Message) => {
+
+    const onNewMessage = (msg: Inbox3Message & { clientTempId?: string }) => {
       if (msg.chatId === activeChatIdRef.current) {
-        setMessages(prev => (prev.some(m => m.id === msg.id) ? prev : [...prev, msg]));
+        const msgKey = inbox3Keys.messages(msg.chatId, messageLimitRef.current);
+        queryClient.setQueryData<Inbox3Message[]>(msgKey, (prev = []) => {
+          const exists = prev.some(
+            m => m.id === msg.id || (msg.clientTempId && m.clientTempId === msg.clientTempId)
+          );
+          if (exists) {
+            return prev.map(m =>
+              m.id === msg.id || (msg.clientTempId && m.clientTempId === msg.clientTempId) ? msg : m
+            );
+          }
+          return [...prev, msg];
+        });
       }
-      onRefreshChatsRef.current();
+      void queryClient.invalidateQueries({ queryKey: ['inbox3', 'chats'] });
     };
+
     const onMessageAck = (ackEvent: {
       id: string;
       chatId: string;
@@ -53,25 +65,37 @@ export function useInbox3Realtime({
       ackLabel: Inbox3Message['ackLabel'];
     }) => {
       if (ackEvent.chatId === activeChatIdRef.current) {
-        setMessages(prev =>
+        const msgKey = inbox3Keys.messages(ackEvent.chatId, messageLimitRef.current);
+        queryClient.setQueryData<Inbox3Message[]>(msgKey, (prev = []) =>
           prev.map(m =>
             m.id === ackEvent.id ? { ...m, ack: ackEvent.ack, ackLabel: ackEvent.ackLabel } : m
           )
         );
       }
     };
+
     const onWhatsappStatus = (nextStatus: Partial<Inbox3Status>) => {
-      setStatus(prev => ({ ...prev, ...nextStatus }));
-    };
-    const onWhatsappQr = (payload: { qrCode?: string | null }) => {
-      setStatus(prev => ({
-        ...prev,
-        connectionState: 'QR_REQUIRED',
-        qrCode: payload?.qrCode ?? prev.qrCode,
+      queryClient.setQueryData<Inbox3Status>(inbox3Keys.status(), prev => ({
+        ...(prev ?? DEFAULT_INBOX3_STATUS),
+        ...nextStatus,
       }));
     };
 
-    socket.on('linda:lead-tier-updated', handleLeadTierUpdated);
+    const onWhatsappQr = (payload: { qrCode?: string | null }) => {
+      queryClient.setQueryData<Inbox3Status>(inbox3Keys.status(), prev => ({
+        ...(prev ?? DEFAULT_INBOX3_STATUS),
+        connectionState: 'QR_REQUIRED',
+        qrCode: payload?.qrCode ?? prev?.qrCode ?? null,
+      }));
+    };
+
+    const onLeadTier = (payload: LeadTierUpdatedPayload) => {
+      handleLeadTierUpdated(payload);
+      void queryClient.invalidateQueries({ queryKey: ['inbox3', 'chats'] });
+      void queryClient.invalidateQueries({ queryKey: ['inbox3', 'drafts'] });
+    };
+
+    socket.on('linda:lead-tier-updated', onLeadTier);
     socket.on('linda:ack', handleAck);
     socket.on('linda:pairing-reset', handlePairingReset);
     socket.on('linda:session-ready', handleSessionReady);
@@ -86,8 +110,7 @@ export function useInbox3Realtime({
     };
   }, [
     apiBase,
-    setMessages,
-    setStatus,
+    queryClient,
     handleLeadTierUpdated,
     handleAck,
     handlePairingReset,

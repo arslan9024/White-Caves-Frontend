@@ -83,9 +83,7 @@ export const Inbox3Page: React.FC = () => {
   useInbox3Realtime({
     apiBase: API_BASE,
     activeChatId,
-    onRefreshChats: () => void loadStatusAndChats(),
-    setMessages,
-    setStatus,
+    messageLimit,
     handleLeadTierUpdated,
     handleAck,
     handlePairingReset,
