@@ -1,6 +1,6 @@
 /**
  * SanctumHQContract.ts
- * Typed frontend mirror of WhiteCavesHQ (Root Singleton), AICCSanctum,
+ * Typed frontend mirror of WhiteCaves (Root Singleton), AICCSanctum,
  * and BaseSystem<T> governance contracts under AEG-042.
  */
 
@@ -29,8 +29,8 @@ export interface AICCSanctumContract {
   readonly registeredSystems: readonly string[];
 }
 
-export interface WhiteCavesHQContract {
-  readonly singletonId: 'WHITE-CAVES-HQ';
+export interface WhiteCavesContract {
+  readonly singletonId: 'WHITE-CAVES';
   readonly companyName: 'White Caves Real Estate LLC';
   readonly sanctum: AICCSanctumContract;
   readonly formulaModules: {
@@ -41,8 +41,8 @@ export interface WhiteCavesHQContract {
   readonly seatCapBoundary: 13081;
 }
 
-export const DEFAULT_WHITE_CAVES_HQ_CONTRACT: WhiteCavesHQContract = {
-  singletonId: 'WHITE-CAVES-HQ',
+export const DEFAULT_WHITE_CAVES_CONTRACT: WhiteCavesContract = {
+  singletonId: 'WHITE-CAVES',
   companyName: 'White Caves Real Estate LLC',
   sanctum: {
     sanctumId: 'AICC-SANCTUM-01',
