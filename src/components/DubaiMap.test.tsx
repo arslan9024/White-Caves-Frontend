@@ -116,7 +116,7 @@ describe('DubaiMap', () => {
 
   it('renders the map title', () => {
     render(<DubaiMap />);
-    expect(screen.getByText('Explore Dubai Properties')).toBeInTheDocument();
+    expect(screen.getByText('Interactive Dubai Prime Communities Map')).toBeInTheDocument();
   });
 
   it('renders the subtitle', () => {
@@ -300,4 +300,3 @@ describe('DubaiMap', () => {
     expect(mockNavigate).not.toHaveBeenCalledWith('/property/1');
   });
 });
-

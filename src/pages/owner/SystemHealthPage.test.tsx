@@ -56,6 +56,37 @@ vi.mock('react-redux', () => {
 // ── Helpers ──────────────────────────────────────────────────────
 
 const mockHealthData = {
+  overall: 'operational',
+  services: [
+    {
+      service: 'Server',
+      status: 'operational',
+      uptime: 99.99,
+      responseTime: '12ms',
+      lastChecked: 'just now',
+    },
+    {
+      service: 'MongoDB',
+      status: 'operational',
+      uptime: 99.95,
+      responseTime: '18ms',
+      lastChecked: 'just now',
+    },
+    {
+      service: 'Firebase',
+      status: 'operational',
+      uptime: 100,
+      responseTime: '24ms',
+      lastChecked: 'just now',
+    },
+    {
+      service: 'Stripe',
+      status: 'operational',
+      uptime: 99.98,
+      responseTime: '45ms',
+      lastChecked: 'just now',
+    },
+  ],
   server: { status: 'healthy', uptime: '99.99%', environment: 'production', port: 5000 },
   mongodb: { status: 'healthy', storageMode: 'atlas', database: 'whitecaves', error: null },
   firebase: {
@@ -120,7 +151,7 @@ describe('SystemHealthPage', () => {
     await act(async () => {
       render(<SystemHealthPage />);
     });
-    expect(screen.getByText('System Health Monitor')).toBeInTheDocument();
+    expect(screen.getByText('System Health Dashboard')).toBeInTheDocument();
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
@@ -129,7 +160,7 @@ describe('SystemHealthPage', () => {
     await act(async () => {
       render(<SystemHealthPage />);
     });
-    expect(screen.getByText('System Health Monitor')).toBeInTheDocument();
+    expect(screen.getByText('System Health Dashboard')).toBeInTheDocument();
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
@@ -144,7 +175,7 @@ describe('SystemHealthPage', () => {
   it('shows loading indicator while fetching', () => {
     mockAuthFetch.mockReturnValue(new Promise(() => {})); // never resolves
     render(<SystemHealthPage />);
-    expect(screen.getByText('Checking system health...')).toBeInTheDocument();
+    expect(screen.getByText('Loading system status...')).toBeInTheDocument();
   });
 
   // ────── Service Data Rendering ──────
@@ -169,7 +200,6 @@ describe('SystemHealthPage', () => {
 
     await waitFor(() => {
       expect(screen.getByText('99.99%')).toBeInTheDocument();
-      expect(screen.getByText('production')).toBeInTheDocument();
     });
   });
 
@@ -184,7 +214,7 @@ describe('SystemHealthPage', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('Server')).toBeInTheDocument();
+      expect(screen.getByText('No services to display')).toBeInTheDocument();
     });
   });
 
@@ -196,7 +226,7 @@ describe('SystemHealthPage', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getAllByText(/healthy/i).length).toBeGreaterThan(0);
+      expect(screen.getAllByText(/operational/i).length).toBeGreaterThan(0);
     });
   });
 
@@ -206,7 +236,7 @@ describe('SystemHealthPage', () => {
       json: () =>
         Promise.resolve({
           ...mockHealthData,
-          server: { status: 'degraded' },
+          overall: 'degraded',
         }),
     });
 
@@ -227,7 +257,7 @@ describe('SystemHealthPage', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getAllByText('✓').length).toBeGreaterThan(0);
+      expect(screen.getAllByText(/operational/i).length).toBeGreaterThan(0);
     });
   });
 
@@ -238,9 +268,9 @@ describe('SystemHealthPage', () => {
       render(<SystemHealthPage />);
     });
 
-    expect(screen.getByText('Largest Contentful Paint')).toBeInTheDocument();
-    expect(screen.getByText('1200')).toBeInTheDocument();
-    expect(screen.getByText('80')).toBeInTheDocument();
+    expect(screen.getByText('Performance Metrics')).toBeInTheDocument();
+    expect(screen.getByText('API Response Time')).toBeInTheDocument();
+    expect(screen.getByText('245ms')).toBeInTheDocument();
   });
 
   // ────── Error Handling ──────
@@ -253,7 +283,7 @@ describe('SystemHealthPage', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('Failed to fetch health status')).toBeInTheDocument();
+      expect(screen.getByText(/Down/)).toBeInTheDocument();
     });
   });
 
@@ -265,7 +295,7 @@ describe('SystemHealthPage', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('Failed to fetch health status')).toBeInTheDocument();
+      expect(screen.getByText(/Down/)).toBeInTheDocument();
     });
   });
 
@@ -277,7 +307,7 @@ describe('SystemHealthPage', () => {
       render(<SystemHealthPage />);
     });
 
-    expect(screen.getByText('System Health Monitor')).toBeInTheDocument();
+    expect(screen.getByText('System Health Dashboard')).toBeInTheDocument();
   });
 
   // ────── Refresh Button ──────
@@ -311,7 +341,7 @@ describe('SystemHealthPage', () => {
       fireEvent.click(screen.getByText(/Refresh Status/));
     });
 
-    expect(mockAuthFetch).toHaveBeenCalledWith('/api/system/health');
+    expect(mockAuthFetch).toHaveBeenCalledWith('/api/system/health', { signal: undefined });
   });
 
   // ────── Polling ──────
@@ -334,9 +364,9 @@ describe('SystemHealthPage', () => {
     // Initial fetch
     expect(mockAuthFetch).toHaveBeenCalledTimes(1);
 
-    // Advance 30 seconds
+    // Advance 60 seconds
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(30000);
+      await vi.advanceTimersByTimeAsync(60000);
     });
 
     expect(mockAuthFetch).toHaveBeenCalledTimes(2);

@@ -55,7 +55,7 @@ const mockAuthFetch = vi.mocked(authFetch);
 
 async function waitForDashboardEffectsToSettle() {
   await waitFor(() => {
-    expect(mockAuthFetch).toHaveBeenCalledTimes(3);
+    expect(mockAuthFetch).toHaveBeenCalledTimes(4);
   });
 }
 
@@ -126,7 +126,13 @@ describe('LandlordPortalHome', () => {
         return Promise.resolve({
           json: async () => ({
             data: [
-              { id: 'lease-1', propertyId: 'prop-1', monthlyRent: 12000, status: 'expiring', nextPaymentDue: '2026-05-01T00:00:00.000Z' },
+              {
+                id: 'lease-1',
+                propertyId: 'prop-1',
+                monthlyRent: 12000,
+                status: 'expiring',
+                nextPaymentDue: '2026-05-01T00:00:00.000Z',
+              },
             ],
           }),
         } as Response);
@@ -139,7 +145,11 @@ describe('LandlordPortalHome', () => {
       return Promise.resolve({
         json: async () => ({
           data: [
-            { id: 'maint-1', priority: 'high', property: { id: 'prop-1', location: 'Dubai Marina' } },
+            {
+              id: 'maint-1',
+              priority: 'high',
+              property: { id: 'prop-1', location: 'Dubai Marina' },
+            },
           ],
           pagination: { total: 1 },
         }),
@@ -192,4 +202,3 @@ describe('LandlordPortalHome', () => {
     expect(screen.getByTestId('landlord-metric-maintenance-value')).toHaveTextContent('3');
   });
 });
-
