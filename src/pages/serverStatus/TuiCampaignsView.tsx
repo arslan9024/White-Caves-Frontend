@@ -35,6 +35,7 @@ export const TuiCampaignsView: React.FC<TuiCampaignsViewProps> = React.memo(
             isConfidential={isConfidential}
             executing={executing}
             onExecuteCommand={onExecuteCommand}
+            hideMaster
           />
           <WhatsAppVaultControls />
         </div>

@@ -18,10 +18,11 @@ interface TuiWhatsAppFleetCardProps {
   isConfidential: boolean;
   executing: boolean;
   onExecuteCommand: (command: string) => void;
+  hideMaster?: boolean;
 }
 
 export const TuiWhatsAppFleetCard: React.FC<TuiWhatsAppFleetCardProps> = React.memo(
-  ({ snapshot, isConfidential, executing, onExecuteCommand }) => {
+  ({ snapshot, isConfidential, executing, onExecuteCommand, hideMaster = false }) => {
     const {
       allAccounts,
       filteredAccounts,
@@ -192,7 +193,13 @@ export const TuiWhatsAppFleetCard: React.FC<TuiWhatsAppFleetCardProps> = React.m
         )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
-          {filteredAccounts.map(acc => (
+          {Array.from(
+            new Map(
+              filteredAccounts
+                .filter(acc => !hideMaster || acc.role !== 'master')
+                .map(acc => [acc.phone?.replace(/\D/g, '') || acc.id, acc])
+            ).values()
+          ).map(acc => (
             <TuiWhatsAppAccountItem
               key={acc.id}
               acc={acc}
