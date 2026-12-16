@@ -29,12 +29,36 @@ interface FleetHealthResponse {
 }
 
 interface RecoverMasterResponse {
+  ok?: boolean;
   success?: boolean;
+  code?: string;
+  message?: string;
+  simId?: string;
   data?: {
     simId?: string;
     status?: string;
     pairingCode?: string | null;
   };
+}
+
+function resolveSnapshotAgeSeconds(sim?: FleetSimHealthItem): number | null {
+  if (!sim) return null;
+  if (typeof sim.lastBackupAgeSeconds === 'number' && sim.lastBackupAgeSeconds >= 0) {
+    return sim.lastBackupAgeSeconds;
+  }
+  if (typeof sim.snapshotMtimeMs === 'number' && sim.snapshotMtimeMs > 0) {
+    return Math.max(0, Math.floor((Date.now() - sim.snapshotMtimeMs) / 1000));
+  }
+  if (sim.snapshotCreatedAt !== undefined && sim.snapshotCreatedAt !== null) {
+    const ts =
+      typeof sim.snapshotCreatedAt === 'number'
+        ? sim.snapshotCreatedAt
+        : Date.parse(String(sim.snapshotCreatedAt));
+    if (!Number.isNaN(ts) && ts > 0) {
+      return Math.max(0, Math.floor((Date.now() - ts) / 1000));
+    }
+  }
+  return null;
 }
 
 function formatDuration(seconds?: number | null): string {
@@ -118,8 +142,13 @@ export const PrimaryMasterAccountCard: React.FC = React.memo(() => {
     try {
       const res = await fetch('/api/whatsapp/fleet/master/recover', { method: 'POST' });
       const json = (await res.json()) as RecoverMasterResponse;
-      if (!res.ok || !json.success) {
-        setErrorMsg('Master recovery failed');
+      if (!res.ok || (!json.success && !json.ok)) {
+        const code = json.code ?? 'RECOVERY_FAILED';
+        const detail = json.message ?? 'Unknown error';
+        setErrorMsg(`Master recovery failed: ${code} — ${detail}`);
+        if (code === 'AUTH_FAILURE' || code === 'NEEDS_PAIRING') {
+          setDrawerOpen(true);
+        }
         return;
       }
       if (json.data?.status === 'NEEDS_PAIRING' || json.data?.pairingCode) {
@@ -166,7 +195,7 @@ export const PrimaryMasterAccountCard: React.FC = React.memo(() => {
             </div>
             <p className="mt-0.5 text-xs text-slate-400">
               SIM: {master?.simId ?? 'Unassigned'} · Uptime: {formatDuration(master?.uptimeSeconds)}{' '}
-              · Snapshot Age: {formatDuration(master?.lastBackupAgeSeconds)}
+              · Snapshot Age: {formatDuration(resolveSnapshotAgeSeconds(master))}
             </p>
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
               <span

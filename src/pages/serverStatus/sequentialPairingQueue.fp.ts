@@ -10,6 +10,8 @@ export interface PairingQueueSim {
   pairingCode?: string | null;
   uptimeSeconds?: number;
   lastBackupAgeSeconds?: number | null;
+  snapshotCreatedAt?: string | number | null;
+  snapshotMtimeMs?: number | null;
   snapshotIntegrity?: 'VALID' | 'ROLLED_BACK' | 'CORRUPT';
   lastRollbackFrom?: string | null;
   failoverActive?: boolean;
