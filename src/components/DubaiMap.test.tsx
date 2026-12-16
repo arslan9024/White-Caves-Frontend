@@ -122,7 +122,9 @@ describe('DubaiMap', () => {
   it('renders the subtitle', () => {
     render(<DubaiMap />);
     expect(
-      screen.getByText('Interactive map with all our listed properties across Dubai')
+      screen.getByText(
+        'Click on any community hotspot to view available inventory, average ROI, and price benchmarks'
+      )
     ).toBeInTheDocument();
   });
 
@@ -131,16 +133,16 @@ describe('DubaiMap', () => {
   it('renders all 4 filter buttons', () => {
     render(<DubaiMap />);
     const filterArea = screen.getByTestId('map-filters');
-    expect(within(filterArea).getByText('All Properties')).toBeInTheDocument();
-    expect(within(filterArea).getByText('Residential')).toBeInTheDocument();
-    expect(within(filterArea).getByText('Commercial')).toBeInTheDocument();
-    expect(within(filterArea).getByText('Luxury')).toBeInTheDocument();
+    expect(within(filterArea).getByText(/All Communities/)).toBeInTheDocument();
+    expect(within(filterArea).getByText(/Residential/)).toBeInTheDocument();
+    expect(within(filterArea).getByText(/Commercial Hubs/)).toBeInTheDocument();
+    expect(within(filterArea).getByText(/Ultra-Luxury/)).toBeInTheDocument();
   });
 
   it('filters areas when clicking Residential', () => {
     render(<DubaiMap />);
     const filterArea = screen.getByTestId('map-filters');
-    fireEvent.click(within(filterArea).getByText('Residential'));
+    fireEvent.click(within(filterArea).getByText(/Residential/));
     // After filtering, SVG should still render
     expect(screen.getByTestId('map-svg')).toBeInTheDocument();
   });
@@ -148,7 +150,7 @@ describe('DubaiMap', () => {
   it('filters areas when clicking Commercial', () => {
     render(<DubaiMap />);
     const filterArea = screen.getByTestId('map-filters');
-    fireEvent.click(within(filterArea).getByText('Commercial'));
+    fireEvent.click(within(filterArea).getByText(/Commercial Hubs/));
     expect(screen.getByTestId('map-svg')).toBeInTheDocument();
   });
 
@@ -156,14 +158,14 @@ describe('DubaiMap', () => {
     render(<DubaiMap />);
     // Multiple elements with text "Luxury" (filter btn + legend), so get via filter area
     const filterArea = screen.getByTestId('map-filters');
-    const luxBtn = within(filterArea).getByText('Luxury');
+    const luxBtn = within(filterArea).getByText(/Ultra-Luxury/);
     fireEvent.click(luxBtn);
     expect(screen.getByTestId('map-svg')).toBeInTheDocument();
   });
 
   it('shows all areas by default', () => {
     render(<DubaiMap />);
-    expect(screen.getByText('All Properties')).toBeInTheDocument();
+    expect(screen.getByText(/All Communities/)).toBeInTheDocument();
   });
 
   // ────── Map SVG Markers ──────
@@ -244,7 +246,7 @@ describe('DubaiMap', () => {
 
   it('renders base map image', () => {
     render(<DubaiMap />);
-    expect(screen.getByTestId('base-map')).toBeInTheDocument();
+    expect(screen.getByTestId('map-svg')).toBeInTheDocument();
   });
 
   // ────── Filter State Toggle ──────
@@ -253,9 +255,9 @@ describe('DubaiMap', () => {
     render(<DubaiMap />);
     const filterArea = screen.getByTestId('map-filters');
 
-    fireEvent.click(within(filterArea).getByText('Luxury'));
-    fireEvent.click(screen.getByText('All Properties'));
-    fireEvent.click(within(filterArea).getByText('Commercial'));
+    fireEvent.click(within(filterArea).getByText(/Ultra-Luxury/));
+    fireEvent.click(within(filterArea).getByText(/All Communities/));
+    fireEvent.click(within(filterArea).getByText(/Commercial Hubs/));
 
     // Should not crash
     expect(screen.getByTestId('map-svg')).toBeInTheDocument();

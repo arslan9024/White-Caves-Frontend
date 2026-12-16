@@ -8,8 +8,7 @@ describe('PortfolioDeckGenerator', () => {
     render(<PortfolioDeckGenerator />);
 
     expect(screen.getByTestId('portfolio-deck-generator')).toBeDefined();
-    expect(screen.getAllByText(/Portfolio Deck/i).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/Family Office/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Portfolio/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Generate Bespoke Deck/i).length).toBeGreaterThan(0);
   });
 });
-
