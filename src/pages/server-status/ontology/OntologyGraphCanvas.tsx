@@ -68,9 +68,9 @@ const OntologyGraphCanvasInner: React.FC<OntologyGraphCanvasProps> = ({
   return (
     <div
       ref={containerRef}
-      className="h-[calc(100vh-210px)] min-h-[560px] w-full relative overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950"
+      className="h-[620px] min-h-[620px] w-full relative overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950"
     >
-      <div className="absolute right-3 top-3 z-10 flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white/95 p-1 shadow-sm backdrop-blur dark:border-slate-700 dark:bg-slate-900/95">
+      <div className="absolute right-3 top-3 z-50 pointer-events-auto flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white/95 p-1 shadow-sm backdrop-blur dark:border-slate-700 dark:bg-slate-900/95">
         <button
           type="button"
           onClick={() => onChangeDirection('TB')}
@@ -120,6 +120,7 @@ const OntologyGraphCanvasInner: React.FC<OntologyGraphCanvasProps> = ({
         </div>
       ) : (
         <ReactFlow
+          className="relative z-0"
           nodes={nodes}
           edges={edges}
           nodeTypes={NODE_TYPES}

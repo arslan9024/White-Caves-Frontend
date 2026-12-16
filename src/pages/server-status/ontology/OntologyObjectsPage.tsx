@@ -56,7 +56,7 @@ export const OntologyObjectsPage: React.FC = () => {
   );
 
   return (
-    <div className="flex flex-col h-[calc(100vh-220px)] min-h-[600px] gap-3">
+    <div className="flex flex-col min-h-[680px] gap-3">
       <OntologyCanvasToolbar
         branchFilter={branchFilter}
         onBranchChange={setBranchFilter}
@@ -131,8 +131,8 @@ export const OntologyObjectsPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="flex-1 flex gap-3 min-h-[600px]">
-        <div className="flex-1 min-h-[600px] rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden relative">
+      <div className="flex gap-3 h-[620px] min-h-[620px]">
+        <div className="flex-1 h-[620px] min-h-[620px] rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden relative">
           {error ? (
             <div className="p-3 text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border-b border-red-200 dark:border-red-900">
               {error}
