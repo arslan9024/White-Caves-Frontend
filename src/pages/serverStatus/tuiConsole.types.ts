@@ -16,7 +16,14 @@ export interface ServiceMatrixItem {
 }
 
 export interface TuiQuickAction {
-  id: 'health' | 'gates' | 'scan' | 'restart-pm2';
+  id:
+    | 'keypad-1-health'
+    | 'keypad-2-fleet'
+    | 'keypad-3-recover'
+    | 'health'
+    | 'gates'
+    | 'scan'
+    | 'restart-pm2';
   label: string;
   command: string;
   description: string;

@@ -9,26 +9,44 @@ import type {
 
 export const TUI_QUICK_ACTIONS: readonly TuiQuickAction[] = [
   {
+    id: 'keypad-1-health',
+    label: '[1] Server & AEGIS Health',
+    command: 'GET /api/aegis/health',
+    description: 'Check backend API and AEGIS engine health',
+  },
+  {
+    id: 'keypad-2-fleet',
+    label: '[2] WhatsApp Fleet Status',
+    command: 'GET /api/whatsapp/fleet/health',
+    description: 'Inspect live WhatsApp SIM connection states',
+  },
+  {
+    id: 'keypad-3-recover',
+    label: '[3] Recover Master SIM',
+    command: 'POST /api/whatsapp/fleet/master/recover',
+    description: 'Trigger recovery/reconnect for Master SIM',
+  },
+  {
     id: 'health',
-    label: 'Health',
+    label: '[6a] AEGIS Health',
     command: 'aegis health',
     description: 'Run sovereign health & telemetry check',
   },
   {
     id: 'gates',
-    label: 'Gates',
+    label: '[6b] AEGIS Gates',
     command: 'aegis gates',
     description: 'Verify AEGIS security & diff-risk gates',
   },
   {
     id: 'scan',
-    label: 'Scan',
+    label: '[6c] AEGIS Scan',
     command: 'aegis scan',
     description: 'Trigger cross-repo static & contract scan',
   },
   {
     id: 'restart-pm2',
-    label: 'Restart PM2/Tunnel',
+    label: '[6d] Restart PM2/Tunnel',
     command: 'pm2 restart all --update-env',
     description: 'Reload PM2 workers & Cloudflare Tunnel',
   },

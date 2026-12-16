@@ -73,11 +73,17 @@ export const TuiConsoleTab: React.FC<TuiConsoleTabProps> = ({
 
     setExecuting(true);
     try {
-      const res = await fetch(getApiUrl('aegis/tui/execute'), {
-        method: 'POST',
+      const apiMatch = /^(GET|POST)\s+(\/api\/.+)$/i.exec(command.trim());
+      const targetUrl = apiMatch
+        ? getApiUrl(apiMatch[2].replace(/^\/api\//, ''))
+        : getApiUrl('system/tui/execute');
+      const method = apiMatch ? apiMatch[1].toUpperCase() : 'POST';
+
+      const res = await fetch(targetUrl, {
+        method,
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ command }),
+        ...(method === 'POST' && !apiMatch ? { body: JSON.stringify({ command }) } : {}),
       });
       const payload = (await res.json().catch(() => ({}))) as {
         output?: string;
@@ -90,7 +96,9 @@ export const TuiConsoleTab: React.FC<TuiConsoleTabProps> = ({
         {
           id: `${Date.now()}`,
           command,
-          output: payload.output ?? 'Command dispatched to AEGIS mesh.',
+          output:
+            payload.output ??
+            (apiMatch ? JSON.stringify(payload, null, 2) : 'Command dispatched to AEGIS mesh.'),
           status: 'OK',
           timestamp: new Date().toISOString(),
         },
