@@ -73,6 +73,7 @@ export const TuiWhatsAppFleetCard: React.FC<TuiWhatsAppFleetCardProps> = React.m
     const onlineCount = allAccounts.filter(a => a.status === 'ONLINE').length;
     const totalCount = allAccounts.length || snapshot?.linda?.totalSims || 0;
     const hasOffline = allAccounts.some(a => a.status !== 'ONLINE');
+    const curfewActive = Boolean(liveFleetSnapshot?.sims?.some(s => s.curfewActive));
 
     return (
       <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 p-4 space-y-3 shadow-sm">
@@ -82,6 +83,15 @@ export const TuiWhatsAppFleetCard: React.FC<TuiWhatsAppFleetCardProps> = React.m
             <span>WHATSAPP FLEET LIVE STATUS</span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <span
+              className={`text-[11px] font-mono px-2 py-0.5 rounded ${
+                curfewActive
+                  ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                  : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+              }`}
+            >
+              {curfewActive ? 'CURFEW ACTIVE (09:30–19:30 GST)' : 'WINDOW OPEN (09:30–19:30 GST)'}
+            </span>
             <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-emerald-600 dark:text-emerald-400">
               {onlineCount}/{totalCount} ONLINE
             </span>

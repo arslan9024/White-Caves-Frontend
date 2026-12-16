@@ -19,6 +19,7 @@ export interface FleetSimHealthEntryDto {
   simId: string;
   maskedPhone: string;
   status: FleetSimStatusDto;
+  curfewActive?: boolean;
   cooldownUntil: string | null;
   dailyOutboundCount: number;
   consecutiveErrors: number;

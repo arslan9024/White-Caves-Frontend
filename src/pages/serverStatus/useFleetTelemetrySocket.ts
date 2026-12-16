@@ -52,6 +52,14 @@ export function useFleetTelemetrySocket() {
       void fetchInitialSnapshot();
     });
 
+    socket.on('reconnect', () => {
+      void fetchInitialSnapshot();
+    });
+
+    socket.on('whatsapp:probation:transition', () => {
+      void fetchInitialSnapshot();
+    });
+
     socket.on('fleet:health', (incoming: FleetHealthSnapshotDto) => {
       if (incoming && isNewerFleetSnapshot(incoming.generation, lastSnapshotGenRef.current)) {
         lastSnapshotGenRef.current = incoming.generation;
