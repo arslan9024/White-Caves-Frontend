@@ -139,4 +139,29 @@ describe('Unified Merged TopNavbar (Consolidation & Even Wings)', () => {
     expect(screen.getByTestId('zen-logo-ring')).toBeInTheDocument();
     expect(screen.getByText('AICC Zen Workspace')).toBeInTheDocument();
   });
+
+  it('has zero standalone theme toggle buttons outside ProfileDropdownMenu', () => {
+    renderNavbar(<TopNavbar />);
+    expect(screen.queryByTestId('pref-theme-light')).toBeNull();
+    expect(screen.queryByTestId('pref-theme-dark')).toBeNull();
+    expect(screen.queryByRole('button', { name: /toggle theme/i })).toBeNull();
+
+    fireEvent.click(screen.getByTestId('profile-trigger'));
+    expect(screen.getByTestId('profile-dropdown-menu')).toBeInTheDocument();
+    expect(screen.getByTestId('pref-theme-light')).toBeInTheDocument();
+    expect(screen.getByTestId('pref-theme-dark')).toBeInTheDocument();
+  });
+
+  it('renders without horizontal overflow on mobile viewport (375x812)', () => {
+    Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 375 });
+    Object.defineProperty(window, 'innerHeight', {
+      writable: true,
+      configurable: true,
+      value: 812,
+    });
+    renderNavbar(<TopNavbar />);
+    const nav = screen.getByTestId('top-navbar');
+    expect(nav).toBeInTheDocument();
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+  });
 });

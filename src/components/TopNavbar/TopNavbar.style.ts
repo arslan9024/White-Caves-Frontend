@@ -20,6 +20,12 @@ export const NavbarContainer = styled(motion.nav)<{ $sticky?: boolean }>`
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   flex-shrink: 0;
   box-sizing: border-box;
+  overflow-x: clip;
+
+  @media (max-width: 767px) {
+    padding: 0 0.75rem;
+    height: 60px;
+  }
 
   [data-theme='light'] & {
     background: rgba(255, 255, 255, 0.95);
@@ -45,6 +51,13 @@ export const NavWing = styled.div<{ $align: 'left' | 'right' }>`
     gap: 0.4rem;
     ${({ $align }) => ($align === 'left' ? 'padding-right: 36px;' : 'padding-left: 36px;')};
   }
+
+  @media (max-width: 767px) {
+    min-width: 0;
+    padding-left: 0;
+    padding-right: 0;
+    gap: 0.35rem;
+  }
 `;
 
 export const OverhangingLogoWrapper = styled(motion.div)`
@@ -64,6 +77,10 @@ export const OverhangingLogoWrapper = styled(motion.div)`
   z-index: 1001;
   cursor: pointer;
   flex-shrink: 0;
+
+  @media (max-width: 767px) {
+    display: none;
+  }
 
   img {
     width: 85%;
@@ -226,4 +243,3 @@ export const ProfileTrigger = styled.button`
     }
   }
 `;
-
