@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { PrimaryMasterAccountCard } from './PrimaryMasterAccountCard';
 
 describe('PrimaryMasterAccountCard', () => {
@@ -61,5 +61,45 @@ describe('PrimaryMasterAccountCard', () => {
     expect(screen.getByTestId('vault-rollback-badge')).toHaveTextContent(
       'Vault rollback on ***1111'
     );
+  });
+
+  it('enforces 429 retryAfterSeconds + 15s cooldown when generating 8-digit pairing code', async () => {
+    fetchMock
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          success: true,
+          data: {
+            sims: [
+              {
+                simId: '971505760056',
+                role: 'MASTER',
+                isPrimary: true,
+                status: 'NEEDS_PAIRING',
+              },
+            ],
+          },
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 429,
+        json: async () => ({ retryAfterSeconds: 30 }),
+      });
+
+    render(<PrimaryMasterAccountCard />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('generate-pairing-code-btn')).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByTestId('generate-pairing-code-btn'));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('generate-pairing-code-btn')).toBeDisabled();
+      expect(screen.getByTestId('generate-pairing-code-btn')).toHaveTextContent(
+        /Cooldown \(\d+s\)/
+      );
+    });
   });
 });
