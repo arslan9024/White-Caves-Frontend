@@ -16,11 +16,27 @@ import {
   type WhatsAppSessionRecoveryEventDto,
 } from './fleetTelemetry.fp';
 
+export type FleetBootStageDto =
+  'CLEANING_LOCKS' | 'RESTORING_VAULT' | 'RECONNECTING' | 'READY' | 'NEEDS_PAIRING';
+
+export interface FleetBootProgressDto {
+  simId: string;
+  maskedSimId: string;
+  stage: FleetBootStageDto;
+  isPrimaryMaster: boolean;
+  attempt: number;
+  detail?: string;
+  timestamp: string;
+}
+
 export function useFleetTelemetrySocket() {
   const [snapshot, setSnapshot] = useState<FleetHealthSnapshotDto | null>(null);
   const [recoveryEvents, setRecoveryEvents] = useState<
     Record<string, WhatsAppSessionRecoveryEventDto[]>
   >({});
+  const [bootProgressBySim, setBootProgressBySim] = useState<Record<string, FleetBootProgressDto>>(
+    {}
+  );
   const [actionBusySim, setActionBusySim] = useState<string | null>(null);
   const [feedbackMsg, setFeedbackMsg] = useState<string | null>(null);
 
@@ -75,6 +91,14 @@ export function useFleetTelemetrySocket() {
       setRecoveryEvents(prev => ({
         ...prev,
         [incoming.simId]: appendBoundedRecoveryEvent(prev[incoming.simId] ?? [], incoming),
+      }));
+    });
+
+    socket.on('whatsapp:fleet:boot-progress', (incoming: FleetBootProgressDto) => {
+      if (!incoming?.maskedSimId) return;
+      setBootProgressBySim(prev => ({
+        ...prev,
+        [incoming.maskedSimId]: incoming,
       }));
     });
 
@@ -144,6 +168,7 @@ export function useFleetTelemetrySocket() {
   return {
     snapshot,
     recoveryEvents,
+    bootProgressBySim,
     actionBusySim,
     feedbackMsg,
     resetCooldown,
