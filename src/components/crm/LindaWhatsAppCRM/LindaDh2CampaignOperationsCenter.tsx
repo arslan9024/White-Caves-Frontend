@@ -11,10 +11,18 @@
  */
 
 import React, { FC, useState } from 'react';
-import { Send, FileSpreadsheet, ShieldCheck } from 'lucide-react';
+import { Send, FileSpreadsheet, ShieldCheck, FlaskConical } from 'lucide-react';
 import { apiClient } from '../../../utils/apiClient';
 import { LindaMdFollowUpQueuePanel } from './LindaMdFollowUpQueuePanel';
 import { LindaWarmContactsPanel } from './LindaWarmContactsPanel';
+import { LindaDryRunPreviewPanel } from './LindaDryRunPreviewPanel';
+import {
+  DEFAULT_CAMPAIGN_POOL,
+  isCampaignDispatchLocked,
+  selectFailoverSim,
+  type DryRunEvaluationResult,
+  type DryRunPoolSim,
+} from './lindaCampaignDryRun.fp';
 
 import { DH2_38_CLUSTERS, CAMPAIGN_TEMPLATES, LindaDh2FleetBanner } from './LindaDh2CampaignConfig';
 import { Part7ConversionCard } from './Part7ConversionCard';
@@ -23,15 +31,25 @@ export { DH2_38_CLUSTERS, CAMPAIGN_TEMPLATES };
 interface Props {
   apiBaseUrl?: string;
   authToken?: string;
+  poolSims?: readonly DryRunPoolSim[];
 }
 
-export const LindaDh2CampaignOperationsCenter: FC<Props> = ({ apiBaseUrl = '', authToken }) => {
+export const LindaDh2CampaignOperationsCenter: FC<Props> = ({
+  apiBaseUrl = '',
+  authToken,
+  poolSims = DEFAULT_CAMPAIGN_POOL,
+}) => {
   const [selectedCluster, setSelectedCluster] = useState<string>('All 38 Clusters');
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>('tpl-1');
   const [isDryRun, setIsDryRun] = useState<boolean>(true);
   const [launching, setLaunching] = useState<boolean>(false);
+  const [dryRunLoading, setDryRunLoading] = useState<boolean>(false);
+  const [dryRunResult, setDryRunResult] = useState<DryRunEvaluationResult | null>(null);
   const [launchSuccess, setLaunchSuccess] = useState<string | null>(null);
   const [launchError, setLaunchError] = useState<string | null>(null);
+
+  const activeFailoverSim = selectFailoverSim(poolSims);
+  const dispatchLocked = isCampaignDispatchLocked(poolSims, dryRunResult?.curfewActive ?? false);
 
   const selectedTemplateObj =
     CAMPAIGN_TEMPLATES.find(t => t.id === selectedTemplateId) || CAMPAIGN_TEMPLATES[0];
@@ -42,6 +60,37 @@ export const LindaDh2CampaignOperationsCenter: FC<Props> = ({ apiBaseUrl = '', a
     .replace(/\{\{ownerName\}\}/g, 'Mohammed Al Mansoori')
     .replace(/\{\{cluster\}\}/g, previewCluster)
     .replace(/\{\{bedrooms\}\}/g, '3');
+
+  const handleDryRunPreview = async () => {
+    setDryRunLoading(true);
+    setLaunchError(null);
+    try {
+      const targetSimId = activeFailoverSim?.simId ?? poolSims[0]?.simId ?? 'default-sim';
+      const payload = { simId: targetSimId, messagePayload: previewText };
+      let resData: DryRunEvaluationResult | null = null;
+      if (apiBaseUrl || authToken) {
+        const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+        if (authToken) headers.Authorization = `Bearer ${authToken}`;
+        const res = await fetch(`${apiBaseUrl}/api/campaigns/dry-run`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(payload),
+        });
+        const json = (await res.json()) as { data?: DryRunEvaluationResult };
+        resData = json.data ?? null;
+      } else {
+        const json = (await apiClient.post('/campaigns/dry-run', payload)) as {
+          data?: DryRunEvaluationResult;
+        };
+        resData = json?.data ?? null;
+      }
+      if (resData) setDryRunResult(resData);
+    } catch (err: unknown) {
+      setLaunchError(err instanceof Error ? err.message : 'Dry-run preview failed');
+    } finally {
+      setDryRunLoading(false);
+    }
+  };
 
   const handleLaunchCampaign = async () => {
     setLaunching(true);
@@ -192,23 +241,48 @@ export const LindaDh2CampaignOperationsCenter: FC<Props> = ({ apiBaseUrl = '', a
         </div>
         <p className="m-0 text-xs italic leading-relaxed text-slate-200">"{previewText}"</p>
 
-        <div className="mt-3 flex justify-end">
+        <div className="mt-3 flex flex-wrap items-center justify-end gap-2.5">
           <button
             type="button"
-            disabled={launching}
+            data-testid="dry-run-preview-btn"
+            disabled={dryRunLoading}
+            onClick={handleDryRunPreview}
+            className="inline-flex items-center gap-2 rounded-lg border border-sky-500/40 bg-sky-500/15 px-4 py-2.5 text-sm font-bold text-sky-300 hover:bg-sky-500/25 disabled:opacity-60"
+          >
+            <FlaskConical size={15} />
+            <span>{dryRunLoading ? 'Evaluating...' : 'Dry-Run Preview'}</span>
+          </button>
+          <button
+            type="button"
+            data-testid="launch-campaign-btn"
+            disabled={launching || (!isDryRun && dispatchLocked)}
             onClick={handleLaunchCampaign}
             className={`inline-flex items-center gap-2 rounded-lg border-0 px-5 py-2.5 text-sm font-extrabold text-white shadow-lg ${
               isDryRun
                 ? 'bg-gradient-to-br from-blue-500 to-blue-700'
                 : 'bg-gradient-to-br from-red-500 to-red-700'
-            } ${launching ? 'cursor-not-allowed opacity-70' : 'cursor-pointer'}`}
+            } ${launching || (!isDryRun && dispatchLocked) ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
           >
             <Send size={15} />
             <span>
-              {launching ? 'Deploying...' : isDryRun ? 'Test Run Dispatch' : 'Live Fleet Launch'}
+              {launching
+                ? 'Deploying...'
+                : !isDryRun && dispatchLocked
+                  ? 'Dispatch Locked'
+                  : isDryRun
+                    ? 'Test Run Dispatch'
+                    : 'Live Fleet Launch'}
             </span>
           </button>
         </div>
+
+        {dryRunResult && (
+          <LindaDryRunPreviewPanel
+            result={dryRunResult}
+            activeSim={activeFailoverSim}
+            previewText={previewText}
+          />
+        )}
 
         {launchSuccess && (
           <div className="mt-2.5 rounded-md border border-emerald-500 bg-emerald-500/15 px-3 py-2 text-xs text-emerald-400">

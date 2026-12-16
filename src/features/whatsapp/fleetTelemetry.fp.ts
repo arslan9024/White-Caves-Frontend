@@ -54,3 +54,64 @@ export function deriveSimHealthBadge(
       : `Healthy (${healthScore}/100) — snapshot recommended.`,
   };
 }
+
+export type FleetPacingMode = 'STANDARD' | 'PROBATION_2X_STRICT' | 'UNDER_REVIEW';
+
+export interface ProbationTransitionEvent {
+  readonly simId: string;
+  readonly fromMode: FleetPacingMode;
+  readonly toMode: FleetPacingMode;
+  readonly dailyLimit: 40 | 20 | 0;
+  readonly consecutiveCleanSends: number;
+  readonly recoveryThreshold: 15;
+  readonly timestamp: string;
+  readonly sentToday?: number;
+  readonly nextEligibleAtMs?: number;
+}
+
+export interface FleetSimTransitionTarget {
+  readonly simId: string;
+  readonly maskedPhone: string;
+  readonly status: 'READY' | 'PROBATION' | 'UNDER_REVIEW' | 'NEEDS_REPAIR';
+  readonly probationMode: 'PROBATION_2X_STRICT' | 'STANDARD';
+  readonly pacingMode?: FleetPacingMode;
+  readonly dailyLimit?: 40 | 20 | 0;
+  readonly consecutiveCleanSends?: number;
+  readonly recoveryThreshold?: number;
+  readonly sentToday?: number;
+  readonly nextEligibleAtMs?: number;
+}
+
+export function applyProbationTransitionToSims<T extends FleetSimTransitionTarget>(
+  sims: readonly T[],
+  event: ProbationTransitionEvent
+): T[] {
+  const tail = event.simId.slice(-4);
+  return sims.map(sim => {
+    const matches =
+      sim.simId === event.simId ||
+      sim.maskedPhone === event.simId ||
+      (tail.length === 4 && (sim.simId.endsWith(tail) || sim.maskedPhone.endsWith(tail)));
+    if (!matches) return sim;
+
+    const nextStatus: T['status'] =
+      event.toMode === 'UNDER_REVIEW'
+        ? 'UNDER_REVIEW'
+        : event.toMode === 'PROBATION_2X_STRICT'
+          ? 'PROBATION'
+          : 'READY';
+
+    return {
+      ...sim,
+      status: nextStatus,
+      pacingMode: event.toMode,
+      probationMode: event.toMode === 'PROBATION_2X_STRICT' ? 'PROBATION_2X_STRICT' : 'STANDARD',
+      dailyLimit: event.dailyLimit,
+      consecutiveCleanSends: event.consecutiveCleanSends,
+      recoveryThreshold: event.recoveryThreshold,
+      sentToday: typeof event.sentToday === 'number' ? event.sentToday : sim.sentToday,
+      nextEligibleAtMs:
+        typeof event.nextEligibleAtMs === 'number' ? event.nextEligibleAtMs : sim.nextEligibleAtMs,
+    };
+  });
+}

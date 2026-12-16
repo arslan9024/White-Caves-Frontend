@@ -1,5 +1,6 @@
 // src/components/whatsapp/FleetVaultTelemetry.tsx (< 200 lines | AEG-042 & AEG-056)
 import React, { useEffect, useState } from 'react';
+import { io } from 'socket.io-client';
 import {
   ShieldCheck,
   ArchiveRestore,
@@ -9,8 +10,10 @@ import {
   Clock,
 } from 'lucide-react';
 import {
+  applyProbationTransitionToSims,
   deriveSimHealthBadge,
   formatProbationRemaining,
+  type ProbationTransitionEvent,
 } from '../../features/whatsapp/fleetTelemetry.fp';
 
 export interface FleetVaultSimItem {
@@ -36,6 +39,7 @@ export interface FleetVaultTelemetryProps {
   readonly onRestoreVault: (simId: string) => void;
   readonly onPromoteFromReview: (simId: string) => void;
   readonly onDryRunPreview?: (simId: string) => void;
+  readonly onReconnectSync?: () => void;
 }
 
 const TONE_CLASSES: Record<'emerald' | 'amber' | 'red' | 'slate', string> = {
@@ -59,15 +63,38 @@ export const FleetVaultTelemetry: React.FC<FleetVaultTelemetryProps> = ({
   onRestoreVault,
   onPromoteFromReview,
   onDryRunPreview,
+  onReconnectSync,
 }) => {
+  const [localSims, setLocalSims] = useState<readonly FleetVaultSimItem[]>(sims);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
   useEffect(() => {
-    const hasFuture = sims.some(s => (s.nextEligibleAtMs ?? 0) > Date.now());
+    setLocalSims(sims);
+  }, [sims]);
+
+  useEffect(() => {
+    const socket = io({ path: '/socket.io', transports: ['websocket', 'polling'] });
+    socket.on('whatsapp:probation:transition', (payload: ProbationTransitionEvent) => {
+      setLocalSims(prev => applyProbationTransitionToSims(prev, payload));
+    });
+    socket.io.on('reconnect', () => {
+      if (onReconnectSync) {
+        onReconnectSync();
+      } else {
+        void fetch('/api/whatsapp/fleet/health').catch(() => undefined);
+      }
+    });
+    return () => {
+      socket.disconnect();
+    };
+  }, [onReconnectSync]);
+
+  useEffect(() => {
+    const hasFuture = localSims.some(s => (s.nextEligibleAtMs ?? 0) > Date.now());
     if (!hasFuture) return;
     const id = setInterval(() => setNowMs(Date.now()), 1000);
     return () => clearInterval(id);
-  }, [sims]);
+  }, [localSims]);
 
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
@@ -78,7 +105,7 @@ export const FleetVaultTelemetry: React.FC<FleetVaultTelemetryProps> = ({
         </h4>
       </div>
       <div className="space-y-2">
-        {sims.map(sim => {
+        {localSims.map(sim => {
           const badge = deriveSimHealthBadge(sim.status, sim.healthScore, sim.hasVaultBackup);
           return (
             <div
