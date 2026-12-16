@@ -42,11 +42,17 @@ export const TuiWhatsAppFleetCard: React.FC<TuiWhatsAppFleetCardProps> = React.m
     const {
       snapshot: liveFleetSnapshot,
       recoveryEvents,
+      bootProgressBySim,
       actionBusySim,
       feedbackMsg,
       resetCooldown,
       verifyVault,
     } = useFleetTelemetrySocket();
+
+    const activeBootStages = Object.values(bootProgressBySim ?? {}).filter(
+      b =>
+        b.stage === 'CLEANING_LOCKS' || b.stage === 'RESTORING_VAULT' || b.stage === 'RECONNECTING'
+    );
 
     const [pairingAccount, setPairingAccount] = useState<WhatsAppFleetAccount | null>(null);
     const [simModalOpen, setSimModalOpen] = useState(false);
@@ -164,6 +170,19 @@ export const TuiWhatsAppFleetCard: React.FC<TuiWhatsAppFleetCardProps> = React.m
             onSubmit={handleSaveHunter}
             onCancel={() => setShowAddForm(false)}
           />
+        )}
+
+        {activeBootStages.length > 0 && (
+          <div data-testid="fleet-boot-progress-badges" className="flex flex-wrap gap-1.5 mb-2">
+            {activeBootStages.map(b => (
+              <span
+                key={b.simId}
+                className="inline-flex items-center gap-1 rounded border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[10px] font-mono text-amber-400"
+              >
+                {b.maskedSimId ?? b.simId}: {b.stage}
+              </span>
+            ))}
+          </div>
         )}
 
         {errorMsg && (
