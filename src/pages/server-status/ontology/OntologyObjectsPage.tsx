@@ -3,9 +3,12 @@
  * @description Interactive React Flow DAG + Sliding Window Toolbar + Pagination + Node Inspector
  * @compliance AEG-042 (< 350 lines), AEG-056 (Zero Inline CSS)
  */
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Columns2, X, GitFork, Layers, Share2, Network, ListTree } from 'lucide-react';
 import { buildOntologyFlowElements } from '../../../utils/ontologyTreeLayout.fp';
+import { applyRupFocusHighlight } from '../../../utils/ontologyRelationsCache.fp';
+import { OntologyRelationsDrawer } from '../../../features/server-status/ontology/OntologyRelationsDrawer';
+import { useOntologyRupTriad } from '../../../features/server-status/ontology/useOntologyRupTriad';
 import { OntologyGraphCanvas } from './OntologyGraphCanvas';
 import { OntologyTreeListView } from './OntologyTreeListView';
 import { OntologyCanvasToolbar } from './OntologyCanvasToolbar';
@@ -42,10 +45,38 @@ export const OntologyObjectsPage: React.FC = () => {
   } = useOntologyTreeNavigation();
 
   const maxLevel = depthWindow + 1;
+  const {
+    focusNodeId,
+    showRupRelations,
+    triad,
+    isLoadingTriad,
+    selectNodeForRup,
+    toggleRupRelations,
+    closeRupDrawer,
+  } = useOntologyRupTriad();
 
-  const { nodes, edges } = useMemo(
+  useEffect(() => {
+    if (focusNodeId) {
+      setSelectedNodeId(focusNodeId);
+      setFitViewNonce(n => n + 1);
+    }
+  }, [focusNodeId, setSelectedNodeId]);
+
+  const handleSelectNode = (nodeId: string | null) => {
+    setSelectedNodeId(nodeId);
+    if (nodeId && showRupRelations) {
+      selectNodeForRup(nodeId);
+    }
+  };
+
+  const { nodes: baseNodes, edges: baseEdges } = useMemo(
     () => buildOntologyFlowElements(branchFilter, maxLevel, activeSource, searchQuery, direction),
     [branchFilter, maxLevel, activeSource, searchQuery, direction]
+  );
+
+  const { nodes, edges } = useMemo(
+    () => applyRupFocusHighlight(baseNodes, baseEdges, triad, showRupRelations),
+    [baseNodes, baseEdges, triad, showRupRelations]
   );
 
   const sharedDagCount = useMemo(() => edges.filter(edge => edge.animated).length, [edges]);
@@ -72,6 +103,8 @@ export const OntologyObjectsPage: React.FC = () => {
         onResetRoot={handleResetRoot}
         onSelectAncestor={handleSelectAncestor}
         onFitView={() => setFitViewNonce(n => n + 1)}
+        showRupRelations={showRupRelations}
+        onToggleRupRelations={toggleRupRelations}
       />
 
       <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-500 dark:text-slate-400">
@@ -154,7 +187,7 @@ export const OntologyObjectsPage: React.FC = () => {
               maxLevel={maxLevel}
               searchQuery={searchQuery}
               selectedNodeId={selectedNodeId}
-              onSelectNode={setSelectedNodeId}
+              onSelectNode={handleSelectNode}
             />
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 p-3">
@@ -175,14 +208,21 @@ export const OntologyObjectsPage: React.FC = () => {
                   maxLevel={maxLevel}
                   searchQuery={searchQuery}
                   selectedNodeId={selectedNodeId}
-                  onSelectNode={setSelectedNodeId}
+                  onSelectNode={handleSelectNode}
                 />
               </div>
             </div>
           )}
         </div>
 
-        {selectedObject ? (
+        {showRupRelations && (triad || isLoadingTriad) ? (
+          <OntologyRelationsDrawer
+            triad={triad}
+            isLoading={isLoadingTriad}
+            onClose={closeRupDrawer}
+            onSelectNode={id => handleSelectNode(id)}
+          />
+        ) : selectedObject ? (
           <aside className="w-80 shrink-0 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 overflow-y-auto flex flex-col gap-4">
             <div className="flex items-start justify-between gap-2">
               <div>

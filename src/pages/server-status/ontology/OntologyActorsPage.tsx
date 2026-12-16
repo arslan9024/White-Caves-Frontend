@@ -16,6 +16,9 @@ import {
 import { OntologyCanvasToolbar } from './OntologyCanvasToolbar';
 import { OntologyGraphCanvas } from './OntologyGraphCanvas';
 import { OntologyPaginationBar } from './OntologyPaginationBar';
+import { applyRupFocusHighlight } from '../../../utils/ontologyRelationsCache.fp';
+import { OntologyRelationsDrawer } from '../../../features/server-status/ontology/OntologyRelationsDrawer';
+import { useOntologyRupTriad } from '../../../features/server-status/ontology/useOntologyRupTriad';
 
 export const OntologyActorsPage: React.FC = () => {
   const [query, setQuery] = useState('');
@@ -74,9 +77,38 @@ export const OntologyActorsPage: React.FC = () => {
     [filtered, bounds.startIndex, bounds.endIndex]
   );
 
-  const { nodes, edges } = useMemo(
+  const {
+    focusNodeId,
+    showRupRelations,
+    triad,
+    isLoadingTriad,
+    selectNodeForRup,
+    toggleRupRelations,
+    closeRupDrawer,
+  } = useOntologyRupTriad();
+
+  useEffect(() => {
+    if (focusNodeId) {
+      setSelectedActorId(focusNodeId);
+      setFitViewNonce(n => n + 1);
+    }
+  }, [focusNodeId]);
+
+  const handleSelectActor = (id: string | null) => {
+    setSelectedActorId(id);
+    if (id && showRupRelations) {
+      selectNodeForRup(id);
+    }
+  };
+
+  const { nodes: baseNodes, edges: baseEdges } = useMemo(
     () => buildActorOntologyDag(pagedActors, query, direction),
     [pagedActors, query, direction]
+  );
+
+  const { nodes, edges } = useMemo(
+    () => applyRupFocusHighlight(baseNodes, baseEdges, triad, showRupRelations),
+    [baseNodes, baseEdges, triad, showRupRelations]
   );
 
   const selectedActor = useMemo(
@@ -140,6 +172,8 @@ export const OntologyActorsPage: React.FC = () => {
         onResetRoot={() => setPage(1)}
         onSelectAncestor={() => {}}
         onFitView={() => setFitViewNonce(n => n + 1)}
+        showRupRelations={showRupRelations}
+        onToggleRupRelations={toggleRupRelations}
       />
 
       <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-500 dark:text-slate-400">
@@ -224,7 +258,14 @@ export const OntologyActorsPage: React.FC = () => {
           )}
         </div>
 
-        {selectedActor ? (
+        {showRupRelations && (triad || isLoadingTriad) ? (
+          <OntologyRelationsDrawer
+            triad={triad}
+            isLoading={isLoadingTriad}
+            onClose={closeRupDrawer}
+            onSelectNode={id => handleSelectActor(id)}
+          />
+        ) : selectedActor ? (
           <aside className="w-80 shrink-0 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 overflow-y-auto flex flex-col gap-3">
             <div className="flex items-start justify-between gap-2">
               <div>

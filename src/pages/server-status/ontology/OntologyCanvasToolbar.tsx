@@ -4,7 +4,7 @@
  * @compliance AEG-042 (< 350 lines), AEG-056 (Zero Inline CSS)
  */
 import React from 'react';
-import { ArrowUp, ChevronRight, Home, Maximize2, Search, X } from 'lucide-react';
+import { ArrowUp, ChevronRight, GitBranch, Home, Maximize2, Search, X } from 'lucide-react';
 import type {
   DepthWindowSize,
   OntologyBranchFilter,
@@ -27,6 +27,8 @@ export interface OntologyCanvasToolbarProps {
   readonly onResetRoot: () => void;
   readonly onSelectAncestor: (id: string) => void;
   readonly onFitView: () => void;
+  readonly showRupRelations?: boolean;
+  readonly onToggleRupRelations?: () => void;
 }
 
 export const OntologyCanvasToolbar: React.FC<OntologyCanvasToolbarProps> = ({
@@ -44,6 +46,8 @@ export const OntologyCanvasToolbar: React.FC<OntologyCanvasToolbarProps> = ({
   onResetRoot,
   onSelectAncestor,
   onFitView,
+  showRupRelations = false,
+  onToggleRupRelations,
 }) => {
   return (
     <div className="flex flex-col gap-2 bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
@@ -144,6 +148,22 @@ export const OntologyCanvasToolbar: React.FC<OntologyCanvasToolbarProps> = ({
               </button>
             ))}
           </div>
+
+          {onToggleRupRelations ? (
+            <button
+              type="button"
+              onClick={onToggleRupRelations}
+              aria-pressed={showRupRelations}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-medium transition-colors ${
+                showRupRelations
+                  ? 'bg-red-500 text-white'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
+              }`}
+            >
+              <GitBranch className="w-3.5 h-3.5" />
+              Show RUP Relations
+            </button>
+          ) : null}
 
           <button
             type="button"
