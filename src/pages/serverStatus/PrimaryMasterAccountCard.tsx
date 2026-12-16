@@ -79,7 +79,11 @@ export const PrimaryMasterAccountCard: React.FC = React.memo(() => {
     setRecovering(true);
     setErrorMsg(null);
     try {
-      const res = await fetch('/api/whatsapp/fleet/master/recover', { method: 'POST' });
+      const res = await fetch('/api/whatsapp/fleet/master/recover', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      });
       const json = (await res.json()) as RecoverMasterResponse;
       if (res.status === 429) {
         setCooldownUntilMs(computeCooldownUntilMs(json.retryAfterSeconds ?? 30));
