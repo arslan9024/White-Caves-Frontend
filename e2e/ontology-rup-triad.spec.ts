@@ -35,12 +35,15 @@ test.describe('Ontology RUP Triad & Relations Drawer (AEG-043-P)', () => {
 
     const regDeptNodes = page.locator('.react-flow__node').filter({ hasText: /Departments/i });
     await expect(regDeptNodes).toHaveCount(1);
+    await expect(regDeptNodes.first()).toBeVisible({ timeout: 10_000 });
 
     const toggleBtn = page.getByRole('button', { name: /Show RUP Relations/i });
     await toggleBtn.click();
     await expect(toggleBtn).toHaveAttribute('aria-pressed', 'true');
 
-    await regDeptNodes.first().click({ force: true });
+    await page.waitForTimeout(400);
+    await regDeptNodes.first().scrollIntoViewIfNeeded();
+    await regDeptNodes.first().click();
     const drawer = page.getByRole('complementary', { name: /RUP Triad Relations Drawer/i });
     await expect(drawer).toBeVisible({ timeout: 5_000 });
     await expect(drawer).toContainText(/Actors/i);

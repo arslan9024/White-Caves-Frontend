@@ -64,7 +64,7 @@ export const OntologyObjectsPage: React.FC = () => {
 
   const handleSelectNode = (nodeId: string | null) => {
     setSelectedNodeId(nodeId);
-    if (nodeId && showRupRelations) {
+    if (nodeId) {
       selectNodeForRup(nodeId);
     }
   };
