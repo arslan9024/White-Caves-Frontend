@@ -231,7 +231,7 @@ export default defineConfig(async ({ command }) => {
     server: {
       host: '0.0.0.0',
       port: CANONICAL_PORTS.frontend,
-      strictPort: false,
+      strictPort: true,
       allowedHosts: ['.localhost', 'localhost', '.whitecaves.com', 'whitecaves.com'],
       watch: {
         ignored: [
@@ -260,10 +260,33 @@ export default defineConfig(async ({ command }) => {
           changeOrigin: true,
           ws: true,
           configure: proxy => {
+            const isBenignDisconnect = (err?: NodeJS.ErrnoException) =>
+              err?.code === 'ECONNABORTED' || err?.code === 'ECONNRESET';
+
             proxy.on('error', (err: NodeJS.ErrnoException) => {
-              if (err?.code === 'ECONNABORTED' || err?.code === 'ECONNRESET') {
+              if (isBenignDisconnect(err)) {
                 return;
               }
+            });
+            proxy.on('proxyReqWs', (_proxyReq, _req, socket) => {
+              socket.on('error', (err: NodeJS.ErrnoException) => {
+                if (isBenignDisconnect(err)) {
+                  return;
+                }
+                console.warn(
+                  `[vite-proxy:/socket.io] ws socket error: ${err?.code || err?.message}`
+                );
+              });
+            });
+            proxy.on('open', proxySocket => {
+              proxySocket.on('error', (err: NodeJS.ErrnoException) => {
+                if (isBenignDisconnect(err)) {
+                  return;
+                }
+                console.warn(
+                  `[vite-proxy:/socket.io] upstream socket error: ${err?.code || err?.message}`
+                );
+              });
             });
             const origEmit = proxy.emit.bind(proxy);
             proxy.emit = (event, ...args) => {
@@ -290,11 +313,33 @@ export default defineConfig(async ({ command }) => {
         '/api': {
           target: apiTarget,
           changeOrigin: true,
+          ws: true,
           configure: proxy => {
+            const isBenignDisconnect = (err?: NodeJS.ErrnoException) =>
+              err?.code === 'ECONNABORTED' || err?.code === 'ECONNRESET';
+
             proxy.on('error', (err: NodeJS.ErrnoException) => {
-              if (err?.code === 'ECONNABORTED' || err?.code === 'ECONNRESET') {
+              if (isBenignDisconnect(err)) {
                 return;
               }
+            });
+            proxy.on('proxyReqWs', (_proxyReq, _req, socket) => {
+              socket.on('error', (err: NodeJS.ErrnoException) => {
+                if (isBenignDisconnect(err)) {
+                  return;
+                }
+                console.warn(`[vite-proxy:/api] ws socket error: ${err?.code || err?.message}`);
+              });
+            });
+            proxy.on('open', proxySocket => {
+              proxySocket.on('error', (err: NodeJS.ErrnoException) => {
+                if (isBenignDisconnect(err)) {
+                  return;
+                }
+                console.warn(
+                  `[vite-proxy:/api] upstream socket error: ${err?.code || err?.message}`
+                );
+              });
             });
             const origEmit = proxy.emit.bind(proxy);
             proxy.emit = (event, ...args) => {
