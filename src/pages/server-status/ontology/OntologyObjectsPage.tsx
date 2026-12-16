@@ -1,56 +1,47 @@
 /**
  * @file src/pages/server-status/ontology/OntologyObjectsPage.tsx
- * @description Interactive React Flow DAG + Level 0-4 filter + Branch highlighter + Node Inspector
+ * @description Interactive React Flow DAG + Sliding Window Toolbar + Pagination + Node Inspector
  * @compliance AEG-042 (< 350 lines), AEG-056 (Zero Inline CSS)
  */
-import React, { useEffect, useMemo, useState } from 'react';
-import { Columns2, Search, X, GitFork, Layers, Share2, Network, ListTree } from 'lucide-react';
-import { WHITE_CAVES_MASTER_TREE } from '../../../../shared/domain/whiteCavesMasterTree.constants';
-import { fetchOntologyObjects, type OntologyObjectNode } from '../../../utils/ontologyApi.fp';
-import {
-  buildOntologyFlowElements,
-  type OntologyBranchFilter,
-  type OntologyLayoutDirection,
-} from '../../../utils/ontologyTreeLayout.fp';
+import React, { useMemo, useState } from 'react';
+import { Columns2, X, GitFork, Layers, Share2, Network, ListTree } from 'lucide-react';
+import { buildOntologyFlowElements } from '../../../utils/ontologyTreeLayout.fp';
 import { OntologyGraphCanvas } from './OntologyGraphCanvas';
 import { OntologyTreeListView } from './OntologyTreeListView';
+import { OntologyCanvasToolbar } from './OntologyCanvasToolbar';
+import { OntologyPaginationBar } from './OntologyPaginationBar';
+import { useOntologyTreeNavigation } from './useOntologyTreeNavigation';
 
 export const OntologyObjectsPage: React.FC = () => {
-  const [branchFilter, setBranchFilter] = useState<OntologyBranchFilter>('ALL');
-  const [maxLevel, setMaxLevel] = useState<number>(3);
   const [viewMode, setViewMode] = useState<'GRAPH' | 'TREE' | 'SPLIT'>('GRAPH');
-  const [direction, setDirection] = useState<OntologyLayoutDirection>('TB');
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  const [objects, setObjects] = useState<OntologyObjectNode[]>([]);
-  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
+  const [fitViewNonce, setFitViewNonce] = useState<number>(0);
+  const {
+    branchFilter,
+    setBranchFilter,
+    depthWindow,
+    setDepthWindow,
+    direction,
+    setDirection,
+    searchQuery,
+    setSearchQuery,
+    activeSource,
+    selectedNodeId,
+    setSelectedNodeId,
+    loading,
+    error,
+    ancestors,
+    canStepUp,
+    handleStepUp,
+    handleResetRoot,
+    handleSelectAncestor,
+    bounds,
+    hasPrev,
+    hasNext,
+    handlePrevPage,
+    handleNextPage,
+  } = useOntologyTreeNavigation();
 
-  useEffect(() => {
-    let active = true;
-    setLoading(true);
-    fetchOntologyObjects()
-      .then(data => {
-        if (active) {
-          setObjects(data);
-          setLoading(false);
-        }
-      })
-      .catch(err => {
-        if (active) {
-          setError(err instanceof Error ? err.message : 'Failed to load ontology objects');
-          setLoading(false);
-        }
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const activeSource = useMemo(
-    () => (objects.length > 0 ? objects : WHITE_CAVES_MASTER_TREE),
-    [objects]
-  );
+  const maxLevel = depthWindow + 1;
 
   const { nodes, edges } = useMemo(
     () => buildOntologyFlowElements(branchFilter, maxLevel, activeSource, searchQuery, direction),
@@ -65,67 +56,39 @@ export const OntologyObjectsPage: React.FC = () => {
   );
 
   return (
-    <div className="flex flex-col h-[calc(100vh-14rem)] gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
-        <div className="flex flex-wrap items-center gap-2">
-          {(['ALL', 'THE_HUB', 'AICC_SANCTUM'] as const).map(branch => (
-            <button
-              key={branch}
-              type="button"
-              onClick={() => setBranchFilter(branch)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                branchFilter === branch
-                  ? 'bg-slate-900 text-white dark:bg-red-500'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-              }`}
-            >
-              {branch === 'ALL'
-                ? 'All Branches'
-                : branch === 'THE_HUB'
-                  ? 'The Hub (HQ)'
-                  : 'AICC-Sanctum'}
-            </button>
-          ))}
-        </div>
+    <div className="flex flex-col h-[calc(100vh-220px)] min-h-[600px] gap-3">
+      <OntologyCanvasToolbar
+        branchFilter={branchFilter}
+        onBranchChange={setBranchFilter}
+        depthWindow={depthWindow}
+        onDepthWindowChange={setDepthWindow}
+        direction={direction}
+        onDirectionChange={setDirection}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        ancestors={ancestors}
+        canStepUp={canStepUp}
+        onStepUp={handleStepUp}
+        onResetRoot={handleResetRoot}
+        onSelectAncestor={handleSelectAncestor}
+        onFitView={() => setFitViewNonce(n => n + 1)}
+      />
 
-        <div className="relative flex-1 min-w-[200px] max-w-xs">
-          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={e => setSearchQuery(e.target.value)}
-            placeholder="Filter objects by name or ID..."
-            aria-label="Filter objects"
-            className="w-full pl-8 pr-8 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-500"
-          />
-          {searchQuery ? (
-            <button
-              type="button"
-              onClick={() => setSearchQuery('')}
-              aria-label="Clear search"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          ) : null}
-        </div>
-
-        <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
-          <span>Max Level:</span>
-          {[1, 2, 3, 4].map(lvl => (
-            <button
-              key={lvl}
-              type="button"
-              onClick={() => setMaxLevel(lvl)}
-              className={`px-2.5 py-1 rounded-md font-semibold transition-colors ${
-                maxLevel === lvl
-                  ? 'bg-red-500 text-white'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-              }`}
-            >
-              L{lvl}
-            </button>
-          ))}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-500 dark:text-slate-400">
+        <div className="flex items-center gap-4">
+          <span className="inline-flex items-center gap-1.5">
+            <Layers className="w-3.5 h-3.5 text-slate-400" />
+            <strong className="text-slate-700 dark:text-slate-200">{nodes.length}</strong> objects
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <GitFork className="w-3.5 h-3.5 text-slate-400" />
+            <strong className="text-slate-700 dark:text-slate-200">{edges.length}</strong> links
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <Share2 className="w-3.5 h-3.5 text-red-500" />
+            <strong className="text-red-500">{sharedDagCount}</strong> shared DAG links
+          </span>
+          {loading ? <span className="text-slate-400">Syncing ontology tree...</span> : null}
         </div>
 
         <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
@@ -168,26 +131,8 @@ export const OntologyObjectsPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-500 dark:text-slate-400">
-        <div className="flex items-center gap-4">
-          <span className="inline-flex items-center gap-1.5">
-            <Layers className="w-3.5 h-3.5 text-slate-400" />
-            <strong className="text-slate-700 dark:text-slate-200">{nodes.length}</strong> objects
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <GitFork className="w-3.5 h-3.5 text-slate-400" />
-            <strong className="text-slate-700 dark:text-slate-200">{edges.length}</strong> links
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <Share2 className="w-3.5 h-3.5 text-red-500" />
-            <strong className="text-red-500">{sharedDagCount}</strong> shared DAG links
-          </span>
-        </div>
-        {loading ? <span className="text-slate-400">Syncing ontology tree...</span> : null}
-      </div>
-
-      <div className="flex-1 flex gap-3 min-h-[560px]">
-        <div className="flex-1 min-h-[560px] rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden relative">
+      <div className="flex-1 flex gap-3 min-h-[600px]">
+        <div className="flex-1 min-h-[600px] rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden relative">
           {error ? (
             <div className="p-3 text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border-b border-red-200 dark:border-red-900">
               {error}
@@ -195,6 +140,7 @@ export const OntologyObjectsPage: React.FC = () => {
           ) : null}
           {viewMode === 'GRAPH' ? (
             <OntologyGraphCanvas
+              key={fitViewNonce}
               nodes={nodes}
               edges={edges}
               direction={direction}
@@ -214,6 +160,7 @@ export const OntologyObjectsPage: React.FC = () => {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 p-3">
               <div className="lg:col-span-7">
                 <OntologyGraphCanvas
+                  key={fitViewNonce}
                   nodes={nodes}
                   edges={edges}
                   direction={direction}
@@ -305,6 +252,14 @@ export const OntologyObjectsPage: React.FC = () => {
           </aside>
         ) : null}
       </div>
+
+      <OntologyPaginationBar
+        bounds={bounds}
+        hasPrev={hasPrev}
+        hasNext={hasNext}
+        onPrevPage={handlePrevPage}
+        onNextPage={handleNextPage}
+      />
     </div>
   );
 };
