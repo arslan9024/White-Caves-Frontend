@@ -14,6 +14,7 @@ import type {
 } from '../../../../shared/contracts/ontologyRelation.contract';
 import { formatSafeSubtitle } from '../../../utils/ontologyRelationsCache.fp';
 import { ActorMobilityControls } from './ActorMobilityControls';
+import { ActorMobilityHistorySection } from './ActorMobilityHistorySection';
 import type { RankTier } from './actorMobility.fp';
 
 export interface OntologyRelationsDrawerProps {
@@ -48,6 +49,16 @@ export const OntologyRelationsDrawer: React.FC<OntologyRelationsDrawerProps> = (
   onMobilitySuccess,
 }) => {
   const navigate = useNavigate();
+  const [historyRefreshToken, setHistoryRefreshToken] = React.useState(0);
+
+  const handleMobilitySuccess = (
+    updatedActorId: string,
+    newRankTier: RankTier,
+    targetObjectId: string
+  ) => {
+    setHistoryRefreshToken(prev => prev + 1);
+    onMobilitySuccess?.(updatedActorId, newRankTier, targetObjectId);
+  };
 
   if (!triad && !isLoading) return null;
 
@@ -135,10 +146,16 @@ export const OntologyRelationsDrawer: React.FC<OntologyRelationsDrawerProps> = (
           </div>
 
           {triad.focusNode.kind === 'ACTOR' && (
-            <ActorMobilityControls
-              employeeId={triad.focusNode.id}
-              onMobilitySuccess={onMobilitySuccess}
-            />
+            <>
+              <ActorMobilityControls
+                employeeId={triad.focusNode.id}
+                onMobilitySuccess={handleMobilitySuccess}
+              />
+              <ActorMobilityHistorySection
+                actorId={triad.focusNode.id}
+                refreshToken={historyRefreshToken}
+              />
+            </>
           )}
 
           {renderGroup('Actors', triad.actors, 'No linked actors in 1-hop triad.')}
