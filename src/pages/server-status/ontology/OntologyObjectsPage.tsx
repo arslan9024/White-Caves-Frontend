@@ -178,7 +178,7 @@ export const OntologyObjectsPage: React.FC = () => {
               edges={edges}
               direction={direction}
               onChangeDirection={setDirection}
-              onSelectObject={setSelectedNodeId}
+              onSelectObject={handleSelectNode}
             />
           ) : viewMode === 'TREE' ? (
             <OntologyTreeListView
@@ -198,7 +198,7 @@ export const OntologyObjectsPage: React.FC = () => {
                   edges={edges}
                   direction={direction}
                   onChangeDirection={setDirection}
-                  onSelectObject={setSelectedNodeId}
+                  onSelectObject={handleSelectNode}
                 />
               </div>
               <div className="lg:col-span-5 max-h-[calc(100vh-210px)] overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-800">
