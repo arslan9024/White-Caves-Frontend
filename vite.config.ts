@@ -393,6 +393,10 @@ export default defineConfig(async ({ command }) => {
         '@server': path.resolve(__dirname, 'server'),
       },
     },
+    preview: {
+      port: CANONICAL_PORTS.frontend,
+      strictPort: true,
+    },
     build: {
       outDir: 'dist',
       assetsDir: 'assets',
