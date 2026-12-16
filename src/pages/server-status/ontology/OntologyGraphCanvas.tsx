@@ -128,6 +128,11 @@ const OntologyGraphCanvasInner: React.FC<OntologyGraphCanvasProps> = ({
           fitViewOptions={{ padding: 0.2 }}
           minZoom={0.1}
           maxZoom={1.5}
+          onlyRenderVisibleElements={true}
+          panOnScroll={true}
+          panOnDrag={true}
+          zoomOnScroll={false}
+          zoomOnPinch={true}
           onNodeClick={(_, node) => onSelectObject?.(node.id)}
         >
           <Background gap={16} size={1} />
