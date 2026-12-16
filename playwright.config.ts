@@ -6,8 +6,8 @@ const WEB_URL = getServiceOrigin('web', process.env.WEB_BASE_URL);
 const SERVER_URL = getServiceOrigin('server', process.env.SERVER_BASE_URL);
 
 export default defineConfig({
-  testDir: './e2e',
-  testMatch: '**/*.spec.ts',
+  testDir: '.',
+  testMatch: ['e2e/**/*.spec.ts', 'src/e2e/**/*.spec.ts'],
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
