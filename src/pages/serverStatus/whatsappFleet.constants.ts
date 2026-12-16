@@ -10,7 +10,9 @@ export const POST_RECONNECT_POLL_DELAYS_MS = [3000, 6000, 10000] as const;
 export const FLEET_API_ENDPOINTS = {
   ACCOUNTS: '/api/linda/pool/accounts',
   CONNECT_ALL: '/api/linda/pool/connect-all',
+  RECONNECT_ALL: '/api/whatsapp/fleet/reconnect-all',
   connectOne: (phone: string) => `/api/linda/pool/${encodeURIComponent(phone)}/connect`,
+  reconnectOne: (simId: string) => `/api/whatsapp/fleet/${encodeURIComponent(simId)}/reconnect`,
   FLEET_BASE: '/api/whatsapp/fleet',
   updateSim: (simId: string) => `/api/whatsapp/fleet/${encodeURIComponent(simId)}`,
 } as const;

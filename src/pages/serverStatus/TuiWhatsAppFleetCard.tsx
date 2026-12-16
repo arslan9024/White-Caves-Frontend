@@ -107,7 +107,7 @@ export const TuiWhatsAppFleetCard: React.FC<TuiWhatsAppFleetCardProps> = React.m
                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-mono border border-[#E31E24]/40 bg-[#E31E24]/10 text-[#E31E24] hover:bg-[#E31E24]/20 disabled:opacity-45"
               >
                 <PlugZap className={`w-3 h-3 ${reconnectingAll ? 'animate-pulse' : ''}`} />
-                <span>{reconnectingAll ? 'Reconnecting...' : 'Reconnect All'}</span>
+                <span>{reconnectingAll ? 'Reconnecting...' : 'Reconnect Offline SIMs'}</span>
               </button>
             )}
             <button
