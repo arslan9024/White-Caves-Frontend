@@ -58,8 +58,13 @@ describe('useWhatsAppFleet', () => {
       await result.current.handleReconnectOne(result.current.allAccounts[0]!);
     });
 
-    // 1 initial mount + 1 POST connect + 1 immediate refreshFleet = 3 calls
+    // 1 initial mount + 1 POST reconnect + 1 immediate refreshFleet = 3 calls
     expect(mockAuthFetch).toHaveBeenCalledTimes(3);
+    expect(mockAuthFetch).toHaveBeenNthCalledWith(
+      2,
+      '/api/whatsapp/fleet/sim-1/reconnect',
+      expect.objectContaining({ method: 'POST' })
+    );
 
     for (const delay of POST_RECONNECT_POLL_DELAYS_MS) {
       await act(async () => {
@@ -88,6 +93,11 @@ describe('useWhatsAppFleet', () => {
     });
 
     expect(mockAuthFetch).toHaveBeenCalledTimes(3);
+    expect(mockAuthFetch).toHaveBeenNthCalledWith(
+      2,
+      '/api/whatsapp/fleet/reconnect-all',
+      expect.objectContaining({ method: 'POST' })
+    );
 
     await act(async () => {
       vi.advanceTimersByTime(10_000);

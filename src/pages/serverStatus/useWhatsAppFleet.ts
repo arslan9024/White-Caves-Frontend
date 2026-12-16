@@ -91,11 +91,11 @@ export function useWhatsAppFleet() {
 
   const handleReconnectOne = useCallback(
     async (acc: WhatsAppFleetAccount) => {
-      if (!acc.phone || acc.phone === '—') return;
+      if (!acc.id) return;
       setReconnectingId(acc.id);
       setErrorMsg(null);
       try {
-        const res = await authFetch(FLEET_API_ENDPOINTS.connectOne(acc.phone), {
+        const res = await authFetch(FLEET_API_ENDPOINTS.reconnectOne(acc.id), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({}),
@@ -130,7 +130,7 @@ export function useWhatsAppFleet() {
     setReconnectingAll(true);
     setErrorMsg(null);
     try {
-      const res = await authFetch(FLEET_API_ENDPOINTS.CONNECT_ALL, {
+      const res = await authFetch(FLEET_API_ENDPOINTS.RECONNECT_ALL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({}),
