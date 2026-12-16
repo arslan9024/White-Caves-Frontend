@@ -17,11 +17,22 @@ import {
 import { fetchOntologyActions, type OntologyActionNode } from '../../../utils/ontologyApi.fp';
 import { buildActionOntologyDag } from '../../../features/server-status/ontology/ontologyActorActionMappers.fp';
 import type { OntologyLayoutDirection } from '../../../features/server-status/ontology/ontologyGraphLayout.fp';
+import {
+  computePageBounds,
+  type DepthWindowSize,
+  type OntologyBranchFilter,
+} from '../../../features/server-status/ontology/ontologySlidingWindow.fp';
+import { OntologyCanvasToolbar } from './OntologyCanvasToolbar';
 import { OntologyGraphCanvas } from './OntologyGraphCanvas';
+import { OntologyPaginationBar } from './OntologyPaginationBar';
 
 export const OntologyActionsPage: React.FC = () => {
   const [actions, setActions] = useState<OntologyActionNode[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
+  const [branch, setBranch] = useState<OntologyBranchFilter>('ALL');
+  const [depthWindow, setDepthWindow] = useState<DepthWindowSize>(2);
+  const [page, setPage] = useState(1);
+  const [fitViewNonce, setFitViewNonce] = useState(0);
   const [viewMode, setViewMode] = useState<'GRAPH' | 'LIST' | 'SPLIT'>('GRAPH');
   const [direction, setDirection] = useState<OntologyLayoutDirection>('LR');
   const [selectedActionId, setSelectedActionId] = useState<string | null>(null);
@@ -58,9 +69,18 @@ export const OntologyActionsPage: React.FC = () => {
     );
   }, [actions, searchQuery]);
 
+  const bounds = useMemo(
+    () => computePageBounds(filtered.length, page, 36),
+    [filtered.length, page]
+  );
+  const pagedActions = useMemo(
+    () => filtered.slice(Math.max(0, bounds.startIndex - 1), bounds.endIndex),
+    [filtered, bounds.startIndex, bounds.endIndex]
+  );
+
   const { nodes, edges } = useMemo(
-    () => buildActionOntologyDag(actions, searchQuery, direction),
-    [actions, searchQuery, direction]
+    () => buildActionOntologyDag(pagedActions, searchQuery, direction),
+    [pagedActions, searchQuery, direction]
   );
 
   const selectedAction = useMemo(
@@ -119,29 +139,32 @@ export const OntologyActionsPage: React.FC = () => {
 
   return (
     <div className="flex flex-col h-[calc(100vh-14rem)] gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
-        <div className="relative flex-1 min-w-[200px] max-w-xs">
-          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={e => setSearchQuery(e.target.value)}
-            placeholder="Filter actions, targets, or audit events..."
-            aria-label="Filter actions"
-            className="w-full pl-8 pr-8 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-500"
-          />
-          {searchQuery ? (
-            <button
-              type="button"
-              onClick={() => setSearchQuery('')}
-              aria-label="Clear search"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          ) : null}
-        </div>
+      <OntologyCanvasToolbar
+        branchFilter={branch}
+        onBranchChange={setBranch}
+        depthWindow={depthWindow}
+        onDepthWindowChange={setDepthWindow}
+        direction={direction}
+        onDirectionChange={setDirection}
+        searchQuery={searchQuery}
+        onSearchChange={q => {
+          setSearchQuery(q);
+          setPage(1);
+        }}
+        ancestors={[]}
+        canStepUp={false}
+        onStepUp={() => {}}
+        onResetRoot={() => setPage(1)}
+        onSelectAncestor={() => {}}
+        onFitView={() => setFitViewNonce(n => n + 1)}
+      />
 
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-500 dark:text-slate-400">
+        <span className="inline-flex items-center gap-1.5">
+          <Workflow className="w-3.5 h-3.5 text-slate-400" />
+          <strong className="text-slate-700 dark:text-slate-200">{filtered.length}</strong> action
+          pipelines
+        </span>
         <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
           <button
             type="button"
@@ -180,14 +203,6 @@ export const OntologyActionsPage: React.FC = () => {
             Split View
           </button>
         </div>
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-500 dark:text-slate-400">
-        <span className="inline-flex items-center gap-1.5">
-          <Workflow className="w-3.5 h-3.5 text-slate-400" />
-          <strong className="text-slate-700 dark:text-slate-200">{filtered.length}</strong> action
-          pipelines
-        </span>
         {loading ? <span className="text-slate-400">Loading actions...</span> : null}
       </div>
 
@@ -270,6 +285,14 @@ export const OntologyActionsPage: React.FC = () => {
           </aside>
         ) : null}
       </div>
+
+      <OntologyPaginationBar
+        bounds={bounds}
+        hasPrev={bounds.page > 1}
+        hasNext={bounds.page < bounds.totalPages}
+        onPrevPage={() => setPage(p => Math.max(1, p - 1))}
+        onNextPage={() => setPage(p => Math.min(bounds.totalPages, p + 1))}
+      />
     </div>
   );
 };

@@ -76,7 +76,7 @@ test.describe('ServerStatusPage Ontology Shell E2E', () => {
 
       // AEG-043-P: Ensure private fields are never exposed in DOM text
       const bodyText = await page.locator('body').innerText();
-      expect(bodyText).not.toMatch(/doorNumber|plotNumber|dewaPremiseNo/i);
+      expect(bodyText).not.toMatch(/doorNumber|plotNumber|sdNumber|municipalityNo|dewaPremiseNo/i);
     }
   });
 });
