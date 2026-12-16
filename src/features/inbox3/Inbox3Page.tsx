@@ -1,10 +1,10 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import './Inbox3Page.css';
-import { io } from 'socket.io-client';
 import { useLanguage } from '../../context/LanguageContext';
 import { Inbox3LeftRail } from './Inbox3LeftRail';
 import { Inbox3ConversationPane } from './Inbox3ConversationPane';
 import { useInbox3Socket } from './useInbox3Socket';
+import { useInbox3Realtime } from './useInbox3Realtime';
 import { getInbox3Strings } from './inbox3.i18n';
 import { fileToBase64 } from './inbox3.utils';
 import type {
@@ -80,39 +80,17 @@ export const Inbox3Page: React.FC = () => {
     void loadStatusAndChats();
   }, [loadStatusAndChats]);
 
-  useEffect(() => {
-    const socket = io(API_BASE || window.location.origin, { transports: ['polling', 'websocket'] });
-    socket.on('linda:lead-tier-updated', handleLeadTierUpdated);
-    socket.on('linda:ack', handleAck);
-    socket.on('linda:pairing-reset', handlePairingReset);
-    socket.on('linda:session-ready', handleSessionReady);
-    socket.on('inbox2:message:new', (msg: Inbox3Message) => {
-      if (msg.chatId === activeChatId) {
-        setMessages(prev => (prev.some(m => m.id === msg.id) ? prev : [...prev, msg]));
-      }
-      void loadStatusAndChats();
-    });
-    socket.on(
-      'inbox2:message:ack',
-      (ackEvent: {
-        id: string;
-        chatId: string;
-        ack: 0 | 1 | 2 | 3 | 4;
-        ackLabel: Inbox3Message['ackLabel'];
-      }) => {
-        if (ackEvent.chatId === activeChatId) {
-          setMessages(prev =>
-            prev.map(m =>
-              m.id === ackEvent.id ? { ...m, ack: ackEvent.ack, ackLabel: ackEvent.ackLabel } : m
-            )
-          );
-        }
-      }
-    );
-    return () => {
-      socket.disconnect();
-    };
-  }, [activeChatId, loadStatusAndChats]);
+  useInbox3Realtime({
+    apiBase: API_BASE,
+    activeChatId,
+    onRefreshChats: () => void loadStatusAndChats(),
+    setMessages,
+    setStatus,
+    handleLeadTierUpdated,
+    handleAck,
+    handlePairingReset,
+    handleSessionReady,
+  });
 
   useEffect(() => {
     if (!activeChatId) return;

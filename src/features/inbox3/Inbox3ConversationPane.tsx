@@ -1,14 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Send, Paperclip, Smile, X, Search, MoreVertical, Users, ChevronDown } from 'lucide-react';
+import { X, Search, MoreVertical, Users, ChevronDown } from 'lucide-react';
 import type { Inbox3Chat, Inbox3Message, Inbox3PendingAttachment } from './inbox3.types';
 import type { Inbox3Strings } from './inbox3.i18n';
 import { formatDateSeparator, getDateKey, getInitials } from './inbox3.utils';
-import { Inbox3EmojiPicker } from './Inbox3EmojiPicker';
 import { Inbox3MessageBubble } from './Inbox3MessageBubble';
-import { Inbox3VoiceRecorder } from './Inbox3VoiceRecorder';
 import { Inbox3ForwardModal } from './Inbox3ForwardModal';
 import { Inbox3EmptyState } from './Inbox3EmptyState';
-import { Inbox3AttachmentPreview } from './Inbox3AttachmentPreview';
+import { Inbox3Composer } from './Inbox3Composer';
 
 interface Inbox3ConversationPaneProps {
   apiBase: string;
@@ -50,7 +48,6 @@ export const Inbox3ConversationPane: React.FC<Inbox3ConversationPaneProps> = ({
   const [showScrollFab, setShowScrollFab] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   useEffect(() => {
@@ -259,83 +256,22 @@ export const Inbox3ConversationPane: React.FC<Inbox3ConversationPaneProps> = ({
         </button>
       )}
 
-      {/* Quoted Reply Banner */}
-      {quotedMsg && (
-        <div className="shrink-0 min-w-0 px-4 py-2 bg-[#F0F2F5] dark:bg-[#202C33] border-t border-slate-200 dark:border-[#222E35] flex items-center justify-between gap-2">
-          <div className="min-w-0 flex-1 border-s-4 border-[#008069] dark:border-[#00A884] ps-2.5 text-xs text-slate-700 dark:text-slate-200 truncate">
-            <span className="font-semibold text-[#008069] dark:text-[#25D366]">
-              {strings.replyingTo}:{' '}
-            </span>
-            {quotedMsg.body}
-          </div>
-          <button
-            type="button"
-            onClick={() => setQuotedMsg(null)}
-            className="text-slate-500 hover:text-slate-700 dark:hover:text-slate-200"
-          >
-            <X size={15} />
-          </button>
-        </div>
-      )}
-
-      {/* Pending Attachment Preview */}
-      <Inbox3AttachmentPreview attachment={attachment} onClear={() => setAttachment(null)} />
-
-      {/* Emoji Picker Popover */}
-      {showEmojiPicker && (
-        <Inbox3EmojiPicker
-          onSelect={emoji => {
-            onDraftChange(`${draft}${emoji}`);
-          }}
-        />
-      )}
-
-      {/* Bottom Composer */}
-      <div className="shrink-0 min-w-0 px-3 py-2.5 bg-[#F0F2F5] dark:bg-[#202C33] flex items-end gap-2">
-        <button
-          type="button"
-          title={strings.emojiTitle}
-          onClick={() => setShowEmojiPicker(prev => !prev)}
-          className="p-2 rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700/60"
-        >
-          <Smile size={20} />
-        </button>
-        <button
-          type="button"
-          title={strings.attachTitle}
-          onClick={() => fileInputRef.current?.click()}
-          className="p-2 rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700/60"
-        >
-          <Paperclip size={20} />
-        </button>
-        <input ref={fileInputRef} type="file" className="hidden" onChange={handleFileChange} />
-        <textarea
-          ref={textareaRef}
-          rows={1}
-          value={draft}
-          onChange={e => onDraftChange(e.target.value)}
-          onKeyDown={handleKeyDown}
-          placeholder={strings.typeMessage}
-          className="flex-1 min-w-0 resize-none rounded-lg px-3.5 py-2 text-xs bg-white dark:bg-[#2A3942] text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:outline-none max-h-28"
-        />
-        {draft.trim() || attachment ? (
-          <button
-            type="button"
-            onClick={triggerSend}
-            title={strings.sendTitle}
-            className="p-2.5 rounded-full bg-[#008069] dark:bg-[#00A884] text-white transition"
-          >
-            <Send size={17} />
-          </button>
-        ) : (
-          <Inbox3VoiceRecorder
-            strings={strings}
-            onSendVoiceNote={file =>
-              onSend(quotedMsg?.id, { file, previewUrl: null, kind: 'audio' })
-            }
-          />
-        )}
-      </div>
+      <Inbox3Composer
+        draft={draft}
+        strings={strings}
+        quotedMsg={quotedMsg}
+        attachment={attachment}
+        showEmojiPicker={showEmojiPicker}
+        textareaRef={textareaRef}
+        onDraftChange={onDraftChange}
+        onClearQuoted={() => setQuotedMsg(null)}
+        onClearAttachment={() => setAttachment(null)}
+        onToggleEmojiPicker={() => setShowEmojiPicker(prev => !prev)}
+        onFileChange={handleFileChange}
+        onKeyDown={handleKeyDown}
+        onSend={triggerSend}
+        onSendVoiceNote={file => onSend(quotedMsg?.id, { file, previewUrl: null, kind: 'audio' })}
+      />
 
       <Inbox3ForwardModal
         message={forwardMsg}
