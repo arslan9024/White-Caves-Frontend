@@ -15,7 +15,7 @@ describe('PrimaryMasterAccountCard', () => {
     fetchMock.mockReset();
   });
 
-  it('renders sequential pairing queue (Master first), countdown, and vault/failover telemetry badges', async () => {
+  it('renders inline pairing drawer with masked SIM, status, and 8-digit pairing code', async () => {
     fetchMock.mockResolvedValue({
       ok: true,
       json: async () => ({
@@ -23,20 +23,12 @@ describe('PrimaryMasterAccountCard', () => {
         data: {
           sims: [
             {
-              simId: '***2222',
-              role: 'HUNTER',
-              status: 'AUTH_EXPIRED',
-              pairingCode: '87654321',
-              failoverActive: true,
-            },
-            {
-              simId: '***1111',
+              simId: '971505760056',
               role: 'MASTER',
-              isPrimary: true,
               status: 'NEEDS_PAIRING',
               pairingCode: '12345678',
-              snapshotIntegrity: 'ROLLED_BACK',
-              lastRollbackFrom: 'snap-2000',
+              uptimeSeconds: 120,
+              lastBackupAgeSeconds: 45,
             },
           ],
         },
@@ -49,21 +41,15 @@ describe('PrimaryMasterAccountCard', () => {
       expect(screen.getByTestId('inline-pairing-drawer')).toBeInTheDocument();
     });
 
-    expect(screen.getByText(/Pairing 1 of 2 \(/)).toBeInTheDocument();
+    expect(screen.getByText(/Pairing Required \(/)).toBeInTheDocument();
     expect(screen.getByText('12345678')).toBeInTheDocument();
-    expect(screen.getByTestId('pairing-countdown')).toBeInTheDocument();
-    expect(screen.getByTestId('snapshot-integrity-badge')).toHaveTextContent(
-      'Snapshot: ROLLED_BACK'
-    );
-    expect(screen.getByTestId('failover-active-badge')).toHaveTextContent(
-      'Failover Routing Active'
-    );
-    expect(screen.getByTestId('vault-rollback-badge')).toHaveTextContent(
-      'Vault rollback on ***1111'
-    );
+    expect(screen.getByRole('button', { name: /Copy/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Close pairing drawer/i }));
+    expect(screen.queryByTestId('inline-pairing-drawer')).not.toBeInTheDocument();
   });
 
-  it('enforces 429 retryAfterSeconds + 15s cooldown when generating 8-digit pairing code', async () => {
+  it('enforces 429 retryAfterSeconds cooldown when Recover Master Now is clicked', async () => {
     fetchMock
       .mockResolvedValueOnce({
         ok: true,
@@ -74,7 +60,6 @@ describe('PrimaryMasterAccountCard', () => {
               {
                 simId: '971505760056',
                 role: 'MASTER',
-                isPrimary: true,
                 status: 'NEEDS_PAIRING',
               },
             ],
@@ -89,17 +74,13 @@ describe('PrimaryMasterAccountCard', () => {
 
     render(<PrimaryMasterAccountCard />);
 
-    await waitFor(() => {
-      expect(screen.getByTestId('generate-pairing-code-btn')).toBeInTheDocument();
-    });
-
-    fireEvent.click(screen.getByTestId('generate-pairing-code-btn'));
+    const recoverBtn = await screen.findByRole('button', { name: /Recover Master Now/i });
+    fireEvent.click(recoverBtn);
 
     await waitFor(() => {
-      expect(screen.getByTestId('generate-pairing-code-btn')).toBeDisabled();
-      expect(screen.getByTestId('generate-pairing-code-btn')).toHaveTextContent(
-        /Cooldown \(\d+s\)/
-      );
+      expect(recoverBtn).toBeDisabled();
+      expect(recoverBtn).toHaveTextContent(/Cooldown \(\d+s\)/);
+      expect(screen.getByText(/Rate limited — cooldown active/i)).toBeInTheDocument();
     });
   });
 });
