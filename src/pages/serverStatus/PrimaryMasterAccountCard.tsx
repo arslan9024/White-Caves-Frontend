@@ -16,6 +16,7 @@ import {
   PAIRING_CODE_TTL_SEC,
   type PairingQueueSim,
 } from './sequentialPairingQueue.fp';
+import { deduplicateFleetSims } from './fleetDeduplicator.fp';
 
 type FleetSimHealthItem = PairingQueueSim;
 
@@ -90,7 +91,8 @@ export const PrimaryMasterAccountCard: React.FC = React.memo(() => {
       const res = await fetch('/api/whatsapp/fleet/health');
       if (!res.ok) return;
       const json = (await res.json()) as FleetHealthResponse;
-      const list = json.data?.sims ?? json.data?.entries ?? [];
+      const rawList = json.data?.sims ?? json.data?.entries ?? [];
+      const list = deduplicateFleetSims(rawList);
       setSims(list);
       const queue = buildSequentialPairingQueue(list);
       if (queue.length > 0) {
