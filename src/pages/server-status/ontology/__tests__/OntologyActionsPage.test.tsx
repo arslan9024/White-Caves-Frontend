@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, fireEvent } from '@testing-library/react';
 import { renderWithProviders } from '../../../../__tests__/utils/test-helpers';
 import { OntologyActionsPage } from '../OntologyActionsPage';
 import * as ontologyApi from '../../../../utils/ontologyApi.fp';
@@ -41,6 +41,9 @@ describe('OntologyActionsPage', () => {
     ]);
 
     renderWithProviders(<OntologyActionsPage />);
+
+    const listBtn = await screen.findByRole('button', { name: /pipelines/i });
+    fireEvent.click(listBtn);
 
     await waitFor(() => {
       expect(screen.getByText('LEAD_GEN')).toBeInTheDocument();

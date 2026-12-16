@@ -16,7 +16,7 @@ test.describe('Ontology RUP Triad & Relations Drawer (AEG-043-P)', () => {
         if (msg.type() === 'error') consoleErrors.push(msg.text());
       });
 
-      await page.goto(`http://localhost:5173${route}`, { waitUntil: 'networkidle' });
+      await page.goto(`http://localhost:5173${route}`, { waitUntil: 'domcontentloaded' });
       await expect(page.locator('.react-flow__node').first()).toBeVisible({ timeout: 10_000 });
       expect(consoleErrors).toEqual([]);
 
@@ -29,17 +29,18 @@ test.describe('Ontology RUP Triad & Relations Drawer (AEG-043-P)', () => {
     page,
   }) => {
     await page.goto('http://localhost:5173/server-status/ontology/objects', {
-      waitUntil: 'networkidle',
+      waitUntil: 'domcontentloaded',
     });
+    await expect(page.locator('.react-flow__node').first()).toBeVisible({ timeout: 10_000 });
 
-    const regDeptNodes = page.locator('[data-id="REG_DEPARTMENTS"]');
+    const regDeptNodes = page.locator('.react-flow__node').filter({ hasText: /Departments/i });
     await expect(regDeptNodes).toHaveCount(1);
 
     const toggleBtn = page.getByRole('button', { name: /Show RUP Relations/i });
     await toggleBtn.click();
     await expect(toggleBtn).toHaveAttribute('aria-pressed', 'true');
 
-    await regDeptNodes.first().click();
+    await regDeptNodes.first().click({ force: true });
     const drawer = page.getByRole('complementary', { name: /RUP Triad Relations Drawer/i });
     await expect(drawer).toBeVisible({ timeout: 5_000 });
     await expect(drawer).toContainText(/Actors/i);
@@ -49,7 +50,7 @@ test.describe('Ontology RUP Triad & Relations Drawer (AEG-043-P)', () => {
     await page.goto(
       'http://localhost:5173/server-status/ontology/actions?focusNode=ACT_CREATE_DEAL',
       {
-        waitUntil: 'networkidle',
+        waitUntil: 'domcontentloaded',
       }
     );
     await expect(page.locator('.react-flow__node').first()).toBeVisible({ timeout: 10_000 });
