@@ -37,6 +37,10 @@ export default defineConfig({
       url: `${SERVER_URL}/api/health`,
       reuseExistingServer: !process.env.CI,
       timeout: 120 * 1000,
+      env: {
+        API_PORT: '5000',
+        PORT: '5000',
+      },
     },
     {
       command: 'npm run dev -- --port 5173',

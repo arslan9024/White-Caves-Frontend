@@ -122,6 +122,22 @@ test.describe('Ontology RUP Triad & Relations Drawer (AEG-043-P)', () => {
 
     await page.goto('/server-status/ontology/actors?focusNode=EMP-CLAIRE');
     await expect(page).toHaveURL(/focusNode=EMP-CLAIRE/);
+    const historyBeforeReload = await page.evaluate(async () => {
+      const r = await fetch('/api/aegis/ontology/actors/EMP-CLAIRE/mobility-history');
+      return r.json() as Promise<{ ok: boolean; history: Array<{ action: string }> }>;
+    });
+    expect(historyBeforeReload.ok).toBe(true);
+    expect(historyBeforeReload.history.length).toBeGreaterThanOrEqual(1);
+    expect(historyBeforeReload.history[0].action).toBe('PROMOTE_ACTOR');
+
+    await page.reload();
+    const historyAfterReload = await page.evaluate(async () => {
+      const r = await fetch('/api/aegis/ontology/actors/EMP-CLAIRE/mobility-history');
+      return r.json() as Promise<{ ok: boolean; history: Array<{ action: string }> }>;
+    });
+    expect(historyAfterReload.ok).toBe(true);
+    expect(historyAfterReload.history.length).toBeGreaterThanOrEqual(1);
+    expect(historyAfterReload.history[0].action).toBe('PROMOTE_ACTOR');
 
     const demoteRes = await page.evaluate(async () => {
       const r = await fetch('/api/aegis/ontology/actors/mobility', {
