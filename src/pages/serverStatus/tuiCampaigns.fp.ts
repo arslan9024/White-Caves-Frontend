@@ -9,6 +9,15 @@ export interface WhatsAppFleetAccount {
   cooldownRemainingSeconds?: number;
   microBreakActive?: boolean;
   nextSendEtaSeconds?: number;
+  lastHeartbeatMs?: number | null;
+  consecutiveCleanSends?: number;
+  recoveryThreshold?: number;
+  nextEligibleAtMs?: number;
+  vaultStatus?: {
+    verifiedSnapshots: number;
+    quarantinedCount: number;
+    lastVerifiedAtMs: number | null;
+  };
 }
 
 export interface PoolAccountDto {
@@ -22,6 +31,15 @@ export interface PoolAccountDto {
   cooldownRemainingSeconds?: number;
   microBreakActive?: boolean;
   nextSendEtaSeconds?: number;
+  lastHeartbeatMs?: number | null;
+  consecutiveCleanSends?: number;
+  recoveryThreshold?: number;
+  nextEligibleAtMs?: number;
+  vaultStatus?: {
+    verifiedSnapshots: number;
+    quarantinedCount: number;
+    lastVerifiedAtMs: number | null;
+  };
 }
 
 export interface Dh2CampaignPart {

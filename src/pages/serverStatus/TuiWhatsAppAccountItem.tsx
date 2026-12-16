@@ -67,11 +67,26 @@ export const TuiWhatsAppAccountItem: React.FC<TuiWhatsAppAccountItemProps> = Rea
         </div>
         <div className="text-[11px] font-mono text-slate-600 dark:text-slate-300">{acc.phone}</div>
         <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[10px] font-mono text-slate-500 dark:text-slate-400">
-          <span>HB: {isOnline ? 'LIVE' : 'STALE'}</span>
-          <span>PID/MEM: {isOnline ? 'ACTIVE' : 'IDLE'}</span>
-          <span>Snap: {isOnline ? 'SYNCED' : 'VAULT'}</span>
           <span>
-            Retry: {acc.cooldownRemainingSeconds ? `${acc.cooldownRemainingSeconds}s` : '0s'}
+            HB:{' '}
+            {acc.lastHeartbeatMs != null ? `${acc.lastHeartbeatMs}ms` : isOnline ? 'LIVE' : 'STALE'}
+          </span>
+          <span>
+            Probation: {acc.consecutiveCleanSends ?? 0}/{acc.recoveryThreshold ?? 15}
+          </span>
+          <span>
+            Vault:{' '}
+            {acc.vaultStatus?.quarantinedCount
+              ? `${acc.vaultStatus.quarantinedCount} Quarantined`
+              : `${acc.vaultStatus?.verifiedSnapshots ?? 3}/3 Verified`}
+          </span>
+          <span>
+            Eligible:{' '}
+            {acc.nextEligibleAtMs && acc.nextEligibleAtMs > Date.now()
+              ? `${Math.ceil((acc.nextEligibleAtMs - Date.now()) / 1000)}s`
+              : acc.cooldownRemainingSeconds
+                ? `${acc.cooldownRemainingSeconds}s`
+                : 'NOW'}
           </span>
         </div>
         <div className="flex items-center justify-between gap-1">
