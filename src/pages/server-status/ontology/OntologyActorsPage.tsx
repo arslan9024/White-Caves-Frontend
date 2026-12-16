@@ -264,6 +264,12 @@ export const OntologyActorsPage: React.FC = () => {
             isLoading={isLoadingTriad}
             onClose={closeRupDrawer}
             onSelectNode={id => handleSelectActor(id)}
+            onMobilitySuccess={updatedActorId => {
+              fetchOntologyActors(branch)
+                .then(data => setActors(data))
+                .catch(() => {});
+              selectNodeForRup(updatedActorId);
+            }}
           />
         ) : selectedActor ? (
           <aside className="w-80 shrink-0 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 overflow-y-auto flex flex-col gap-3">

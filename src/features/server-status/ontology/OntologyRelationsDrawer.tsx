@@ -13,12 +13,19 @@ import type {
   RupTriadResponse,
 } from '../../../../shared/contracts/ontologyRelation.contract';
 import { formatSafeSubtitle } from '../../../utils/ontologyRelationsCache.fp';
+import { ActorMobilityControls } from './ActorMobilityControls';
+import type { RankTier } from './actorMobility.fp';
 
 export interface OntologyRelationsDrawerProps {
   triad: RupTriadResponse | null;
   isLoading: boolean;
   onClose: () => void;
   onSelectNode?: (nodeId: string) => void;
+  onMobilitySuccess?: (
+    updatedActorId: string,
+    newRankTier: RankTier,
+    targetObjectId: string
+  ) => void;
 }
 
 const ROUTE_BY_KIND: Record<OntologyKind, string> = {
@@ -38,6 +45,7 @@ export const OntologyRelationsDrawer: React.FC<OntologyRelationsDrawerProps> = (
   isLoading,
   onClose,
   onSelectNode,
+  onMobilitySuccess,
 }) => {
   const navigate = useNavigate();
 
@@ -125,6 +133,13 @@ export const OntologyRelationsDrawer: React.FC<OntologyRelationsDrawerProps> = (
               {formatSafeSubtitle(triad.focusNode)}
             </div>
           </div>
+
+          {triad.focusNode.kind === 'ACTOR' && (
+            <ActorMobilityControls
+              employeeId={triad.focusNode.id}
+              onMobilitySuccess={onMobilitySuccess}
+            />
+          )}
 
           {renderGroup('Actors', triad.actors, 'No linked actors in 1-hop triad.')}
           {renderGroup('Actions / Use Cases', triad.actions, 'No linked actions in 1-hop triad.')}

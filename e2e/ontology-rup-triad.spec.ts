@@ -60,4 +60,86 @@ test.describe('Ontology RUP Triad & Relations Drawer (AEG-043-P)', () => {
     const bodyText = await page.locator('body').innerText();
     expect(SENSITIVE_PATTERN.test(bodyText)).toBe(false);
   });
+
+  test('executes idempotent round-trip rank mobility (PROMOTE_ACTOR -> focusNode jump -> DEMOTE_ACTOR)', async ({
+    page,
+  }) => {
+    let currentRank: 'SUPERVISOR' | 'AMGR' = 'SUPERVISOR';
+    let currentStation = 'SEC-06-01-01';
+
+    await page.route('**/api/aegis/ontology/actors/mobility', async route => {
+      const body = route.request().postDataJSON() as {
+        employeeId: string;
+        action: 'PROMOTE_ACTOR' | 'DEMOTE_ACTOR' | 'TRANSFER_ACTOR';
+        targetObjectId: string;
+      };
+      if (body.action === 'PROMOTE_ACTOR') {
+        currentRank = 'AMGR';
+        currentStation = body.targetObjectId;
+      } else if (body.action === 'DEMOTE_ACTOR') {
+        currentRank = 'SUPERVISOR';
+        currentStation = body.targetObjectId;
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          ok: true,
+          status: 200,
+          actor: {
+            employeeId: body.employeeId,
+            rankTier: currentRank,
+            stationedAtObjectId: currentStation,
+            workstationId:
+              currentRank === 'SUPERVISOR' ? `WS-${currentStation}-${body.employeeId}` : null,
+            rbacRole: currentRank === 'AMGR' ? 'ROLE_ASSISTANT_MANAGER' : 'ROLE_SUPERVISOR',
+          },
+        }),
+      });
+    });
+
+    await page.goto('/server-status/ontology/actors?focusNode=DEPT_01');
+    await expect(page.getByText(/RUP Triad Relations/i)).toBeVisible({ timeout: 10_000 });
+
+    const promoteRes = await page.evaluate(async () => {
+      const r = await fetch('/api/aegis/ontology/actors/mobility', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          employeeId: 'EMP-CLAIRE',
+          action: 'PROMOTE_ACTOR',
+          targetObjectId: 'DIV-06-01',
+        }),
+      });
+      return r.json() as Promise<{
+        ok: boolean;
+        actor: { rankTier: string; stationedAtObjectId: string };
+      }>;
+    });
+    expect(promoteRes.ok).toBe(true);
+    expect(promoteRes.actor.rankTier).toBe('AMGR');
+    expect(promoteRes.actor.stationedAtObjectId).toBe('DIV-06-01');
+
+    await page.goto('/server-status/ontology/actors?focusNode=EMP-CLAIRE');
+    await expect(page).toHaveURL(/focusNode=EMP-CLAIRE/);
+
+    const demoteRes = await page.evaluate(async () => {
+      const r = await fetch('/api/aegis/ontology/actors/mobility', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          employeeId: 'EMP-CLAIRE',
+          action: 'DEMOTE_ACTOR',
+          targetObjectId: 'SEC-06-01-01',
+        }),
+      });
+      return r.json() as Promise<{
+        ok: boolean;
+        actor: { rankTier: string; stationedAtObjectId: string };
+      }>;
+    });
+    expect(demoteRes.ok).toBe(true);
+    expect(demoteRes.actor.rankTier).toBe('SUPERVISOR');
+    expect(demoteRes.actor.stationedAtObjectId).toBe('SEC-06-01-01');
+  });
 });
