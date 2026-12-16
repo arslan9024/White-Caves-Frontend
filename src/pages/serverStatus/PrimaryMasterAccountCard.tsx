@@ -1,16 +1,23 @@
 // src/pages/serverStatus/PrimaryMasterAccountCard.tsx
-import React, { useCallback, useEffect, useState } from 'react';
-import { KeyRound, RefreshCw, ShieldCheck, ShieldAlert, X } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  KeyRound,
+  RefreshCw,
+  ShieldCheck,
+  ShieldAlert,
+  X,
+  AlertTriangle,
+  ArrowRightLeft,
+} from 'lucide-react';
+import {
+  buildSequentialPairingQueue,
+  computePairingCooldown,
+  formatPairingCountdown,
+  PAIRING_CODE_TTL_SEC,
+  type PairingQueueSim,
+} from './sequentialPairingQueue.fp';
 
-interface FleetSimHealthItem {
-  simId: string;
-  role?: string;
-  tier?: string;
-  status: string;
-  uptimeSeconds?: number;
-  lastBackupAgeSeconds?: number | null;
-  pairingCode?: string | null;
-}
+type FleetSimHealthItem = PairingQueueSim;
 
 interface FleetHealthResponse {
   success?: boolean;
@@ -42,8 +49,16 @@ export const PrimaryMasterAccountCard: React.FC = React.memo(() => {
   const [loading, setLoading] = useState(false);
   const [recovering, setRecovering] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [pairingSim, setPairingSim] = useState<FleetSimHealthItem | null>(null);
+  const [queueIndex, setQueueIndex] = useState(0);
+  const [countdownSec, setCountdownSec] = useState(PAIRING_CODE_TTL_SEC);
+  const [lastCodeRequestMs, setLastCodeRequestMs] = useState<number | null>(null);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  const [lastRollbackAlert, setLastRollbackAlert] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const pairingQueue = useMemo(() => buildSequentialPairingQueue(sims), [sims]);
+  const pairingSim =
+    pairingQueue[Math.min(queueIndex, Math.max(0, pairingQueue.length - 1))] ?? null;
 
   const fetchHealth = useCallback(async () => {
     setLoading(true);
@@ -53,12 +68,21 @@ export const PrimaryMasterAccountCard: React.FC = React.memo(() => {
       const json = (await res.json()) as FleetHealthResponse;
       const list = json.data?.sims ?? json.data?.entries ?? [];
       setSims(list);
-      const needsPairing = list.find(
-        s => s.status === 'NEEDS_PAIRING' || s.status === 'AUTH_EXPIRED'
-      );
-      if (needsPairing) {
-        setPairingSim(needsPairing);
+      const queue = buildSequentialPairingQueue(list);
+      if (queue.length > 0) {
         setDrawerOpen(true);
+        setQueueIndex(idx => (idx >= queue.length ? 0 : idx));
+      } else {
+        setDrawerOpen(false);
+        setQueueIndex(0);
+      }
+      const rolledBack = list.find(
+        s => s.snapshotIntegrity === 'ROLLED_BACK' || s.lastRollbackFrom
+      );
+      if (rolledBack) {
+        setLastRollbackAlert(
+          `Vault rollback on ${rolledBack.simId}${rolledBack.lastRollbackFrom ? ` (from ${rolledBack.lastRollbackFrom})` : ''}`
+        );
       }
     } catch {
       // Fail-closed UI; keep previous state
@@ -71,6 +95,23 @@ export const PrimaryMasterAccountCard: React.FC = React.memo(() => {
     void fetchHealth();
   }, [fetchHealth]);
 
+  useEffect(() => {
+    if (!drawerOpen || !pairingSim) return;
+    const timer = setInterval(() => {
+      setNowMs(Date.now());
+      setCountdownSec(prev => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [drawerOpen, pairingSim]);
+
+  const handleRequestNextCode = useCallback(async () => {
+    const cooldown = computePairingCooldown(lastCodeRequestMs, Date.now());
+    if (cooldown.active) return;
+    setLastCodeRequestMs(Date.now());
+    setCountdownSec(PAIRING_CODE_TTL_SEC);
+    await fetchHealth();
+  }, [fetchHealth, lastCodeRequestMs]);
+
   const handleRecoverMaster = useCallback(async () => {
     setRecovering(true);
     setErrorMsg(null);
@@ -82,11 +123,7 @@ export const PrimaryMasterAccountCard: React.FC = React.memo(() => {
         return;
       }
       if (json.data?.status === 'NEEDS_PAIRING' || json.data?.pairingCode) {
-        setPairingSim({
-          simId: json.data.simId ?? 'MASTER',
-          status: json.data.status ?? 'NEEDS_PAIRING',
-          pairingCode: json.data.pairingCode ?? null,
-        });
+        setCountdownSec(PAIRING_CODE_TTL_SEC);
         setDrawerOpen(true);
       }
       await fetchHealth();
@@ -131,6 +168,36 @@ export const PrimaryMasterAccountCard: React.FC = React.memo(() => {
               SIM: {master?.simId ?? 'Unassigned'} · Uptime: {formatDuration(master?.uptimeSeconds)}{' '}
               · Snapshot Age: {formatDuration(master?.lastBackupAgeSeconds)}
             </p>
+            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+              <span
+                data-testid="snapshot-integrity-badge"
+                className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium ${
+                  master?.snapshotIntegrity === 'ROLLED_BACK'
+                    ? 'bg-amber-500/20 text-amber-300'
+                    : 'bg-slate-800 text-slate-300'
+                }`}
+              >
+                Snapshot: {master?.snapshotIntegrity ?? 'VALID'}
+              </span>
+              {sims.some(s => s.failoverActive) && (
+                <span
+                  data-testid="failover-active-badge"
+                  className="inline-flex items-center gap-1 rounded bg-sky-500/20 px-1.5 py-0.5 text-[10px] font-medium text-sky-300"
+                >
+                  <ArrowRightLeft className="h-3 w-3" />
+                  Failover Routing Active
+                </span>
+              )}
+              {lastRollbackAlert && (
+                <span
+                  data-testid="vault-rollback-badge"
+                  className="inline-flex items-center gap-1 rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-medium text-amber-300"
+                >
+                  <AlertTriangle className="h-3 w-3" />
+                  {lastRollbackAlert}
+                </span>
+              )}
+            </div>
           </div>
         </div>
 
@@ -156,7 +223,8 @@ export const PrimaryMasterAccountCard: React.FC = React.memo(() => {
             <div className="flex items-center gap-2 text-amber-300">
               <KeyRound className="h-4 w-4" />
               <span className="text-xs font-semibold">
-                Pairing Required ({pairingSim.simId} — {pairingSim.status})
+                Pairing {Math.min(queueIndex + 1, pairingQueue.length)} of {pairingQueue.length} (
+                {pairingSim.simId} — {pairingSim.status})
               </span>
             </div>
             <button
@@ -168,12 +236,32 @@ export const PrimaryMasterAccountCard: React.FC = React.memo(() => {
               <X className="h-3.5 w-3.5" />
             </button>
           </div>
-          <p className="mt-1.5 text-xs text-slate-300">
-            8-Digit Pairing Code:{' '}
-            <span className="font-mono text-sm font-bold tracking-widest text-amber-200">
-              {pairingSim.pairingCode ?? 'AWAITING-CODE'}
-            </span>
-          </p>
+          <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+            <p>
+              8-Digit Pairing Code:{' '}
+              <span className="font-mono text-sm font-bold tracking-widest text-amber-200">
+                {pairingSim.pairingCode ?? 'AWAITING-CODE'}
+              </span>
+            </p>
+            <div className="flex items-center gap-2">
+              <span
+                data-testid="pairing-countdown"
+                className="font-mono text-[11px] text-amber-300"
+              >
+                Expires {formatPairingCountdown(countdownSec)}
+              </span>
+              <button
+                type="button"
+                onClick={() => void handleRequestNextCode()}
+                disabled={computePairingCooldown(lastCodeRequestMs, nowMs).active}
+                className="rounded border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-200 hover:bg-amber-500/20 disabled:opacity-50"
+              >
+                {computePairingCooldown(lastCodeRequestMs, nowMs).active
+                  ? `Cooldown ${computePairingCooldown(lastCodeRequestMs, nowMs).remainingSec}s`
+                  : 'Refresh Code'}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
