@@ -24,8 +24,8 @@ export const HunterPortalWorkspace: React.FC = () => {
         <HunterFourKeyUnlockCard />
         <HunterLeaderboardCard
           currentHunter={{
-            hunterId: 'hunter-jerry',
-            name: 'Mr. Jerry (agent.two.whitecaves@gmail.com)',
+            hunterId: 'hunter-grant-ward',
+            name: 'Grant Ward (grant.ward@whitecaves.com)',
             rank: 'HUNTER_SCOUT',
             totalXP: 0,
             monthlyGrossAED: 0,
@@ -36,7 +36,7 @@ export const HunterPortalWorkspace: React.FC = () => {
       </div>
 
       <HunterSquadLeaderboardCard
-        leaderName="Mr. Jerry"
+        leaderName="Grant Ward"
         rank="SQUAD_LEADER_PROBATION"
         totalXP={0}
         squadMultiplier={1.0}

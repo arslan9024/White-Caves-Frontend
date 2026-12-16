@@ -8,6 +8,7 @@ import React, {
   useState,
 } from 'react';
 import { hasPermission, type RbacUser } from '../domain/rbac/rbac.fp';
+import { writeStoredAuthToken } from './authToken.fp';
 
 export interface AuthState {
   readonly user: RbacUser | null;
@@ -44,8 +45,10 @@ export const AuthSessionProvider: React.FC<{
   useEffect(() => {
     if (skipHydration || initialUser !== null) return;
     let active = true;
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 4000);
 
-    fetch(AUTH_ME_ENDPOINT, { credentials: 'include' })
+    fetch(AUTH_ME_ENDPOINT, { credentials: 'include', signal: controller.signal })
       .then(res => (res.ok ? res.json() : null))
       .then((data: { user?: RbacUser } | RbacUser | null) => {
         if (!active || !data) return;
@@ -55,14 +58,17 @@ export const AuthSessionProvider: React.FC<{
         }
       })
       .catch(() => {
-        // Fail-closed: remain unauthenticated on network/401 error
+        // Fail-closed: remain unauthenticated on network/401/timeout error
       })
       .finally(() => {
+        clearTimeout(timeoutId);
         if (active) setIsLoading(false);
       });
 
     return () => {
       active = false;
+      controller.abort();
+      clearTimeout(timeoutId);
     };
   }, [skipHydration, initialUser]);
 
@@ -72,6 +78,7 @@ export const AuthSessionProvider: React.FC<{
   }, []);
 
   const clearSession = useCallback(() => {
+    writeStoredAuthToken(null);
     setUser(null);
     setIsLoading(false);
   }, []);
