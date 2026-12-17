@@ -24,22 +24,7 @@ vi.mock('../../context/TranslationContext', () => ({
   Text: ({ id }: { id: string }) => <span>{id}</span>,
 }));
 
-// Mock lucide-react icons
-vi.mock('lucide-react', () => {
-  const IconStub = () => <span data-testid="lucide-icon" />;
-  const icons = [
-    'Search', 'Bell', 'User', 'Moon', 'Sun', 'Menu', 'LogOut', 'Settings',
-    'HelpCircle', 'ChevronDown', 'LayoutDashboard', 'CreditCard', 'Bot',
-    'MessageSquare', 'Building2', 'Target', 'Users', 'TrendingUp', 'Home',
-    'Wallet', 'Megaphone', 'Shield', 'Server', 'Palette', 'Database', 'Scale',
-    'Eye', 'Zap', 'Activity', 'Clock', 'Command', 'FileText', 'BarChart3',
-    'Lightbulb', 'Code', 'Wrench', 'Crown', 'PieChart', 'Map', 'Star',
-    'Heart', 'Send',
-  ];
-  const mod: Record<string, unknown> = {};
-  for (const name of icons) mod[name] = IconStub;
-  return mod;
-});
+// lucide-react icons are used directly
 
 // Mock CSS import
 vi.mock('./DashboardHeader.css', () => ({}));
@@ -91,4 +76,3 @@ describe('DashboardHeader', () => {
     expect(initials.length).toBeGreaterThanOrEqual(1);
   });
 });
-
