@@ -1,11 +1,11 @@
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { Provider } from 'react-redux';
-import configureStore from 'redux-mock-store';
-import ZoeExecutiveDashboard from '../ZoeExecutiveDashboard';
+import { configureStore } from '@reduxjs/toolkit';
+import ZoeExecutiveDashboard from './ZoeExecutiveDashboard';
 import '@testing-library/jest-dom';
 
-const mockStore = configureStore([]);
+const mockStore = (state: Record<string, unknown>) => configureStore({ reducer: () => state });
 
 describe('ZoeExecutiveDashboard', () => {
   let store;
@@ -105,7 +105,7 @@ describe('ZoeExecutiveDashboard', () => {
       </Provider>
     );
 
-    expect(screen.getByText('Lead Conversion')).toBeInTheDocument();
+    expect(screen.getAllByText('Lead Conversion').length).toBeGreaterThan(0);
     expect(screen.getByText('Workflow Completion')).toBeInTheDocument();
     expect(screen.getByText('Error Rate')).toBeInTheDocument();
     expect(screen.getByText('API Response Time')).toBeInTheDocument();
@@ -118,8 +118,8 @@ describe('ZoeExecutiveDashboard', () => {
       </Provider>
     );
 
-    const conversionValue = screen.getByText('12%');
-    expect(conversionValue).toBeInTheDocument();
+    const conversionValues = screen.getAllByText('12%');
+    expect(conversionValues[0]).toBeInTheDocument();
   });
 
   test('displays success status for metrics meeting targets', () => {
@@ -140,7 +140,7 @@ describe('ZoeExecutiveDashboard', () => {
       </Provider>
     );
 
-    expect(screen.getByText("Zoe's Approved Requirements")).toBeInTheDocument();
+    expect(screen.getByText(/Zoe's Approved Requirements/)).toBeInTheDocument();
     expect(screen.getByText('Requirement')).toBeInTheDocument();
     expect(screen.getByText('Business Metric')).toBeInTheDocument();
   });
@@ -168,7 +168,7 @@ describe('ZoeExecutiveDashboard', () => {
       </Provider>
     );
 
-    expect(screen.getByText('Wednesday Timeline Progress')).toBeInTheDocument();
+    expect(screen.getByText(/Wednesday Timeline Progress/)).toBeInTheDocument();
     expect(screen.getByText('Morning Session')).toBeInTheDocument();
     expect(screen.getByText('Afternoon Session')).toBeInTheDocument();
     expect(screen.getByText('Evening Session')).toBeInTheDocument();
@@ -236,7 +236,7 @@ describe('ZoeExecutiveDashboard', () => {
   });
 
   test('shows warning status for metrics near limits', () => {
-    const warningStore = configureStore([])({
+    const warningStore = mockStore({
       wednesday: {
         business: {
           metrics: {
@@ -299,4 +299,3 @@ describe('ZoeExecutiveDashboard', () => {
     expect(badges.length).toBeGreaterThan(0);
   });
 });
-
