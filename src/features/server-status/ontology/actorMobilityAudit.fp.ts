@@ -4,6 +4,8 @@
  * @governance AEG-042 (< 350 lines), AEG-043-P (Privacy Masking), AEG-046 (Pure FP), AEG-047 (Strict TypeScript)
  */
 
+import { executeApiFetch } from '../../../hooks/api/apiFetchCore.fp';
+
 export type MobilityAuditAction = 'PROMOTE_ACTOR' | 'DEMOTE_ACTOR' | 'TRANSFER_ACTOR';
 
 export interface MaskedMobilityAuditItem {
@@ -69,13 +71,13 @@ export function formatMobilityAuditEntry(item: MaskedMobilityAuditItem): Formatt
 export async function fetchActorMobilityHistory(
   actorId: string
 ): Promise<readonly MaskedMobilityAuditItem[]> {
-  const res = await fetch(
-    `/api/aegis/ontology/actors/${encodeURIComponent(actorId)}/mobility-history`,
-    { credentials: 'include' }
-  );
-  if (!res.ok) {
+  try {
+    const data = await executeApiFetch<{ history?: MaskedMobilityAuditItem[] }>({
+      url: `/api/aegis/ontology/actors/${encodeURIComponent(actorId)}/mobility-history`,
+      method: 'GET',
+    });
+    return Array.isArray(data.history) ? data.history : [];
+  } catch {
     return [];
   }
-  const data = (await res.json()) as { history?: MaskedMobilityAuditItem[] };
-  return Array.isArray(data.history) ? data.history : [];
 }

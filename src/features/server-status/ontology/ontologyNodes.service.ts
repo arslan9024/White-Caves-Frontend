@@ -4,6 +4,7 @@
  * @compliance AEG-042 (< 350 lines), AEG-043-P (Public Privacy Law)
  */
 
+import { executeApiFetch } from '../../../hooks/api/apiFetchCore.fp';
 import {
   DEFAULT_PAGE_LIMIT,
   stripPrivateOntologyFields,
@@ -36,28 +37,23 @@ export interface FetchOntologyNodesParams {
 export async function fetchPaginatedOntologyNodes(
   params: FetchOntologyNodesParams
 ): Promise<PaginatedOntologyNodesResult> {
-  const search = new URLSearchParams();
-  if (params.parentId) search.set('parentId', params.parentId);
-  if (params.branch) search.set('branch', params.branch);
-  if (params.cursor) search.set('cursor', params.cursor);
-  search.set('limit', String(params.limit ?? DEFAULT_PAGE_LIMIT));
-  if (params.q && params.q.trim().length > 0) search.set('q', params.q.trim());
-
-  const res = await fetch(`/api/ontology/nodes?${search.toString()}`, {
-    headers: { Accept: 'application/json' },
-  });
-
-  if (!res.ok) {
-    throw new Error(`Ontology nodes request failed (${res.status})`);
-  }
-
-  const raw = (await res.json()) as {
+  const raw = await executeApiFetch<{
     items?: Array<Record<string, unknown>>;
     nextCursor?: string | null;
     prevCursor?: string | null;
     totalChildren?: number;
     ancestors?: OntologyAncestor[];
-  };
+  }>({
+    url: '/api/ontology/nodes',
+    method: 'GET',
+    params: {
+      parentId: params.parentId,
+      branch: params.branch,
+      cursor: params.cursor,
+      limit: params.limit ?? DEFAULT_PAGE_LIMIT,
+      q: params.q && params.q.trim().length > 0 ? params.q.trim() : undefined,
+    },
+  });
 
   const items: OntologyTreeNode[] = (raw.items ?? []).map(item => {
     const clean = stripPrivateOntologyFields(item) as Record<string, unknown>;
