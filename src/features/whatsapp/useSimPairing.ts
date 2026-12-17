@@ -1,5 +1,6 @@
 // src/features/whatsapp/useSimPairing.ts (< 350 lines | AEG-042)
 import { useState, useEffect, useCallback, useReducer } from 'react';
+import { executeApiFetch } from '../../hooks/api/apiFetchCore.fp';
 import { computeRemainingCooldown } from './pairingUi.fp';
 import {
   INITIAL_PAIRING_STATE,
@@ -35,13 +36,7 @@ export function useSimPairing(simId: string, phone: string) {
 
       try {
         dispatch({ type: 'START_INITIALIZING' });
-        const res = await fetch(`/api/whatsapp/fleet/${encodeURIComponent(simId)}/pair`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ phone, method, forceFreshPair }),
-          signal: controller.signal,
-        });
-        const data = (await res.json()) as {
+        const data = await executeApiFetch<{
           success?: boolean;
           ok?: boolean;
           code?: string | null;
@@ -51,25 +46,17 @@ export function useSimPairing(simId: string, phone: string) {
           error?: string;
           retryAfterSeconds?: number;
           data?: { code?: string | null; qr?: string | null; expiresAt?: string | null };
-        };
+        }>({
+          url: `/api/whatsapp/fleet/${encodeURIComponent(simId)}/pair`,
+          method: 'POST',
+          body: { phone, method, forceFreshPair },
+          signal: controller.signal,
+          timeoutMs: HANDSHAKE_TIMEOUT_MS,
+          maxRetries: 0,
+        });
 
-        if (res.status === 409) {
-          setIsUnderReview(true);
-          dispatch({ type: 'HANDSHAKE_ERROR', error: data.error ?? 'SIM is UNDER_REVIEW' });
-          return;
-        }
-        if (res.status === 429) {
-          const retry = data.retryAfterSeconds ?? 60;
-          setRetryAfterSeconds(retry);
-          dispatch({
-            type: 'RATE_LIMITED',
-            retryAfterSeconds: retry,
-            error: data.error ?? 'Rate limited',
-          });
-          return;
-        }
-        if (!res.ok || (!data.success && !data.ok)) {
-          dispatch({ type: 'HANDSHAKE_ERROR', error: data.error ?? `HTTP_${res.status}` });
+        if (!data?.success && !data?.ok) {
+          dispatch({ type: 'HANDSHAKE_ERROR', error: data?.error ?? 'PAIRING_REQUEST_FAILED' });
           return;
         }
 
@@ -88,8 +75,29 @@ export function useSimPairing(simId: string, phone: string) {
         setExpiresAtIso(resolvedExpires);
         setRemainingSeconds(computeRemainingCooldown(resolvedExpires));
       } catch (err) {
+        const apiErr = err as {
+          status?: number;
+          code?: string;
+          message?: string;
+          retryAfterSeconds?: number;
+        };
+        if (apiErr.status === 409) {
+          setIsUnderReview(true);
+          dispatch({ type: 'HANDSHAKE_ERROR', error: apiErr.message ?? 'SIM is UNDER_REVIEW' });
+          return;
+        }
+        if (apiErr.status === 429) {
+          const retry = apiErr.retryAfterSeconds ?? 60;
+          setRetryAfterSeconds(retry);
+          dispatch({
+            type: 'RATE_LIMITED',
+            retryAfterSeconds: retry,
+            error: apiErr.message ?? 'Rate limited',
+          });
+          return;
+        }
         const msg =
-          err instanceof Error && err.name === 'AbortError'
+          apiErr.code === 'ABORTED' || (err instanceof Error && err.name === 'AbortError')
             ? 'Pairing handshake timed out after 15s. Click Retry.'
             : err instanceof Error
               ? err.message

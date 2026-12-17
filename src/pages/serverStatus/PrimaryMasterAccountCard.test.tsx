@@ -50,8 +50,15 @@ describe('PrimaryMasterAccountCard', () => {
   });
 
   it('enforces 429 retryAfterSeconds cooldown when Recover Master Now is clicked', async () => {
-    fetchMock
-      .mockResolvedValueOnce({
+    fetchMock.mockImplementation(async (url: string) => {
+      if (String(url).includes('/master/recover')) {
+        return {
+          ok: false,
+          status: 429,
+          json: async () => ({ retryAfterSeconds: 30 }),
+        };
+      }
+      return {
         ok: true,
         json: async () => ({
           success: true,
@@ -65,12 +72,8 @@ describe('PrimaryMasterAccountCard', () => {
             ],
           },
         }),
-      })
-      .mockResolvedValueOnce({
-        ok: false,
-        status: 429,
-        json: async () => ({ retryAfterSeconds: 30 }),
-      });
+      };
+    });
 
     render(<PrimaryMasterAccountCard />);
 

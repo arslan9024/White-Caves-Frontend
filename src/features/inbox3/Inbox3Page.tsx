@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import { executeApiFetch } from '../../hooks/api/apiFetchCore.fp';
 import './Inbox3Page.css';
 import { useLanguage } from '../../context/LanguageContext';
 import { Inbox3LeftRail } from './Inbox3LeftRail';
@@ -53,8 +54,11 @@ export const Inbox3Page: React.FC = () => {
   } = useInbox3Socket(activeChatId);
 
   const loadStatusAndChats = useCallback(async () => {
-    fetch(`${API_BASE}/api/whatsapp/master/status`)
-      .then(r => r.json())
+    executeApiFetch<{ success?: boolean; data?: Inbox3Status }>({
+      url: `${API_BASE}/api/whatsapp/master/status`,
+      method: 'GET',
+      maxRetries: 0,
+    })
       .then(statusRes => {
         if (statusRes?.success && statusRes.data) setStatus(statusRes.data);
       })
@@ -62,10 +66,12 @@ export const Inbox3Page: React.FC = () => {
         setStatus(prev => ({ ...prev, connectionState: 'DISCONNECTED' }));
       });
 
-    fetch(
-      `${API_BASE}/api/whatsapp/master/chats?search=${encodeURIComponent(search)}&filter=${filter}&limit=${chatLimit}`
-    )
-      .then(r => r.json())
+    executeApiFetch<{ success?: boolean; data?: Inbox3Chat[] }>({
+      url: `${API_BASE}/api/whatsapp/master/chats`,
+      method: 'GET',
+      params: { search, filter, limit: chatLimit },
+      maxRetries: 0,
+    })
       .then(chatsRes => {
         if (chatsRes?.success && Array.isArray(chatsRes.data)) {
           setChats(chatsRes.data);
@@ -92,10 +98,12 @@ export const Inbox3Page: React.FC = () => {
 
   useEffect(() => {
     if (!activeChatId) return;
-    void fetch(
-      `${API_BASE}/api/whatsapp/master/chats/${encodeURIComponent(activeChatId)}/messages?limit=${messageLimit}`
-    )
-      .then(r => r.json())
+    void executeApiFetch<{ success?: boolean; data?: Inbox3Message[] }>({
+      url: `${API_BASE}/api/whatsapp/master/chats/${encodeURIComponent(activeChatId)}/messages`,
+      method: 'GET',
+      params: { limit: messageLimit },
+      maxRetries: 0,
+    })
       .then(res => {
         if (res?.success && Array.isArray(res.data)) {
           setMessages(res.data);
@@ -162,20 +170,22 @@ export const Inbox3Page: React.FC = () => {
     setMessages(prev => [...prev, optimisticMsg]);
     try {
       const mediaBase64 = attachment ? await fileToBase64(attachment.file) : undefined;
-      const res = await fetch(`${API_BASE}/api/whatsapp/master/send`, {
+      const res = await executeApiFetch<{ success?: boolean; data?: Inbox3Message }>({
+        url: `${API_BASE}/api/whatsapp/master/send`,
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+        body: {
           chatId: activeChatId,
           body,
           quotedMessageId,
           mediaBase64,
           mediaMimetype: attachment?.file.type,
           mediaFilename: attachment?.file.name,
-        }),
-      }).then(r => r.json());
+        },
+        maxRetries: 0,
+      });
       if (res?.success && res.data) {
-        setMessages(prev => prev.map(m => (m.id === tempId ? res.data : m)));
+        const sentMsg = res.data;
+        setMessages(prev => prev.map(m => (m.id === tempId ? sentMsg : m)));
       } else {
         setMessages(prev => prev.filter(m => m.id !== tempId));
         setDraft(textPart);
@@ -195,14 +205,12 @@ export const Inbox3Page: React.FC = () => {
       )
     );
     try {
-      const res = await fetch(`${API_BASE}/api/whatsapp/master/react`, {
+      await executeApiFetch<unknown>({
+        url: `${API_BASE}/api/whatsapp/master/react`,
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messageId, emoji }),
+        body: { messageId, emoji },
+        maxRetries: 0,
       });
-      if (!res.ok) {
-        throw new Error('Failed to persist reaction');
-      }
     } catch {
       setMessages(prev =>
         prev.map(m =>
@@ -228,11 +236,13 @@ export const Inbox3Page: React.FC = () => {
       let mediaFilename: string | undefined;
 
       if (hasMedia) {
-        const mediaRes = await fetch(
-          `${API_BASE}/api/whatsapp/master/media/${encodeURIComponent(msg.id)}`
-        );
-        if (mediaRes.ok) {
-          const blob = await mediaRes.blob();
+        try {
+          const blob = await executeApiFetch<Blob>({
+            url: `${API_BASE}/api/whatsapp/master/media/${encodeURIComponent(msg.id)}`,
+            method: 'GET',
+            responseType: 'blob',
+            maxRetries: 0,
+          });
           const bytes = new Uint8Array(await blob.arrayBuffer());
           let binary = '';
           for (let i = 0; i < bytes.length; i += 1) {
@@ -241,21 +251,24 @@ export const Inbox3Page: React.FC = () => {
           mediaBase64 = btoa(binary);
           mediaMimetype = msg.media?.mimetype || blob.type || 'application/octet-stream';
           mediaFilename = msg.media?.filename ?? undefined;
+        } catch {
+          // ignore media fetch failure
         }
       }
 
       if (!msg.body && !mediaBase64) return;
 
-      await fetch(`${API_BASE}/api/whatsapp/master/send`, {
+      await executeApiFetch<unknown>({
+        url: `${API_BASE}/api/whatsapp/master/send`,
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+        body: {
           chatId: targetChatId,
           body: msg.body || undefined,
           mediaBase64,
           mediaMimetype,
           mediaFilename,
-        }),
+        },
+        maxRetries: 0,
       });
       void loadStatusAndChats();
     } catch {

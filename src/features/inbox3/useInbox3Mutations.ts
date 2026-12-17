@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { executeApiFetch } from '../../hooks/api/apiFetchCore.fp';
 import { inbox3Keys, type Inbox3AiDraft } from './useInbox3Queries';
 import type { Inbox3Message, Inbox3PendingAttachment } from './inbox3.types';
 import { fileToBase64 } from './inbox3.utils';
@@ -30,19 +31,21 @@ export function useSendInbox3MessageMutation(
           filename: vars.attachment.file.name,
         };
       }
-      const res = await fetch(
-        `${apiBase}/api/whatsapp/master/chats/${encodeURIComponent(vars.chatId)}/messages`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            text: vars.body,
-            quotedMessageId: vars.quotedMessageId,
-            media: mediaPayload,
-            clientTempId: vars.clientTempId,
-          }),
-        }
-      ).then(r => r.json());
+      const res = await executeApiFetch<{
+        success?: boolean;
+        data?: Inbox3Message;
+        error?: string;
+      }>({
+        url: `${apiBase}/api/whatsapp/master/chats/${encodeURIComponent(vars.chatId)}/messages`,
+        method: 'POST',
+        body: {
+          text: vars.body,
+          quotedMessageId: vars.quotedMessageId,
+          media: mediaPayload,
+          clientTempId: vars.clientTempId,
+        },
+        maxRetries: 0,
+      });
       if (!res?.success) throw new Error(res?.error || 'Send failed');
       return res.data as Inbox3Message;
     },
@@ -91,14 +94,12 @@ export function useReactInbox3MessageMutation(
 
   return useMutation({
     mutationFn: async (vars: { messageId: string; emoji: string }) => {
-      const res = await fetch(
-        `${apiBase}/api/whatsapp/master/messages/${encodeURIComponent(vars.messageId)}/react`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ emoji: vars.emoji }),
-        }
-      ).then(r => r.json());
+      const res = await executeApiFetch<{ success?: boolean; data?: unknown; error?: string }>({
+        url: `${apiBase}/api/whatsapp/master/messages/${encodeURIComponent(vars.messageId)}/react`,
+        method: 'POST',
+        body: { emoji: vars.emoji },
+        maxRetries: 0,
+      });
       if (!res?.success) throw new Error(res?.error || 'React failed');
       return res.data;
     },
@@ -124,14 +125,12 @@ export function useForwardInbox3MessageMutation(apiBase: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (vars: { messageId: string; targetChatId: string }) => {
-      const res = await fetch(
-        `${apiBase}/api/whatsapp/master/messages/${encodeURIComponent(vars.messageId)}/forward`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ targetChatId: vars.targetChatId }),
-        }
-      ).then(r => r.json());
+      const res = await executeApiFetch<{ success?: boolean; data?: unknown; error?: string }>({
+        url: `${apiBase}/api/whatsapp/master/messages/${encodeURIComponent(vars.messageId)}/forward`,
+        method: 'POST',
+        body: { targetChatId: vars.targetChatId },
+        maxRetries: 0,
+      });
       if (!res?.success) throw new Error(res?.error || 'Forward failed');
       return res.data;
     },
@@ -146,14 +145,12 @@ export function useApproveInbox3DraftMutation(apiBase: string, activeChatId: str
   const draftsKey = inbox3Keys.drafts(activeChatId);
   return useMutation({
     mutationFn: async (vars: { draftId: string; editedText?: string }) => {
-      const res = await fetch(
-        `${apiBase}/api/inbox3/drafts/${encodeURIComponent(vars.draftId)}/approve`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text: vars.editedText }),
-        }
-      ).then(r => r.json());
+      const res = await executeApiFetch<{ success?: boolean; data?: unknown; error?: string }>({
+        url: `${apiBase}/api/inbox3/drafts/${encodeURIComponent(vars.draftId)}/approve`,
+        method: 'POST',
+        body: { text: vars.editedText },
+        maxRetries: 0,
+      });
       if (!res?.success) throw new Error(res?.error || 'Approve failed');
       return res.data;
     },
@@ -180,14 +177,12 @@ export function useRejectInbox3DraftMutation(apiBase: string, activeChatId: stri
   const draftsKey = inbox3Keys.drafts(activeChatId);
   return useMutation({
     mutationFn: async (vars: { draftId: string; reason?: string }) => {
-      const res = await fetch(
-        `${apiBase}/api/inbox3/drafts/${encodeURIComponent(vars.draftId)}/reject`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ reason: vars.reason }),
-        }
-      ).then(r => r.json());
+      const res = await executeApiFetch<{ success?: boolean; data?: unknown; error?: string }>({
+        url: `${apiBase}/api/inbox3/drafts/${encodeURIComponent(vars.draftId)}/reject`,
+        method: 'POST',
+        body: { reason: vars.reason },
+        maxRetries: 0,
+      });
       if (!res?.success) throw new Error(res?.error || 'Reject failed');
       return res.data;
     },
