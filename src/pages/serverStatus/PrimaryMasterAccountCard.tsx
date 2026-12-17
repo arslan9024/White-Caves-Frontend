@@ -3,7 +3,9 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { ReLinkMasterBanner } from './ReLinkMasterBanner';
 import { Copy, KeyRound, Plus, RefreshCw, ShieldAlert, ShieldCheck, Trash2, X } from 'lucide-react';
 import { FleetRecoveryErrorBanner } from '../../features/whatsapp/components/FleetRecoveryErrorBanner';
+import { PairingCooldownBadge } from '../../features/whatsapp/components/PairingCooldownBadge';
 import { useFleetRecoveryDiagnostics } from '../../features/whatsapp/hooks/useFleetRecoveryDiagnostics';
+import { usePairingCooldownTimer } from '../../features/whatsapp/hooks/usePairingCooldownTimer';
 import { executeApiFetch } from '../../hooks/api/apiFetchCore.fp';
 import {
   computeCooldownUntilMs,
@@ -34,6 +36,11 @@ export const PrimaryMasterAccountCard: React.FC = React.memo(() => {
   const [masterSchedule, setMasterSchedule] = useState<MasterScheduleSnapshot | null>(null);
   const { error: diagnosticError, dismissError: dismissDiagnosticError } =
     useFleetRecoveryDiagnostics();
+  const {
+    remainingSeconds: socketCooldownSec,
+    reason: cooldownReason,
+    maskedSimId: cooldownSimId,
+  } = usePairingCooldownTimer();
 
   const fetchHealth = useCallback(async () => {
     setLoading(true);
@@ -262,6 +269,13 @@ export const PrimaryMasterAccountCard: React.FC = React.memo(() => {
         </p>
       )}
       {errorMsg && <p className="mt-2 text-xs text-red-400">{errorMsg}</p>}
+      <div className="mt-2">
+        <PairingCooldownBadge
+          remainingSeconds={socketCooldownSec}
+          reason={cooldownReason}
+          maskedSimId={cooldownSimId}
+        />
+      </div>
       <ReLinkMasterBanner
         visible={master?.status === 'NEEDS_PAIRING' || master?.status === 'AUTH_EXPIRED'}
         onPaired={() => void fetchHealth()}
