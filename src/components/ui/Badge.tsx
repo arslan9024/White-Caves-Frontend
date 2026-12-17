@@ -22,11 +22,12 @@ const BadgeContainer = styled.span<{
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: ${(props) => (props.$dotOnly ? '0' : '4px 12px')};
-  background-color: ${(props) => BADGE_VARIANTS[props.$variant].colors.background};
-  color: ${(props) => BADGE_VARIANTS[props.$variant].colors.text};
-  border: 1px solid ${(props) => BADGE_VARIANTS[props.$variant].colors.border};
-  border-radius: ${(props) => {
+  padding: ${props => (props.$dotOnly ? '0' : '4px 12px')};
+  background-color: ${props => (BADGE_VARIANTS[props.$variant] ?? BADGE_VARIANTS.primary).colors.background};
+  color: ${props => (BADGE_VARIANTS[props.$variant] ?? BADGE_VARIANTS.primary).colors.text};
+  border: 1px solid
+    ${props => (BADGE_VARIANTS[props.$variant] ?? BADGE_VARIANTS.primary).colors.border};
+  border-radius: ${props => {
     switch (props.$shape) {
       case 'pill':
         return '20px';
@@ -36,7 +37,7 @@ const BadgeContainer = styled.span<{
         return '4px';
     }
   }};
-  font-size: ${(props) => {
+  font-size: ${props => {
     switch (props.$size) {
       case 'small':
         return '11px';
@@ -48,11 +49,12 @@ const BadgeContainer = styled.span<{
   }};
   font-weight: 600;
   white-space: nowrap;
-  animation: ${(props) => (props.$dotOnly ? 'pulse 2s infinite' : 'none')};
+  animation: ${props => (props.$dotOnly ? 'pulse 2s infinite' : 'none')};
   transition: all 0.2s ease;
 
   @keyframes pulse {
-    0%, 100% {
+    0%,
+    100% {
       opacity: 1;
     }
     50% {
@@ -70,9 +72,9 @@ const DotIndicator = styled.span<{ $variant: BadgeVariant }>`
   display: inline-block;
   width: 8px;
   height: 8px;
-  background-color: ${(props) => BADGE_VARIANTS[props.$variant].colors.background};
+  background-color: ${props => BADGE_VARIANTS[props.$variant].colors.background};
   border-radius: 50%;
-  border: 1px solid ${(props) => BADGE_VARIANTS[props.$variant].colors.border};
+  border: 1px solid ${props => BADGE_VARIANTS[props.$variant].colors.border};
 `;
 
 const CountBadge = styled.span`
@@ -169,18 +171,10 @@ const Badge: FC<BadgeProps> = memo(function Badge({
   const content = (
     <>
       {icon && !dotOnly && <span>{icon}</span>}
-      {dotOnly ? (
-        <DotIndicator $variant={variant} />
-      ) : (
-        <span>{children}</span>
-      )}
+      {dotOnly ? <DotIndicator $variant={variant} /> : <span>{children}</span>}
       {count !== undefined && <CountBadge>{count}</CountBadge>}
       {closable && (
-        <CloseButton
-          onClick={onClose}
-          aria-label="Remove badge"
-          title="Remove"
-        >
+        <CloseButton onClick={onClose} aria-label="Remove badge" title="Remove">
           <X size={14} />
         </CloseButton>
       )}
@@ -200,14 +194,9 @@ const Badge: FC<BadgeProps> = memo(function Badge({
       role="status"
       aria-label={typeof children === 'string' ? children : undefined}
     >
-      {tooltip && !dotOnly ? (
-        <TooltipText data-tooltip={tooltip}>{content}</TooltipText>
-      ) : (
-        content
-      )}
+      {tooltip && !dotOnly ? <TooltipText data-tooltip={tooltip}>{content}</TooltipText> : content}
     </BadgeContainer>
   );
 });
 
 export default Badge;
-
