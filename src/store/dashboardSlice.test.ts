@@ -117,7 +117,10 @@ describe('dashboardSlice', () => {
   // ========================================================================
   describe('tab and filter reducers', () => {
     it('setActiveTab should set a tab for a key', () => {
-      const state = dashboardReducer(getInitialState(), setActiveTab({ key: 'main', tab: 'leads' }));
+      const state = dashboardReducer(
+        getInitialState(),
+        setActiveTab({ key: 'main', tab: 'leads' })
+      );
       expect(state.activeTabs.main).toBe('leads');
     });
 
@@ -128,18 +131,27 @@ describe('dashboardSlice', () => {
     });
 
     it('setFilter should set a filter for a key', () => {
-      const state = dashboardReducer(getInitialState(), setFilter({ key: 'leads', filter: { status: 'hot', source: 'web' } }));
+      const state = dashboardReducer(
+        getInitialState(),
+        setFilter({ key: 'leads', filter: { status: 'hot', source: 'web' } })
+      );
       expect(state.filters.leads).toEqual({ status: 'hot', source: 'web' });
     });
 
     it('setFilter should merge with existing filter', () => {
-      let state = dashboardReducer(getInitialState(), setFilter({ key: 'leads', filter: { status: 'hot' } }));
+      let state = dashboardReducer(
+        getInitialState(),
+        setFilter({ key: 'leads', filter: { status: 'hot' } })
+      );
       state = dashboardReducer(state, setFilter({ key: 'leads', filter: { source: 'web' } }));
       expect(state.filters.leads).toEqual({ status: 'hot', source: 'web' });
     });
 
     it('clearFilter should remove a filter key', () => {
-      let state = dashboardReducer(getInitialState(), setFilter({ key: 'leads', filter: { status: 'hot' } }));
+      let state = dashboardReducer(
+        getInitialState(),
+        setFilter({ key: 'leads', filter: { status: 'hot' } })
+      );
       state = dashboardReducer(state, clearFilter({ key: 'leads' }));
       expect(state.filters.leads).toBeUndefined();
     });
@@ -180,7 +192,10 @@ describe('dashboardSlice', () => {
 
     it('addToFavorites should allow different ids', () => {
       let state = dashboardReducer(getInitialState(), addToFavorites(makeFavorite()));
-      state = dashboardReducer(state, addToFavorites(makeFavorite({ id: 'fav-2', title: 'Another Villa' })));
+      state = dashboardReducer(
+        state,
+        addToFavorites(makeFavorite({ id: 'fav-2', title: 'Another Villa' }))
+      );
       expect(state.favorites).toHaveLength(2);
     });
 
@@ -208,9 +223,15 @@ describe('dashboardSlice', () => {
     });
 
     it('addToRecentlyViewed should move existing item to front (dedup)', () => {
-      let state = dashboardReducer(getInitialState(), addToRecentlyViewed(makeRecentlyViewed({ id: 'rv-1' })));
+      let state = dashboardReducer(
+        getInitialState(),
+        addToRecentlyViewed(makeRecentlyViewed({ id: 'rv-1' }))
+      );
       state = dashboardReducer(state, addToRecentlyViewed(makeRecentlyViewed({ id: 'rv-2' })));
-      state = dashboardReducer(state, addToRecentlyViewed(makeRecentlyViewed({ id: 'rv-1', viewedAt: 'latest' })));
+      state = dashboardReducer(
+        state,
+        addToRecentlyViewed(makeRecentlyViewed({ id: 'rv-1', viewedAt: 'latest' }))
+      );
       expect(state.recentlyViewed).toHaveLength(2);
       expect(state.recentlyViewed[0].id).toBe('rv-1');
       expect(state.recentlyViewed[0].viewedAt).toBe('latest');
@@ -246,44 +267,56 @@ describe('dashboardSlice', () => {
     });
 
     it('markNotificationRead should mark notification and decrement count', () => {
-      const initial = dashboardReducer(getInitialState(), setNotifications({
-        unreadCount: 2,
-        items: [
-          { id: 'n1', message: 'Msg 1', read: false },
-          { id: 'n2', message: 'Msg 2', read: false },
-        ],
-      }));
+      const initial = dashboardReducer(
+        getInitialState(),
+        setNotifications({
+          unreadCount: 2,
+          items: [
+            { id: 'n1', message: 'Msg 1', read: false },
+            { id: 'n2', message: 'Msg 2', read: false },
+          ],
+        })
+      );
       const state = dashboardReducer(initial, markNotificationRead('n1'));
       expect(state.notifications.items[0].read).toBe(true);
       expect(state.notifications.unreadCount).toBe(1);
     });
 
     it('markNotificationRead should not go below 0', () => {
-      const initial = dashboardReducer(getInitialState(), setNotifications({
-        unreadCount: 0,
-        items: [{ id: 'n1', message: 'Msg', read: false }],
-      }));
+      const initial = dashboardReducer(
+        getInitialState(),
+        setNotifications({
+          unreadCount: 0,
+          items: [{ id: 'n1', message: 'Msg', read: false }],
+        })
+      );
       const state = dashboardReducer(initial, markNotificationRead('n1'));
       expect(state.notifications.unreadCount).toBe(0);
     });
 
     it('markNotificationRead should do nothing for non-existent notification', () => {
-      const initial = dashboardReducer(getInitialState(), setNotifications({
-        unreadCount: 1,
-        items: [{ id: 'n1', message: 'Msg', read: false }],
-      }));
+      const initial = dashboardReducer(
+        getInitialState(),
+        setNotifications({
+          unreadCount: 1,
+          items: [{ id: 'n1', message: 'Msg', read: false }],
+        })
+      );
       const state = dashboardReducer(initial, markNotificationRead('nonexistent'));
       expect(state.notifications.unreadCount).toBe(1);
     });
 
     it('clearAllNotifications should empty items and reset count', () => {
-      const initial = dashboardReducer(getInitialState(), setNotifications({
-        unreadCount: 5,
-        items: [
-          { id: 'n1', message: 'Msg 1', read: false },
-          { id: 'n2', message: 'Msg 2', read: true },
-        ],
-      }));
+      const initial = dashboardReducer(
+        getInitialState(),
+        setNotifications({
+          unreadCount: 5,
+          items: [
+            { id: 'n1', message: 'Msg 1', read: false },
+            { id: 'n2', message: 'Msg 2', read: true },
+          ],
+        })
+      );
       const state = dashboardReducer(initial, clearAllNotifications());
       expect(state.notifications.items).toEqual([]);
       expect(state.notifications.unreadCount).toBe(0);
@@ -295,12 +328,18 @@ describe('dashboardSlice', () => {
   // ========================================================================
   describe('loading and error reducers', () => {
     it('setLoading should set loading for a key', () => {
-      const state = dashboardReducer(getInitialState(), setLoading({ key: 'properties', loading: true }));
+      const state = dashboardReducer(
+        getInitialState(),
+        setLoading({ key: 'properties', loading: true })
+      );
       expect(state.loading.properties).toBe(true);
     });
 
     it('setLoading should support dynamic keys', () => {
-      const state = dashboardReducer(getInitialState(), setLoading({ key: 'customKey', loading: true }));
+      const state = dashboardReducer(
+        getInitialState(),
+        setLoading({ key: 'customKey', loading: true })
+      );
       expect(state.loading.customKey).toBe(true);
     });
 
@@ -334,7 +373,9 @@ describe('dashboardSlice', () => {
     }
 
     it('should set loading on pending', () => {
-      const state = dashboardReducer(getInitialState(), { type: fetchDashboardMetrics.pending.type });
+      const state = dashboardReducer(getInitialState(), {
+        type: fetchDashboardMetrics.pending.type,
+      });
       expect(state.loading.metrics).toBe(true);
       expect(state.error).toBeNull();
     });
@@ -369,7 +410,7 @@ describe('dashboardSlice', () => {
       const metricsData = { totalDeals: 20, revenue: 1000000 };
       mockAuthFetch.mockResolvedValueOnce(mockResponse(metricsData));
 
-      const store = createTestStore();
+      const store = createTestStore({ dashboard: { ...getInitialState(), isOfflineMode: false } });
       await store.dispatch(fetchDashboardMetrics('salesAgent'));
 
       expect(mockAuthFetch).toHaveBeenCalledWith('/api/dashboard/salesAgent/metrics');
@@ -379,7 +420,7 @@ describe('dashboardSlice', () => {
     it('should handle API error in thunk gracefully', async () => {
       mockAuthFetch.mockResolvedValueOnce(mockResponse({}, false));
 
-      const store = createTestStore();
+      const store = createTestStore({ dashboard: { ...getInitialState(), isOfflineMode: false } });
       await store.dispatch(fetchDashboardMetrics('buyer'));
 
       expect(store.getState().dashboard.error).toBe('Failed to fetch metrics');
@@ -389,7 +430,7 @@ describe('dashboardSlice', () => {
     it('should handle network exception in thunk', async () => {
       mockAuthFetch.mockRejectedValueOnce(new Error('Network unreachable'));
 
-      const store = createTestStore();
+      const store = createTestStore({ dashboard: { ...getInitialState(), isOfflineMode: false } });
       await store.dispatch(fetchDashboardMetrics('buyer'));
 
       expect(store.getState().dashboard.error).toBe('Network unreachable');
@@ -408,7 +449,10 @@ describe('dashboardSlice', () => {
       state = dashboardReducer(state, setMetrics({ role: 'buyer', data: { total: 10 } }));
       state = dashboardReducer(state, addToFavorites(makeFavorite()));
       state = dashboardReducer(state, addToRecentlyViewed(makeRecentlyViewed()));
-      state = dashboardReducer(state, setNotifications({ unreadCount: 3, items: [{ id: 'n1', message: 'Test', read: false }] }));
+      state = dashboardReducer(
+        state,
+        setNotifications({ unreadCount: 3, items: [{ id: 'n1', message: 'Test', read: false }] })
+      );
       state = dashboardReducer(state, setError('Some error'));
 
       // Verify data populated
@@ -457,16 +501,26 @@ describe('dashboardSlice', () => {
     it('should have correct leasing pipeline stages', () => {
       const state = getInitialState();
       expect(state.pipelineStages.leasing).toEqual([
-        'Lead', 'Qualified', 'Viewing', 'Negotiation', 'Documentation', 'Closing',
+        'Lead',
+        'Qualified',
+        'Viewing',
+        'Negotiation',
+        'Documentation',
+        'Closing',
       ]);
     });
 
     it('should have correct sales pipeline stages', () => {
       const state = getInitialState();
       expect(state.pipelineStages.sales).toEqual([
-        'Lead', 'Qualified', 'Viewing', 'Negotiation', 'Due Diligence', 'Documentation', 'Closing',
+        'Lead',
+        'Qualified',
+        'Viewing',
+        'Negotiation',
+        'Due Diligence',
+        'Documentation',
+        'Closing',
       ]);
     });
   });
 });
-
