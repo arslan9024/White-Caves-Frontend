@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Camera, Trash2, Upload, X, ZoomIn } from 'lucide-react';
-import { UserAvatar } from '../../components/common/UserAvatar';
+import { UserAvatar } from '../../components/shared/UserAvatar';
 import { validateAvatarFile } from './profileMath.fp';
 import { useDeleteAvatar, useUploadAvatar } from './profileQueries';
 

@@ -2,7 +2,7 @@ import React, { FC } from 'react';
 import {
   UserPreferencesDropdown,
   UserPreferencesDropdownProps,
-} from '../../layout/PublicNavbar/UserPreferencesDropdown';
+} from '../../../components/layout/PublicNavbar/UserPreferencesDropdown';
 import { ProfileMenuItems } from './ProfileMenuItems';
 
 export interface ProfileMenuProps extends UserPreferencesDropdownProps {}
