@@ -6,8 +6,8 @@ import Component from './LindaWhatsAppDashboard';
 let hotLeadCb: ((p: any) => void) | undefined;
 let campaignCb: ((p: any) => void) | undefined;
 
-vi.mock('../../services/socketService', () => ({
-  socketService: {
+vi.mock('../../services/socketService', () => {
+  const mockSvc = {
     onLindaHotLead: vi.fn((cb: (p: any) => void) => {
       hotLeadCb = cb;
       return () => {};
@@ -16,8 +16,12 @@ vi.mock('../../services/socketService', () => ({
       campaignCb = cb;
       return () => {};
     }),
-  },
-}));
+  };
+  return {
+    default: mockSvc,
+    socketService: mockSvc,
+  };
+});
 
 describe('LindaWhatsAppDashboard Component', () => {
   it('renders or exports component cleanly', () => {
@@ -64,4 +68,3 @@ describe('LindaWhatsAppDashboard Component', () => {
     expect(screen.getByText(/Q4-Dubai-Marina/)).toBeTruthy();
   });
 });
-
