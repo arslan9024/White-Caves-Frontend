@@ -1,6 +1,8 @@
 // src/pages/serverStatus/PrimaryMasterAccountCard.tsx
 import React, { useCallback, useEffect, useState } from 'react';
 import { Copy, KeyRound, Plus, RefreshCw, ShieldAlert, ShieldCheck, Trash2, X } from 'lucide-react';
+import { FleetRecoveryErrorBanner } from '../../features/whatsapp/components/FleetRecoveryErrorBanner';
+import { useFleetRecoveryDiagnostics } from '../../features/whatsapp/hooks/useFleetRecoveryDiagnostics';
 import {
   computeCooldownUntilMs,
   formatDuration,
@@ -56,6 +58,8 @@ export const PrimaryMasterAccountCard: React.FC = React.memo(() => {
   const [copiedCode, setCopiedCode] = useState(false);
   const [canRecoverMaster, setCanRecoverMaster] = useState(true);
   const [masterPairingCode, setMasterPairingCode] = useState<string | null>(null);
+  const { error: diagnosticError, dismissError: dismissDiagnosticError } =
+    useFleetRecoveryDiagnostics();
 
   const fetchHealth = useCallback(async () => {
     setLoading(true);
@@ -257,6 +261,12 @@ export const PrimaryMasterAccountCard: React.FC = React.memo(() => {
         </p>
       )}
       {errorMsg && <p className="mt-2 text-xs text-red-400">{errorMsg}</p>}
+      <FleetRecoveryErrorBanner
+        error={diagnosticError}
+        retrying={recovering}
+        onRetry={() => void handleRecoverMaster()}
+        onDismiss={dismissDiagnosticError}
+      />
 
       {drawerOpen && pairingSim && (
         <div
