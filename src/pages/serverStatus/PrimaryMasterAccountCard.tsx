@@ -23,6 +23,13 @@ interface FleetHealthResponse {
   data?: {
     sims?: FleetSimHealthItem[];
     entries?: FleetSimHealthItem[];
+    availableActions?: {
+      canRecoverMaster?: boolean;
+    };
+    pairingState?: {
+      masterNeedsPairing?: boolean;
+      masterPairingCode?: string | null;
+    };
   };
 }
 
@@ -47,6 +54,8 @@ export const PrimaryMasterAccountCard: React.FC = React.memo(() => {
   const [linkingMaster, setLinkingMaster] = useState(false);
   const [cooldownUntilMs, setCooldownUntilMs] = useState(0);
   const [copiedCode, setCopiedCode] = useState(false);
+  const [canRecoverMaster, setCanRecoverMaster] = useState(true);
+  const [masterPairingCode, setMasterPairingCode] = useState<string | null>(null);
 
   const fetchHealth = useCallback(async () => {
     setLoading(true);
@@ -56,9 +65,19 @@ export const PrimaryMasterAccountCard: React.FC = React.memo(() => {
       const json = (await res.json()) as FleetHealthResponse;
       const list = json.data?.sims ?? json.data?.entries ?? [];
       setSims(list);
-      const needsPairing = list.find(
-        s => s.status === 'NEEDS_PAIRING' || s.status === 'AUTH_EXPIRED'
-      );
+      if (json.data?.availableActions?.canRecoverMaster !== undefined) {
+        setCanRecoverMaster(Boolean(json.data.availableActions.canRecoverMaster));
+      }
+      if (json.data?.pairingState?.masterPairingCode) {
+        setMasterPairingCode(json.data.pairingState.masterPairingCode);
+      }
+      const needsPairing = json.data?.pairingState?.masterNeedsPairing
+        ? (list.find(s => s.role === 'MASTER' || s.status === 'NEEDS_PAIRING') ?? {
+            simId: 'master',
+            status: 'NEEDS_PAIRING',
+            pairingCode: json.data?.pairingState?.masterPairingCode ?? null,
+          })
+        : list.find(s => s.status === 'NEEDS_PAIRING' || s.status === 'AUTH_EXPIRED');
       if (needsPairing) {
         setPairingSim(needsPairing);
         setDrawerOpen(true);
@@ -190,7 +209,7 @@ export const PrimaryMasterAccountCard: React.FC = React.memo(() => {
           <button
             type="button"
             onClick={() => void handleRecoverMaster()}
-            disabled={recovering || remainingCooldown > 0}
+            disabled={!canRecoverMaster || recovering || remainingCooldown > 0}
             className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-red-500 disabled:opacity-50"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${recovering ? 'animate-spin' : ''}`} />
@@ -232,6 +251,11 @@ export const PrimaryMasterAccountCard: React.FC = React.memo(() => {
         </button>
       </div>
 
+      {masterPairingCode && (
+        <p className="mt-2 text-xs font-mono text-cyan-300">
+          Master 8-Digit Pairing Code: <span className="font-bold">{masterPairingCode}</span>
+        </p>
+      )}
       {errorMsg && <p className="mt-2 text-xs text-red-400">{errorMsg}</p>}
 
       {drawerOpen && pairingSim && (

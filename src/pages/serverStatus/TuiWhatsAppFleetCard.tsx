@@ -80,6 +80,13 @@ export const TuiWhatsAppFleetCard: React.FC<TuiWhatsAppFleetCardProps> = React.m
     const onlineCount = allAccounts.filter(a => a.status === 'ONLINE').length;
     const totalCount = allAccounts.length || snapshot?.linda?.totalSims || 0;
     const hasOffline = allAccounts.some(a => a.status !== 'ONLINE');
+    const serverCanReconnectAll = (
+      liveFleetSnapshot as { availableActions?: { canReconnectAll?: boolean } } | null
+    )?.availableActions?.canReconnectAll;
+    const canReconnectAll = serverCanReconnectAll ?? hasOffline;
+    const serverReviewGuardReason = (
+      liveFleetSnapshot as { reviewGuardReason?: string | null } | null
+    )?.reviewGuardReason;
     const curfewActive = Boolean(liveFleetSnapshot?.sims?.some(s => s.curfewActive));
 
     return (
@@ -116,7 +123,12 @@ export const TuiWhatsAppFleetCard: React.FC<TuiWhatsAppFleetCardProps> = React.m
               <Plus className="w-3 h-3 text-emerald-500" />
               <span>+ Add SIM Number</span>
             </button>
-            {hasOffline && (
+            {serverReviewGuardReason && (
+              <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                {serverReviewGuardReason}
+              </span>
+            )}
+            {canReconnectAll && (
               <button
                 type="button"
                 disabled={reconnectingAll || loading}
