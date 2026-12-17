@@ -6,6 +6,7 @@ import path from 'path';
 import federation from '@originjs/vite-plugin-federation';
 import { CANONICAL_PORTS } from './shared/contracts/ports.constants';
 import { buildLocalOrigin } from './shared/contracts/networkConfig.fp';
+import { attachSafeProxyHandlers } from './viteProxy.fp';
 
 function loadCentralFrontendPublicEnv() {
   const filePath = path.resolve(__dirname, '../secrets/frontend-public.env');
@@ -259,118 +260,13 @@ export default defineConfig(async ({ command }) => {
           target: apiTarget,
           changeOrigin: true,
           ws: true,
-          configure: proxy => {
-            const isBenignDisconnect = (err?: NodeJS.ErrnoException) =>
-              err?.code === 'ECONNABORTED' || err?.code === 'ECONNRESET';
-
-            proxy.on('error', (err: NodeJS.ErrnoException) => {
-              if (isBenignDisconnect(err)) {
-                return;
-              }
-            });
-            proxy.on('proxyReqWs', (_proxyReq, _req, socket) => {
-              socket.on('error', (err: NodeJS.ErrnoException) => {
-                if (isBenignDisconnect(err)) {
-                  return;
-                }
-                console.warn(
-                  `[vite-proxy:/socket.io] ws socket error: ${err?.code || err?.message}`
-                );
-              });
-            });
-            proxy.on('open', proxySocket => {
-              proxySocket.on('error', (err: NodeJS.ErrnoException) => {
-                if (isBenignDisconnect(err)) {
-                  return;
-                }
-                console.warn(
-                  `[vite-proxy:/socket.io] upstream socket error: ${err?.code || err?.message}`
-                );
-              });
-            });
-            const origEmit = proxy.emit.bind(proxy);
-            proxy.emit = (event, ...args) => {
-              if (event === 'error') {
-                const [err] = args as [
-                  NodeJS.ErrnoException & { errors?: NodeJS.ErrnoException[] },
-                ];
-                const isTransient =
-                  err &&
-                  (err.code === 'ECONNABORTED' ||
-                    err.code === 'ECONNRESET' ||
-                    err.code === 'ECONNREFUSED' ||
-                    err.name === 'AggregateError' ||
-                    (Array.isArray(err.errors) &&
-                      err.errors.some(e => e && e.code === 'ECONNREFUSED')));
-                if (isTransient) {
-                  return true;
-                }
-              }
-              return origEmit(event, ...args);
-            };
-          },
+          configure: proxy => attachSafeProxyHandlers(proxy, '/socket.io'),
         },
         '/api': {
           target: apiTarget,
           changeOrigin: true,
           ws: true,
-          configure: proxy => {
-            const isBenignDisconnect = (err?: NodeJS.ErrnoException) =>
-              err?.code === 'ECONNABORTED' || err?.code === 'ECONNRESET';
-
-            proxy.on('error', (err: NodeJS.ErrnoException) => {
-              if (isBenignDisconnect(err)) {
-                return;
-              }
-            });
-            proxy.on('proxyReqWs', (_proxyReq, _req, socket) => {
-              socket.on('error', (err: NodeJS.ErrnoException) => {
-                if (isBenignDisconnect(err)) {
-                  return;
-                }
-                console.warn(`[vite-proxy:/api] ws socket error: ${err?.code || err?.message}`);
-              });
-            });
-            proxy.on('open', proxySocket => {
-              proxySocket.on('error', (err: NodeJS.ErrnoException) => {
-                if (isBenignDisconnect(err)) {
-                  return;
-                }
-                console.warn(
-                  `[vite-proxy:/api] upstream socket error: ${err?.code || err?.message}`
-                );
-              });
-            });
-            const origEmit = proxy.emit.bind(proxy);
-            proxy.emit = (event, ...args) => {
-              if (event === 'error') {
-                const [err, _req, res] = args;
-                if (err?.code === 'ECONNABORTED' || err?.code === 'ECONNRESET') {
-                  return true;
-                }
-                const isConnRefused =
-                  err &&
-                  (err.code === 'ECONNREFUSED' ||
-                    err.name === 'AggregateError' ||
-                    (Array.isArray(err.errors) &&
-                      err.errors.some(e => e && e.code === 'ECONNREFUSED')));
-                if (isConnRefused) {
-                  if (res && typeof res.writeHead === 'function' && !res.headersSent) {
-                    res.writeHead(503, { 'Content-Type': 'application/json' });
-                    res.end(
-                      JSON.stringify({
-                        success: false,
-                        message: 'Backend server is starting up. Please wait a few moments...',
-                        code: 'BACKEND_INITIALIZING',
-                      })
-                    );
-                  }
-                  return true;
-                }
-              }
-              return origEmit(event, ...args);
-            };
-          },
+          configure: proxy => attachSafeProxyHandlers(proxy, '/api'),
         },
       },
     },
