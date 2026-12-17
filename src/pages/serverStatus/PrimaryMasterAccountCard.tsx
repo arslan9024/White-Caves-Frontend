@@ -90,8 +90,9 @@ export const PrimaryMasterAccountCard: React.FC = React.memo(() => {
         return;
       }
       if (json.data?.status === 'NEEDS_PAIRING' || json.data?.pairingCode) {
+        const rawSimId = json.data.simId ?? 'session-master';
         setPairingSim({
-          simId: json.data.simId ?? 'master',
+          simId: rawSimId.includes('***') ? 'session-master' : rawSimId,
           status: json.data.status ?? 'NEEDS_PAIRING',
           pairingCode: json.data.pairingCode ?? null,
         });

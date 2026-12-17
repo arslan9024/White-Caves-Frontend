@@ -111,7 +111,8 @@ export function useWhatsAppPairing(
       }, HANDSHAKE_TIMEOUT_MS);
 
       try {
-        const res = await authFetch(`/api/whatsapp/fleet/${encodeURIComponent(account.id)}/pair`, {
+        const canonicalId = account.id.includes('***') ? 'session-master' : account.id;
+        const res = await authFetch(`/api/whatsapp/fleet/${encodeURIComponent(canonicalId)}/pair`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ method: tab, forceFreshPair: true }),
