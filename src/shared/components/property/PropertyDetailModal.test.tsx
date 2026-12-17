@@ -9,6 +9,9 @@ import PropertyDetailModal from './PropertyDetailModal';
 import type { PropertyData, PropertyDetailModalProps } from './PropertyDetailModal';
 
 /* ── Mocks ────────────────────────────────────────────────────── */
+vi.mock('../../../utils/authFetch', () => ({
+  authFetch: (url: string, init?: RequestInit) => window.fetch(url, init),
+}));
 vi.mock('./PropertyDetailModal.css', () => ({}));
 
 vi.mock('./PropertyImageSlider', () => ({
@@ -536,4 +539,3 @@ describe('PropertyDetailModal', () => {
     });
   });
 });
-
