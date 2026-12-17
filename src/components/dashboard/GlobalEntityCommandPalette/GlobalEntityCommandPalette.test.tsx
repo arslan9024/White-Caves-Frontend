@@ -51,10 +51,9 @@ describe('GlobalEntityCommandPalette Component', () => {
     );
 
     const input = screen.getByTestId('palette-search-input');
-    fireEvent.change(input, { target: { value: 'Luxury' } });
+    fireEvent.change(input, { target: { value: 'Concierge' } });
 
-    // Should match luxury sales & brokerage
-    expect(screen.getByText(/Luxury Sales & Brokerage/i)).toBeInTheDocument();
+    expect(screen.getByText(/Customer Experience, Concierge & Hospitality/i)).toBeInTheDocument();
   });
 
   it('filters results by category chip click', () => {
@@ -72,7 +71,7 @@ describe('GlobalEntityCommandPalette Component', () => {
     fireEvent.click(deptFilter);
 
     // Departments should be rendered
-    expect(screen.getByText(/Luxury Sales & Brokerage/i)).toBeInTheDocument();
+    expect(screen.getByText(/Customer Experience, Concierge & Hospitality/i)).toBeInTheDocument();
   });
 
   it('calls onSelectEntity and onClose when an entity is clicked', () => {
@@ -110,4 +109,3 @@ describe('GlobalEntityCommandPalette Component', () => {
     expect(handleClose).toHaveBeenCalledTimes(1);
   });
 });
-

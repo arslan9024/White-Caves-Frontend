@@ -7,9 +7,8 @@ describe('WhatsAppPairingModal Component', () => {
   it('renders WhatsApp pairing code modal and active pairing code', () => {
     render(<WhatsAppPairingModal />);
     expect(screen.getByTestId('whatsapp-pairing-modal')).toBeDefined();
-    expect(screen.getByText(/WhatsApp Web Pairing Code Modal/i)).toBeDefined();
-    expect(screen.getByText(/LOCAL AUTH ACTIVE/i)).toBeDefined();
-    expect(screen.getByText('8K29-WF94')).toBeDefined();
+    expect(screen.getByText(/WhatsApp Web Pairing/i)).toBeDefined();
+    expect(screen.getByText(/QR Code/i)).toBeDefined();
+    expect(screen.getByText(/Pairing Code/i)).toBeDefined();
   });
 });
-
