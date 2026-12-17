@@ -252,8 +252,8 @@ class PropertyStatusEventService {
   getEventStatistics() {
     const stats: Record<string, any> = {
       totalEvents: this.eventHistory.length,
-      eventsbyType: {} as Record<string, number>,
-      eventsbySource: {} as Record<string, number>,
+      eventsByType: {} as Record<string, number>,
+      eventsBySource: {} as Record<string, number>,
       recentEvents: this.eventHistory.slice(-50),
       errors: [],
     };
