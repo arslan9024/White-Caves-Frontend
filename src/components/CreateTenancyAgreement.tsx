@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
-import './CreateTenancyAgreement.css';
 
 export default function CreateTenancyAgreement() {
   const currentUser = useSelector((state: any) => state.user.currentUser);
@@ -341,4 +340,3 @@ export default function CreateTenancyAgreement() {
     </div>
   );
 }
-
