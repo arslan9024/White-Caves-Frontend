@@ -9,7 +9,7 @@ export const ContentContainer = styled.div`
   flex-direction: column;
   overflow-y: auto;
   overflow-x: hidden;
-  background: var(--bg-primary, ${theme.colors.gray[50]});
+  background: var(--bg-primary, ${theme.colors?.gray?.[50] ?? '#f8fafc'});
   position: relative;
   min-height: 0;
   height: 100%;
@@ -37,7 +37,7 @@ export const LoadingContainer = styled.div`
   height: 100%;
   min-height: 400px;
   gap: ${theme.spacing[3]};
-  color: var(--text-secondary, ${theme.colors.gray[600]});
+  color: var(--text-secondary, ${theme.colors?.gray?.[600] ?? '#475569'});
 `;
 
 export const ErrorContainer = styled.div`
@@ -49,7 +49,7 @@ export const ErrorContainer = styled.div`
   min-height: 400px;
   padding: ${theme.spacing[6]};
   text-align: center;
-  color: var(--text-primary, ${theme.colors.gray[900]});
+  color: var(--text-primary, ${theme.colors?.gray?.[900] ?? '#0f172a'});
 `;
 
 export const ErrorTitle = styled.h2`
@@ -62,7 +62,7 @@ export const ErrorTitle = styled.h2`
 export const ErrorMessage = styled.p`
   margin: 0;
   font-size: ${theme.typography.fontSize.base};
-  color: var(--text-secondary, ${theme.colors.gray[600]});
+  color: var(--text-secondary, ${theme.colors?.gray?.[600] ?? '#475569'});
   max-width: 500px;
 `;
 
@@ -93,7 +93,7 @@ export const ContentTitle = styled.h2`
   margin: 0;
   font-size: ${theme.typography.fontSize.lg};
   font-weight: ${theme.typography.fontWeight.semibold};
-  color: var(--text-primary, ${theme.colors.gray[900]});
+  color: var(--text-primary, ${theme.colors?.gray?.[900] ?? '#0f172a'});
 `;
 
 export const ContentActions = styled.div`
@@ -114,7 +114,7 @@ export const CloseButton = styled.button`
 
   &:hover {
     background: var(--bg-hover, ${theme.colors.gray[100]});
-    color: var(--text-primary, ${theme.colors.gray[900]});
+    color: var(--text-primary, ${theme.colors?.gray?.[900] ?? '#0f172a'});
   }
 `;
 
@@ -132,4 +132,3 @@ export const Spinner = styled.div`
     }
   }
 `;
-
