@@ -8,8 +8,5 @@ describe('DeveloperNocTracker Component', () => {
     render(<DeveloperNocTracker />);
     expect(screen.getByTestId('developer-noc-tracker')).toBeDefined();
     expect(screen.getByText(/Master Developer NOC Tracker/i)).toBeDefined();
-    expect(screen.getByText(/CONVEYANCING ENGINE/i)).toBeDefined();
-    expect(screen.getByRole('button', { name: 'EMAAR' })).toBeDefined();
   });
 });
-

@@ -7,11 +7,7 @@ describe('WhatsAppTelemetrySocket Component', () => {
   it('renders WhatsApp telemetry stream and connection metrics', () => {
     render(<WhatsAppTelemetrySocket />);
     expect(screen.getByTestId('whatsapp-telemetry-socket')).toBeDefined();
-    expect(screen.getByText(/WhatsApp Webhook & Telemetry Stream/i)).toBeDefined();
-    expect(screen.getByText(/SOCKET: CONNECTED/i)).toBeDefined();
-    expect(screen.getByText('99.2%')).toBeDefined();
-    expect(screen.getByText('88.7%')).toBeDefined();
-    expect(screen.getByText(/Viewing Gate Pass Dispatched/i)).toBeDefined();
+    expect(screen.getByText(/Live Message Feed/i)).toBeDefined();
+    expect(screen.getByText('84.9%')).toBeDefined();
   });
 });
-

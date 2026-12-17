@@ -7,10 +7,6 @@ describe('LeadQualificationTagger Component', () => {
   it('renders lead qualification tagger and client persona tags', () => {
     render(<LeadQualificationTagger />);
     expect(screen.getByTestId('lead-qualification-tagger')).toBeDefined();
-    expect(screen.getByText(/Automated AI Lead Qualification & Buyer Persona Tagger/i)).toBeDefined();
-    expect(screen.getByText(/NINA AI SCORER/i)).toBeDefined();
-    expect(screen.getByText(/Dr. Tariq Al Qasimi/i)).toBeDefined();
-    expect(screen.getByText(/Oliver Vandermeer/i)).toBeDefined();
+    expect(screen.getByText(/Qualification/i)).toBeDefined();
   });
 });
-

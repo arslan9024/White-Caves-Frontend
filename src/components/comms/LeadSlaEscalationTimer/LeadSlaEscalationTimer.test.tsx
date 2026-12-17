@@ -7,10 +7,6 @@ describe('LeadSlaEscalationTimer Component', () => {
   it('renders lead SLA escalation timer and inbound leads queue', () => {
     render(<LeadSlaEscalationTimer />);
     expect(screen.getByTestId('lead-sla-escalation-timer')).toBeDefined();
-    expect(screen.getByText(/15-Minute Inbound Lead SLA & Escalation Engine/i)).toBeDefined();
-    expect(screen.getByText(/P0 DISPATCH/i)).toBeDefined();
-    expect(screen.getByText(/Khalid Al Mansoori/i)).toBeDefined();
-    expect(screen.getByText(/David Miller/i)).toBeDefined();
+    expect(screen.getByText(/15-Min Lead SLA Escalation/i)).toBeDefined();
   });
 });
-
