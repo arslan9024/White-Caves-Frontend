@@ -96,4 +96,32 @@ describe('PrimaryMasterAccountCard', () => {
       expect(screen.getByText(/Rate limited — cooldown active/i)).toBeInTheDocument();
     });
   });
+
+  it('displays live masterSchedule badge, next transition, and queued inbound pill', async () => {
+    const healthPayload = {
+      success: true,
+      data: {
+        sims: [{ simId: '971505760056', role: 'MASTER', status: 'READY' }],
+        masterSchedule: {
+          scheduleState: 'DAY_BREAK',
+          isWorkAllowed: false,
+          nextTransitionAtGst: '15:00 GST',
+          queuedOffHoursInboundCount: 3,
+        },
+      },
+    };
+    (globalThis.fetch as unknown as ReturnType<typeof vi.fn>).mockResolvedValue({
+      ok: true,
+      status: 200,
+      headers: new Headers({ 'content-type': 'application/json' }),
+      text: async () => JSON.stringify(healthPayload),
+      json: async () => healthPayload,
+    });
+
+    render(<PrimaryMasterAccountCard />);
+
+    expect(await screen.findByTestId('master-schedule-badge')).toHaveTextContent('DAY_BREAK');
+    expect(screen.getByTestId('master-schedule-next')).toHaveTextContent('Next: 15:00 GST');
+    expect(screen.getByTestId('master-schedule-queued')).toHaveTextContent('Queued: 3');
+  });
 });

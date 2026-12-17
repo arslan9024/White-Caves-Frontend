@@ -8,7 +8,9 @@ import {
   computeCooldownUntilMs,
   formatDuration,
   getRemainingCooldownSec,
+  getScheduleBadgeMeta,
   maskSimId,
+  type MasterScheduleSnapshot,
 } from './primaryMasterCard.fp';
 
 interface FleetSimHealthItem {
@@ -34,6 +36,7 @@ interface FleetHealthResponse {
       masterNeedsPairing?: boolean;
       masterPairingCode?: string | null;
     };
+    masterSchedule?: MasterScheduleSnapshot | null;
   };
 }
 
@@ -61,6 +64,7 @@ export const PrimaryMasterAccountCard: React.FC = React.memo(() => {
   const [canRecoverMaster, setCanRecoverMaster] = useState(true);
   const [reviewGuardReason, setReviewGuardReason] = useState<string | null>(null);
   const [masterPairingCode, setMasterPairingCode] = useState<string | null>(null);
+  const [masterSchedule, setMasterSchedule] = useState<MasterScheduleSnapshot | null>(null);
   const { error: diagnosticError, dismissError: dismissDiagnosticError } =
     useFleetRecoveryDiagnostics();
 
@@ -77,6 +81,7 @@ export const PrimaryMasterAccountCard: React.FC = React.memo(() => {
         setCanRecoverMaster(Boolean(json.data.availableActions.canRecoverMaster));
       }
       setReviewGuardReason(json.data?.availableActions?.reviewGuardReason ?? null);
+      setMasterSchedule(json.data?.masterSchedule ?? null);
       if (json.data?.pairingState?.masterPairingCode) {
         setMasterPairingCode(json.data.pairingState.masterPairingCode);
       }
@@ -207,6 +212,28 @@ export const PrimaryMasterAccountCard: React.FC = React.memo(() => {
               >
                 {master?.status ?? (loading ? 'SYNCING' : 'UNLINKED')}
               </span>
+              {masterSchedule && (
+                <>
+                  <span
+                    data-testid="master-schedule-badge"
+                    className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${getScheduleBadgeMeta(masterSchedule.scheduleState).className}`}
+                  >
+                    {getScheduleBadgeMeta(masterSchedule.scheduleState).label}
+                  </span>
+                  <span
+                    data-testid="master-schedule-next"
+                    className="rounded-full bg-slate-800 px-2 py-0.5 text-[11px] text-slate-300"
+                  >
+                    Next: {masterSchedule.nextTransitionAtGst}
+                  </span>
+                  <span
+                    data-testid="master-schedule-queued"
+                    className="rounded-full bg-cyan-500/15 px-2 py-0.5 text-[11px] font-medium text-cyan-300"
+                  >
+                    Queued: {masterSchedule.queuedOffHoursInboundCount}
+                  </span>
+                </>
+              )}
             </div>
             <p className="mt-0.5 text-xs text-slate-400">
               SIM: {maskSimId(master?.simId)} · Uptime: {formatDuration(master?.uptimeSeconds)} ·

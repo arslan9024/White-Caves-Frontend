@@ -25,3 +25,24 @@ export function getRemainingCooldownSec(cooldownUntilMs: number, nowMs = Date.no
   if (cooldownUntilMs <= nowMs) return 0;
   return Math.ceil((cooldownUntilMs - nowMs) / 1000);
 }
+
+export interface MasterScheduleSnapshot {
+  scheduleState: string;
+  isWorkAllowed: boolean;
+  nextTransitionAtGst: string;
+  queuedOffHoursInboundCount: number;
+}
+
+export function getScheduleBadgeMeta(scheduleState?: string | null): {
+  label: string;
+  className: string;
+} {
+  const normalized = (scheduleState ?? '').toUpperCase();
+  if (normalized === 'WORKING' || normalized === 'ACTIVE_WORK') {
+    return { label: 'WORKING', className: 'bg-emerald-500/20 text-emerald-300' };
+  }
+  if (normalized === 'DAY_BREAK') {
+    return { label: 'DAY_BREAK', className: 'bg-amber-500/20 text-amber-300' };
+  }
+  return { label: 'NIGHT_REST', className: 'bg-slate-700/60 text-slate-300' };
+}
