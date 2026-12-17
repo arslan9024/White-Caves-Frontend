@@ -12,7 +12,7 @@ describe('Henry AI 4000% Upgrade — International Passport, Title Deed & Emirat
   it('renders Henry Document Studio with International Passport Scanner template', () => {
     render(<HenryDocumentStudio />);
     expect(screen.getByTestId('henry-document-studio')).toBeDefined();
-    expect(screen.getByText(/Henry AI — Sovereign Record Keeper/i)).toBeDefined();
+    expect(screen.getByText(/AI Henry Supervisor — Sovereign Record Keeper/i)).toBeDefined();
     expect(screen.getByText(/8. International Passport AI Scanner & KYC Hub/i)).toBeDefined();
     expect(screen.getByText(/International Passport — Demo Preview/i)).toBeDefined();
     expect(screen.getAllByText(/DR0760143/i).length).toBeGreaterThan(0);
@@ -21,9 +21,15 @@ describe('Henry AI 4000% Upgrade — International Passport, Title Deed & Emirat
     expect(screen.getByText(/32303-4339014-9/i)).toBeDefined();
     expect(screen.getByText(/MUZAFFARGARH, PAK/i)).toBeDefined();
     expect(screen.getByText(/10 Years \(derived date span, not current validity\)/i)).toBeDefined();
-    expect(screen.getByText(/neither authenticity nor signatures are verified/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/neither authenticity nor signatures are verified/)
+    ).toBeInTheDocument();
     expect(screen.getByText(/Ejari certificates, licences/)).toBeInTheDocument();
-    expect(screen.queryByText(/0120260721003974|KYC VERIFIED|BLOCKCHAIN VERIFIED|extract verified data|100% OCR & MRZ ACCURACY/)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(
+        /0120260721003974|KYC VERIFIED|BLOCKCHAIN VERIFIED|extract verified data|100% OCR & MRZ ACCURACY/
+      )
+    ).not.toBeInTheDocument();
   });
 
   it('provides 1-click Passport actions to auto-fill Tenancy and create KYC records', () => {
@@ -38,7 +44,11 @@ describe('Henry AI 4000% Upgrade — International Passport, Title Deed & Emirat
     const autoFillBtn = screen.getByText(/Auto-Fill Tenancy Lease \(as Non-Resident Tenant\)/i);
     fireEvent.click(autoFillBtn);
 
-    expect(screen.getByText('Review required. Benchmark or unconfirmed data cannot autofill or create records.')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Review required. Benchmark or unconfirmed data cannot autofill or create records.'
+      )
+    ).toBeInTheDocument();
     expect(screen.queryByText(/Tenancy Lease auto-filled/)).not.toBeInTheDocument();
     expect(screen.getByText(/International Passport — Demo Preview/i)).toBeInTheDocument();
   });
@@ -107,16 +117,27 @@ describe('Henry AI 4000% Upgrade — International Passport, Title Deed & Emirat
       expect(screen.getByText(/No link was generated, copied or sent/)).toBeInTheDocument();
       expect(clipboard).not.toHaveBeenCalled();
       fireEvent.click(screen.getByText(/2. Ejari Layout Demo \(Not a Certificate\)/));
-      expect(screen.queryByText(/Official Record|E-Sign Link Ready|Link Copied!/)).not.toBeInTheDocument();
-    } finally { vi.unstubAllGlobals(); }
+      expect(
+        screen.queryByText(/Official Record|E-Sign Link Ready|Link Copied!/)
+      ).not.toBeInTheDocument();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
   it('keeps demo scanner accuracy, ownership and execution claims unverified on every tab', () => {
     render(<HenryDocumentStudio />);
-    for (const tab of [/6. Emirates ID AI Optical Scanner/, /7. DLD Title Deed AI Optical Scanner/, /9. Tenancy Contract Scanner Demo/]) {
+    for (const tab of [
+      /6. Emirates ID AI Optical Scanner/,
+      /7. DLD Title Deed AI Optical Scanner/,
+      /9. Tenancy Contract Scanner Demo/,
+    ]) {
       fireEvent.click(screen.getByText(tab));
-      expect(screen.queryByText(/100% OCR & MRZ ACCURACY|BLOCKCHAIN VERIFIED|FILLED & VALIDATED|terms present & validated!/)).not.toBeInTheDocument();
+      expect(
+        screen.queryByText(
+          /100% OCR & MRZ ACCURACY|BLOCKCHAIN VERIFIED|FILLED & VALIDATED|terms present & validated!/
+        )
+      ).not.toBeInTheDocument();
       expect(screen.getByText(/Studio scanner cards show synthetic demo data/)).toBeInTheDocument();
     }
   });
 });
-
