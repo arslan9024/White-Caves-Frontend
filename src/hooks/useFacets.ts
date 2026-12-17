@@ -2,7 +2,7 @@
  * useFacets — Fetches property facet counts (W18.1-P0-002)
  */
 
-import { useState, useEffect } from 'react';
+import { useOptimizedApi } from './api';
 
 export interface FacetCounts {
   type: Record<string, number>;
@@ -20,36 +20,19 @@ export interface UseFacetsResult {
 }
 
 export function useFacets(): UseFacetsResult {
-  const [data, setData]       = useState<FacetCounts | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError]     = useState<string | null>(null);
+  const { data, isLoading, error } = useOptimizedApi<
+    { success: boolean; data: FacetCounts },
+    unknown,
+    FacetCounts | null
+  >('/api/properties/facets', {
+    debounceMs: 300,
+    tags: ['properties', 'leads'],
+    select: res => res.data ?? null,
+  });
 
-  useEffect(() => {
-    let cancelled = false;
-
-    const run = async (): Promise<void> => {
-      setLoading(true);
-      setError(null);
-      try {
-        const res = await fetch('/api/properties/facets');
-        if (!res.ok) {
-          throw new Error(`Failed to fetch facets: ${res.status} ${res.statusText}`);
-        }
-        const json = (await res.json()) as { success: boolean; data: FacetCounts };
-        if (!cancelled) setData(json.data);
-      } catch (err) {
-        if (!cancelled) {
-          setError(err instanceof Error ? err.message : 'Unknown error fetching facets');
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    };
-
-    void run();
-    return () => { cancelled = true; };
-  }, []);
-
-  return { data, loading, error };
+  return {
+    data: data ?? null,
+    loading: isLoading,
+    error: error?.message ?? null,
+  };
 }
-

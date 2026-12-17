@@ -3,6 +3,7 @@
  * Document lifecycle, API transitions, compliance checking, and archive sync
  */
 
+import { executeApiFetch } from '../../../hooks/api/apiFetchCore.fp';
 import { authFetch } from '../../../utils/authFetch';
 import type {
   ComplianceReport,
@@ -153,16 +154,17 @@ export async function executeComplianceCheck(
   formData: Record<string, unknown>
 ): Promise<{ success: boolean; data?: ComplianceReport; error?: string }> {
   try {
-    const res = await authFetch('/api/henry/compliance/check', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ templateKey, documentData: formData }),
-    });
-    const json = (await res.json()) as {
+    const json = await executeApiFetch<{
       success: boolean;
       data: ComplianceReport;
       error?: string;
-    };
+    }>({
+      url: '/api/henry/compliance/check',
+      method: 'POST',
+      body: { templateKey, documentData: formData },
+      idempotencyKey: true,
+      timeoutMs: 60_000,
+    });
     if (json.success && json.data) {
       return { success: true, data: json.data };
     }
@@ -269,4 +271,3 @@ export async function markHenryRecordSigned(
     };
   }
 }
-

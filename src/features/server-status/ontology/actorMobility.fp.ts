@@ -4,6 +4,7 @@
  * @governance AEG-042 (< 350 lines), AEG-046 (Pure FP), AEG-047 (Strict TypeScript)
  */
 
+import { invalidateApiCacheByTags } from '../../../hooks/api';
 import { clearRupTriadCache } from '../../../utils/ontologyRelationsCache.fp';
 
 export type MobilityActionType = 'PROMOTE_ACTOR' | 'DEMOTE_ACTOR' | 'TRANSFER_ACTOR';
@@ -124,6 +125,7 @@ export async function executeActorMobility(
   const data = (await res.json()) as ActorMobilityApiResponse;
   if (res.ok && data.ok) {
     clearRupTriadCache();
+    invalidateApiCacheByTags(['ontology', 'actors', 'rup-triad']);
   }
   return data;
 }

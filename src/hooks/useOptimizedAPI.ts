@@ -5,6 +5,7 @@
 
 import { useDispatch, useSelector } from 'react-redux';
 import { useCallback, useEffect } from 'react';
+import { useOptimizedApi } from './api';
 import {
   fetchAllDepartments,
   fetchDepartmentData,
@@ -100,6 +101,17 @@ export const useDepartmentDataOptimized = (code: string | null, forceRefresh = f
     isLoaded: !!data,
   };
 };
+
+export const useDashboardKpiCardsOptimized = <T = unknown>(
+  url: string | null = '/api/dashboard/kpis',
+  params?: Record<string, string | number | boolean | undefined>
+) =>
+  useOptimizedApi<T>(url, {
+    params,
+    staleTime: 60_000,
+    keepPreviousData: true,
+    tags: ['dashboard', 'kpis'],
+  });
 
 /**
  * Enhanced hook to fetch and manage department KPIs with pagination

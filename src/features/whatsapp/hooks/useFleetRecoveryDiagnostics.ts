@@ -6,6 +6,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { io, Socket } from 'socket.io-client';
+import { invalidateApiCacheByTags, useOptimizedApi } from '../../../hooks/api';
 
 export interface FleetRecoveryDiagnosticError {
   sessionId: string;
@@ -28,6 +29,13 @@ interface FleetRecoverySocketPayload {
 
 export function useFleetRecoveryDiagnostics() {
   const [error, setError] = useState<FleetRecoveryDiagnosticError | null>(null);
+  const { data: initialSnapshot } = useOptimizedApi<
+    FleetRecoverySocketPayload & { status?: string }
+  >('/api/whatsapp/fleet/health', {
+    staleTime: 30_000,
+    tags: ['whatsapp-fleet', 'linda'],
+    maxRetries: 1,
+  });
 
   const dismissError = useCallback(() => {
     setError(null);
@@ -41,6 +49,7 @@ export function useFleetRecoveryDiagnostics() {
     });
 
     const handleDiagnostic = (payload: FleetRecoverySocketPayload) => {
+      invalidateApiCacheByTags(['whatsapp-fleet', 'linda']);
       const msg = payload.message ?? payload.errorDetail;
       if (!msg) return;
       setError({
@@ -56,6 +65,7 @@ export function useFleetRecoveryDiagnostics() {
     socket.on(
       'whatsapp:fleet_health',
       (payload: FleetRecoverySocketPayload & { status?: string }) => {
+        invalidateApiCacheByTags(['whatsapp-fleet', 'linda']);
         if (payload.status === 'FAILED' && payload.errorDetail) {
           handleDiagnostic(payload);
         } else if (payload.status === 'READY') {
@@ -70,5 +80,5 @@ export function useFleetRecoveryDiagnostics() {
     };
   }, []);
 
-  return { error, dismissError };
+  return { error, dismissError, initialSnapshot };
 }
