@@ -54,14 +54,14 @@ export const ErrorContainer = styled.div`
 
 export const ErrorTitle = styled.h2`
   margin: 0 0 ${theme.spacing[2]} 0;
-  font-size: ${theme.typography.fontSize.xl};
-  font-weight: ${theme.typography.fontWeight.bold};
+  font-size: ${theme.typography?.fontSize?.xl ?? '1.25rem'};
+  font-weight: ${theme.typography?.fontWeight?.bold ?? '700'};
   color: #ef4444;
 `;
 
 export const ErrorMessage = styled.p`
   margin: 0;
-  font-size: ${theme.typography.fontSize.base};
+  font-size: ${theme.typography?.fontSize?.base ?? '1rem'};
   color: var(--text-secondary, ${theme.colors?.gray?.[600] ?? '#475569'});
   max-width: 500px;
 `;
@@ -75,7 +75,7 @@ export const EmptyStateContainer = styled.div`
   min-height: 400px;
   padding: ${theme.spacing[6]};
   text-align: center;
-  color: var(--text-secondary, ${theme.colors.gray[500]});
+  color: var(--text-secondary, ${theme.colors?.gray?.[500] ?? '#64748b'});
 `;
 
 export const ContentHeader = styled.div`
@@ -84,15 +84,15 @@ export const ContentHeader = styled.div`
   justify-content: space-between;
   padding: ${theme.spacing[3]} ${theme.spacing[4]};
   background: var(--bg-secondary, #ffffff);
-  border-bottom: 1px solid var(--border-color, ${theme.colors.gray[200]});
+  border-bottom: 1px solid var(--border-color, ${theme.colors?.gray?.[200] ?? '#e2e8f0'});
   margin-bottom: ${theme.spacing[4]};
   border-radius: ${theme.borderRadius.md};
 `;
 
 export const ContentTitle = styled.h2`
   margin: 0;
-  font-size: ${theme.typography.fontSize.lg};
-  font-weight: ${theme.typography.fontWeight.semibold};
+  font-size: ${theme.typography?.fontSize?.lg ?? '1.125rem'};
+  font-weight: ${theme.typography?.fontWeight?.semibold ?? '600'};
   color: var(--text-primary, ${theme.colors?.gray?.[900] ?? '#0f172a'});
 `;
 
@@ -105,15 +105,15 @@ export const ContentActions = styled.div`
 export const CloseButton = styled.button`
   padding: ${theme.spacing[1]} ${theme.spacing[3]};
   background: transparent;
-  border: 1px solid var(--border-color, ${theme.colors.gray[300]});
+  border: 1px solid var(--border-color, ${theme.colors?.gray?.[300] ?? '#cbd5e1'});
   border-radius: ${theme.borderRadius.md};
-  color: var(--text-secondary, ${theme.colors.gray[700]});
-  font-size: ${theme.typography.fontSize.sm};
+  color: var(--text-secondary, ${theme.colors?.gray?.[700] ?? '#334155'});
+  font-size: ${theme.typography?.fontSize?.sm ?? '0.875rem'};
   cursor: pointer;
   transition: all 0.2s ease;
 
   &:hover {
-    background: var(--bg-hover, ${theme.colors.gray[100]});
+    background: var(--bg-hover, ${theme.colors?.gray?.[100] ?? '#f1f5f9'});
     color: var(--text-primary, ${theme.colors?.gray?.[900] ?? '#0f172a'});
   }
 `;
@@ -121,7 +121,7 @@ export const CloseButton = styled.button`
 export const Spinner = styled.div`
   width: 32px;
   height: 32px;
-  border: 3px solid var(--border-color, ${theme.colors.gray[200]});
+  border: 3px solid var(--border-color, ${theme.colors?.gray?.[200] ?? '#e2e8f0'});
   border-top-color: #ef4444;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
