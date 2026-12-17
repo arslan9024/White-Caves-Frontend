@@ -12,6 +12,14 @@ import OverviewTab from './OverviewTab';
 import type { OverviewTabProps, OverviewData } from './types';
 
 // ─── Mocks ──────────────────────────────────────────────────────
+vi.mock('react-redux', async () => {
+  const actual = await vi.importActual<typeof import('react-redux')>('react-redux');
+  return {
+    ...actual,
+    useSelector: () => ({ role: 'owner', name: 'Owner' }),
+    useDispatch: () => vi.fn(),
+  };
+});
 const mockNavigate = vi.fn();
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual('react-router-dom');
@@ -305,4 +313,3 @@ describe('OverviewTab', () => {
     });
   });
 });
-
