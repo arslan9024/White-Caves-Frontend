@@ -46,3 +46,30 @@ export function getScheduleBadgeMeta(scheduleState?: string | null): {
   }
   return { label: 'NIGHT_REST', className: 'bg-slate-700/60 text-slate-300' };
 }
+
+export interface FleetSimHealthItem {
+  simId: string;
+  role?: string;
+  tier?: string;
+  status: string;
+  uptimeSeconds?: number;
+  lastBackupAgeSeconds?: number | null;
+  pairingCode?: string | null;
+}
+
+export interface FleetHealthResponse {
+  success?: boolean;
+  data?: {
+    sims?: FleetSimHealthItem[];
+    entries?: FleetSimHealthItem[];
+    availableActions?: { canRecoverMaster?: boolean; reviewGuardReason?: string | null };
+    pairingState?: { masterNeedsPairing?: boolean; masterPairingCode?: string | null };
+    masterSchedule?: MasterScheduleSnapshot | null;
+  };
+}
+
+export interface RecoverMasterResponse {
+  success?: boolean;
+  retryAfterSeconds?: number;
+  data?: { simId?: string; status?: string; pairingCode?: string | null };
+}

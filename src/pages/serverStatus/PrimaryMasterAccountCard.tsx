@@ -1,5 +1,6 @@
 // src/pages/serverStatus/PrimaryMasterAccountCard.tsx
 import React, { useCallback, useEffect, useState } from 'react';
+import { ReLinkMasterBanner } from './ReLinkMasterBanner';
 import { Copy, KeyRound, Plus, RefreshCw, ShieldAlert, ShieldCheck, Trash2, X } from 'lucide-react';
 import { FleetRecoveryErrorBanner } from '../../features/whatsapp/components/FleetRecoveryErrorBanner';
 import { useFleetRecoveryDiagnostics } from '../../features/whatsapp/hooks/useFleetRecoveryDiagnostics';
@@ -10,45 +11,11 @@ import {
   getRemainingCooldownSec,
   getScheduleBadgeMeta,
   maskSimId,
+  type FleetHealthResponse,
+  type FleetSimHealthItem,
   type MasterScheduleSnapshot,
+  type RecoverMasterResponse,
 } from './primaryMasterCard.fp';
-
-interface FleetSimHealthItem {
-  simId: string;
-  role?: string;
-  tier?: string;
-  status: string;
-  uptimeSeconds?: number;
-  lastBackupAgeSeconds?: number | null;
-  pairingCode?: string | null;
-}
-
-interface FleetHealthResponse {
-  success?: boolean;
-  data?: {
-    sims?: FleetSimHealthItem[];
-    entries?: FleetSimHealthItem[];
-    availableActions?: {
-      canRecoverMaster?: boolean;
-      reviewGuardReason?: string | null;
-    };
-    pairingState?: {
-      masterNeedsPairing?: boolean;
-      masterPairingCode?: string | null;
-    };
-    masterSchedule?: MasterScheduleSnapshot | null;
-  };
-}
-
-interface RecoverMasterResponse {
-  success?: boolean;
-  retryAfterSeconds?: number;
-  data?: {
-    simId?: string;
-    status?: string;
-    pairingCode?: string | null;
-  };
-}
 
 export const PrimaryMasterAccountCard: React.FC = React.memo(() => {
   const [sims, setSims] = useState<FleetSimHealthItem[]>([]);
@@ -294,6 +261,10 @@ export const PrimaryMasterAccountCard: React.FC = React.memo(() => {
         </p>
       )}
       {errorMsg && <p className="mt-2 text-xs text-red-400">{errorMsg}</p>}
+      <ReLinkMasterBanner
+        visible={master?.status === 'NEEDS_PAIRING' || master?.status === 'AUTH_EXPIRED'}
+        onPaired={() => void fetchHealth()}
+      />
       <FleetRecoveryErrorBanner
         error={diagnosticError}
         retrying={recovering}
