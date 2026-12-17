@@ -3,6 +3,11 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import React from 'react';
 
+// Mock LanguageContext
+vi.mock('../../context/LanguageContext', () => ({
+  useLanguage: () => ({ language: 'en', setLanguage: vi.fn(), isRTL: false, t: (k: string) => k }),
+}));
+
 // Mock SocialLinks
 vi.mock('../SocialLinks', () => ({
   default: () => <div data-testid="social-links">SocialLinks</div>,
@@ -226,12 +231,12 @@ describe('Footer', () => {
   describe('badges', () => {
     it('renders RERA Licensed badge', () => {
       renderFooter();
-      expect(screen.getByText(/RERA Licensed/i)).toBeInTheDocument();
+      expect(screen.getByText(/RERA ORN:/i)).toBeInTheDocument();
     });
 
     it('renders DLD Registered badge', () => {
       renderFooter();
-      expect(screen.getByText('Dubai Land Department Registered')).toBeInTheDocument();
+      expect(screen.getByTitle('Verified by DLD')).toBeInTheDocument();
     });
   });
 
@@ -254,4 +259,3 @@ describe('Footer', () => {
     });
   });
 });
-
