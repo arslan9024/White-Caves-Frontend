@@ -13,12 +13,13 @@ import departmentReducer, {
   selectDepartmentData,
   selectDepartmentLoading,
   selectDepartmentError,
-} from '../store/slices/departmentSlice';
-import { apiIntegration } from '../services/apiIntegration';
+} from '../../store/slices/departmentSlice';
+import { apiIntegration } from '../../services/apiIntegration';
 
 // Mock apiIntegration
-vi.mock('../services/apiIntegration', () => ({
+vi.mock('../../services/apiIntegration', () => ({
   apiIntegration: {
+    getDepartments: vi.fn(),
     getAllDepartments: vi.fn(),
     getDepartmentData: vi.fn(),
     getDepartmentKPIs: vi.fn(),
@@ -52,10 +53,7 @@ describe('Redux + API Integration Tests', () => {
         { id: '3', name: 'HR', code: 'HR' },
       ];
 
-      (apiIntegration.getAllDepartments as any).mockResolvedValueOnce({
-        data: mockDepartments,
-        cached: false,
-      });
+      (apiIntegration.getDepartments as any).mockResolvedValueOnce(mockDepartments);
 
       // Dispatch thunk
       await store.dispatch(fetchAllDepartments(false) as any);
@@ -72,9 +70,9 @@ describe('Redux + API Integration Tests', () => {
       let initialLoading = selectDepartmentLoading(store.getState()).departments;
       expect(initialLoading).toBe(false);
 
-      (apiIntegration.getAllDepartments as any).mockImplementation(
+      (apiIntegration.getDepartments as any).mockImplementation(
         () =>
-          new Promise((resolve) => {
+          new Promise(resolve => {
             setTimeout(() => resolve({ data: [], cached: false }), 100);
           })
       );
@@ -94,7 +92,7 @@ describe('Redux + API Integration Tests', () => {
 
     it('should handle errors', async () => {
       const error = new Error('API Error');
-      (apiIntegration.getAllDepartments as any).mockRejectedValueOnce(error);
+      (apiIntegration.getDepartments as any).mockRejectedValueOnce(error);
 
       try {
         await store.dispatch(fetchAllDepartments(false) as any);
@@ -109,14 +107,9 @@ describe('Redux + API Integration Tests', () => {
     });
 
     it('should support force refresh', async () => {
-      const mockDepartments = [
-        { id: '1', name: 'Sales', code: 'SALES' },
-      ];
+      const mockDepartments = [{ id: '1', name: 'Sales', code: 'SALES' }];
 
-      (apiIntegration.getAllDepartments as any).mockResolvedValue({
-        data: mockDepartments,
-        cached: false,
-      });
+      (apiIntegration.getDepartments as any).mockResolvedValue(mockDepartments);
 
       // First call
       await store.dispatch(fetchAllDepartments(false) as any);
@@ -125,13 +118,10 @@ describe('Redux + API Integration Tests', () => {
       expect(departments.length).toBe(1);
 
       // Force refresh
-      (apiIntegration.getAllDepartments as any).mockResolvedValueOnce({
-        data: [
-          ...mockDepartments,
-          { id: '2', name: 'Finance', code: 'FINANCE' },
-        ],
-        cached: false,
-      });
+      (apiIntegration.getDepartments as any).mockResolvedValueOnce([
+        ...mockDepartments,
+        { id: '2', name: 'Finance', code: 'FINANCE' },
+      ]);
 
       await store.dispatch(fetchAllDepartments(true) as any);
 
@@ -146,17 +136,14 @@ describe('Redux + API Integration Tests', () => {
         code: `DEPT${i + 1}`,
       }));
 
-      (apiIntegration.getAllDepartments as any).mockResolvedValueOnce({
-        data: mockDepartments,
-        cached: false,
-      });
+      (apiIntegration.getDepartments as any).mockResolvedValueOnce(mockDepartments);
 
       await store.dispatch(fetchAllDepartments(false) as any);
 
       const departments = selectDepartments(store.getState());
 
       expect(departments.length).toBe(10);
-      expect(departments.every((d) => d.id && d.name && d.code)).toBe(true);
+      expect(departments.every(d => d.id && d.name && d.code)).toBe(true);
     });
   });
 
@@ -296,9 +283,7 @@ describe('Redux + API Integration Tests', () => {
       expect(data).toBeDefined();
 
       // Next request fails
-      (apiIntegration.getDepartmentData as any).mockRejectedValueOnce(
-        new Error('API Error')
-      );
+      (apiIntegration.getDepartmentData as any).mockRejectedValueOnce(new Error('API Error'));
 
       try {
         await store.dispatch(
@@ -363,14 +348,9 @@ describe('Redux + API Integration Tests', () => {
 
   describe('State Selectors', () => {
     it('should select departments correctly', async () => {
-      const mockDepartments = [
-        { id: '1', name: 'Sales', code: 'SALES' },
-      ];
+      const mockDepartments = [{ id: '1', name: 'Sales', code: 'SALES' }];
 
-      (apiIntegration.getAllDepartments as any).mockResolvedValueOnce({
-        data: mockDepartments,
-        cached: false,
-      });
+      (apiIntegration.getDepartments as any).mockResolvedValueOnce(mockDepartments);
 
       await store.dispatch(fetchAllDepartments(false) as any);
 
@@ -382,9 +362,9 @@ describe('Redux + API Integration Tests', () => {
     });
 
     it('should select loading state', async () => {
-      (apiIntegration.getAllDepartments as any).mockImplementation(
+      (apiIntegration.getDepartments as any).mockImplementation(
         () =>
-          new Promise((resolve) => {
+          new Promise(resolve => {
             setTimeout(() => resolve({ data: [], cached: false }), 50);
           })
       );
@@ -402,7 +382,7 @@ describe('Redux + API Integration Tests', () => {
 
     it('should select error state', async () => {
       const error = new Error('API Error');
-      (apiIntegration.getAllDepartments as any).mockRejectedValueOnce(error);
+      (apiIntegration.getDepartments as any).mockRejectedValueOnce(error);
 
       try {
         await store.dispatch(fetchAllDepartments(false) as any);
@@ -417,16 +397,11 @@ describe('Redux + API Integration Tests', () => {
 
   describe('Concurrent Requests', () => {
     it('should handle concurrent thunk dispatches', async () => {
-      const mockDepartments = [
-        { id: '1', name: 'Sales', code: 'SALES' },
-      ];
+      const mockDepartments = [{ id: '1', name: 'Sales', code: 'SALES' }];
 
       const mockData = [{ id: 'record1', value: 1000 }];
 
-      (apiIntegration.getAllDepartments as any).mockResolvedValueOnce({
-        data: mockDepartments,
-        cached: false,
-      });
+      (apiIntegration.getDepartments as any).mockResolvedValueOnce(mockDepartments);
 
       (apiIntegration.getDepartmentData as any).mockResolvedValueOnce({
         data: mockData,
@@ -459,20 +434,14 @@ describe('Redux + API Integration Tests', () => {
       (apiIntegration.getDepartmentData as any)
         .mockImplementationOnce(
           () =>
-            new Promise((resolve) => {
-              setTimeout(
-                () => resolve({ data: mockData1, total: 1, cached: false }),
-                100
-              );
+            new Promise(resolve => {
+              setTimeout(() => resolve({ data: mockData1, total: 1, cached: false }), 100);
             })
         )
         .mockImplementationOnce(
           () =>
-            new Promise((resolve) => {
-              setTimeout(
-                () => resolve({ data: mockData2, total: 1, cached: false }),
-                50
-              );
+            new Promise(resolve => {
+              setTimeout(() => resolve({ data: mockData2, total: 1, cached: false }), 50);
             })
         );
 
@@ -498,12 +467,9 @@ describe('Redux + API Integration Tests', () => {
 
   describe('Error Recovery', () => {
     it('should allow retry after error', async () => {
-      (apiIntegration.getAllDepartments as any)
+      (apiIntegration.getDepartments as any)
         .mockRejectedValueOnce(new Error('API Error'))
-        .mockResolvedValueOnce({
-          data: [{ id: '1', name: 'Sales', code: 'SALES' }],
-          cached: false,
-        });
+        .mockResolvedValueOnce([{ id: '1', name: 'Sales', code: 'SALES' }]);
 
       try {
         await store.dispatch(fetchAllDepartments(false) as any);
@@ -543,7 +509,7 @@ describe('Redux + API Integration Tests', () => {
         // Expected
       }
 
-      let error = selectDepartmentError(store.getState()).departmentData;
+      let error = selectDepartmentError(store.getState()).data;
       expect(error).toBeDefined();
 
       // Successful request
@@ -553,7 +519,7 @@ describe('Redux + API Integration Tests', () => {
         }) as any
       );
 
-      error = selectDepartmentError(store.getState()).departmentData;
+      error = selectDepartmentError(store.getState()).data;
       // Error should be cleared or set to null
       expect(!error || error === null).toBe(true);
     });
@@ -561,14 +527,9 @@ describe('Redux + API Integration Tests', () => {
 
   describe('Data Integrity', () => {
     it('should maintain referential integrity of stored objects', async () => {
-      const mockDepartments = [
-        { id: '1', name: 'Sales', code: 'SALES' },
-      ];
+      const mockDepartments = [{ id: '1', name: 'Sales', code: 'SALES' }];
 
-      (apiIntegration.getAllDepartments as any).mockResolvedValueOnce({
-        data: mockDepartments,
-        cached: false,
-      });
+      (apiIntegration.getDepartments as any).mockResolvedValueOnce(mockDepartments);
 
       await store.dispatch(fetchAllDepartments(false) as any);
 
@@ -580,22 +541,19 @@ describe('Redux + API Integration Tests', () => {
     });
 
     it('should not mutate state directly', async () => {
-      const mockDepartments = [
-        { id: '1', name: 'Sales', code: 'SALES' },
-      ];
+      const mockDepartments = [{ id: '1', name: 'Sales', code: 'SALES' }];
 
-      (apiIntegration.getAllDepartments as any).mockResolvedValueOnce({
-        data: mockDepartments,
-        cached: false,
-      });
+      (apiIntegration.getDepartments as any).mockResolvedValueOnce(mockDepartments);
 
       await store.dispatch(fetchAllDepartments(false) as any);
 
       const stateBefore = JSON.stringify(store.getState());
 
-      // Try to mutate returned data (should not affect state)
+      // Try to mutate returned data (should not affect state / throws on frozen Immer state)
       const departments = selectDepartments(store.getState());
-      departments[0].name = 'Modified';
+      expect(() => {
+        departments[0].name = 'Modified';
+      }).toThrow();
 
       const stateAfter = JSON.stringify(store.getState());
 
@@ -604,4 +562,3 @@ describe('Redux + API Integration Tests', () => {
     });
   });
 });
-

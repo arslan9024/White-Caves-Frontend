@@ -7,7 +7,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
-import departmentReducer from '../store/slices/departmentSlice';
+import departmentReducer from '../../store/slices/departmentSlice';
 import {
   useDepartmentsOptimized,
   useDepartmentDataOptimized,
@@ -15,13 +15,14 @@ import {
   useDepartmentTrendsOptimized,
   useDepartmentSummaryOptimized,
   useDepartmentExportOptimized,
-} from '../hooks/useOptimizedAPI';
-import { apiIntegration } from '../services/apiIntegration';
+} from '../useOptimizedAPI';
+import { apiIntegration } from '../../services/apiIntegration';
 import * as React from 'react';
 
 // Mock API integration
-vi.mock('../services/apiIntegration', () => ({
+vi.mock('../../services/apiIntegration', () => ({
   apiIntegration: {
+    getDepartments: vi.fn(),
     getAllDepartments: vi.fn(),
     getDepartmentData: vi.fn(),
     getDepartmentKPIs: vi.fn(),
@@ -64,10 +65,7 @@ describe('useOptimizedAPI Hooks', () => {
         { id: '2', name: 'Finance', code: 'FINANCE' },
       ];
 
-      (apiIntegration.getAllDepartments as any).mockResolvedValueOnce({
-        data: mockDepartments,
-        cached: false,
-      });
+      (apiIntegration.getDepartments as any).mockResolvedValueOnce(mockDepartments);
 
       const { result } = renderHook(() => useDepartmentsOptimized(), {
         wrapper: ({ children }) => React.createElement(TestWrapper, { store }, children),
@@ -82,16 +80,13 @@ describe('useOptimizedAPI Hooks', () => {
       });
 
       expect(result.current.departments).toEqual(mockDepartments);
-      expect(apiIntegration.getAllDepartments).toHaveBeenCalledOnce();
+      expect(apiIntegration.getDepartments).toHaveBeenCalledOnce();
     });
 
     it('should use cache on subsequent calls', async () => {
       const mockDepartments = [{ id: '1', name: 'Sales', code: 'SALES' }];
 
-      (apiIntegration.getAllDepartments as any).mockResolvedValueOnce({
-        data: mockDepartments,
-        cached: false,
-      });
+      (apiIntegration.getDepartments as any).mockResolvedValueOnce(mockDepartments);
 
       // First call
       const { result: result1 } = renderHook(() => useDepartmentsOptimized(), {
@@ -103,10 +98,7 @@ describe('useOptimizedAPI Hooks', () => {
       });
 
       // Second call should use cache
-      (apiIntegration.getAllDepartments as any).mockResolvedValueOnce({
-        data: mockDepartments,
-        cached: true,
-      });
+      (apiIntegration.getDepartments as any).mockResolvedValueOnce(mockDepartments);
 
       const { result: result2 } = renderHook(() => useDepartmentsOptimized(), {
         wrapper: ({ children }) => React.createElement(TestWrapper, { store, children }),
@@ -123,10 +115,7 @@ describe('useOptimizedAPI Hooks', () => {
     it('should force refresh when requested', async () => {
       const mockDepartments = [{ id: '1', name: 'Sales', code: 'SALES' }];
 
-      (apiIntegration.getAllDepartments as any).mockResolvedValueOnce({
-        data: mockDepartments,
-        cached: false,
-      });
+      (apiIntegration.getDepartments as any).mockResolvedValueOnce(mockDepartments);
 
       const { result, rerender } = renderHook(
         ({ forceRefresh }) => useDepartmentsOptimized(forceRefresh),
@@ -141,21 +130,18 @@ describe('useOptimizedAPI Hooks', () => {
       });
 
       // Force refresh
-      (apiIntegration.getAllDepartments as any).mockResolvedValueOnce({
-        data: mockDepartments,
-        cached: false,
-      });
+      (apiIntegration.getDepartments as any).mockResolvedValueOnce(mockDepartments);
 
       rerender({ forceRefresh: true });
 
       await waitFor(() => {
-        expect(apiIntegration.getAllDepartments).toHaveBeenCalledTimes(2);
+        expect(apiIntegration.getDepartments).toHaveBeenCalledTimes(2);
       });
     });
 
     it('should handle errors gracefully', async () => {
       const error = new Error('API Error');
-      (apiIntegration.getAllDepartments as any).mockRejectedValueOnce(error);
+      (apiIntegration.getDepartments as any).mockRejectedValueOnce(error);
 
       const { result } = renderHook(() => useDepartmentsOptimized(), {
         wrapper: ({ children }) => React.createElement(TestWrapper, { store }, children),
@@ -170,7 +156,7 @@ describe('useOptimizedAPI Hooks', () => {
     });
 
     it('should clear errors on demand', async () => {
-      (apiIntegration.getAllDepartments as any).mockRejectedValueOnce(new Error('API Error'));
+      (apiIntegration.getDepartments as any).mockRejectedValueOnce(new Error('API Error'));
 
       const { result } = renderHook(() => useDepartmentsOptimized(), {
         wrapper: ({ children }) => React.createElement(TestWrapper, { store }, children),
@@ -633,4 +619,3 @@ describe('useOptimizedAPI Hooks', () => {
     });
   });
 });
-

@@ -46,7 +46,7 @@ export const useDepartmentsOptimized = (forceRefresh = false) => {
     if ((departments.length === 0 || forceRefresh) && !loading) {
       dispatch(fetchAllDepartments(forceRefresh) as any);
     }
-  }, [dispatch, departments.length, loading, forceRefresh]);
+  }, [dispatch, forceRefresh]);
 
   const clearDepartmentError = useCallback(() => {
     dispatch(clearError('departments') as any);
@@ -79,7 +79,7 @@ export const useDepartmentDataOptimized = (code: string | null, forceRefresh = f
     if (code && (!data || forceRefresh)) {
       dispatch(fetchDepartmentData({ code, forceRefresh }) as any);
     }
-  }, [code, dispatch, data, forceRefresh]);
+  }, [code, dispatch, forceRefresh]);
 
   const clearDataError = useCallback(() => {
     dispatch(clearError('data') as any);
@@ -235,7 +235,7 @@ export const useDepartmentSummaryOptimized = (code: string | null, forceRefresh 
     if (code && (!summary || forceRefresh)) {
       dispatch(fetchDepartmentSummary(code) as any);
     }
-  }, [code, dispatch, summary, forceRefresh]);
+  }, [code, dispatch, forceRefresh]);
 
   const clearSummaryError = useCallback(() => {
     dispatch(clearError('summary') as any);
@@ -264,4 +264,3 @@ export {
   useDepartmentTrends,
   useDepartmentSummary,
 } from './useRealAPI';
-

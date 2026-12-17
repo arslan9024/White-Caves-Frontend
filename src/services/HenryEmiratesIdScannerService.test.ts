@@ -45,18 +45,38 @@ describe('HenryEmiratesIdScannerService — Emirates ID OCR & MRZ Engine', () =>
   });
 
   it('detects document side (Front, Back, or Both)', () => {
-    expect(henryEmiratesIdScannerService.detectDocumentSide('Resident Identity Card United Arab Emirates 784-1993-1805733-0')).toBe('front');
-    expect(henryEmiratesIdScannerService.detectDocumentSide('ILARE1445975719784199318057330 9302109M2611228PAK')).toBe('back');
-    expect(henryEmiratesIdScannerService.detectDocumentSide('Front Card 784-1993-1805733-0 with Back ILARE1445975719784199318057330')).toBe('both');
+    expect(
+      henryEmiratesIdScannerService.detectDocumentSide(
+        'Resident Identity Card United Arab Emirates 784-1993-1805733-0'
+      )
+    ).toBe('front');
+    expect(
+      henryEmiratesIdScannerService.detectDocumentSide(
+        'ILARE1445975719784199318057330 9302109M2611228PAK'
+      )
+    ).toBe('back');
+    expect(
+      henryEmiratesIdScannerService.detectDocumentSide(
+        'Front Card 784-1993-1805733-0 with Back ILARE1445975719784199318057330'
+      )
+    ).toBe('both');
   });
 
   it('manages temporary session cache and dispatches listener updates', () => {
     const listener = vi.fn();
     const unsubscribe = henryEmiratesIdScannerService.onEmiratesIdUpdated(listener);
 
-    henryEmiratesIdScannerService.setCachedEmiratesId({ ...MANSOOR_ALMARZOOQI_SAMPLE_EID, demoOnly: false, reviewConfirmed: true });
-    expect(henryEmiratesIdScannerService.getCachedEmiratesId()?.idNumber).toBe('784-1990-7528093-5');
-    expect(listener).toHaveBeenCalledWith(expect.objectContaining({ idNumber: '784-1990-7528093-5' }));
+    henryEmiratesIdScannerService.setCachedEmiratesId({
+      ...MANSOOR_ALMARZOOQI_SAMPLE_EID,
+      demoOnly: false,
+      reviewConfirmed: true,
+    });
+    expect(henryEmiratesIdScannerService.getCachedEmiratesId()?.idNumber).toBe(
+      '784-1990-7528093-5'
+    );
+    expect(listener).toHaveBeenCalledWith(
+      expect.objectContaining({ idNumber: '784-1990-7528093-5' })
+    );
 
     henryEmiratesIdScannerService.clearCachedEmiratesId();
     expect(henryEmiratesIdScannerService.getCachedEmiratesId()).toBeNull();
@@ -66,7 +86,10 @@ describe('HenryEmiratesIdScannerService — Emirates ID OCR & MRZ Engine', () =>
   });
 
   it('scans dual sides from actual OCR content without publishing candidates', async () => {
-    const ocr = vi.spyOn(henryEmiratesIdScannerService, 'extractDocumentText').mockResolvedValue({ ocrText: 'ID Number: 784-1993-1805733-0\nName: TEST PERSON\nExpiry Date: 22/11/2026', streamText: '' });
+    const ocr = vi.spyOn(henryEmiratesIdScannerService, 'extractDocumentText').mockResolvedValue({
+      ocrText: 'ID Number: 784-1993-1805733-0\nName: TEST PERSON\nExpiry Date: 22/11/2026',
+      streamText: '',
+    });
     const frontFile = new File(['front'], 'Front.png', { type: 'image/png' });
     const backFile = new File(['back'], 'Back.jpg', { type: 'image/jpeg' });
     const merged = await henryEmiratesIdScannerService.scanDualSide(frontFile, backFile);
@@ -78,7 +101,12 @@ describe('HenryEmiratesIdScannerService — Emirates ID OCR & MRZ Engine', () =>
 
   it('exports extracted data directly to Tenancy Contract party object', () => {
     const party = henryEmiratesIdScannerService.toContractParty(
-      { ...ARSLAN_MALIK_SAMPLE_EID, demoOnly: false, reviewConfirmed: true },
+      {
+        ...ARSLAN_MALIK_SAMPLE_EID,
+        demoOnly: false,
+        reviewConfirmed: true,
+        expiryAcknowledgedFor: ARSLAN_MALIK_SAMPLE_EID.expiryDate,
+      },
       '+971 56 361 6136',
       'admin@whitecaves.com'
     );
@@ -89,12 +117,19 @@ describe('HenryEmiratesIdScannerService — Emirates ID OCR & MRZ Engine', () =>
   });
 
   it('exports extracted data directly to Form B viewing payload', () => {
-    const viewing = henryEmiratesIdScannerService.toViewingClientPayload({ ...ARSLAN_MALIK_SAMPLE_EID, demoOnly: false, reviewConfirmed: true }, {
-      formId: 'VIEW-TEST-1',
-    });
+    const viewing = henryEmiratesIdScannerService.toViewingClientPayload(
+      {
+        ...ARSLAN_MALIK_SAMPLE_EID,
+        demoOnly: false,
+        reviewConfirmed: true,
+        expiryAcknowledgedFor: ARSLAN_MALIK_SAMPLE_EID.expiryDate,
+      },
+      {
+        formId: 'VIEW-TEST-1',
+      }
+    );
 
     expect(viewing.clientName).toBe('Arslan Malik Bashir Ahmad');
     expect(viewing.clientPassportOrEid).toBe('784-1993-1805733-0');
   });
 });
-

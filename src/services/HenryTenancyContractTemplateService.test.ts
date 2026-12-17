@@ -42,22 +42,30 @@ describe('HenryTenancyContractTemplateService — Official DLD Tenancy Contract 
       const draft = henryTenancyContractTemplateService.getBlankTemplate();
       henryTenancyContractTemplateService.saveDraft(draft);
       henryTenancyContractTemplateService.saveContract(draft);
-      expect(henryTenancyContractTemplateService.getSavedContracts()[0].contractId).toBe(draft.contractId);
-      expect(henryTenancyContractTemplateService.loadActiveDraft().contractId).toBe(draft.contractId);
+      expect(henryTenancyContractTemplateService.getSavedContracts()[0].contractId).toBe(
+        draft.contractId
+      );
+      expect(henryTenancyContractTemplateService.loadActiveDraft().contractId).toBe(
+        draft.contractId
+      );
       henryTenancyContractTemplateService.resetDraft();
       henryTenancyContractTemplateService.clearSession();
       expect(henryTenancyContractTemplateService.getSavedContracts()).toEqual([]);
       expect(get).not.toHaveBeenCalled();
       expect(set).not.toHaveBeenCalled();
       expect(remove).not.toHaveBeenCalled();
-    } finally { vi.restoreAllMocks(); }
+    } finally {
+      vi.restoreAllMocks();
+    }
   });
 
   it('auto-populates contract fields from Title Deed extraction', () => {
     const demo = henryTitleDeedScannerService.getDemoExtractedData();
     const deedData = { ...demo, demoOnly: false, reviewConfirmed: true };
     let contract = henryTenancyContractTemplateService.getBlankTemplate();
-    expect(henryTenancyContractTemplateService.populateFromTitleDeed(contract, demo)).toBe(contract);
+    expect(henryTenancyContractTemplateService.populateFromTitleDeed(contract, demo)).toBe(
+      contract
+    );
 
     contract = henryTenancyContractTemplateService.populateFromTitleDeed(contract, deedData);
 
@@ -71,11 +79,22 @@ describe('HenryTenancyContractTemplateService — Official DLD Tenancy Contract 
 
   it('auto-populates tenant fields from Emirates ID extraction', () => {
     const demo = henryEmiratesIdScannerService.getDemoExtractedData();
-    const eidData = { ...demo, demoOnly: false, reviewConfirmed: true };
+    const eidData = {
+      ...demo,
+      demoOnly: false,
+      reviewConfirmed: true,
+      expiryAcknowledgedFor: demo.expiryDate,
+    };
     let contract = henryTenancyContractTemplateService.getBlankTemplate();
-    expect(henryTenancyContractTemplateService.populateFromEmiratesId(contract, demo)).toBe(contract);
+    expect(henryTenancyContractTemplateService.populateFromEmiratesId(contract, demo)).toBe(
+      contract
+    );
 
-    contract = henryTenancyContractTemplateService.populateFromEmiratesId(contract, eidData, 'tenant');
+    contract = henryTenancyContractTemplateService.populateFromEmiratesId(
+      contract,
+      eidData,
+      'tenant'
+    );
 
     expect(contract.tenantName).toBe('Arslan Malik Bashir Ahmad');
     expect(contract.tenantEmiratesId).toBe('784-1993-1805733-0');
@@ -87,7 +106,11 @@ describe('HenryTenancyContractTemplateService — Official DLD Tenancy Contract 
     let contract = henryTenancyContractTemplateService.getBlankTemplate();
     expect(henryTenancyContractTemplateService.populateFromPassport(contract, demo)).toBe(contract);
 
-    contract = henryTenancyContractTemplateService.populateFromPassport(contract, passportData, 'tenant');
+    contract = henryTenancyContractTemplateService.populateFromPassport(
+      contract,
+      passportData,
+      'tenant'
+    );
 
     expect(contract.tenantName).toBe('Arslan Malik');
     expect(contract.tenantEmiratesId).toContain('DR0760143');
@@ -96,7 +119,10 @@ describe('HenryTenancyContractTemplateService — Official DLD Tenancy Contract 
 
   it('compiles 3-page bilingual HTML with official DLD structure and signatures', () => {
     const preset = henryTenancyContractTemplateService.getDemoPreset();
-    const fullHtml = henryTenancyContractTemplateService.generateDldTenancyContractHtml(preset, 'all');
+    const fullHtml = henryTenancyContractTemplateService.generateDldTenancyContractHtml(
+      preset,
+      'all'
+    );
 
     expect(fullHtml).toContain('GOVERNMENT OF DUBAI');
     expect(fullHtml).toContain('TENANCY CONTRACT');
@@ -115,8 +141,14 @@ describe('HenryTenancyContractTemplateService — Official DLD Tenancy Contract 
     for (const [key, value] of Object.entries(data)) {
       if (typeof value === 'string') Object.assign(data, { [key]: payload });
     }
-    data.additionalTerms = [`1. ${payload}\nKeep <em>literal</em> formatting.`, '2. Ordinary clause.',
-      '3. Third.', '4. Fourth.', '5. Fifth.', '6. Last clause.'];
+    data.additionalTerms = [
+      `1. ${payload}\nKeep <em>literal</em> formatting.`,
+      '2. Ordinary clause.',
+      '3. Third.',
+      '4. Fourth.',
+      '5. Fifth.',
+      '6. Last clause.',
+    ];
     const html = henryTenancyContractTemplateService.generateDldTenancyContractHtml(data);
     const document = new DOMParser().parseFromString(html, 'text/html');
     expect(document.querySelector('img, script, b, em, [onerror]')).toBeNull();
@@ -130,4 +162,3 @@ describe('HenryTenancyContractTemplateService — Official DLD Tenancy Contract 
     expect(data.additionalTerms[0]).toContain('<img');
   });
 });
-

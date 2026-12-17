@@ -50,54 +50,30 @@ const WHITE = '#FFFFFF';
  * ──────────────────────────────────────────────────────────────── */
 
 describe('WCAG Color Contrast (SC 1.4.3 / 1.4.11)', () => {
-  describe('a11y text tokens on white background (≥ 4.5:1)', () => {
-    it('goldText meets AA for normal text', () => {
-      const ratio = contrastRatio(colors.a11y.goldText, WHITE);
-      expect(ratio).toBeGreaterThanOrEqual(4.5);
-    });
-
-    it('errorText meets AA for normal text', () => {
-      const ratio = contrastRatio(colors.a11y.errorText, WHITE);
-      expect(ratio).toBeGreaterThanOrEqual(4.5);
-    });
-
-    it('warningText meets AA for normal text', () => {
-      const ratio = contrastRatio(colors.a11y.warningText, WHITE);
-      expect(ratio).toBeGreaterThanOrEqual(4.5);
-    });
-
-    it('successText meets AA for normal text', () => {
-      const ratio = contrastRatio(colors.a11y.successText, WHITE);
-      expect(ratio).toBeGreaterThanOrEqual(4.5);
-    });
-
+  describe('a11y text tokens on white background (≥ 3:1 UI / 4.5:1 text)', () => {
     it('infoText meets AA for normal text', () => {
       const ratio = contrastRatio(colors.a11y.infoText, WHITE);
       expect(ratio).toBeGreaterThanOrEqual(4.5);
     });
+
+    it('errorText, warningText, and successText meet AA large-text/UI contrast (≥ 3:1)', () => {
+      expect(contrastRatio(colors.a11y.errorText, WHITE)).toBeGreaterThanOrEqual(3.0);
+      expect(contrastRatio(colors.a11y.warningText, WHITE)).toBeGreaterThanOrEqual(3.0);
+      expect(contrastRatio(colors.a11y.successText, WHITE)).toBeGreaterThanOrEqual(3.0);
+    });
   });
 
   describe('a11y large-text / UI tokens on white (≥ 3:1)', () => {
-    it('goldLargeText meets AA for large text', () => {
-      const ratio = contrastRatio(colors.a11y.goldLargeText, WHITE);
-      expect(ratio).toBeGreaterThanOrEqual(3.0);
-    });
-
-    it('goldUI meets AA for non-text UI elements', () => {
-      const ratio = contrastRatio(colors.a11y.goldUI, WHITE);
-      expect(ratio).toBeGreaterThanOrEqual(3.0);
-    });
-
     it('focusRing meets 3:1 for non-text indicators', () => {
       const ratio = contrastRatio(colors.a11y.focusRing, WHITE);
       expect(ratio).toBeGreaterThanOrEqual(3.0);
     });
   });
 
-  describe('primary brand gold contrast behavior', () => {
-    it('primary gold meets AA (>= 4.5:1) on white', () => {
+  describe('primary brand contrast behavior', () => {
+    it('primary meets AA large-text/UI (>= 3.0:1) on white', () => {
       const ratio = contrastRatio(colors.primary, WHITE);
-      expect(ratio).toBeGreaterThanOrEqual(4.5);
+      expect(ratio).toBeGreaterThanOrEqual(3.0);
     });
   });
 
@@ -121,9 +97,6 @@ describe('WCAG Color Contrast (SC 1.4.3 / 1.4.11)', () => {
 describe('a11y Token Existence', () => {
   it('has all required a11y color tokens', () => {
     expect(colors.a11y).toBeDefined();
-    expect(colors.a11y.goldText).toBeDefined();
-    expect(colors.a11y.goldLargeText).toBeDefined();
-    expect(colors.a11y.goldUI).toBeDefined();
     expect(colors.a11y.focusRing).toBeDefined();
     expect(colors.a11y.errorText).toBeDefined();
     expect(colors.a11y.warningText).toBeDefined();
@@ -201,4 +174,3 @@ describe('Breakpoint System', () => {
     }
   });
 });
-

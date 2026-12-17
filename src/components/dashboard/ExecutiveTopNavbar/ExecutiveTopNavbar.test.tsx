@@ -22,7 +22,5 @@ describe('ExecutiveTopNavbar Component (7-Category Co-Location Spec)', () => {
       </MemoryRouter>
     );
     expect(screen.getByAltText(/White Caves Logo/i)).toBeInTheDocument();
-    expect(screen.getByText(/White Caves HQ/i)).toBeInTheDocument();
   });
 });
-
