@@ -84,9 +84,14 @@ export const TuiWhatsAppFleetCard: React.FC<TuiWhatsAppFleetCardProps> = React.m
       liveFleetSnapshot as { availableActions?: { canReconnectAll?: boolean } } | null
     )?.availableActions?.canReconnectAll;
     const canReconnectAll = serverCanReconnectAll ?? hasOffline;
-    const serverReviewGuardReason = (
-      liveFleetSnapshot as { reviewGuardReason?: string | null } | null
-    )?.reviewGuardReason;
+    const serverReviewGuardReason =
+      (
+        liveFleetSnapshot as {
+          availableActions?: { reviewGuardReason?: string | null };
+          reviewGuardReason?: string | null;
+        } | null
+      )?.availableActions?.reviewGuardReason ??
+      (liveFleetSnapshot as { reviewGuardReason?: string | null } | null)?.reviewGuardReason;
     const curfewActive = Boolean(liveFleetSnapshot?.sims?.some(s => s.curfewActive));
 
     return (

@@ -27,6 +27,7 @@ interface FleetHealthResponse {
     entries?: FleetSimHealthItem[];
     availableActions?: {
       canRecoverMaster?: boolean;
+      reviewGuardReason?: string | null;
     };
     pairingState?: {
       masterNeedsPairing?: boolean;
@@ -57,6 +58,7 @@ export const PrimaryMasterAccountCard: React.FC = React.memo(() => {
   const [cooldownUntilMs, setCooldownUntilMs] = useState(0);
   const [copiedCode, setCopiedCode] = useState(false);
   const [canRecoverMaster, setCanRecoverMaster] = useState(true);
+  const [reviewGuardReason, setReviewGuardReason] = useState<string | null>(null);
   const [masterPairingCode, setMasterPairingCode] = useState<string | null>(null);
   const { error: diagnosticError, dismissError: dismissDiagnosticError } =
     useFleetRecoveryDiagnostics();
@@ -72,6 +74,7 @@ export const PrimaryMasterAccountCard: React.FC = React.memo(() => {
       if (json.data?.availableActions?.canRecoverMaster !== undefined) {
         setCanRecoverMaster(Boolean(json.data.availableActions.canRecoverMaster));
       }
+      setReviewGuardReason(json.data?.availableActions?.reviewGuardReason ?? null);
       if (json.data?.pairingState?.masterPairingCode) {
         setMasterPairingCode(json.data.pairingState.masterPairingCode);
       }

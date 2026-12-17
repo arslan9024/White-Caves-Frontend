@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { executeApiFetch } from '../../hooks/api/apiFetchCore.fp';
 import type { Inbox3Chat, Inbox3Filter, Inbox3Message, Inbox3Status } from './inbox3.types';
 
 export interface Inbox3AiDraft {
@@ -32,7 +33,10 @@ export function useInbox3StatusQuery(apiBase: string) {
   return useQuery<Inbox3Status>({
     queryKey: inbox3Keys.status(),
     queryFn: async () => {
-      const res = await fetch(`${apiBase}/api/whatsapp/master/status`).then(r => r.json());
+      const res = await executeApiFetch<{ success?: boolean; data?: Inbox3Status }>({
+        url: `${apiBase}/api/whatsapp/master/status`,
+        method: 'GET',
+      });
       if (res?.success && res.data) return res.data as Inbox3Status;
       return { ...DEFAULT_INBOX3_STATUS, connectionState: 'DISCONNECTED' };
     },
@@ -50,7 +54,10 @@ export function useInbox3ChatsQuery(
     queryKey: inbox3Keys.chats(search, filter, chatLimit),
     queryFn: async () => {
       const url = `${apiBase}/api/whatsapp/master/chats?search=${encodeURIComponent(search)}&filter=${filter}&limit=${chatLimit}`;
-      const res = await fetch(url).then(r => r.json());
+      const res = await executeApiFetch<{ success?: boolean; data?: Inbox3Chat[] }>({
+        url,
+        method: 'GET',
+      });
       return res?.success && Array.isArray(res.data) ? (res.data as Inbox3Chat[]) : [];
     },
     staleTime: 10_000,
