@@ -34,7 +34,7 @@ import {
 } from './serverStatus/ServerStatusOverview';
 import { useServerStatus } from './serverStatus/useServerStatus';
 import { LINDA_NINA_DRAWER_ITEM, LindaNinaSection } from './serverStatus/LindaNinaSection';
-import { ArchitectureTreePage } from '../features/architecture-tree/ArchitectureTreePage';
+import { WhatsAppFleetView } from './serverStatus/whatsappFleet/WhatsAppFleetView';
 import { ActionQueuesView } from './serverStatus/ActionQueuesView';
 import './ServerStatusPage.css';
 
@@ -169,11 +169,6 @@ const ServerStatusPage: React.FC = () => {
                   icon: <MessageSquare className="w-3.5 h-3.5 text-purple-500" />,
                   children: [
                     {
-                      id: 'whatsapp-fleet',
-                      label: 'WhatsApp Fleet Live',
-                      icon: <MessageSquare className="w-3.5 h-3.5 text-emerald-500" />,
-                    },
-                    {
                       id: 'linda-campaigns',
                       label: 'Linda & DH2 Campaigns',
                       icon: <Activity className="w-3.5 h-3.5 text-amber-500" />,
@@ -256,9 +251,9 @@ const ServerStatusPage: React.FC = () => {
             },
             LINDA_NINA_DRAWER_ITEM,
             {
-              id: 'objects',
-              label: 'Discovered Objects (SSOT)',
-              icon: <FolderTree className="w-4 h-4 text-[#EF4444]" />,
+              id: 'whatsapp-fleet',
+              label: 'WhatsApp Fleet',
+              icon: <MessageSquare className="w-4 h-4 text-[#E31E24]" />,
             },
             {
               id: 'action-queues',
@@ -303,8 +298,8 @@ const ServerStatusPage: React.FC = () => {
               <LindaNinaSection subId={subId} socketConnected={socketConnected} />
             ) : activeTab === 'ontology' ? (
               <OntologySection subId={subId} />
-            ) : activeTab === 'objects' ? (
-              <ArchitectureTreePage />
+            ) : activeTab === 'whatsapp-fleet' ? (
+              <WhatsAppFleetView />
             ) : activeTab === 'action-queues' ? (
               <ActionQueuesView />
             ) : activeTab === 'role-approvals' ? (

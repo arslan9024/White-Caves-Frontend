@@ -21,7 +21,7 @@ export const FleetRecoveryVaultDrawer: React.FC<FleetRecoveryVaultDrawerProps> =
   ];
 
   return (
-    <div className="rounded-lg border border-cyan-800/70 bg-slate-950 p-4 font-mono text-xs text-slate-200">
+    <div className="rounded-lg border border-cyan-200 dark:border-cyan-800/70 bg-white dark:bg-slate-950 p-4 font-mono text-xs text-slate-700 dark:text-slate-200">
       <div className="flex items-center justify-between border-b border-slate-800 pb-2">
         <div className="flex items-center gap-2">
           {sim.vault.quarantined ? (
@@ -49,7 +49,7 @@ export const FleetRecoveryVaultDrawer: React.FC<FleetRecoveryVaultDrawerProps> =
             className={`rounded border p-2.5 ${
               meta.exists
                 ? 'border-emerald-800/70 bg-emerald-950/20'
-                : 'border-slate-800 bg-slate-900/50 text-slate-500'
+                : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 text-slate-500'
             }`}
           >
             <div className="flex items-center justify-between font-semibold">

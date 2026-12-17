@@ -36,7 +36,7 @@ export const FleetCommandHeader: React.FC<FleetCommandHeaderProps> = ({
   const boot = snapshot?.bootQueue;
 
   return (
-    <div className="rounded-lg border border-slate-800 bg-slate-950 p-4 text-slate-100">
+    <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 p-4 text-slate-900 dark:text-slate-100">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <Activity className="h-5 w-5 text-emerald-400" />
@@ -77,7 +77,7 @@ export const FleetCommandHeader: React.FC<FleetCommandHeaderProps> = ({
             type="button"
             disabled={mutating}
             onClick={onRefresh}
-            className="inline-flex items-center gap-1.5 rounded border border-slate-700 bg-slate-900 px-3 py-1.5 font-mono text-xs text-slate-200 hover:bg-slate-800 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-1.5 font-mono text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${mutating ? 'animate-spin' : ''}`} />
             SYNC
@@ -113,14 +113,14 @@ export const FleetCommandHeader: React.FC<FleetCommandHeaderProps> = ({
             value={phone}
             onChange={e => setPhone(e.target.value)}
             placeholder="+971501234567"
-            className="rounded border border-slate-700 bg-slate-900 px-3 py-1.5 font-mono text-xs text-white placeholder-slate-500"
+            className="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 font-mono text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500"
           />
           <input
             type="text"
             value={label}
             onChange={e => setLabel(e.target.value)}
             placeholder="Label (optional)"
-            className="rounded border border-slate-700 bg-slate-900 px-3 py-1.5 font-mono text-xs text-white placeholder-slate-500"
+            className="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 font-mono text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500"
           />
           <button
             type="submit"

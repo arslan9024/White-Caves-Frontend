@@ -22,16 +22,16 @@ export const SecondaryFleetMatrix: React.FC<SecondaryFleetMatrixProps> = ({
 }) => {
   if (sims.length === 0) {
     return (
-      <div className="rounded-lg border border-slate-800 bg-slate-950 p-4 font-mono text-xs text-slate-400">
+      <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 p-4 font-mono text-xs text-slate-500 dark:text-slate-400">
         NO SECONDARY SIMS REGISTERED
       </div>
     );
   }
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-slate-800 bg-slate-950">
-      <table className="w-full text-left font-mono text-xs text-slate-200">
-        <thead className="border-b border-slate-800 bg-slate-900/80 text-[11px] text-slate-400 uppercase">
+    <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950">
+      <table className="w-full text-left font-mono text-xs text-slate-700 dark:text-slate-200">
+        <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 text-[11px] text-slate-500 dark:text-slate-400 uppercase">
           <tr>
             <th className="px-3 py-2">SIM / Phone</th>
             <th className="px-3 py-2">Status</th>
@@ -48,7 +48,7 @@ export const SecondaryFleetMatrix: React.FC<SecondaryFleetMatrixProps> = ({
                 : 0;
             const isReady = sim.status === 'READY' || sim.status === 'CONNECTED';
             return (
-              <tr key={sim.phoneE164} className="hover:bg-slate-900/50">
+              <tr key={sim.phoneE164} className="hover:bg-slate-50 dark:hover:bg-slate-900/50">
                 <td className="px-3 py-2.5">
                   <div className="font-semibold text-white">{sim.label}</div>
                   <div className="text-[11px] text-slate-400">{sim.displayPhone}</div>
@@ -58,7 +58,7 @@ export const SecondaryFleetMatrix: React.FC<SecondaryFleetMatrixProps> = ({
                     className={`inline-flex items-center gap-1.5 rounded px-2 py-0.5 text-[11px] font-semibold ${
                       isReady
                         ? 'bg-emerald-950 text-emerald-300 border border-emerald-800'
-                        : 'bg-slate-900 text-amber-300 border border-slate-700'
+                        : 'bg-slate-100 dark:bg-slate-900 text-amber-700 dark:text-amber-300 border border-slate-200 dark:border-slate-700'
                     }`}
                   >
                     <span
@@ -79,7 +79,7 @@ export const SecondaryFleetMatrix: React.FC<SecondaryFleetMatrixProps> = ({
                   <button
                     type="button"
                     onClick={() => onOpenVault(sim.simId)}
-                    className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-900 px-2 py-0.5 text-[11px] text-slate-300 hover:bg-slate-800"
+                    className="inline-flex items-center gap-1 rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2 py-0.5 text-[11px] text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
                   >
                     <Shield className="h-3 w-3 text-cyan-400" />
                     {sim.vault.generationCount}/3
@@ -92,7 +92,7 @@ export const SecondaryFleetMatrix: React.FC<SecondaryFleetMatrixProps> = ({
                       disabled={mutating}
                       onClick={() => onRecover(sim.simId)}
                       title="Recover SIM"
-                      className="rounded border border-slate-700 bg-slate-900 p-1.5 text-slate-200 hover:bg-slate-800 disabled:opacity-50"
+                      className="rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-1.5 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50"
                     >
                       <RefreshCw className="h-3.5 w-3.5" />
                     </button>

@@ -3,7 +3,6 @@ import React from 'react';
 import { MessageSquare, Play, Radio, RefreshCw } from 'lucide-react';
 import type { AegisHealthSnapshot } from './serverStatus.fp';
 import { TuiWhatsAppFleetCard } from './TuiWhatsAppFleetCard';
-import { WhatsAppFleetView } from './whatsappFleet/WhatsAppFleetView';
 import { TuiLindaCampaignsPanel } from './TuiLindaCampaignsPanel';
 import { TuiLiveCampaignMonitor } from './TuiLiveCampaignMonitor';
 import { TuiCampaignResultsCard } from './TuiCampaignResultsCard';
@@ -24,10 +23,6 @@ export const TuiCampaignsView: React.FC<TuiCampaignsViewProps> = React.memo(
     const lindaStatus = snapshot?.linda?.status ?? 'UNKNOWN';
     const dh2Queued = snapshot?.dh2?.campaignQueueCount ?? 0;
     const { parts, diagnose, refreshDiagnose } = useDh2Campaigns();
-
-    if (activeSubView === 'whatsapp-fleet') {
-      return <WhatsAppFleetView />;
-    }
 
     if (activeSubView === 'campaign-results') {
       return <TuiCampaignResultsCard diagnose={diagnose} />;

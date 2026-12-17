@@ -22,7 +22,7 @@ export const PrimaryMasterHeroCard: React.FC<PrimaryMasterHeroCardProps> = ({
 }) => {
   if (!master) {
     return (
-      <div className="rounded-lg border border-dashed border-slate-700 bg-slate-950 p-4 font-mono text-xs text-slate-400">
+      <div className="rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 p-4 font-mono text-xs text-slate-500 dark:text-slate-400">
         PRIMARY MASTER (session-master) NOT FOUND IN CANONICAL SNAPSHOT
       </div>
     );
@@ -33,7 +33,7 @@ export const PrimaryMasterHeroCard: React.FC<PrimaryMasterHeroCardProps> = ({
     Boolean(master.pairingCode) || master.status === 'PAIRING' || master.status === 'NEEDS_PAIRING';
 
   return (
-    <div className="rounded-lg border border-emerald-800/70 bg-slate-950 p-4 text-slate-100">
+    <div className="rounded-lg border border-emerald-200 dark:border-emerald-800/70 bg-white dark:bg-slate-950 p-4 text-slate-900 dark:text-slate-100">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="rounded-md border border-emerald-700/60 bg-emerald-950/60 p-2">
@@ -57,14 +57,14 @@ export const PrimaryMasterHeroCard: React.FC<PrimaryMasterHeroCardProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1 rounded bg-slate-900 px-2 py-1 font-mono text-xs text-slate-300">
+          <span className="inline-flex items-center gap-1 rounded bg-slate-100 dark:bg-slate-900 px-2 py-1 font-mono text-xs text-slate-700 dark:text-slate-300">
             <Cpu className="h-3.5 w-3.5 text-cyan-400" />
             {master.ramMb != null ? `${master.ramMb}MB` : 'RAM --'}
           </span>
           <button
             type="button"
             onClick={() => onOpenVault(master.simId)}
-            className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-900 px-2.5 py-1 font-mono text-xs text-slate-200 hover:bg-slate-800"
+            className="inline-flex items-center gap-1 rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2.5 py-1 font-mono text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
           >
             <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
             VAULT {master.vault.generationCount}/3
@@ -100,7 +100,7 @@ export const PrimaryMasterHeroCard: React.FC<PrimaryMasterHeroCardProps> = ({
               className={`rounded px-2 py-1 text-center font-mono text-[10px] ${
                 reached
                   ? 'bg-emerald-950/80 text-emerald-300 border border-emerald-800'
-                  : 'bg-slate-900 text-slate-500 border border-slate-800'
+                  : 'bg-slate-100 dark:bg-slate-900 text-slate-500 border border-slate-200 dark:border-slate-800'
               }`}
             >
               {step}

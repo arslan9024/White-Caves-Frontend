@@ -125,6 +125,14 @@ export function AppView() {
                 'admin',
               ])}
             />
+            <Route
+              path="/server-status/tui-console/tui-campaigns/whatsapp-fleet"
+              element={<Navigate to="/server-status/whatsapp-fleet" replace />}
+            />
+            <Route
+              path="/server-status/objects"
+              element={<Navigate to="/server-status/ontology/objects" replace />}
+            />
             <Route path="/server-status/*" element={<ServerStatusPage />} />
             <Route path="/status-server" element={<ServerStatusPage />} />
 

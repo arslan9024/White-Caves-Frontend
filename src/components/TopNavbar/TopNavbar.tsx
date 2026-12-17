@@ -10,7 +10,7 @@ import {
   ProfileTrigger,
 } from './TopNavbar.style';
 import { useTopNavbarLogic, TopNavbarProps } from './TopNavbar.logic';
-import { ProfileDropdownMenu } from '../layout/ProfileDropdownMenu';
+import { ProfileDropdownMenu } from '../profile/ProfileMenu';
 import { NotificationsDropdown } from './NotificationsDropdown';
 import { ClearancePill } from './ClearancePill';
 import { SocketHealthBadge } from './SocketHealthBadge';

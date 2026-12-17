@@ -5,7 +5,7 @@ export type ServerStatusActiveTab =
   | 'stream'
   | 'role-approvals'
   | 'linda-nina'
-  | 'objects'
+  | 'whatsapp-fleet'
   | 'ontology'
   | 'action-queues';
 
@@ -14,7 +14,7 @@ export function resolveServerStatusTab(section: string): ServerStatusActiveTab {
   if (section === 'stream') return 'stream';
   if (section === 'role-approvals') return 'role-approvals';
   if (section === 'linda-nina') return 'linda-nina';
-  if (section === 'objects') return 'objects';
+  if (section === 'whatsapp-fleet') return 'whatsapp-fleet';
   if (section === 'ontology') return 'ontology';
   if (section === 'action-queues') return 'action-queues';
   return 'overview';
@@ -25,7 +25,8 @@ export function resolveServerStatusRoute(id: string): string {
   if (id === 'tui') return '/server-status/tui-console';
   if (id === 'stream') return '/server-status/stream';
   if (id === 'role-approvals') return '/server-status/role-approvals';
-  if (id === 'objects') return '/server-status/objects';
+  if (id === 'whatsapp-fleet') return '/server-status/whatsapp-fleet';
+  if (id === 'objects') return '/server-status/ontology/objects';
   if (id === 'ontology') return '/server-status/ontology';
   if (id === 'ontology-objects') return '/server-status/ontology/objects';
   if (id === 'ontology-actors') return '/server-status/ontology/actors';
@@ -35,12 +36,7 @@ export function resolveServerStatusRoute(id: string): string {
   if (id.startsWith('linda-nina-')) {
     return `/server-status/linda-nina/${id.replace('linda-nina-', '')}`;
   }
-  if (
-    id === 'whatsapp-fleet' ||
-    id === 'linda-campaigns' ||
-    id === 'live-campaign-monitor' ||
-    id === 'campaign-results'
-  ) {
+  if (id === 'linda-campaigns' || id === 'live-campaign-monitor' || id === 'campaign-results') {
     return `/server-status/tui-console/tui-campaigns/${id}`;
   }
   if (id.startsWith('tui-')) return `/server-status/tui-console/${id}`;
@@ -59,7 +55,7 @@ export function resolveActivePublicItemId(
   if (activeTab === 'role-approvals') return 'role-approvals';
   if (activeTab === 'linda-nina') return subId ? `linda-nina-${subId}` : 'linda-nina';
   if (activeTab === 'ontology') return subId ? `ontology-${subId}` : 'ontology';
-  if (activeTab === 'objects') return 'objects';
+  if (activeTab === 'whatsapp-fleet') return 'whatsapp-fleet';
   if (activeTab === 'action-queues') return 'action-queues';
   return selectedMetricId ?? 'overview';
 }
