@@ -211,7 +211,7 @@ describe('useSignIn — handleSocialAuth (integration)', () => {
       });
       act(() => vi.runAllTimers());
 
-      expect(mockNavigate).toHaveBeenCalledWith('/dashboard');
+      expect(mockNavigate).toHaveBeenCalledWith('/buyer-portal');
       vi.useRealTimers();
     });
 
@@ -798,4 +798,3 @@ describe('useSignIn — handleSocialAuth (integration)', () => {
     });
   });
 });
-
