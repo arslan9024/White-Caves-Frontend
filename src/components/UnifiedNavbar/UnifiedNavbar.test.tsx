@@ -147,9 +147,9 @@ describe('UnifiedNavbar', () => {
       expect(screen.getByText('Dashboard')).toBeInTheDocument();
     });
 
-    it('should render logo text "White Caves"', () => {
+    it('should render logo text "WC"', () => {
       render(<UnifiedNavbar {...defaultProps} />);
-      expect(screen.getByText('White Caves')).toBeInTheDocument();
+      expect(screen.getByText('WC')).toBeInTheDocument();
     });
 
     it('should render notification center', () => {
@@ -313,4 +313,3 @@ describe('UnifiedNavbar', () => {
     });
   });
 });
-

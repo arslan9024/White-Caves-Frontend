@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import React from 'react';
 import { render } from '@testing-library/react';
-import Component from './PermissionGuard';
+import { PermissionGuard as Component } from './PermissionGuard';
 
 describe('PermissionGuard Component', () => {
   it('renders or exports component cleanly', () => {
@@ -17,4 +17,3 @@ describe('PermissionGuard Component', () => {
     }
   });
 });
-
