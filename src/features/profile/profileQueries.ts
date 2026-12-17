@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { executeApiFetch } from '../../hooks/api/apiFetchCore.fp';
 import type {
   AvatarUploadResponse,
   UpdateProfileDTO,
@@ -6,158 +7,98 @@ import type {
 } from '../../../shared/contracts/profile.contract';
 
 export const PROFILE_ME_QUERY_KEY = ['profile', 'me'] as const;
-
-interface ProfileStoreState {
-  data: UserProfile | undefined;
-  isLoading: boolean;
-  error: Error | null;
-}
-
-let storeState: ProfileStoreState = {
-  data: undefined,
-  isLoading: false,
-  error: null,
-};
-
-const listeners = new Set<() => void>();
-
-function setStoreState(next: Partial<ProfileStoreState>) {
-  storeState = { ...storeState, ...next };
-  listeners.forEach(l => l());
-}
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
-
-async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, { credentials: 'include', ...init });
-  if (!res.ok) {
-    const body = await res.json().catch(() => ({}));
-    throw new Error((body as { error?: string }).error || `Request failed (${res.status})`);
-  }
-  return res.json() as Promise<T>;
-}
+export const AUTH_SESSION_QUERY_KEY = ['auth', 'session'] as const;
 
 export function useMyProfile() {
-  const state = useSyncExternalStore(subscribe, () => storeState);
-
-  useEffect(() => {
-    if (storeState.data || storeState.isLoading) return;
-    setStoreState({ isLoading: true, error: null });
-    fetchJson<UserProfile>('/api/profile/me')
-      .then(data => setStoreState({ data, isLoading: false }))
-      .catch((err: unknown) =>
-        setStoreState({
-          error: err instanceof Error ? err : new Error(String(err)),
-          isLoading: false,
-        })
-      );
-  }, []);
-
-  return state;
+  return useQuery<UserProfile, Error>({
+    queryKey: PROFILE_ME_QUERY_KEY,
+    queryFn: () =>
+      executeApiFetch<UserProfile>({
+        url: '/api/profile/me',
+        method: 'GET',
+      }),
+  });
 }
 
 export function useUpdateProfile() {
-  const [isPending, setIsPending] = useState(false);
-
-  const mutate = useCallback(
-    async (
-      dto: UpdateProfileDTO,
-      opts?: { onSuccess?: (data: UserProfile) => void; onError?: (err: Error) => void }
-    ) => {
-      setIsPending(true);
-      try {
-        const updated = await fetchJson<UserProfile>('/api/profile/me', {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(dto),
-        });
-        setStoreState({ data: updated });
-        opts?.onSuccess?.(updated);
-      } catch (err: unknown) {
-        opts?.onError?.(err instanceof Error ? err : new Error(String(err)));
-      } finally {
-        setIsPending(false);
-      }
+  const queryClient = useQueryClient();
+  return useMutation<UserProfile, Error, UpdateProfileDTO>({
+    mutationFn: dto =>
+      executeApiFetch<UserProfile>({
+        url: '/api/profile/me',
+        method: 'PATCH',
+        body: dto,
+      }),
+    onSuccess: updated => {
+      queryClient.setQueryData(PROFILE_ME_QUERY_KEY, updated);
+      void queryClient.invalidateQueries({ queryKey: ['profile'] });
+      void queryClient.invalidateQueries({ queryKey: AUTH_SESSION_QUERY_KEY });
     },
-    []
-  );
-
-  return { mutate, isPending };
+  });
 }
 
 export function useUploadAvatar() {
-  const [isPending, setIsPending] = useState(false);
-
-  const mutate = useCallback(
-    async (
-      file: File,
-      opts?: { onSuccess?: (data: AvatarUploadResponse) => void; onError?: (err: Error) => void }
-    ) => {
-      setIsPending(true);
-      const previous = storeState.data;
+  const queryClient = useQueryClient();
+  return useMutation<AvatarUploadResponse, Error, File, { previous?: UserProfile }>({
+    mutationFn: file => {
+      const formData = new FormData();
+      formData.append('avatar', file);
+      return executeApiFetch<AvatarUploadResponse>({
+        url: '/api/profile/me/avatar',
+        method: 'POST',
+        body: formData,
+      });
+    },
+    onMutate: async file => {
+      await queryClient.cancelQueries({ queryKey: PROFILE_ME_QUERY_KEY });
+      const previous = queryClient.getQueryData<UserProfile>(PROFILE_ME_QUERY_KEY);
       if (previous) {
-        setStoreState({ data: { ...previous, avatarUrl: URL.createObjectURL(file) } });
-      }
-      try {
-        const formData = new FormData();
-        formData.append('avatar', file);
-        const data = await fetchJson<AvatarUploadResponse>('/api/profile/me/avatar', {
-          method: 'POST',
-          body: formData,
+        queryClient.setQueryData<UserProfile>(PROFILE_ME_QUERY_KEY, {
+          ...previous,
+          avatarUrl: URL.createObjectURL(file),
         });
-        if (storeState.data) {
-          setStoreState({
-            data: { ...storeState.data, avatarUrl: data.avatarUrl, updatedAt: data.updatedAt },
-          });
-        }
-        opts?.onSuccess?.(data);
-      } catch (err: unknown) {
-        if (previous) setStoreState({ data: previous });
-        opts?.onError?.(err instanceof Error ? err : new Error(String(err)));
-      } finally {
-        setIsPending(false);
+      }
+      return { previous };
+    },
+    onError: (_err, _file, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(PROFILE_ME_QUERY_KEY, context.previous);
       }
     },
-    []
-  );
-
-  return { mutate, isPending };
+    onSuccess: data => {
+      const current = queryClient.getQueryData<UserProfile>(PROFILE_ME_QUERY_KEY);
+      if (current) {
+        queryClient.setQueryData<UserProfile>(PROFILE_ME_QUERY_KEY, {
+          ...current,
+          avatarUrl: data.avatarUrl,
+          updatedAt: data.updatedAt,
+        });
+      }
+      void queryClient.invalidateQueries({ queryKey: ['profile'] });
+      void queryClient.invalidateQueries({ queryKey: AUTH_SESSION_QUERY_KEY });
+    },
+  });
 }
 
 export function useDeleteAvatar() {
-  const [isPending, setIsPending] = useState(false);
-
-  const mutate = useCallback(
-    async (
-      _arg?: undefined,
-      opts?: {
-        onSuccess?: (data: { avatarUrl: null; updatedAt: string }) => void;
-        onError?: (err: Error) => void;
+  const queryClient = useQueryClient();
+  return useMutation<{ avatarUrl: null; updatedAt: string }, Error, void>({
+    mutationFn: () =>
+      executeApiFetch<{ avatarUrl: null; updatedAt: string }>({
+        url: '/api/profile/me/avatar',
+        method: 'DELETE',
+      }),
+    onSuccess: data => {
+      const current = queryClient.getQueryData<UserProfile>(PROFILE_ME_QUERY_KEY);
+      if (current) {
+        queryClient.setQueryData<UserProfile>(PROFILE_ME_QUERY_KEY, {
+          ...current,
+          avatarUrl: null,
+          updatedAt: data.updatedAt,
+        });
       }
-    ) => {
-      setIsPending(true);
-      try {
-        const data = await fetchJson<{ avatarUrl: null; updatedAt: string }>(
-          '/api/profile/me/avatar',
-          { method: 'DELETE' }
-        );
-        if (storeState.data) {
-          setStoreState({
-            data: { ...storeState.data, avatarUrl: null, updatedAt: data.updatedAt },
-          });
-        }
-        opts?.onSuccess?.(data);
-      } catch (err: unknown) {
-        opts?.onError?.(err instanceof Error ? err : new Error(String(err)));
-      } finally {
-        setIsPending(false);
-      }
+      void queryClient.invalidateQueries({ queryKey: ['profile'] });
+      void queryClient.invalidateQueries({ queryKey: AUTH_SESSION_QUERY_KEY });
     },
-    []
-  );
-
-  return { mutate, isPending };
+  });
 }
