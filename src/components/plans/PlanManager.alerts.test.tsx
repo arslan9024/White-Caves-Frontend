@@ -16,6 +16,7 @@ vi.mock('lucide-react', () => {
     Edit2: Icon,
     RefreshCw: Icon,
     Wand2: Icon,
+    Merge: Icon,
     Merge2: Icon,
     Calendar: Icon,
     Tag: Icon,
@@ -66,4 +67,3 @@ describe('PlanManager — alert elimination', () => {
     expect(alertSpy).not.toHaveBeenCalled();
   });
 });
-
