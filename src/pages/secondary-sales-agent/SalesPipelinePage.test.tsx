@@ -217,7 +217,7 @@ describe('SalesPipelinePage — alert() elimination', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     fetchSpy = vi.spyOn(window, 'fetch');
     alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {});
-    vi.mocked(global.localStorage.getItem).mockImplementation((key: string) =>
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation((key: string) =>
       key === 'token' ? 'mock-jwt' : null
     );
   });
@@ -290,4 +290,3 @@ describe('SalesPipelinePage — alert() elimination', () => {
     expect(alertSpy).not.toHaveBeenCalled();
   });
 });
-
