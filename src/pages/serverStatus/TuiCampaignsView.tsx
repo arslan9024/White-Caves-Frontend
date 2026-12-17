@@ -3,8 +3,7 @@ import React from 'react';
 import { MessageSquare, Play, Radio, RefreshCw } from 'lucide-react';
 import type { AegisHealthSnapshot } from './serverStatus.fp';
 import { TuiWhatsAppFleetCard } from './TuiWhatsAppFleetCard';
-import { PrimaryMasterAccountCard } from './PrimaryMasterAccountCard';
-import { WhatsAppVaultControls } from './WhatsAppVaultControls';
+import { WhatsAppFleetView } from './whatsappFleet/WhatsAppFleetView';
 import { TuiLindaCampaignsPanel } from './TuiLindaCampaignsPanel';
 import { TuiLiveCampaignMonitor } from './TuiLiveCampaignMonitor';
 import { TuiCampaignResultsCard } from './TuiCampaignResultsCard';
@@ -27,19 +26,7 @@ export const TuiCampaignsView: React.FC<TuiCampaignsViewProps> = React.memo(
     const { parts, diagnose, refreshDiagnose } = useDh2Campaigns();
 
     if (activeSubView === 'whatsapp-fleet') {
-      return (
-        <div className="space-y-4">
-          <PrimaryMasterAccountCard />
-          <TuiWhatsAppFleetCard
-            snapshot={snapshot}
-            isConfidential={isConfidential}
-            executing={executing}
-            onExecuteCommand={onExecuteCommand}
-            hideMaster
-          />
-          <WhatsAppVaultControls />
-        </div>
-      );
+      return <WhatsAppFleetView />;
     }
 
     if (activeSubView === 'campaign-results') {

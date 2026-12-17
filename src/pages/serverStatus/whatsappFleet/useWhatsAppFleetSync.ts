@@ -1,0 +1,145 @@
+// src/pages/serverStatus/whatsappFleet/useWhatsAppFleetSync.ts
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { io, type Socket } from 'socket.io-client';
+import type { FleetSnapshotDTO } from './whatsappFleet.types';
+
+export interface UseWhatsAppFleetSyncResult {
+  snapshot: FleetSnapshotDTO | null;
+  loading: boolean;
+  mutating: boolean;
+  connected: boolean;
+  error: string | null;
+  localSeq: number;
+  refresh: () => Promise<void>;
+  recoverMaster: () => Promise<void>;
+  recoverSim: (simId: string) => Promise<void>;
+  pairSim: (simId: string, phoneNumber?: string) => Promise<void>;
+  addSim: (phoneNumber: string, label?: string) => Promise<void>;
+  removeSim: (simId: string) => Promise<void>;
+}
+
+const API_BASE = '/api/whatsapp/fleet';
+
+export function useWhatsAppFleetSync(): UseWhatsAppFleetSyncResult {
+  const [snapshot, setSnapshot] = useState<FleetSnapshotDTO | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [mutating, setMutating] = useState(false);
+  const [connected, setConnected] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const localSeqRef = useRef(0);
+
+  const applySnapshot = useCallback((incoming: FleetSnapshotDTO | null | undefined) => {
+    if (!incoming || typeof incoming.seq !== 'number') return;
+    if (incoming.seq <= localSeqRef.current) return;
+    localSeqRef.current = incoming.seq;
+    setSnapshot(incoming);
+    setError(null);
+  }, []);
+
+  const refresh = useCallback(async () => {
+    try {
+      const res = await fetch(`${API_BASE}/snapshot`, { credentials: 'include' });
+      const json = await res.json();
+      if (!res.ok || !json?.success) {
+        throw new Error(json?.error || `HTTP ${res.status}`);
+      }
+      applySnapshot(json.data as FleetSnapshotDTO);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load fleet snapshot');
+    } finally {
+      setLoading(false);
+    }
+  }, [applySnapshot]);
+
+  useEffect(() => {
+    void refresh();
+    const socket: Socket = io({ path: '/socket.io', withCredentials: true });
+    socket.on('connect', () => setConnected(true));
+    socket.on('disconnect', () => setConnected(false));
+    socket.on('whatsapp:fleet:snapshot', (payload: FleetSnapshotDTO) => {
+      applySnapshot(payload);
+    });
+    return () => {
+      socket.disconnect();
+    };
+  }, [refresh, applySnapshot]);
+
+  const runMutation = useCallback(
+    async (url: string, init: RequestInit) => {
+      setMutating(true);
+      setError(null);
+      try {
+        const res = await fetch(url, {
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json', ...(init.headers ?? {}) },
+          ...init,
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || json?.success === false) {
+          throw new Error(json?.error || `HTTP ${res.status}`);
+        }
+        await refresh();
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Fleet mutation failed');
+      } finally {
+        setMutating(false);
+      }
+    },
+    [refresh]
+  );
+
+  const recoverMaster = useCallback(
+    () => runMutation(`${API_BASE}/master/recover`, { method: 'POST', body: '{}' }),
+    [runMutation]
+  );
+
+  const recoverSim = useCallback(
+    (simId: string) =>
+      runMutation(`${API_BASE}/${encodeURIComponent(simId)}/reconnect`, {
+        method: 'POST',
+        body: '{}',
+      }),
+    [runMutation]
+  );
+
+  const pairSim = useCallback(
+    (simId: string, phoneNumber?: string) =>
+      runMutation(`${API_BASE}/${encodeURIComponent(simId)}/pair`, {
+        method: 'POST',
+        body: JSON.stringify({ phoneNumber }),
+      }),
+    [runMutation]
+  );
+
+  const addSim = useCallback(
+    (phoneNumber: string, label?: string) =>
+      runMutation(`${API_BASE}/sims`, {
+        method: 'POST',
+        body: JSON.stringify({ phoneNumber, label }),
+      }),
+    [runMutation]
+  );
+
+  const removeSim = useCallback(
+    (simId: string) =>
+      runMutation(`${API_BASE}/sims/${encodeURIComponent(simId)}`, {
+        method: 'DELETE',
+      }),
+    [runMutation]
+  );
+
+  return {
+    snapshot,
+    loading,
+    mutating,
+    connected,
+    error,
+    localSeq: snapshot?.seq ?? 0,
+    refresh,
+    recoverMaster,
+    recoverSim,
+    pairSim,
+    addSim,
+    removeSim,
+  };
+}
