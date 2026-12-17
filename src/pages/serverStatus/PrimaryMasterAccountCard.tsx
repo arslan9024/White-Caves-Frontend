@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Copy, KeyRound, Plus, RefreshCw, ShieldAlert, ShieldCheck, Trash2, X } from 'lucide-react';
 import { FleetRecoveryErrorBanner } from '../../features/whatsapp/components/FleetRecoveryErrorBanner';
 import { useFleetRecoveryDiagnostics } from '../../features/whatsapp/hooks/useFleetRecoveryDiagnostics';
+import { executeApiFetch } from '../../hooks/api/apiFetchCore.fp';
 import {
   computeCooldownUntilMs,
   formatDuration,
@@ -66,9 +67,10 @@ export const PrimaryMasterAccountCard: React.FC = React.memo(() => {
   const fetchHealth = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/whatsapp/fleet/health');
-      if (!res.ok) return;
-      const json = (await res.json()) as FleetHealthResponse;
+      const json = await executeApiFetch<FleetHealthResponse>({
+        url: '/api/whatsapp/fleet/health',
+        method: 'GET',
+      });
       const list = json.data?.sims ?? json.data?.entries ?? [];
       setSims(list);
       if (json.data?.availableActions?.canRecoverMaster !== undefined) {
@@ -105,18 +107,13 @@ export const PrimaryMasterAccountCard: React.FC = React.memo(() => {
     setRecovering(true);
     setErrorMsg(null);
     try {
-      const res = await fetch('/api/whatsapp/fleet/master/recover', {
+      const json = await executeApiFetch<RecoverMasterResponse>({
+        url: '/api/whatsapp/fleet/master/recover',
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({}),
+        body: {},
+        maxRetries: 0,
       });
-      const json = (await res.json()) as RecoverMasterResponse;
-      if (res.status === 429) {
-        setCooldownUntilMs(computeCooldownUntilMs(json.retryAfterSeconds ?? 30));
-        setErrorMsg('Rate limited — cooldown active');
-        return;
-      }
-      if (!res.ok || !json.success) {
+      if (!json.success) {
         setErrorMsg('Master recovery failed');
         return;
       }
@@ -129,7 +126,12 @@ export const PrimaryMasterAccountCard: React.FC = React.memo(() => {
         setDrawerOpen(true);
       }
       await fetchHealth();
-    } catch {
+    } catch (err) {
+      if ((err as { status?: number })?.status === 429) {
+        setCooldownUntilMs(computeCooldownUntilMs(30));
+        setErrorMsg('Rate limited — cooldown active');
+        return;
+      }
       setErrorMsg('Network error during Master recovery');
     } finally {
       setRecovering(false);
@@ -141,19 +143,16 @@ export const PrimaryMasterAccountCard: React.FC = React.memo(() => {
     setLinkingMaster(true);
     setErrorMsg(null);
     try {
-      const res = await fetch('/api/whatsapp/fleet/sims', {
+      await executeApiFetch<unknown>({
+        url: '/api/whatsapp/fleet/sims',
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+        body: {
           phoneNumber: phoneInput.trim(),
           role: 'master',
           label: 'Primary Master',
-        }),
+        },
+        maxRetries: 0,
       });
-      if (!res.ok) {
-        setErrorMsg('Failed to link Primary Master');
-        return;
-      }
       setPhoneInput('');
       await fetchHealth();
     } catch {
@@ -166,7 +165,11 @@ export const PrimaryMasterAccountCard: React.FC = React.memo(() => {
   const handleRemoveSession = useCallback(
     async (simId: string) => {
       try {
-        await fetch(`/api/whatsapp/fleet/sims/${encodeURIComponent(simId)}`, { method: 'DELETE' });
+        await executeApiFetch<unknown>({
+          url: `/api/whatsapp/fleet/sims/${encodeURIComponent(simId)}`,
+          method: 'DELETE',
+          maxRetries: 0,
+        });
         await fetchHealth();
       } catch {
         setErrorMsg('Failed to remove session');

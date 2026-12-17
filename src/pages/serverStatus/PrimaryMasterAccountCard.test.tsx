@@ -16,23 +16,27 @@ describe('PrimaryMasterAccountCard', () => {
   });
 
   it('renders inline pairing drawer with masked SIM, status, and 8-digit pairing code', async () => {
+    const payload = {
+      success: true,
+      data: {
+        sims: [
+          {
+            simId: '971505760056',
+            role: 'MASTER',
+            status: 'NEEDS_PAIRING',
+            pairingCode: '12345678',
+            uptimeSeconds: 120,
+            lastBackupAgeSeconds: 45,
+          },
+        ],
+      },
+    };
     fetchMock.mockResolvedValue({
       ok: true,
-      json: async () => ({
-        success: true,
-        data: {
-          sims: [
-            {
-              simId: '971505760056',
-              role: 'MASTER',
-              status: 'NEEDS_PAIRING',
-              pairingCode: '12345678',
-              uptimeSeconds: 120,
-              lastBackupAgeSeconds: 45,
-            },
-          ],
-        },
-      }),
+      status: 200,
+      headers: new Headers({ 'content-type': 'application/json' }),
+      text: async () => JSON.stringify(payload),
+      json: async () => payload,
     });
 
     render(<PrimaryMasterAccountCard />);
@@ -50,28 +54,34 @@ describe('PrimaryMasterAccountCard', () => {
   });
 
   it('enforces 429 retryAfterSeconds cooldown when Recover Master Now is clicked', async () => {
+    const healthPayload = {
+      success: true,
+      data: {
+        sims: [
+          {
+            simId: '971505760056',
+            role: 'MASTER',
+            status: 'NEEDS_PAIRING',
+          },
+        ],
+      },
+    };
     fetchMock.mockImplementation(async (url: string) => {
       if (String(url).includes('/master/recover')) {
         return {
           ok: false,
           status: 429,
+          headers: new Headers({ 'content-type': 'application/json' }),
+          text: async () => JSON.stringify({ retryAfterSeconds: 30 }),
           json: async () => ({ retryAfterSeconds: 30 }),
         };
       }
       return {
         ok: true,
-        json: async () => ({
-          success: true,
-          data: {
-            sims: [
-              {
-                simId: '971505760056',
-                role: 'MASTER',
-                status: 'NEEDS_PAIRING',
-              },
-            ],
-          },
-        }),
+        status: 200,
+        headers: new Headers({ 'content-type': 'application/json' }),
+        text: async () => JSON.stringify(healthPayload),
+        json: async () => healthPayload,
       };
     });
 
