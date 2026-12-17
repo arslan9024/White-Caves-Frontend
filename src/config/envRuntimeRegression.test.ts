@@ -10,8 +10,8 @@ const SRC_ROOT = path.resolve(__dirname, '..');
 const FILES_REQUIRING_BROWSER_SAFE_ENV = [
   ['config/apiConfig.ts', 'import.meta.env'],
   ['components/ErrorBoundary.tsx', 'import.meta.env'],
-  ['services/PropertyQueryService.js', 'getApiUrl'],
-  ['services/relationalSidebarAPI.js', 'getApiUrl'],
+  ['services/PropertyQueryService.ts', 'getApiUrl'],
+  ['services/relationalSidebarAPI.ts', 'getApiUrl'],
   ['services/whatsapp/whatsapp.service.ts', 'getApiUrl'],
 ] as const;
 
@@ -27,4 +27,3 @@ describe('Client env runtime regression', () => {
     }
   );
 });
-

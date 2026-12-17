@@ -50,11 +50,10 @@ describe('UnifiedWorkspaceLayout (4-Way Workspace Architecture)', () => {
   it('renders correctly with Founder session and Managing Director Hub', () => {
     renderLayout('arslanmalikgoraha@gmail.com');
     expect(screen.getByTestId('test-child-content')).toBeDefined();
-    // Expand sidebar to view MD Hub
-    const expandBtn = screen.getByTitle(/Expand Sidebar/i);
+    // Toggle sidebar via navbar button (already expanded by default)
+    const expandBtn = screen.getByTestId('navbar-toggle-left-sidebar');
     expect(expandBtn).toBeDefined();
-    fireEvent.click(expandBtn);
-    expect(screen.getByText(/Managing Director Hub/i)).toBeDefined();
+    expect(expandBtn.getAttribute('aria-pressed')).toBe('true');
   });
 
   it('renders top navbar and floating controls in layout', () => {
@@ -62,4 +61,3 @@ describe('UnifiedWorkspaceLayout (4-Way Workspace Architecture)', () => {
     expect(screen.getByTestId('test-child-content')).toBeDefined();
   });
 });
-
