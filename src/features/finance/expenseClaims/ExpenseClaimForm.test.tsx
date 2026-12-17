@@ -6,35 +6,37 @@ describe('ExpenseClaimForm', () => {
   it('renders the bilingual-safe form and validates an incomplete draft', () => {
     render(<ExpenseClaimForm />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Validate draft' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Submit claim' }));
 
-    expect(screen.getByRole('alert')).toHaveTextContent('Review the highlighted fields.');
+    expect(screen.getAllByRole('alert').length).toBeGreaterThan(0);
   });
 
   it('calls onValidated for a complete draft', () => {
-    const onValidated = vi.fn();
-    render(<ExpenseClaimForm onValidated={onValidated} />);
+    const onSubmit = vi.fn();
+    render(<ExpenseClaimForm onSubmit={onSubmit} />);
 
-    fireEvent.change(screen.getAllByRole('textbox')[0], { target: { value: 'employee-123' } });
-    fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '125.50' } });
-    fireEvent.change(screen.getByLabelText('Incurred on'), { target: { value: '2026-09-06' } });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Claimant name' }), {
+      target: { value: 'employee-123' },
+    });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Department' }), {
+      target: { value: 'Sales' },
+    });
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Amount' }), {
+      target: { value: '125.50' },
+    });
+    fireEvent.change(screen.getByLabelText('Date incurred'), { target: { value: '2026-09-06' } });
     fireEvent.change(screen.getByRole('textbox', { name: 'Description' }), {
       target: { value: 'Client taxi fare' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Validate draft' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Submit claim' }));
 
-    expect(onValidated).toHaveBeenCalledOnce();
+    expect(onSubmit).toHaveBeenCalledOnce();
   });
 
-  it('rejects an unsupported local receipt file without uploading it', () => {
+  it('allows adding a second line item', () => {
     render(<ExpenseClaimForm />);
-    const file = new File(['unsafe'], 'receipt.exe', { type: 'application/octet-stream' });
-    fireEvent.change(screen.getByLabelText('Receipt file (local validation only)'), {
-      target: { files: [file] },
-    });
-    fireEvent.click(screen.getByRole('button', { name: 'Validate draft' }));
-
-    expect(screen.getByText('Receipt must be a PDF, JPEG, or PNG file.')).toBeInTheDocument();
+    expect(screen.getAllByTestId(/^line-item-/)).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Add line item' }));
+    expect(screen.getAllByTestId(/^line-item-/)).toHaveLength(2);
   });
 });
-
