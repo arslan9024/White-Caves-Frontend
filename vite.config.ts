@@ -268,6 +268,11 @@ export default defineConfig(async ({ command }) => {
           ws: true,
           configure: proxy => attachSafeProxyHandlers(proxy, '/api'),
         },
+        '/uploads': {
+          target: apiTarget,
+          changeOrigin: true,
+          configure: proxy => attachSafeProxyHandlers(proxy, '/uploads'),
+        },
       },
     },
     resolve: {

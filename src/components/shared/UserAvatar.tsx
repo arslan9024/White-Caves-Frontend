@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { computeAvatarGradient, computeInitials } from '../../features/profile/profileMath.fp';
 
 export type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
@@ -36,6 +36,12 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
 }) => {
   const [imgError, setImgError] = useState(false);
   const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+    setLoaded(false);
+  }, [avatarUrl]);
+
   const showImage = Boolean(avatarUrl && !imgError);
   const initials = computeInitials(name);
   const gradient = computeAvatarGradient(name);
