@@ -4,73 +4,17 @@
  * Normalizes to international format: +971XXXXXXXXX
  */
 
-/**
- * Phone number validation and normalization patterns
- */
-const PHONE_PATTERNS = {
-  // Matches: +971501234567 (international with +)
-  INTERNATIONAL_PLUS: /^\+971(\d{9})$/,
-
-  // Matches: 00971501234567 (international with 00)
-  INTERNATIONAL_DOUBLE_ZERO: /^00971(\d{9})$/,
-
-  // Matches: 0501234567 (local UAE format)
-  LOCAL: /^0([5,4,2,3,6,7,9]\d{7})$/,
-
-  // Generic international format
-  GENERIC_INTERNATIONAL: /^\+[1-9]\d{1,14}$/,
-};
+import { toE164, toInternationalDisplay } from '../../shared/phone/phoneNormalizer.fp';
 
 /**
  * Normalize a phone number to international format (+971XXXXXXXXX)
- * @param {string} phone - Phone number in any supported format
- * @returns {string|null} - Normalized phone number or null if invalid
- *
- * @example
- * normalizePhoneNumber('+971501234567') // Returns '+971501234567'
- * normalizePhoneNumber('00971501234567') // Returns '+971501234567'
- * normalizePhoneNumber('0501234567') // Returns '+971501234567'
+ * Delegates to canonical shared/phone/phoneNormalizer.fp.ts.
  */
-export function normalizePhoneNumber(phone: string) {
+export function normalizePhoneNumber(phone: string): string | null {
   if (!phone || typeof phone !== 'string') {
     return null;
   }
-
-  // Remove all whitespace and dashes
-  const cleaned = phone.trim().replace(/[\s\-()]/g, '');
-
-  // Try international format with +
-  const intlPlusMatch = cleaned.match(PHONE_PATTERNS.INTERNATIONAL_PLUS);
-  if (intlPlusMatch) {
-    return `+971${intlPlusMatch[1]}`;
-  }
-
-  // Try international format with 00
-  const intlDoubleZeroMatch = cleaned.match(PHONE_PATTERNS.INTERNATIONAL_DOUBLE_ZERO);
-  if (intlDoubleZeroMatch) {
-    return `+971${intlDoubleZeroMatch[1]}`;
-  }
-
-  // Try local format
-  const localMatch = cleaned.match(PHONE_PATTERNS.LOCAL);
-  if (localMatch) {
-    return `+971${localMatch[1]}`;
-  }
-
-  // If it looks like a valid international number (but not UAE), return as-is with +
-  if (cleaned.length > 10 && /^\d+$/.test(cleaned)) {
-    if (cleaned.match(PHONE_PATTERNS.GENERIC_INTERNATIONAL)) {
-      return cleaned;
-    }
-    // If it starts with digits and is long, assume it needs a +
-    if (!cleaned.startsWith('+')) {
-      return `+${cleaned}`;
-    }
-    return cleaned;
-  }
-
-  // Invalid phone number
-  return null;
+  return toE164(phone);
 }
 
 /**
@@ -150,17 +94,7 @@ export function extractAndNormalizePhones(text: string) {
  */
 export function formatPhoneForDisplay(phone: string) {
   if (!phone) return '';
-
-  const normalized = normalizePhoneNumber(phone);
-  if (!normalized) return phone; // Return original if not valid
-
-  // Format as: +971 50 123 4567
-  const match = normalized.match(/^\+971(\d{2})(\d{3})(\d{4})$/);
-  if (match) {
-    return `+971 ${match[1]} ${match[2]} ${match[3]}`;
-  }
-
-  return normalized;
+  return toInternationalDisplay(phone);
 }
 
 /**
