@@ -2,6 +2,7 @@
 import { useState, useEffect, useCallback, useReducer, useRef } from 'react';
 import { io, type Socket } from 'socket.io-client';
 import { authFetch } from '../../utils/authFetch';
+import { toCanonicalSimId } from './primaryMasterCard.fp';
 import type { WhatsAppFleetAccount } from './tuiCampaigns.fp';
 import {
   type PairingModalPhase,
@@ -111,7 +112,7 @@ export function useWhatsAppPairing(
       }, HANDSHAKE_TIMEOUT_MS);
 
       try {
-        const canonicalId = account.id.includes('***') ? 'session-master' : account.id;
+        const canonicalId = toCanonicalSimId(account.id, account.role === 'PRIMARY_MASTER');
         const res = await authFetch(`/api/whatsapp/fleet/${encodeURIComponent(canonicalId)}/pair`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },

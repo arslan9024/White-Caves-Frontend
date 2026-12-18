@@ -73,3 +73,9 @@ export interface RecoverMasterResponse {
   retryAfterSeconds?: number;
   data?: { simId?: string; status?: string; pairingCode?: string | null };
 }
+
+export {
+  maskSimIdForDisplay,
+  toCanonicalSimId,
+  toLocalAuthClientId,
+} from '../../../shared/domain/whatsappSimId.fp';

@@ -29,6 +29,18 @@ export const PrimaryMasterAccountCard: React.FC = React.memo(() => {
   const [phoneInput, setPhoneInput] = useState('');
   const [linkingMaster, setLinkingMaster] = useState(false);
   const [cooldownUntilMs, setCooldownUntilMs] = useState(0);
+  const [, setCooldownTick] = useState(0);
+
+  useEffect(() => {
+    if (!cooldownUntilMs || cooldownUntilMs <= Date.now()) return;
+    const timer = window.setInterval(() => {
+      setCooldownTick(t => t + 1);
+      if (Date.now() >= cooldownUntilMs) {
+        setCooldownUntilMs(0);
+      }
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [cooldownUntilMs]);
   const [copiedCode, setCopiedCode] = useState(false);
   const [canRecoverMaster, setCanRecoverMaster] = useState(true);
   const [reviewGuardReason, setReviewGuardReason] = useState<string | null>(null);
@@ -255,7 +267,7 @@ export const PrimaryMasterAccountCard: React.FC = React.memo(() => {
         <button
           type="button"
           onClick={() => void handleLinkMaster()}
-          disabled={linkingMaster || !phoneInput.trim()}
+          disabled={linkingMaster || !phoneInput.trim() || remainingCooldown > 0}
           className="inline-flex items-center gap-1 rounded-lg bg-slate-800 px-3 py-1 text-xs font-medium text-slate-200 hover:bg-slate-700 disabled:opacity-50"
         >
           <Plus className="h-3.5 w-3.5" />
