@@ -1,6 +1,7 @@
 // src/pages/serverStatus/PrimaryMasterAccountCard.tsx
 import React, { useCallback, useEffect, useState } from 'react';
 import { ReLinkMasterBanner } from './ReLinkMasterBanner';
+import { FleetDispatchStatusBadge } from './whatsappFleet/FleetDispatchStatusBadge';
 import { Copy, KeyRound, Plus, RefreshCw, ShieldAlert, ShieldCheck, Trash2, X } from 'lucide-react';
 import { FleetRecoveryErrorBanner } from '../../features/whatsapp/components/FleetRecoveryErrorBanner';
 import { PairingCooldownBadge } from '../../features/whatsapp/components/PairingCooldownBadge';
@@ -188,38 +189,28 @@ export const PrimaryMasterAccountCard: React.FC = React.memo(() => {
             <ShieldAlert className="h-6 w-6 text-red-400" />
           )}
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-sm font-semibold tracking-wide text-white">
                 Primary Master Account
               </h3>
-              <span
-                className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
-                  isReady ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'
-                }`}
-              >
-                {master?.status ?? (loading ? 'SYNCING' : 'UNLINKED')}
-              </span>
+              <FleetDispatchStatusBadge
+                status={master?.status ?? (loading ? 'SYNCING' : 'UNLINKED')}
+                simIdOrPhone={master?.simId}
+                serverDispatchMode={master?.dispatchMode}
+                nextDispatchWindowLabel={
+                  master?.nextDispatchWindowLabel ?? masterSchedule?.nextTransitionAtGst
+                }
+                queuedCount={masterSchedule?.queuedOffHoursInboundCount ?? null}
+                nextTestId="master-schedule-next"
+                queuedTestId="master-schedule-queued"
+              />
               {masterSchedule && (
-                <>
-                  <span
-                    data-testid="master-schedule-badge"
-                    className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${getScheduleBadgeMeta(masterSchedule.scheduleState).className}`}
-                  >
-                    {getScheduleBadgeMeta(masterSchedule.scheduleState).label}
-                  </span>
-                  <span
-                    data-testid="master-schedule-next"
-                    className="rounded-full bg-slate-800 px-2 py-0.5 text-[11px] text-slate-300"
-                  >
-                    Next: {masterSchedule.nextTransitionAtGst}
-                  </span>
-                  <span
-                    data-testid="master-schedule-queued"
-                    className="rounded-full bg-cyan-500/15 px-2 py-0.5 text-[11px] font-medium text-cyan-300"
-                  >
-                    Queued: {masterSchedule.queuedOffHoursInboundCount}
-                  </span>
-                </>
+                <span
+                  data-testid="master-schedule-badge"
+                  className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${getScheduleBadgeMeta(masterSchedule.scheduleState).className}`}
+                >
+                  {getScheduleBadgeMeta(masterSchedule.scheduleState).label}
+                </span>
               )}
             </div>
             <p className="mt-0.5 text-xs text-slate-400">

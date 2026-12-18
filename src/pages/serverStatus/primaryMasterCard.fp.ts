@@ -55,6 +55,8 @@ export interface FleetSimHealthItem {
   uptimeSeconds?: number;
   lastBackupAgeSeconds?: number | null;
   pairingCode?: string | null;
+  dispatchMode?: 'DISPATCHING' | 'STANDBY_CURFEW' | 'UNDER_REVIEW' | 'OFFLINE';
+  nextDispatchWindowLabel?: string | null;
 }
 
 export interface FleetHealthResponse {
@@ -65,6 +67,7 @@ export interface FleetHealthResponse {
     availableActions?: { canRecoverMaster?: boolean; reviewGuardReason?: string | null };
     pairingState?: { masterNeedsPairing?: boolean; masterPairingCode?: string | null };
     masterSchedule?: MasterScheduleSnapshot | null;
+    queuedInboundReplies?: number;
   };
 }
 

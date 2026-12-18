@@ -2,6 +2,7 @@
 import React from 'react';
 import { Cpu, KeyRound, ShieldCheck, Smartphone, Wrench } from 'lucide-react';
 import type { FleetSimSnapshotDTO } from './whatsappFleet.types';
+import { FleetDispatchStatusBadge } from './FleetDispatchStatusBadge';
 
 interface PrimaryMasterHeroCardProps {
   master: FleetSimSnapshotDTO | null;
@@ -45,9 +46,10 @@ export const PrimaryMasterHeroCard: React.FC<PrimaryMasterHeroCardProps> = ({
               <span className="rounded bg-emerald-900/70 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-300">
                 {master.sessionId}
               </span>
-              <span className="rounded bg-slate-800 px-2 py-0.5 font-mono text-[11px] text-cyan-300">
-                {master.status}
-              </span>
+              <FleetDispatchStatusBadge
+                status={master.status}
+                simIdOrPhone={master.phoneE164 || master.simId}
+              />
             </div>
             <p className="mt-0.5 font-mono text-xs text-slate-300">
               {master.displayPhone} · Sent {master.sentToday}/{master.dailyLimit} (
