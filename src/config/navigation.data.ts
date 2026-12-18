@@ -179,6 +179,7 @@ export const ROLE_NAV: Record<string, RoleNavConfig> = {
       { label: 'Client Services', path: '/owner/client-services', icon: '🤝' },
       { label: 'System Health', path: '/owner/system-health', icon: '🔧' },
       { label: 'Login Security', path: '/owner/login-security', icon: '🛡️' },
+      { label: 'Lead Dedupe & Quarantine', path: '/crm/leads/dedupe', icon: '🔀' },
       { label: 'All Properties', path: '/crm?tab=properties', icon: '🏢' },
       { label: 'User Management', path: '/crm?tab=users', icon: '👥' },
       { label: 'Analytics', path: '/crm?tab=analytics', icon: '📈' },
@@ -272,4 +273,3 @@ export const BREADCRUMB_LABELS: Record<string, string> = {
   '/owner/business-model': 'Business Model',
   '/owner/client-services': 'Client Services',
 };
-

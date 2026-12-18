@@ -21,6 +21,7 @@ import {
   Database,
   Workflow,
   Zap,
+  GitMerge,
 } from 'lucide-react';
 
 export const DEPARTMENTS = {
@@ -120,6 +121,13 @@ export const MAIN_NAVIGATION = [
       { id: 'all-leads', label: 'All Leads', path: '/crm?tab=leads' },
       { id: 'pipeline', label: 'Pipeline', path: '/crm?tab=pipeline' },
       { id: 'sources', label: 'Sources', path: '/crm?tab=sources' },
+      {
+        id: 'lead-dedupe',
+        label: 'Lead Dedupe & Quarantine',
+        path: '/crm/leads/dedupe',
+        icon: GitMerge,
+        roles: ['owner', 'admin', 'manager', 'managing_director'],
+      },
     ],
   },
   {
