@@ -28,6 +28,7 @@ import { SalesPipelinePage } from './App.pages';
 import { LeasingAcquisition } from './App.pages';
 import { LeasingOperationsHub } from './App.pages';
 import { ViewingsPage } from './App.pages';
+import { LeadDedupeReviewPage } from './App.pages';
 import { SystemHealthPage } from './App.pages';
 import { LoginSecurityPage } from './App.pages';
 import { WhatsAppDashboardPage } from './App.pages';
@@ -224,6 +225,12 @@ export const roleSpecificAppRoutes: Array<{
     section: 'Viewings',
     page: <ViewingsPage />,
     allowedRoles: ['leasing-agent', 'secondary-sales-agent', 'owner', 'admin'],
+  },
+  {
+    path: '/crm/leads/dedupe',
+    section: 'Lead Deduplication',
+    page: <LeadDedupeReviewPage />,
+    allowedRoles: ['owner', 'admin', 'manager', 'managing_director'],
   },
 ];
 export const ownerCrmRedirectRoutes: Array<{ path: string; to: string }> = [

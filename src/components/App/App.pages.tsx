@@ -45,6 +45,9 @@ export const ModernDashboardPage = lazyRetry(
   () => import('../../pages/dashboard/ModernDashboardPage')
 );
 export const ViewingsPage = lazy(() => import('../../pages/crm/ViewingsPage'));
+export const LeadDedupeReviewPage = lazy(
+  () => import('../../features/leads-dedupe/LeadDedupeReviewPanel')
+);
 export const NadiaPage = lazy(() => import('../../pages/NadiaPage'));
 export const ArgentinaGoalPage = lazy(() => import('../../pages/goals/ArgentinaGoalPage'));
 export const SystemHealthPage = lazy(() => import('../../pages/owner/SystemHealthPage'));
