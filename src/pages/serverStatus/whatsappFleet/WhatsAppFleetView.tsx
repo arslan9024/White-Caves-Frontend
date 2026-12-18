@@ -5,6 +5,8 @@ import { FleetRecoveryVaultDrawer } from './FleetRecoveryVaultDrawer';
 import { PrimaryMasterHeroCard } from './PrimaryMasterHeroCard';
 import { SecondaryFleetMatrix } from './SecondaryFleetMatrix';
 import { useWhatsAppFleetSync } from './useWhatsAppFleetSync';
+import { TuiWhatsAppPairingModal } from '../TuiWhatsAppPairingModal';
+import type { WhatsAppFleetAccount } from '../tuiCampaigns.fp';
 
 export const WhatsAppFleetView: React.FC = () => {
   const {
@@ -22,11 +24,35 @@ export const WhatsAppFleetView: React.FC = () => {
   } = useWhatsAppFleetSync();
 
   const [vaultSimId, setVaultSimId] = useState<string | null>(null);
+  const [pairingSimId, setPairingSimId] = useState<string | null>(null);
 
   const selectedVaultSim = useMemo(
     () => snapshot?.sims.find(s => s.simId === vaultSimId) ?? null,
     [snapshot, vaultSimId]
   );
+
+  const selectedPairingAccount = useMemo<WhatsAppFleetAccount | null>(() => {
+    const sim = snapshot?.sims.find(s => s.simId === pairingSimId);
+    if (!sim) return null;
+    const mappedStatus: WhatsAppFleetAccount['status'] =
+      sim.status === 'READY' || sim.status === 'CONNECTED' || sim.status === 'AUTHENTICATED'
+        ? 'ONLINE'
+        : sim.status === 'PAIRING' || sim.status === 'SYNCING'
+          ? 'PAIRING'
+          : 'OFFLINE';
+    return {
+      id: sim.simId,
+      label: sim.label,
+      phone: sim.phoneE164 ?? '',
+      role: sim.role === 'MASTER' ? 'Master' : 'Secondary',
+      status: mappedStatus,
+    };
+  }, [snapshot, pairingSimId]);
+
+  const handleOpenPairing = (simId: string, phone?: string) => {
+    setPairingSimId(simId);
+    void pairSim(simId, phone);
+  };
 
   return (
     <div className="space-y-4">
@@ -49,7 +75,7 @@ export const WhatsAppFleetView: React.FC = () => {
         master={snapshot?.master ?? null}
         mutating={mutating}
         onRecoverMaster={() => void recoverMaster()}
-        onPairMaster={(simId, phone) => void pairSim(simId, phone)}
+        onPairMaster={(simId, phone) => handleOpenPairing(simId, phone)}
         onOpenVault={setVaultSimId}
       />
 
@@ -57,12 +83,18 @@ export const WhatsAppFleetView: React.FC = () => {
         sims={snapshot?.secondaries ?? []}
         mutating={mutating}
         onRecover={simId => void recoverSim(simId)}
-        onPair={(simId, phone) => void pairSim(simId, phone)}
+        onPair={(simId, phone) => handleOpenPairing(simId, phone)}
         onRemove={simId => void removeSim(simId)}
         onOpenVault={setVaultSimId}
       />
 
       <FleetRecoveryVaultDrawer sim={selectedVaultSim} onClose={() => setVaultSimId(null)} />
+
+      <TuiWhatsAppPairingModal
+        account={selectedPairingAccount}
+        onClose={() => setPairingSimId(null)}
+        onPaired={() => void refresh()}
+      />
     </div>
   );
 };
