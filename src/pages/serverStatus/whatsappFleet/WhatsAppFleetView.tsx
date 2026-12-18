@@ -18,7 +18,6 @@ export const WhatsAppFleetView: React.FC = () => {
     refresh,
     recoverMaster,
     recoverSim,
-    pairSim,
     addSim,
     removeSim,
   } = useWhatsAppFleetSync();
@@ -49,9 +48,8 @@ export const WhatsAppFleetView: React.FC = () => {
     };
   }, [snapshot, pairingSimId]);
 
-  const handleOpenPairing = (simId: string, phone?: string) => {
+  const handleOpenPairing = (simId: string, _phone?: string) => {
     setPairingSimId(simId);
-    void pairSim(simId, phone);
   };
 
   return (
