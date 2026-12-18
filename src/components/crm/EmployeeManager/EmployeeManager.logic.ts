@@ -13,6 +13,10 @@ import { EmployeeTelemetry } from './EmployeeManager.telemetry';
 import { loadEmployeesCache, saveEmployeesCache } from './EmployeeManager.cache';
 import { useRecordHighlight } from '../../../hooks/useRecordHighlight';
 import {
+  calculateFlatSlabPayout,
+  DEFAULT_COMMISSION_SLABS,
+} from '../../../../shared/contracts/commissionSlab.fp';
+import {
   executeHireEmployeeWorkflow,
   executeUpdateEmployeeWorkflow,
   executeDemoteEmployeeWorkflow,
@@ -225,18 +229,11 @@ export function useEmployeeManager() {
 
 /**
  * Progressive Employee Commission Slab Formula (MESH_TOPOLOGY Protocol)
- * AED 1 - 25,000       = 50%
- * AED 25,001 - 50,000  = 55%
- * AED 50,001 - 75,000  = 60%
- * AED 75,001 - 100,000 = 65%
- * AED 100,001+         = 70%
+ * Delegates to shared/contracts/commissionSlab.fp.ts (FLAT mode) so there is one source of truth.
  */
 export function calculateEmployeeCommissionSplit(grossCommissionAED: number): number {
-  if (grossCommissionAED > 100000) return 0.7;
-  if (grossCommissionAED > 75000) return 0.65;
-  if (grossCommissionAED > 50000) return 0.6;
-  if (grossCommissionAED > 25000) return 0.55;
-  return 0.5;
+  if (grossCommissionAED <= 0) return 0.5;
+  return calculateFlatSlabPayout(grossCommissionAED, DEFAULT_COMMISSION_SLABS).effectiveAgentRatio;
 }
 
 /**
@@ -256,4 +253,3 @@ export function calculateClientLoyaltyVoucher(
   }
   return { eligible: false, cashbackAED: 0 };
 }
-

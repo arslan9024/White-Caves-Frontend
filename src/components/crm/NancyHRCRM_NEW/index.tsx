@@ -8,10 +8,11 @@ import {
   Clock,
   Plus,
   PenTool,
+  FileText,
   Zap,
   CheckCircle,
   UserPlus,
-  GitBranch
+  GitBranch,
 } from 'lucide-react';
 import { useHRData } from './hooks/useHRData';
 import { NANCY_FEATURES } from './data/features';
@@ -26,6 +27,9 @@ const ApplicantsTab = lazy(() => import('./tabs/ApplicantsTab'));
 const AttendanceTab = lazy(() => import('./tabs/AttendanceTab'));
 const PerformanceTab = lazy(() => import('./tabs/PerformanceTab'));
 const PostJobTab = lazy(() => import('./tabs/PostJobTab'));
+const HrOffersDashboardPage = lazy(
+  () => import('../../../features/hr-offers/HrOffersDashboardPage')
+);
 const FeaturesTab = lazy(() => import('./tabs/FeaturesTab'));
 
 export default function NancyHRCRM() {
@@ -119,6 +123,13 @@ export default function NancyHRCRM() {
           Applicants
         </button>
         <button
+          className={`nancy-tab ${activeTab === 'offers' ? 'active' : ''}`}
+          onClick={() => setActiveTab('offers')}
+        >
+          <FileText size={16} />
+          Job Offers
+        </button>
+        <button
           className={`nancy-tab ${activeTab === 'attendance' ? 'active' : ''}`}
           onClick={() => setActiveTab('attendance')}
         >
@@ -160,6 +171,7 @@ export default function NancyHRCRM() {
           {activeTab === 'employees' && <EmployeesTab state={state} />}
           {activeTab === 'careers' && <JobBoardTab state={state} />}
           {activeTab === 'applicants' && <ApplicantsTab state={state} />}
+          {activeTab === 'offers' && <HrOffersDashboardPage />}
           {activeTab === 'attendance' && <AttendanceTab state={state} />}
           {activeTab === 'performance' && <PerformanceTab state={state} />}
           {activeTab === 'post-job' && <PostJobTab state={state} />}
@@ -172,4 +184,3 @@ export default function NancyHRCRM() {
     </div>
   );
 }
-
