@@ -4,6 +4,7 @@ import {
   FALLBACK_MASKED_MSISDN,
   FLEET_LOCK_REASON_LABELS,
   NINA_CAMPAIGN_FEATURES,
+  UNDER_REVIEW_RESERVED_SUFFIX,
 } from './fleetRoles.constants';
 import type {
   EditableRoleTier,
@@ -48,8 +49,14 @@ export function isSovereignMasterSim(
 export function isUnderReviewSim(
   sim: Pick<FleetSimRoleDTO, 'approvalStatus' | 'maskedMsisdn' | 'simId'>
 ): boolean {
-  // Rely on authoritative server-computed approvalStatus flag (no client-side suffix guessing)
-  return sim.approvalStatus === 'UNDER_REVIEW';
+  if (sim.approvalStatus === 'UNDER_REVIEW') return true;
+  // Defense-in-depth Gate 2 guard for reserved UNDER_REVIEW suffix (BUG-7a)
+  const maskedDigits = (sim.maskedMsisdn ?? '').replace(/\D/g, '');
+  const simIdDigits = (sim.simId ?? '').replace(/\D/g, '');
+  return (
+    maskedDigits.endsWith(UNDER_REVIEW_RESERVED_SUFFIX) ||
+    simIdDigits.endsWith(UNDER_REVIEW_RESERVED_SUFFIX)
+  );
 }
 
 export function getSimLockSummary(sim: FleetSimRoleDTO): {
