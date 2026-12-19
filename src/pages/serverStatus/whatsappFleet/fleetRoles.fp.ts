@@ -53,8 +53,12 @@ export function isUnderReviewSim(
   sim: Pick<FleetSimRoleDTO, 'approvalStatus' | 'maskedMsisdn' | 'simId'>
 ): boolean {
   if (sim.approvalStatus === 'UNDER_REVIEW') return true;
-  const digits = `${sim.maskedMsisdn ?? ''}${sim.simId ?? ''}`.replace(/\D/g, '');
-  return digits.endsWith(UNDER_REVIEW_RESERVED_SUFFIX);
+  const maskedDigits = (sim.maskedMsisdn ?? '').replace(/\D/g, '');
+  const simIdDigits = (sim.simId ?? '').replace(/\D/g, '');
+  return (
+    maskedDigits.endsWith(UNDER_REVIEW_RESERVED_SUFFIX) ||
+    simIdDigits.endsWith(UNDER_REVIEW_RESERVED_SUFFIX)
+  );
 }
 
 export function getSimLockSummary(sim: FleetSimRoleDTO): {

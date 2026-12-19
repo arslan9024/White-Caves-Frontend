@@ -52,7 +52,8 @@ export const SecondaryFleetMatrix: React.FC<SecondaryFleetMatrixProps> = ({
             const maskedPhone = resolveSafeMaskedPhone(sim);
             const isUnderReview =
               sim.approvalStatus === 'UNDER_REVIEW' ||
-              isSimUnderReviewLock(sim.status, `${maskedPhone} ${sim.simId}`);
+              isSimUnderReviewLock(sim.status, maskedPhone) ||
+              isSimUnderReviewLock(sim.status, sim.simId);
             return (
               <tr key={sim.simId} className="hover:bg-slate-50 dark:hover:bg-slate-900/50">
                 <td className="px-3 py-2.5">
