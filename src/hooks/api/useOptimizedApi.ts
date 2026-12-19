@@ -193,6 +193,15 @@ export function useOptimizedApi<T = unknown, TPayload = unknown, TSelected = T>(
         return opts.select ? opts.select(result) : (result as unknown as TSelected);
       } catch (err) {
         if (controller.signal.aborted) return undefined;
+        const isAbortErr =
+          (err instanceof DOMException && err.name === 'AbortError') ||
+          (err instanceof Error && err.name === 'AbortError');
+        if (isAbortErr) {
+          if (activeMethod === 'GET' && !forceNetwork && mountedRef.current) {
+            return runFetch(overridePayload, overrideOpts, true);
+          }
+          return undefined;
+        }
         const normalized = normalizeApiError(err);
         if (mountedRef.current) {
           if (activeMethod !== 'GET' && opts.optimisticUpdate) {
