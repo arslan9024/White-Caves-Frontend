@@ -3,6 +3,15 @@
  * Diana is locked exclusively on outbound Email Campaigns and never assigned to sales deals.
  */
 
+import {
+  FLOOR_6_SUPERVISORS,
+  normalizeBusinessActivity,
+} from '../../../shared/contracts/salesActivity.constants';
+import type {
+  BusinessActivity,
+  FloorSupervisorBinding,
+} from '../../../shared/contracts/salesActivity.types';
+
 export type TaskCategory =
   | 'inventory_scouting'
   | 'property_verification_5pt'
@@ -19,6 +28,9 @@ export interface SupervisorTarget {
   lockedScope?: string;
 }
 
+export const FLOOR_6_ACTIVITY_ROUTING: Readonly<Record<BusinessActivity, FloorSupervisorBinding>> =
+  FLOOR_6_SUPERVISORS;
+
 const SUPERVISOR_DIRECTORY: Record<TaskCategory, SupervisorTarget> = {
   inventory_scouting: {
     name: 'Mary',
@@ -33,22 +45,22 @@ const SUPERVISOR_DIRECTORY: Record<TaskCategory, SupervisorTarget> = {
     roleCode: 'SUP-INV-07',
   },
   leasing_deal: {
-    name: 'Daisy',
-    floor: 6,
+    name: FLOOR_6_SUPERVISORS.LEASING.supervisorName,
+    floor: FLOOR_6_SUPERVISORS.LEASING.floor,
     department: 'Leasing',
-    roleCode: 'SUP-LS-06',
+    roleCode: FLOOR_6_SUPERVISORS.LEASING.supervisorCode,
   },
   off_plan_sale: {
-    name: 'Claire Sinclair',
-    floor: 6,
+    name: FLOOR_6_SUPERVISORS.OFF_PLAN_PRIMARY.supervisorName,
+    floor: FLOOR_6_SUPERVISORS.OFF_PLAN_PRIMARY.floor,
     department: 'Off-Plan Sales',
-    roleCode: 'SUP-OP-06',
+    roleCode: FLOOR_6_SUPERVISORS.OFF_PLAN_PRIMARY.supervisorCode,
   },
   secondary_sale: {
-    name: 'Victoria Sterling',
-    floor: 6,
+    name: FLOOR_6_SUPERVISORS.SECONDARY_RESALE.supervisorName,
+    floor: FLOOR_6_SUPERVISORS.SECONDARY_RESALE.floor,
     department: 'Secondary Market Sales',
-    roleCode: 'SUP-SM-06',
+    roleCode: FLOOR_6_SUPERVISORS.SECONDARY_RESALE.supervisorCode,
   },
   email_campaign: {
     name: 'Diana',
@@ -61,6 +73,13 @@ const SUPERVISOR_DIRECTORY: Record<TaskCategory, SupervisorTarget> = {
 
 export function routeTaskToSupervisor(category: TaskCategory): SupervisorTarget {
   return SUPERVISOR_DIRECTORY[category];
+}
+
+export function routeBusinessActivityToSupervisor(
+  rawActivity: BusinessActivity | string | null | undefined
+): FloorSupervisorBinding | null {
+  const activity = normalizeBusinessActivity(rawActivity);
+  return activity ? FLOOR_6_ACTIVITY_ROUTING[activity] : null;
 }
 
 export function isDianaLockedToEmailCampaigns(

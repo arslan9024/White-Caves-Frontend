@@ -5,6 +5,8 @@
  * @compliance AEG-042 (< 350 lines), AEG-043-P (Privacy Masking)
  */
 
+import { SALES_DEAL_ACTIVITY_CHILDREN } from './whiteCavesSalesObjectTree.data';
+
 // Short key dictionary to prevent repeating long property names
 export const TREE_KEYS = {
   n: 'objectName',
@@ -237,15 +239,8 @@ export const WHITE_CAVES_OBJECT_TREE = {
         {
           n: 'SalesDeal',
           c: 'CONTRACT_ENTITY',
-          s: 'Off-Plan & Secondary Market Sale',
-          k: [
-            {
-              n: 'DLDFormDocument',
-              c: 'GOV_RECORD',
-              s: 'dldPdfOverlay.service.ts (Form A, B, F, I)',
-              k: [],
-            },
-          ],
+          s: 'Off-Plan Primary (Claire Sinclair) & Secondary Resale (Victoria Sterling)',
+          k: [...SALES_DEAL_ACTIVITY_CHILDREN],
         },
         { n: 'VatInvoice', c: 'ACCOUNTING', s: 'vatInvoice.fp.ts (FTA 5% VAT)', k: [] },
         {
