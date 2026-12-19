@@ -3,6 +3,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
 import type { FleetSnapshotDTO } from './whatsappFleet.types';
 
+import { FLEET_API_BASE, FLEET_SOCKET_EVENTS, FLEET_SOCKET_PATH } from './fleetRoles.constants';
+
 export interface UseWhatsAppFleetSyncResult {
   snapshot: FleetSnapshotDTO | null;
   loading: boolean;
@@ -17,8 +19,6 @@ export interface UseWhatsAppFleetSyncResult {
   addSim: (phoneNumber: string, label?: string) => Promise<void>;
   removeSim: (simId: string) => Promise<void>;
 }
-
-const API_BASE = '/api/whatsapp/fleet';
 
 export function useWhatsAppFleetSync(): UseWhatsAppFleetSyncResult {
   const [snapshot, setSnapshot] = useState<FleetSnapshotDTO | null>(null);
@@ -38,7 +38,7 @@ export function useWhatsAppFleetSync(): UseWhatsAppFleetSyncResult {
 
   const refresh = useCallback(async () => {
     try {
-      const res = await fetch(`${API_BASE}/snapshot`, { credentials: 'include' });
+      const res = await fetch(`${FLEET_API_BASE}/snapshot`, { credentials: 'include' });
       const json = await res.json();
       if (!res.ok || !json?.success) {
         throw new Error(json?.error || `HTTP ${res.status}`);
@@ -53,10 +53,10 @@ export function useWhatsAppFleetSync(): UseWhatsAppFleetSyncResult {
 
   useEffect(() => {
     void refresh();
-    const socket: Socket = io({ path: '/socket.io', withCredentials: true });
+    const socket: Socket = io({ path: FLEET_SOCKET_PATH, withCredentials: true });
     socket.on('connect', () => setConnected(true));
     socket.on('disconnect', () => setConnected(false));
-    socket.on('whatsapp:fleet:snapshot', (payload: FleetSnapshotDTO) => {
+    socket.on(FLEET_SOCKET_EVENTS.SNAPSHOT, (payload: FleetSnapshotDTO) => {
       applySnapshot(payload);
     });
     return () => {
@@ -89,13 +89,13 @@ export function useWhatsAppFleetSync(): UseWhatsAppFleetSyncResult {
   );
 
   const recoverMaster = useCallback(
-    () => runMutation(`${API_BASE}/master/recover`, { method: 'POST', body: '{}' }),
+    () => runMutation(`${FLEET_API_BASE}/master/recover`, { method: 'POST', body: '{}' }),
     [runMutation]
   );
 
   const recoverSim = useCallback(
     (simId: string) =>
-      runMutation(`${API_BASE}/${encodeURIComponent(simId)}/reconnect`, {
+      runMutation(`${FLEET_API_BASE}/${encodeURIComponent(simId)}/reconnect`, {
         method: 'POST',
         body: '{}',
       }),
@@ -104,7 +104,7 @@ export function useWhatsAppFleetSync(): UseWhatsAppFleetSyncResult {
 
   const pairSim = useCallback(
     (simId: string, phoneNumber?: string) =>
-      runMutation(`${API_BASE}/${encodeURIComponent(simId)}/pair`, {
+      runMutation(`${FLEET_API_BASE}/${encodeURIComponent(simId)}/pair`, {
         method: 'POST',
         body: JSON.stringify({ phoneNumber }),
       }),
@@ -113,7 +113,7 @@ export function useWhatsAppFleetSync(): UseWhatsAppFleetSyncResult {
 
   const addSim = useCallback(
     (phoneNumber: string, label?: string) =>
-      runMutation(`${API_BASE}/sims`, {
+      runMutation(`${FLEET_API_BASE}/sims`, {
         method: 'POST',
         body: JSON.stringify({ phoneNumber, label }),
       }),
@@ -122,7 +122,7 @@ export function useWhatsAppFleetSync(): UseWhatsAppFleetSyncResult {
 
   const removeSim = useCallback(
     (simId: string) =>
-      runMutation(`${API_BASE}/sims/${encodeURIComponent(simId)}`, {
+      runMutation(`${FLEET_API_BASE}/sims/${encodeURIComponent(simId)}`, {
         method: 'DELETE',
       }),
     [runMutation]

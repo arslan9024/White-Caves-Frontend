@@ -2,6 +2,7 @@
 import React from 'react';
 import { ShieldAlert, ShieldCheck, X } from 'lucide-react';
 import type { FleetSimSnapshotDTO } from './whatsappFleet.types';
+import { resolveSafeMaskedPhone } from './fleetRoles.fp';
 
 interface FleetRecoveryVaultDrawerProps {
   sim: FleetSimSnapshotDTO | null;
@@ -29,8 +30,8 @@ export const FleetRecoveryVaultDrawer: React.FC<FleetRecoveryVaultDrawerProps> =
           ) : (
             <ShieldCheck className="h-4 w-4 text-emerald-400" />
           )}
-          <span className="font-bold text-white">
-            SHA-256 VAULT INSPECTOR · {sim.sessionId} ({sim.displayPhone})
+          <span className="font-bold text-slate-900 dark:text-white">
+            SHA-256 VAULT INSPECTOR · {sim.sessionId} ({resolveSafeMaskedPhone(sim)})
           </span>
         </div>
         <button

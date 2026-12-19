@@ -4,6 +4,7 @@ import { KeyRound, RefreshCw, Shield, Trash2 } from 'lucide-react';
 import type { FleetSimSnapshotDTO } from './whatsappFleet.types';
 import { FleetDispatchStatusBadge } from './FleetDispatchStatusBadge';
 import { isSimUnderReviewLock } from './fleetDispatchBadge.fp';
+import { resolveSafeMaskedPhone } from './fleetRoles.fp';
 
 interface SecondaryFleetMatrixProps {
   sims: FleetSimSnapshotDTO[];
@@ -48,17 +49,29 @@ export const SecondaryFleetMatrix: React.FC<SecondaryFleetMatrixProps> = ({
               sim.dailyLimit > 0
                 ? Math.min(100, Math.round((sim.sentToday / sim.dailyLimit) * 100))
                 : 0;
-            const isUnderReview = isSimUnderReviewLock(sim.status, sim.phoneE164 || sim.simId);
+            const maskedPhone = resolveSafeMaskedPhone(sim);
+            const isUnderReview =
+              sim.approvalStatus === 'UNDER_REVIEW' ||
+              isSimUnderReviewLock(sim.status, `${maskedPhone} ${sim.simId}`);
             return (
-              <tr key={sim.phoneE164} className="hover:bg-slate-50 dark:hover:bg-slate-900/50">
+              <tr key={sim.simId} className="hover:bg-slate-50 dark:hover:bg-slate-900/50">
                 <td className="px-3 py-2.5">
-                  <div className="font-semibold text-white">{sim.label}</div>
-                  <div className="text-[11px] text-slate-400">{sim.displayPhone}</div>
+                  <div className="flex items-center gap-1.5 font-semibold text-slate-900 dark:text-white">
+                    <span>{sim.label}</span>
+                    {sim.roleTier && (
+                      <span className="rounded bg-slate-200 dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-normal text-slate-700 dark:text-slate-300">
+                        {sim.roleTier}
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                    {sim.simId} · {maskedPhone}
+                  </div>
                 </td>
                 <td className="px-3 py-2.5">
                   <FleetDispatchStatusBadge
                     status={sim.status}
-                    simIdOrPhone={sim.phoneE164 || sim.simId}
+                    simIdOrPhone={maskedPhone || sim.simId}
                   />
                 </td>
                 <td className="px-3 py-2.5">
@@ -93,7 +106,7 @@ export const SecondaryFleetMatrix: React.FC<SecondaryFleetMatrixProps> = ({
                     <button
                       type="button"
                       disabled={mutating || isUnderReview}
-                      onClick={() => onPair(sim.simId, sim.phoneE164)}
+                      onClick={() => onPair(sim.simId, maskedPhone)}
                       title={isUnderReview ? 'UNDER_REVIEW (Locked)' : 'Pair SIM'}
                       className="rounded border border-amber-700/70 bg-amber-950/50 p-1.5 text-amber-300 hover:bg-amber-900/50 disabled:opacity-50"
                     >

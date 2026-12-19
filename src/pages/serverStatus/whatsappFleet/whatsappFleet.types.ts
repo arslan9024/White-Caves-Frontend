@@ -1,4 +1,6 @@
-// src/pages/serverStatus/whatsappFleet/whatsappFleet.types.ts
+// src/pages/serverStatus/whatsappFleet/whatsappFleet.types.ts (< 350 lines | AEG-042, AEG-043-P)
+import type { FleetSimApprovalStatus, FleetSimRoleTier } from './fleetRoles.types';
+
 export type FleetSimStage =
   | 'READY'
   | 'CONNECTED'
@@ -31,13 +33,16 @@ export interface FleetSimVaultDTO {
 }
 
 export interface FleetSimSnapshotDTO {
+  simIndex?: number;
   simId: string;
   sessionId: string;
-  phoneE164: string;
+  maskedMsisdn: string;
   displayPhone: string;
   label: string;
   role: 'MASTER' | 'SECONDARY';
   tier: 'PRIMARY_MASTER' | 'SECONDARY_SIM';
+  roleTier?: FleetSimRoleTier;
+  approvalStatus?: FleetSimApprovalStatus;
   status: FleetSimStage;
   bootStage: string;
   heartbeatAgeSec: number | null;

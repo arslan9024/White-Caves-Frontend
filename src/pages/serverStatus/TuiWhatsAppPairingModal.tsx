@@ -34,6 +34,7 @@ export const TuiWhatsAppPairingModal: React.FC<TuiWhatsAppPairingModalProps> = (
   if (!account) return null;
 
   const isPreparing = phase === 'PREPARING';
+  const displayMaskedPhone = account.phone.includes('***') ? account.phone : maskedPhone;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
@@ -42,7 +43,7 @@ export const TuiWhatsAppPairingModal: React.FC<TuiWhatsAppPairingModalProps> = (
           <div>
             <h3 className="text-base font-bold text-white">Pair WhatsApp Account</h3>
             <p className="text-xs text-slate-400">
-              {account.id} ({maskedPhone})
+              {account.id} ({displayMaskedPhone})
             </p>
           </div>
           <button

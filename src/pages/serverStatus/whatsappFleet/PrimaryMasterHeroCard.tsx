@@ -3,6 +3,7 @@ import React from 'react';
 import { Cpu, KeyRound, ShieldCheck, Smartphone, Wrench } from 'lucide-react';
 import type { FleetSimSnapshotDTO } from './whatsappFleet.types';
 import { FleetDispatchStatusBadge } from './FleetDispatchStatusBadge';
+import { resolveSafeMaskedPhone } from './fleetRoles.fp';
 
 interface PrimaryMasterHeroCardProps {
   master: FleetSimSnapshotDTO | null;
@@ -30,6 +31,7 @@ export const PrimaryMasterHeroCard: React.FC<PrimaryMasterHeroCardProps> = ({
   }
 
   const activeIdx = BOOT_STEPS.indexOf(master.status);
+  const maskedPhone = resolveSafeMaskedPhone(master);
   const showPairingDrawer =
     Boolean(master.pairingCode) || master.status === 'PAIRING' || master.status === 'NEEDS_PAIRING';
 
@@ -41,18 +43,25 @@ export const PrimaryMasterHeroCard: React.FC<PrimaryMasterHeroCardProps> = ({
             <Smartphone className="h-5 w-5 text-emerald-400" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-sm font-bold text-white">{master.label}</span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-mono text-sm font-bold text-slate-900 dark:text-white">
+                {master.label}
+              </span>
               <span className="rounded bg-emerald-900/70 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-300">
                 {master.sessionId}
               </span>
+              {master.roleTier && (
+                <span className="rounded border border-red-700/70 bg-red-950/60 px-2 py-0.5 font-mono text-[10px] font-semibold text-red-200">
+                  {master.roleTier}
+                </span>
+              )}
               <FleetDispatchStatusBadge
                 status={master.status}
-                simIdOrPhone={master.phoneE164 || master.simId}
+                simIdOrPhone={maskedPhone || master.simId}
               />
             </div>
-            <p className="mt-0.5 font-mono text-xs text-slate-300">
-              {master.displayPhone} · Sent {master.sentToday}/{master.dailyLimit} (
+            <p className="mt-0.5 font-mono text-xs text-slate-600 dark:text-slate-300">
+              {master.simId} · {maskedPhone} · Sent {master.sentToday}/{master.dailyLimit} (
               {master.pacingMode})
             </p>
           </div>
@@ -74,7 +83,7 @@ export const PrimaryMasterHeroCard: React.FC<PrimaryMasterHeroCardProps> = ({
           <button
             type="button"
             disabled={mutating}
-            onClick={() => onPairMaster(master.simId, master.phoneE164)}
+            onClick={() => onPairMaster(master.simId, maskedPhone)}
             className="inline-flex items-center gap-1 rounded border border-amber-700 bg-amber-950/60 px-2.5 py-1 font-mono text-xs text-amber-200 hover:bg-amber-900/60 disabled:opacity-50"
           >
             <KeyRound className="h-3.5 w-3.5" />
