@@ -80,6 +80,53 @@ describe('useOptimizedApi', () => {
     expect(capturedSignal?.aborted).toBe(true);
   });
 
+  it('retries once for surviving caller when a shared in-flight GET is aborted by another unmount (StrictMode)', async () => {
+    let callCount = 0;
+    const fetchMock = vi.fn().mockImplementation((_url: string, init?: RequestInit) => {
+      callCount += 1;
+      if (callCount === 1) {
+        return new Promise<Response>((_resolve, reject) => {
+          const signal = init?.signal;
+          const onAbort = () => {
+            reject(new DOMException('signal is aborted without reason', 'AbortError'));
+          };
+          if (signal?.aborted) {
+            onAbort();
+          } else {
+            signal?.addEventListener('abort', onAbort, { once: true });
+          }
+        });
+      }
+      return Promise.resolve(jsonResponse({ status: 'READY', recovered: true }, 200));
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const callerA = renderHook(() =>
+      useOptimizedApi<{ status: string; recovered: boolean }>('/api/shared-fleet', {
+        staleTime: 30_000,
+      })
+    );
+    const callerB = renderHook(() =>
+      useOptimizedApi<{ status: string; recovered: boolean }>('/api/shared-fleet', {
+        staleTime: 30_000,
+      })
+    );
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+
+    // Unmounting callerA aborts the shared in-flight request; callerB must retry once with forceNetwork=true
+    callerA.unmount();
+
+    await waitFor(() => {
+      expect(callerB.result.current.data).toEqual({ status: 'READY', recovered: true });
+      expect(callerB.result.current.error).toBeNull();
+      expect(callerB.result.current.isLoading).toBe(false);
+    });
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    callerB.unmount();
+  });
+
   it('retries 503 and 429 with Retry-After, fails immediately on 400/403, and guards 401 refresh', async () => {
     const fetchMock = vi
       .fn()

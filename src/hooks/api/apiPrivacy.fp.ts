@@ -70,13 +70,17 @@ export function normalizeApiError(
     };
   }
 
-  const rawMessage =
-    err instanceof Error ? err.message : typeof err === 'string' ? err : 'Unexpected API error';
+  const isNamedError = err instanceof Error || err instanceof DOMException;
+  const rawMessage = isNamedError
+    ? err.message
+    : typeof err === 'string'
+      ? err
+      : 'Unexpected API error';
 
   const code =
-    err instanceof Error && err.name === 'AbortError'
+    isNamedError && err.name === 'AbortError'
       ? 'ABORTED'
-      : err instanceof Error && err.name === 'TimeoutError'
+      : isNamedError && err.name === 'TimeoutError'
         ? 'TIMEOUT'
         : status >= 500
           ? 'SERVER_ERROR'

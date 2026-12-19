@@ -195,7 +195,11 @@ export function useOptimizedApi<T = unknown, TPayload = unknown, TSelected = T>(
         if (controller.signal.aborted) return undefined;
         const isAbortErr =
           (err instanceof DOMException && err.name === 'AbortError') ||
-          (err instanceof Error && err.name === 'AbortError');
+          (err instanceof Error && err.name === 'AbortError') ||
+          (typeof err === 'object' &&
+            err !== null &&
+            'code' in err &&
+            (err as { code?: unknown }).code === 'ABORTED');
         if (isAbortErr) {
           if (activeMethod === 'GET' && !forceNetwork && mountedRef.current) {
             return runFetch(overridePayload, overrideOpts, true);
