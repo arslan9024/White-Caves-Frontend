@@ -4,7 +4,6 @@ import {
   FALLBACK_MASKED_MSISDN,
   FLEET_LOCK_REASON_LABELS,
   NINA_CAMPAIGN_FEATURES,
-  UNDER_REVIEW_RESERVED_SUFFIX,
 } from './fleetRoles.constants';
 import type {
   EditableRoleTier,
@@ -37,9 +36,6 @@ export function resolveSafeMaskedPhone(sim: {
   if (candidate) {
     return maskMsisdnAeg043p(candidate);
   }
-  if (sim.simId === 'sim-0') {
-    return '***0056';
-  }
   return FALLBACK_MASKED_MSISDN;
 }
 
@@ -52,13 +48,8 @@ export function isSovereignMasterSim(
 export function isUnderReviewSim(
   sim: Pick<FleetSimRoleDTO, 'approvalStatus' | 'maskedMsisdn' | 'simId'>
 ): boolean {
-  if (sim.approvalStatus === 'UNDER_REVIEW') return true;
-  const maskedDigits = (sim.maskedMsisdn ?? '').replace(/\D/g, '');
-  const simIdDigits = (sim.simId ?? '').replace(/\D/g, '');
-  return (
-    maskedDigits.endsWith(UNDER_REVIEW_RESERVED_SUFFIX) ||
-    simIdDigits.endsWith(UNDER_REVIEW_RESERVED_SUFFIX)
-  );
+  // Rely on authoritative server-computed approvalStatus flag (no client-side suffix guessing)
+  return sim.approvalStatus === 'UNDER_REVIEW';
 }
 
 export function getSimLockSummary(sim: FleetSimRoleDTO): {
