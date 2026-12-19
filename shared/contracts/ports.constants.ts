@@ -17,10 +17,12 @@ export const API_ENDPOINTS = {
   leads: '/api/leads',
   viewings: '/api/viewings',
   portalsXml: '/api/feeds/portals.xml',
+  whatsappFleet: '/api/whatsapp/fleet',
 } as const;
 
 export const FRONTEND_ROUTES = {
   serverStatus: '/server-status',
+  whatsappFleet: '/server-status/whatsapp-fleet',
   aiams: '/dashboard/aiams',
 } as const;
 

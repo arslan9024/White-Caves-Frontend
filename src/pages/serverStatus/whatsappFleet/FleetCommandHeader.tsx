@@ -42,17 +42,17 @@ export const FleetCommandHeader: React.FC<FleetCommandHeaderProps> = ({
           <Activity className="h-5 w-5 text-emerald-400" />
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="font-mono text-sm font-bold tracking-wider text-white uppercase">
+              <h2 className="font-mono text-sm font-bold tracking-wider text-slate-900 dark:text-white uppercase">
                 WhatsApp Fleet Command
               </h2>
-              <span className="rounded bg-slate-800 px-2 py-0.5 font-mono text-xs text-cyan-300">
+              <span className="rounded bg-slate-100 dark:bg-slate-800 px-2 py-0.5 font-mono text-xs text-cyan-700 dark:text-cyan-300">
                 seq:{snapshot?.seq ?? 0}
               </span>
               <span
                 className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-mono text-xs ${
                   connected
-                    ? 'bg-emerald-950 text-emerald-300 border border-emerald-800'
-                    : 'bg-red-950 text-red-300 border border-red-800'
+                    ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
+                    : 'bg-red-50 dark:bg-red-950 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800'
                 }`}
               >
                 {connected ? <Wifi className="h-3 w-3" /> : <WifiOff className="h-3 w-3" />}
@@ -69,7 +69,7 @@ export const FleetCommandHeader: React.FC<FleetCommandHeaderProps> = ({
 
         <div className="flex flex-wrap items-center gap-2">
           {boot?.active && (
-            <span className="rounded border border-amber-700 bg-amber-950/60 px-2.5 py-1 font-mono text-xs text-amber-300">
+            <span className="rounded border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/60 px-2.5 py-1 font-mono text-xs text-amber-700 dark:text-amber-300">
               BOOT QUEUE {boot.completed}/{boot.total}
             </span>
           )}
@@ -86,7 +86,7 @@ export const FleetCommandHeader: React.FC<FleetCommandHeaderProps> = ({
             type="button"
             disabled={mutating}
             onClick={() => setShowAdd(v => !v)}
-            className="inline-flex items-center gap-1.5 rounded border border-cyan-700 bg-cyan-950/60 px-3 py-1.5 font-mono text-xs text-cyan-200 hover:bg-cyan-900/60 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded border border-cyan-300 dark:border-cyan-700 bg-cyan-50 dark:bg-cyan-950/60 px-3 py-1.5 font-mono text-xs text-cyan-700 dark:text-cyan-200 hover:bg-cyan-100 dark:hover:bg-cyan-900/60 disabled:opacity-50"
           >
             <Plus className="h-3.5 w-3.5" />
             ADD SIM
@@ -95,7 +95,7 @@ export const FleetCommandHeader: React.FC<FleetCommandHeaderProps> = ({
             type="button"
             disabled={mutating}
             onClick={onRecoverMaster}
-            className="inline-flex items-center gap-1.5 rounded border border-red-700 bg-red-950/70 px-3 py-1.5 font-mono text-xs font-semibold text-red-200 hover:bg-red-900/70 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded border border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-950/70 px-3 py-1.5 font-mono text-xs font-semibold text-red-700 dark:text-red-200 hover:bg-red-100 dark:hover:bg-red-900/70 disabled:opacity-50"
           >
             <ShieldAlert className="h-3.5 w-3.5" />
             RECOVER MASTER
@@ -106,7 +106,7 @@ export const FleetCommandHeader: React.FC<FleetCommandHeaderProps> = ({
       {showAdd && (
         <form
           onSubmit={handleSubmit}
-          className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-800 pt-3"
+          className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-200 dark:border-slate-800 pt-3"
         >
           <input
             type="text"

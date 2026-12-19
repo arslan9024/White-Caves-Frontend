@@ -9,7 +9,7 @@ import {
   buildFleetRecoveryErrorPayload,
 } from './fleetSocketFixtures.fp';
 
-const TARGET_URL = 'http://localhost:5173/server-status/tui-console/tui-campaigns/whatsapp-fleet';
+const TARGET_URL = 'http://localhost:5173/server-status/whatsapp-fleet';
 
 test.describe('WhatsApp Fleet Recovery Banner & Master Card', () => {
   test('renders masked phone diagnostics on recovery error and clears on READY', async ({

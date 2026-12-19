@@ -111,7 +111,7 @@ export const WhatsAppFleetView: React.FC = () => {
           {error && (
             <div
               role="alert"
-              className="rounded border border-red-800 bg-red-950/60 px-3 py-2 font-mono text-xs text-red-200"
+              className="rounded border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/60 px-3 py-2 font-mono text-xs text-red-700 dark:text-red-200"
             >
               {error}
             </div>

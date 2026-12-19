@@ -43,7 +43,7 @@ export const SecondaryFleetMatrix: React.FC<SecondaryFleetMatrixProps> = ({
             <th className="px-3 py-2 text-right">Actions</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-800/80">
+        <tbody className="divide-y divide-slate-200 dark:divide-slate-800/80">
           {sims.map(sim => {
             const pct =
               sim.dailyLimit > 0
@@ -109,7 +109,7 @@ export const SecondaryFleetMatrix: React.FC<SecondaryFleetMatrixProps> = ({
                       disabled={mutating || isUnderReview}
                       onClick={() => onPair(sim.simId, maskedPhone)}
                       title={isUnderReview ? 'UNDER_REVIEW (Locked)' : 'Pair SIM'}
-                      className="rounded border border-amber-700/70 bg-amber-950/50 p-1.5 text-amber-300 hover:bg-amber-900/50 disabled:opacity-50"
+                      className="rounded border border-amber-300 dark:border-amber-700/70 bg-amber-50 dark:bg-amber-950/50 p-1.5 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 disabled:opacity-50"
                     >
                       <KeyRound className="h-3.5 w-3.5" />
                     </button>
@@ -118,7 +118,7 @@ export const SecondaryFleetMatrix: React.FC<SecondaryFleetMatrixProps> = ({
                       disabled={mutating || isUnderReview}
                       onClick={() => onRemove(sim.simId)}
                       title={isUnderReview ? 'UNDER_REVIEW (Locked)' : 'Retire SIM'}
-                      className="rounded border border-red-800/70 bg-red-950/50 p-1.5 text-red-300 hover:bg-red-900/50 disabled:opacity-50"
+                      className="rounded border border-red-300 dark:border-red-800/70 bg-red-50 dark:bg-red-950/50 p-1.5 text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-900/50 disabled:opacity-50"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>

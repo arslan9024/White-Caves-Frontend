@@ -253,7 +253,7 @@ const ServerStatusPage: React.FC = () => {
             {
               id: 'whatsapp-fleet',
               label: 'WhatsApp Fleet',
-              icon: <MessageSquare className="w-4 h-4 text-[#E31E24]" />,
+              icon: <MessageSquare className="w-4 h-4 text-current" />,
             },
             {
               id: 'action-queues',

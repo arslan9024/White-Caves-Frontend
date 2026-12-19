@@ -8,6 +8,7 @@ import type { BranchScope, OntologyKind, RegistryDomain } from './ontologyDomain
 
 export type RelationVerb =
   | 'OWNS'
+  | 'HOSTS'
   | 'SHARES_REGISTRY'
   | 'REPORTS_TO'
   | 'EXECUTES'

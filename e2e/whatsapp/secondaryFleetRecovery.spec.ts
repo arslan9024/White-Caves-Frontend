@@ -9,7 +9,7 @@ import {
   buildSecondaryFleetUpdatePayload,
 } from './fleetSocketFixtures.fp';
 
-const TARGET_URL = 'http://localhost:5173/server-status/tui-console/tui-campaigns/whatsapp-fleet';
+const TARGET_URL = 'http://localhost:5173/server-status/whatsapp-fleet';
 
 test.describe('WhatsApp Secondary Fleet SIM Recovery', () => {
   test('validates secondary SIM update and 8-digit pairing payloads without raw phone leaks', async ({
