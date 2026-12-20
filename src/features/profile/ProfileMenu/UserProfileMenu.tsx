@@ -5,8 +5,8 @@
 
 import React, { useState } from 'react';
 import styled from 'styled-components';
-import { theme } from '../../styles/theme';
-import { Avatar } from '../design-system';
+import { theme } from '../../../styles/theme';
+import { Avatar } from '../../../components/design-system';
 
 export type UserProfileMenuProps = {
   user?: {
@@ -189,4 +189,3 @@ export const UserProfileMenu: React.FC<UserProfileMenuProps> = ({
 UserProfileMenu.displayName = 'UserProfileMenu';
 
 export default UserProfileMenu;
-

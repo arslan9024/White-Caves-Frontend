@@ -10,17 +10,17 @@ import {
   ProfileEmail,
   DropdownDivider,
   DropdownItem,
-} from './styles';
-import { ProfileAction, UserProp } from './types';
+} from '../../../components/layout/MainNavBar/styles';
+import { ProfileAction, UserProp } from '../../../components/layout/MainNavBar/types';
 
-interface MainNavBarProfileDropdownProps {
+export interface ProfileActionDropdownProps {
   user: UserProp | null;
   isSuperUser: boolean;
   userInitials: string;
   onAction: (action: ProfileAction) => void;
 }
 
-export const MainNavBarProfileDropdown: React.FC<MainNavBarProfileDropdownProps> = ({
+export const ProfileActionDropdown: React.FC<ProfileActionDropdownProps> = ({
   user,
   isSuperUser,
   userInitials,

@@ -10,7 +10,7 @@ import React from 'react';
 import styled from 'styled-components';
 import { theme } from '../../styles/theme';
 import NotificationCenter from './NotificationCenter';
-import UserProfileMenu from './UserProfileMenu';
+import { UserProfileMenu } from '../../features/profile';
 import AdminControls from './AdminControls';
 import ThemeToggle from '../ThemeToggle';
 
@@ -156,26 +156,7 @@ export const UnifiedNavbar: React.FC<UnifiedNavbarProps> = ({
               }}
             />
           ) : (
-            <div
-              style={{
-                position: 'absolute',
-                top: '0',
-                transform: 'translateY(25%)',
-                width: '64px',
-                height: '64px',
-                borderRadius: '50%',
-                background: 'linear-gradient(135deg, #EF4444 0%, #B91C1C 100%)',
-                color: '#FFFFFF',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontWeight: 900,
-                fontSize: '1.4rem',
-                border: '3px solid #FFFFFF',
-                boxShadow: '0 8px 24px rgba(239, 68, 68, 0.4)',
-                zIndex: 1010,
-              }}
-            >
+            <div className="absolute top-0 translate-y-1/4 w-16 h-16 rounded-full bg-gradient-to-br from-red-500 to-red-700 text-white flex items-center justify-center font-black text-[1.4rem] border-[3px] border-white shadow-[0_8px_24px_rgba(239,68,68,0.4)] z-[1010]">
               WC
             </div>
           )}
@@ -226,4 +207,3 @@ export const UnifiedNavbar: React.FC<UnifiedNavbarProps> = ({
 UnifiedNavbar.displayName = 'UnifiedNavbar';
 
 export default UnifiedNavbar;
-

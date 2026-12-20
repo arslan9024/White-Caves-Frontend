@@ -64,7 +64,7 @@ import {
   SidebarToggleButton,
 } from './styles';
 import { MainNavBarProps, NotificationItem_T, ProfileAction } from './types';
-import { MainNavBarProfileDropdown } from './MainNavBarProfileDropdown';
+import { ProfileActionDropdown } from '../../../features/profile';
 // ---------------------------------------------------------------------------
 
 const MainNavBar: React.FC<MainNavBarProps> = ({
@@ -328,7 +328,7 @@ const MainNavBar: React.FC<MainNavBarProps> = ({
           </ProfileTrigger>
 
           {showProfileMenu && (
-            <MainNavBarProfileDropdown
+            <ProfileActionDropdown
               user={user}
               isSuperUser={effectiveIsSuperUser}
               userInitials={getUserInitials()}
@@ -342,4 +342,3 @@ const MainNavBar: React.FC<MainNavBarProps> = ({
 };
 
 export default MainNavBar;
-

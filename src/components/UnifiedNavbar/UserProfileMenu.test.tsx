@@ -39,7 +39,7 @@ vi.mock('../design-system', () => ({
   ),
 }));
 
-import { UserProfileMenu } from './UserProfileMenu';
+import { UserProfileMenu } from '../../features/profile/ProfileMenu/UserProfileMenu';
 
 // ── Setup ────────────────────────────────────────────────────────
 
@@ -71,7 +71,10 @@ describe('UserProfileMenu', () => {
 
     it('renders avatar with src when provided', () => {
       render(<UserProfileMenu user={defaultUser} />);
-      expect(screen.getByTestId('avatar')).toHaveAttribute('data-src', 'https://example.com/avatar.jpg');
+      expect(screen.getByTestId('avatar')).toHaveAttribute(
+        'data-src',
+        'https://example.com/avatar.jpg'
+      );
     });
 
     it('uses first letter of name when no initials', () => {
@@ -85,9 +88,7 @@ describe('UserProfileMenu', () => {
     });
 
     it('applies custom className', () => {
-      const { container } = render(
-        <UserProfileMenu user={defaultUser} className="custom-class" />,
-      );
+      const { container } = render(<UserProfileMenu user={defaultUser} className="custom-class" />);
       expect(container.firstChild).toHaveClass('custom-class');
     });
   });
@@ -199,4 +200,3 @@ describe('UserProfileMenu', () => {
     });
   });
 });
-

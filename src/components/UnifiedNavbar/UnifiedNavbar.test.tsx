@@ -21,8 +21,8 @@ vi.mock('./NotificationCenter', () => ({
   ),
 }));
 
-vi.mock('./UserProfileMenu', () => ({
-  default: ({ user, onProfile, onSettings, onLogout }: Record<string, unknown>) => (
+vi.mock('../../features/profile', () => ({
+  UserProfileMenu: ({ user, onProfile, onSettings, onLogout }: Record<string, unknown>) => (
     <div data-testid="user-profile-menu">
       <span data-testid="user-name">{(user as Record<string, string>)?.name ?? 'Guest'}</span>
       <button data-testid="profile-btn" onClick={onProfile as () => void}>
