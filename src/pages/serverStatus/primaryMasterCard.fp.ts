@@ -50,7 +50,7 @@ export function getScheduleBadgeMeta(
   }
   if (normalizedStatus === 'READY' || normalizedStatus === 'ONLINE') {
     return {
-      label: 'READY (Night Rest — Outbound Paused)',
+      label: 'READY (Night Rest — Outbound Paused until 08:00 GST)',
       className: 'bg-slate-700/60 text-emerald-300',
     };
   }
