@@ -101,7 +101,14 @@ describe('PrimaryMasterAccountCard', () => {
     const healthPayload = {
       success: true,
       data: {
-        sims: [{ simId: '971505760056', role: 'MASTER', status: 'READY' }],
+        sims: [
+          {
+            simId: '971505760056',
+            role: 'MASTER',
+            status: 'READY',
+            dispatchMode: 'STANDBY_CURFEW',
+          },
+        ],
         masterSchedule: {
           scheduleState: 'DAY_BREAK',
           isWorkAllowed: false,

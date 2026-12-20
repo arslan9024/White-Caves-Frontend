@@ -11,6 +11,7 @@ export interface FleetDispatchStatusBadgeProps {
   queuedCount?: number | null;
   nextTestId?: string;
   queuedTestId?: string;
+  onNeedsPairingClick?: () => void;
 }
 
 export const FleetDispatchStatusBadge: React.FC<FleetDispatchStatusBadgeProps> = React.memo(
@@ -22,6 +23,7 @@ export const FleetDispatchStatusBadge: React.FC<FleetDispatchStatusBadgeProps> =
     queuedCount,
     nextTestId = 'fleet-dispatch-next-window',
     queuedTestId = 'fleet-dispatch-queued',
+    onNeedsPairingClick,
   }) => {
     const meta = resolveFleetDispatchBadge({
       status,
@@ -39,16 +41,34 @@ export const FleetDispatchStatusBadge: React.FC<FleetDispatchStatusBadgeProps> =
             ? Lock
             : WifiOff;
 
+    const isNeedsPairingClickable =
+      String(status ?? '').toUpperCase() === 'NEEDS_PAIRING' &&
+      typeof onNeedsPairingClick === 'function';
+
     return (
       <span className="inline-flex flex-wrap items-center gap-1.5">
-        <span
-          data-testid="fleet-dispatch-badge"
-          data-dispatch-mode={meta.mode}
-          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${meta.className}`}
-        >
-          <Icon className="h-3 w-3 shrink-0" />
-          {meta.label}
-        </span>
+        {isNeedsPairingClickable ? (
+          <button
+            type="button"
+            onClick={onNeedsPairingClick}
+            title="Click to open pairing modal"
+            data-testid="fleet-dispatch-badge"
+            data-dispatch-mode={meta.mode}
+            className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold cursor-pointer transition hover:brightness-110 ${meta.className}`}
+          >
+            <Icon className="h-3 w-3 shrink-0" />
+            {meta.label}
+          </button>
+        ) : (
+          <span
+            data-testid="fleet-dispatch-badge"
+            data-dispatch-mode={meta.mode}
+            className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${meta.className}`}
+          >
+            <Icon className="h-3 w-3 shrink-0" />
+            {meta.label}
+          </span>
+        )}
         {meta.mode === 'STANDBY_CURFEW' && meta.nextWindowLabel && (
           <span
             data-testid={nextTestId}

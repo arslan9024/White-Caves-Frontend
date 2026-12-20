@@ -146,6 +146,14 @@ export function useWhatsAppPairing(
         const rawCode =
           json?.data?.code ?? json?.data?.pairingCode ?? json?.code ?? json?.pairingCode;
         const rawQr = json?.data?.qr ?? json?.data?.qrCode ?? json?.qr ?? json?.qrCode;
+        const resolvedStatus = String(json?.data?.status ?? '').toUpperCase();
+
+        if (resolvedStatus === 'READY' || resolvedStatus === 'CONNECTED') {
+          clearHandshakeTimeout();
+          dispatch({ type: 'PAIRED' });
+          _onPaired?.();
+          return;
+        }
 
         if (tab === 'code' && rawCode) {
           clearHandshakeTimeout();
@@ -196,8 +204,22 @@ export function useWhatsAppPairing(
       dispatch({ type: 'CODE_RECEIVED', code: formatCodeForDisplay(rawCode) });
     };
 
+    const handleStatusUpdate = (payload: { simId?: string; status?: string }) => {
+      if (!payload?.simId) return;
+      const canonicalId = toCanonicalSimId(account.id, account.role === 'PRIMARY_MASTER');
+      if (payload.simId !== account.id && payload.simId !== canonicalId) return;
+      const nextStatus = String(payload.status ?? '').toUpperCase();
+      if (nextStatus === 'READY' || nextStatus === 'CONNECTED') {
+        clearHandshakeTimeout();
+        dispatch({ type: 'PAIRED' });
+        _onPaired?.();
+      }
+    };
+
     socket.on('whatsapp:pairing_code', handlePairingCode);
     socket.on('pairing_code', handlePairingCode);
+    socket.on('whatsapp:fleet:status', handleStatusUpdate);
+    socket.on('whatsapp:session:ready', handleStatusUpdate);
 
     return () => {
       socket.off('whatsapp:pairing_code', handlePairingCode);

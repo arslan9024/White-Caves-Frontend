@@ -1,7 +1,7 @@
 // src/features/whatsapp/pairingMachine.fp.ts (< 350 lines | AEG-042, AEG-043-P, AEG-046)
 
 export type PairingModalPhase =
-  'IDLE' | 'PREPARING' | 'CODE_READY' | 'QR_READY' | 'RATE_LIMITED' | 'FAILED';
+  'IDLE' | 'PREPARING' | 'CODE_READY' | 'QR_READY' | 'PAIRED' | 'RATE_LIMITED' | 'FAILED';
 
 export type SimConnectionStatus =
   'UNPAIRED' | 'LOGGED_OUT' | 'DISCONNECTED' | 'READY' | 'CONNECTED';
@@ -19,6 +19,7 @@ export type PairingMachineAction =
   | { type: 'START_HANDSHAKE' }
   | { type: 'CODE_RECEIVED'; code: string }
   | { type: 'QR_RECEIVED'; qr: string }
+  | { type: 'PAIRED' }
   | { type: 'RATE_LIMITED'; message: string; retryAfterSeconds?: number }
   | { type: 'FAIL'; message: string };
 
@@ -58,6 +59,14 @@ export function pairingMachineReducer(
         phase: 'QR_READY',
         code: null,
         qr: action.qr,
+        error: null,
+        retryAfterSeconds: null,
+      };
+    case 'PAIRED':
+      return {
+        phase: 'PAIRED',
+        code: null,
+        qr: null,
         error: null,
         retryAfterSeconds: null,
       };

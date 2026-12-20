@@ -58,6 +58,7 @@ export const PrimaryMasterHeroCard: React.FC<PrimaryMasterHeroCardProps> = ({
               <FleetDispatchStatusBadge
                 status={master.status}
                 simIdOrPhone={maskedPhone || master.simId}
+                onNeedsPairingClick={() => onPairMaster(master.simId, maskedPhone)}
               />
             </div>
             <p className="mt-0.5 font-mono text-xs text-slate-600 dark:text-slate-300">
