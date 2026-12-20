@@ -1,6 +1,5 @@
 // src/pages/serverStatus/useWhatsAppPairing.ts (< 350 lines | AEG-042, AEG-043-P, AEG-046)
 import { useState, useEffect, useCallback, useReducer, useRef } from 'react';
-import { io, type Socket } from 'socket.io-client';
 import { authFetch } from '../../utils/authFetch';
 import { toCanonicalSimId } from './primaryMasterCard.fp';
 import type { WhatsAppFleetAccount } from './tuiCampaigns.fp';
@@ -11,51 +10,17 @@ import {
   maskPhoneDisplay,
 } from '../../features/whatsapp/pairingMachine.fp';
 import { type PairingTab, formatCodeForDisplay, isAbortError } from './pairingModalHelpers.fp';
+import type {
+  FleetPairApiResponse,
+  PairingMode,
+  PairingStagePayload,
+  UseWhatsAppPairingResult,
+} from './useWhatsAppPairing.types';
+import { useWhatsAppPairingSocket } from './useWhatsAppPairingSocket';
+
+export type { PairingMode, UseWhatsAppPairingResult } from './useWhatsAppPairing.types';
 
 const HANDSHAKE_TIMEOUT_MS = 95_000;
-
-interface FleetPairApiResponse {
-  readonly success?: boolean;
-  readonly code?: string;
-  readonly pairingCode?: string;
-  readonly qr?: string;
-  readonly qrCode?: string;
-  readonly error?: string;
-  readonly message?: string;
-  readonly retryAfterSeconds?: number;
-  readonly data?: {
-    readonly code?: string;
-    readonly pairingCode?: string;
-    readonly qr?: string;
-    readonly qrCode?: string;
-    readonly status?: string;
-    readonly message?: string;
-  };
-}
-
-interface SocketPairingPayload {
-  readonly simId?: string;
-  readonly code?: string;
-  readonly pairingCode?: string;
-}
-
-export type PairingMode = 'pair' | 'recover';
-
-export interface UseWhatsAppPairingResult {
-  readonly phase: PairingModalPhase;
-  readonly mode: PairingMode;
-  readonly setMode: (mode: PairingMode) => void;
-  readonly activeTab: PairingTab;
-  readonly setActiveTab: (tab: PairingTab) => void;
-  readonly code: string | null;
-  readonly qrDataUrl: string | null;
-  readonly qrCountdown: number;
-  readonly error: string | null;
-  readonly retryAfterSeconds: number | null;
-  readonly maskedPhone: string;
-  readonly retry: () => void;
-  readonly handleClose: () => void;
-}
 
 export function useWhatsAppPairing(
   account: WhatsAppFleetAccount | null,
@@ -65,6 +30,9 @@ export function useWhatsAppPairing(
   const [mode, setMode] = useState<PairingMode>('pair');
   const [activeTab, setActiveTab] = useState<PairingTab>('code');
   const [qrCountdown, setQrCountdown] = useState<number>(20);
+  const [stage, setStage] = useState<string | null>(null);
+  const [stageMessage, setStageMessage] = useState<string | null>(null);
+  const [progressPct, setProgressPct] = useState<number>(0);
   const [state, dispatch] = useReducer(pairingMachineReducer, INITIAL_PAIRING_MACHINE_STATE);
 
   const phaseRef = useRef<PairingModalPhase>(state.phase);
@@ -206,92 +174,127 @@ export function useWhatsAppPairing(
     [account, abortActiveRequest, clearHandshakeTimeout]
   );
 
-  // Trigger pairing immediately when modal opens or tab switches
+  const applyStageEvent = useCallback(
+    (evt: {
+      simId?: string;
+      sessionId?: string;
+      stage?: string;
+      progressPct?: number;
+      message?: string;
+      qrDataUrl?: string | null;
+      pairingCode?: string | null;
+      retryAfterSeconds?: number | null;
+      error?: string | null;
+    }) => {
+      if (!evt?.stage) return;
+      setStage(evt.stage);
+      if (typeof evt.progressPct === 'number') setProgressPct(evt.progressPct);
+      if (evt.message) setStageMessage(evt.message);
+
+      if (typeof evt.retryAfterSeconds === 'number' && evt.retryAfterSeconds > 0) {
+        clearHandshakeTimeout();
+        dispatch({
+          type: 'RATE_LIMITED',
+          message:
+            evt.error || evt.message || `Rate limited. Retry after ${evt.retryAfterSeconds}s`,
+          retryAfterSeconds: evt.retryAfterSeconds,
+        });
+        return;
+      }
+
+      if (evt.stage === 'CONNECTED' || evt.stage === 'READY') {
+        clearHandshakeTimeout();
+        dispatch({ type: 'PAIRED' });
+        _onPaired?.();
+      } else if (evt.stage === 'CODE_READY' && evt.pairingCode) {
+        clearHandshakeTimeout();
+        dispatch({ type: 'CODE_RECEIVED', code: formatCodeForDisplay(evt.pairingCode) });
+      } else if ((evt.stage === 'QR_READY' || evt.stage === 'QR_FALLBACK') && evt.qrDataUrl) {
+        clearHandshakeTimeout();
+        setQrCountdown(20);
+        dispatch({ type: 'QR_RECEIVED', qr: evt.qrDataUrl });
+      } else if (evt.stage === 'ERROR') {
+        clearHandshakeTimeout();
+        dispatch({ type: 'FAIL', message: evt.error || evt.message || 'Pairing failed' });
+      }
+    },
+    [clearHandshakeTimeout, _onPaired]
+  );
+
+  // Trigger pairing or hydrate existing job when modal opens or tab switches
   useEffect(() => {
     if (!account) {
       clearHandshakeTimeout();
       abortActiveRequest();
       dispatch({ type: 'RESET' });
+      setStage(null);
+      setStageMessage(null);
+      setProgressPct(0);
       return;
     }
-    void startPairing(activeTab, mode);
+
+    let cancelled = false;
+    const initOrHydrate = async () => {
+      const canonicalId = toCanonicalSimId(account.id, account.role === 'PRIMARY_MASTER');
+      try {
+        const res = await authFetch(
+          `/api/whatsapp/fleet/sims/${encodeURIComponent(canonicalId)}/pairing-status`
+        );
+        if (!cancelled && res.ok) {
+          const statusJson = await res.json().catch(() => null);
+          if (statusJson?.stage) {
+            applyStageEvent(statusJson.stage);
+          }
+          const st = String(
+            statusJson?.stage?.stage ?? statusJson?.result?.status ?? ''
+          ).toUpperCase();
+          if (
+            statusJson?.inProgress ||
+            st === 'CODE_READY' ||
+            st === 'QR_READY' ||
+            st === 'CONNECTED' ||
+            st === 'READY' ||
+            (typeof statusJson?.stage?.retryAfterSeconds === 'number' &&
+              statusJson.stage.retryAfterSeconds > 0)
+          ) {
+            if (statusJson?.inProgress && phaseRef.current === 'IDLE') {
+              dispatch({ type: 'START_HANDSHAKE' });
+            }
+            return;
+          }
+        }
+      } catch {
+        // Fallback to POST /pair if status check fails
+      }
+      if (!cancelled) {
+        void startPairing(activeTab, mode);
+      }
+    };
+
+    void initOrHydrate();
     return () => {
+      cancelled = true;
       clearHandshakeTimeout();
       abortActiveRequest();
     };
-  }, [account, activeTab, mode, startPairing, clearHandshakeTimeout, abortActiveRequest]);
+  }, [
+    account,
+    activeTab,
+    mode,
+    startPairing,
+    applyStageEvent,
+    clearHandshakeTimeout,
+    abortActiveRequest,
+  ]);
 
-  // Listen for Socket.io pairing code events (whichever arrives first: REST or Socket)
-  useEffect(() => {
-    if (!account) return;
-    const socket: Socket = io({ withCredentials: true, transports: ['websocket', 'polling'] });
-
-    const handlePairingCode = (payload: SocketPairingPayload) => {
-      if (payload?.simId && payload.simId !== account.id) return;
-      const rawCode = payload?.code ?? payload?.pairingCode;
-      if (!rawCode) return;
-      clearHandshakeTimeout();
-      dispatch({ type: 'CODE_RECEIVED', code: formatCodeForDisplay(rawCode) });
-    };
-
-    const handleStatusUpdate = (payload: { simId?: string; status?: string }) => {
-      if (!payload?.simId) return;
-      const canonicalId = toCanonicalSimId(account.id, account.role === 'PRIMARY_MASTER');
-      if (payload.simId !== account.id && payload.simId !== canonicalId) return;
-      const nextStatus = String(payload.status ?? '').toUpperCase();
-      if (nextStatus === 'READY' || nextStatus === 'CONNECTED') {
-        clearHandshakeTimeout();
-        dispatch({ type: 'PAIRED' });
-        _onPaired?.();
-      }
-    };
-
-    const handleFleetPairing = (payload: {
-      simId?: string;
-      status?: string;
-      state?: string;
-      code?: string | null;
-      qr?: string | null;
-      error?: string | null;
-    }) => {
-      if (!payload?.simId) return;
-      const canonicalId = toCanonicalSimId(account.id, account.role === 'PRIMARY_MASTER');
-      if (payload.simId !== account.id && payload.simId !== canonicalId) return;
-      const nextStatus = String(payload.status ?? payload.state ?? '').toUpperCase();
-      if (nextStatus === 'READY' || nextStatus === 'CONNECTED') {
-        clearHandshakeTimeout();
-        dispatch({ type: 'PAIRED' });
-        _onPaired?.();
-      } else if (nextStatus === 'CODE_READY' && payload.code) {
-        clearHandshakeTimeout();
-        dispatch({ type: 'CODE_RECEIVED', code: formatCodeForDisplay(payload.code) });
-      } else if ((nextStatus === 'QR_READY' || nextStatus === 'QR_FALLBACK') && payload.qr) {
-        clearHandshakeTimeout();
-        setQrCountdown(20);
-        dispatch({ type: 'QR_RECEIVED', qr: payload.qr });
-      } else if (nextStatus === 'ERROR' && payload.error) {
-        clearHandshakeTimeout();
-        dispatch({ type: 'FAIL', message: payload.error });
-      }
-    };
-
-    socket.on('whatsapp:pairing_code', handlePairingCode);
-    socket.on('pairing_code', handlePairingCode);
-    socket.on('whatsapp:fleet:pairing', handleFleetPairing);
-    socket.on('whatsapp:fleet:update', handleFleetPairing);
-    socket.on('whatsapp:fleet:status', handleStatusUpdate);
-    socket.on('whatsapp:session:ready', handleStatusUpdate);
-
-    return () => {
-      socket.off('whatsapp:pairing_code', handlePairingCode);
-      socket.off('pairing_code', handlePairingCode);
-      socket.off('whatsapp:fleet:pairing', handleFleetPairing);
-      socket.off('whatsapp:fleet:update', handleFleetPairing);
-      socket.off('whatsapp:fleet:status', handleStatusUpdate);
-      socket.off('whatsapp:session:ready', handleStatusUpdate);
-      socket.disconnect();
-    };
-  }, [account, clearHandshakeTimeout]);
+  useWhatsAppPairingSocket({
+    account,
+    clearHandshakeTimeout,
+    dispatch,
+    setQrCountdown,
+    applyStageEvent,
+    onPaired: _onPaired,
+  });
 
   useEffect(() => {
     if (state.phase !== 'QR_READY' || !state.qr) return;
@@ -324,6 +327,9 @@ export function useWhatsAppPairing(
     qrCountdown,
     error: state.error,
     retryAfterSeconds: state.retryAfterSeconds,
+    stage,
+    stageMessage,
+    progressPct,
     maskedPhone: maskPhoneDisplay(account?.phone ?? ''),
     retry,
     handleClose,

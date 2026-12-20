@@ -85,6 +85,7 @@ export function attachSafeProxyHandlers(proxy: HttpProxy.Server, label: string):
   if (typeof proxy.removeAllListeners === 'function') {
     proxy.removeAllListeners('error');
     proxy.removeAllListeners('proxyReqWs');
+    proxy.removeAllListeners('open');
   }
 
   proxy.on('error', (err, req, res) => {
@@ -155,6 +156,8 @@ export function createViteProxyConfig(apiPortEnv?: string): Record<string, Proxy
       target,
       changeOrigin: true,
       ws: true,
+      timeout: 0,
+      proxyTimeout: 0,
       configure: proxy => attachSafeProxyHandlers(proxy, '/socket.io'),
     },
     '/api': {

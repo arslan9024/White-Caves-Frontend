@@ -22,21 +22,25 @@ export const PairingAuthenticatingView: React.FC<{ message: string | null }> = (
 );
 
 const PAIRING_STAGES = [
-  'CLEANING_AUTH',
+  'CLEANING_LOCKS',
   'LAUNCHING_BROWSER',
-  'HANDSHAKE_INIT',
+  'LOADING_WA_WEB',
   'REQUESTING_CODE',
 ] as const;
 
-export const PairingLoadingView: React.FC<{ message: string | null; stage?: string | null }> = ({
-  message,
-  stage,
-}) => {
+export const PairingLoadingView: React.FC<{
+  message: string | null;
+  stage?: string | null;
+  progressPct?: number;
+}> = ({ message, stage, progressPct }) => {
   const activeIdx = stage ? PAIRING_STAGES.indexOf(stage as (typeof PAIRING_STAGES)[number]) : -1;
   return (
     <div className="flex flex-col items-center justify-center py-8 text-slate-600 dark:text-slate-300">
       <RefreshCw className="h-9 w-9 animate-spin text-red-500" />
-      <p className="mt-3 text-xs font-medium">{message || 'Initializing fresh handshake...'}</p>
+      <p className="mt-3 text-xs font-medium">
+        {message || 'Initializing fresh handshake...'}
+        {typeof progressPct === 'number' && progressPct > 0 ? ` (${progressPct}%)` : ''}
+      </p>
       {activeIdx >= 0 && (
         <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5">
           {PAIRING_STAGES.map((step, idx) => (

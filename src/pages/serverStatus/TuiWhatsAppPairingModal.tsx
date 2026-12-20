@@ -33,6 +33,9 @@ export const TuiWhatsAppPairingModal: React.FC<TuiWhatsAppPairingModalProps> = (
     qrCountdown,
     error,
     retryAfterSeconds,
+    stage,
+    stageMessage,
+    progressPct,
     maskedPhone,
     retry,
     handleClose,
@@ -122,7 +125,11 @@ export const TuiWhatsAppPairingModal: React.FC<TuiWhatsAppPairingModalProps> = (
             <PairingReadyView />
           ) : mode === 'recover' ? (
             isPreparing ? (
-              <PairingLoadingView message="Attempting to recover saved WhatsApp session..." />
+              <PairingLoadingView
+                message={stageMessage || 'Attempting to recover saved WhatsApp session...'}
+                stage={stage}
+                progressPct={progressPct}
+              />
             ) : (
               <div className="flex flex-col items-center gap-2 py-2">
                 <p className="rounded-md bg-red-500/10 px-2.5 py-1 font-mono text-[11px] font-semibold text-red-600 dark:text-red-400">
@@ -153,7 +160,11 @@ export const TuiWhatsAppPairingModal: React.FC<TuiWhatsAppPairingModalProps> = (
               onRetry={retry}
             />
           ) : isPreparing ? (
-            <PairingLoadingView message="Initializing WhatsApp Web QR handshake..." />
+            <PairingLoadingView
+              message={stageMessage || 'Initializing WhatsApp Web QR handshake...'}
+              stage={stage}
+              progressPct={progressPct}
+            />
           ) : error ? (
             <PairingErrorView error={error} onRetry={retry} retryAfterSeconds={retryAfterSeconds} />
           ) : qrDataUrl ? (

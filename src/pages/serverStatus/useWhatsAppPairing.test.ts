@@ -51,7 +51,15 @@ describe('useWhatsAppPairing', () => {
     vi.useRealTimers();
   });
 
+  const mockEmptyStatus = () =>
+    mockAuthFetch.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => ({ success: true, inProgress: false, stage: null, result: null }),
+    });
+
   it('transitions to CODE_READY when REST returns code first', async () => {
+    mockEmptyStatus();
     mockAuthFetch.mockResolvedValueOnce({
       ok: true,
       status: 200,
@@ -61,6 +69,7 @@ describe('useWhatsAppPairing', () => {
     const { result } = renderHook(() => useWhatsAppPairing(MOCK_ACCOUNT, vi.fn()));
 
     await act(async () => {
+      await Promise.resolve();
       await Promise.resolve();
     });
 
@@ -77,9 +86,15 @@ describe('useWhatsAppPairing', () => {
   });
 
   it('transitions to CODE_READY when Socket.io whatsapp:pairing_code arrives first', async () => {
+    mockEmptyStatus();
     mockAuthFetch.mockReturnValueOnce(new Promise(() => undefined));
 
     const { result } = renderHook(() => useWhatsAppPairing(MOCK_ACCOUNT, vi.fn()));
+
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
     expect(result.current.phase).toBe('PREPARING');
 
     act(() => {
@@ -93,22 +108,29 @@ describe('useWhatsAppPairing', () => {
     expect(result.current.code).toBe('8765-4321');
   });
 
-  it('transitions to FAILED after 15s handshake timeout', async () => {
+  it('transitions to FAILED after 95s handshake timeout', async () => {
     vi.useFakeTimers();
+    mockEmptyStatus();
     mockAuthFetch.mockReturnValueOnce(new Promise(() => undefined));
 
     const { result } = renderHook(() => useWhatsAppPairing(MOCK_ACCOUNT, vi.fn()));
+
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
     expect(result.current.phase).toBe('PREPARING');
 
     act(() => {
-      vi.advanceTimersByTime(15_000);
+      vi.advanceTimersByTime(95_000);
     });
 
     expect(result.current.phase).toBe('FAILED');
-    expect(result.current.error).toContain('15s');
+    expect(result.current.error).toContain('95s');
   });
 
   it('transitions to RATE_LIMITED on HTTP 429 with retryAfterSeconds', async () => {
+    mockEmptyStatus();
     mockAuthFetch.mockResolvedValueOnce({
       ok: false,
       status: 429,
@@ -123,10 +145,75 @@ describe('useWhatsAppPairing', () => {
 
     await act(async () => {
       await Promise.resolve();
+      await Promise.resolve();
     });
 
     expect(result.current.phase).toBe('RATE_LIMITED');
     expect(result.current.retryAfterSeconds).toBe(45);
     expect(result.current.error).toBe('Too many pairing attempts');
+  });
+
+  it('hydrates active job from GET pairing-status without firing duplicate POST', async () => {
+    mockAuthFetch.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        success: true,
+        inProgress: true,
+        stage: {
+          simId: 'sim-02-hunter',
+          stage: 'LAUNCHING_BROWSER',
+          progressPct: 30,
+          message: 'Launching headless browser...',
+        },
+      }),
+    });
+
+    const { result } = renderHook(() => useWhatsAppPairing(MOCK_ACCOUNT, vi.fn()));
+
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(mockAuthFetch).toHaveBeenCalledTimes(1);
+    expect(mockAuthFetch).toHaveBeenCalledWith(
+      '/api/whatsapp/fleet/sims/sim-02-hunter/pairing-status'
+    );
+    expect(result.current.phase).toBe('PREPARING');
+    expect(result.current.stage).toBe('LAUNCHING_BROWSER');
+    expect(result.current.progressPct).toBe(30);
+  });
+
+  it('updates stage and transitions to CODE_READY on whatsapp:session:stage', async () => {
+    mockEmptyStatus();
+    mockAuthFetch.mockResolvedValueOnce({
+      ok: true,
+      status: 202,
+      json: async () => ({ success: true, accepted: true, inProgress: true }),
+    });
+
+    const { result } = renderHook(() => useWhatsAppPairing(MOCK_ACCOUNT, vi.fn()));
+
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    act(() => {
+      const handlers = socketHandlers.get('whatsapp:session:stage') ?? [];
+      for (const h of handlers) {
+        h({
+          simId: 'sim-02-hunter',
+          stage: 'CODE_READY',
+          progressPct: 85,
+          pairingCode: '11223344',
+        });
+      }
+    });
+
+    expect(result.current.phase).toBe('CODE_READY');
+    expect(result.current.code).toBe('1122-3344');
+    expect(result.current.stage).toBe('CODE_READY');
   });
 });

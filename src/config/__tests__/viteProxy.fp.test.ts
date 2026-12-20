@@ -71,6 +71,8 @@ describe('viteProxy.fp', () => {
         target: expectedTarget,
         changeOrigin: true,
         ws: true,
+        timeout: 0,
+        proxyTimeout: 0,
       });
       expect(proxyConfig['/api']).toMatchObject({
         target: expectedTarget,
