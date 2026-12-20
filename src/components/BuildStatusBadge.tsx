@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getApiUrl } from '../config/constants';
+import { executeApiFetch } from '../hooks/api/apiFetchCore.fp';
 
 export const BuildStatusBadge: React.FC = () => {
   const [apiOnline, setApiOnline] = useState<boolean | null>(null);
@@ -9,11 +10,12 @@ export const BuildStatusBadge: React.FC = () => {
     let active = true;
     const check = async () => {
       try {
-        const res = await fetch(getApiUrl('/api/aegis/health'), {
+        await executeApiFetch({
+          url: getApiUrl('/api/aegis/health'),
           method: 'GET',
-          credentials: 'include',
+          maxRetries: 0,
         });
-        if (active) setApiOnline(res.ok);
+        if (active) setApiOnline(true);
       } catch {
         if (active) setApiOnline(false);
       }

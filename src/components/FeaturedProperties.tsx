@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Bot } from 'lucide-react';
+import { executeApiFetch } from '../hooks/api/apiFetchCore.fp';
 import PropertyCard, { formatPrice } from './properties/FeaturedPropertyCard';
 import PropertyModal from './properties/FeaturedPropertyModal';
 import './FeaturedProperties.css';
@@ -19,12 +20,19 @@ export const FeaturedProperties: React.FC<FeaturedPropertiesProps> = () => {
   const fetchFeaturedProperties = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await fetch('/api/featured-properties');
-      const data = await response.json();
+      const data = await executeApiFetch<{
+        success?: boolean;
+        featuredProperties?: any[];
+        dateActive?: string | null;
+        message?: string;
+      }>({
+        url: '/api/featured-properties',
+        method: 'GET',
+      });
 
       if (data.success && data.featuredProperties) {
         setProperties(data.featuredProperties);
-        setDateActive(data.dateActive);
+        setDateActive(data.dateActive ?? null);
         setError(null);
       } else {
         throw new Error(data.message || 'Failed to load properties');
@@ -146,4 +154,3 @@ export const FeaturedProperties: React.FC<FeaturedPropertiesProps> = () => {
 };
 
 export default FeaturedProperties;
-
