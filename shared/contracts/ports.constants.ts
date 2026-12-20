@@ -1,15 +1,13 @@
 /**
  * @file ports.constants.ts
- * @description Single-source-of-truth canonical ports, API endpoints, and frontend routes
- * mirrored from `ports.manifest.json` (AEG-047).
+ * @description Typed wrapper over the canonical `ports.manifest.json` SSOT,
+ * plus API endpoints and frontend routes (AEG-047 / TURING-SSOT-021).
  */
 
-export const CANONICAL_PORTS = {
-  server: 5000,
-  frontend: 5173,
-  web: 3001,
-  studio: 5555,
-} as const;
+import portsManifest from '../../ports.manifest.json';
+
+export const CANONICAL_PORTS = portsManifest.ports;
+export const PORTS_MANIFEST_VERSION = portsManifest.version;
 
 export const API_ENDPOINTS = {
   health: '/api/aegis/health',

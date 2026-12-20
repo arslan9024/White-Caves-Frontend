@@ -1,35 +1,31 @@
-import type { FleetLinkTone } from './fleetLinkSync.constants';
+import { FLEET_PAIR_ENDPOINT_PREFIX, FLEET_PAIR_ENDPOINT_SUFFIX } from './fleetLinkSync.constants';
+import type {
+  FleetHealthPayload,
+  FleetLinkSummary,
+  FleetLinkTone,
+  FleetPairTriggerResponse,
+} from './fleetLinkBridge.types';
 
-export interface FleetHealthSimItem {
-  readonly simId: string;
-  readonly label?: string;
-  readonly status?: string;
-  readonly isPrimaryMaster?: boolean;
-  readonly pairingCode?: string | null;
+export type {
+  FleetHealthPayload,
+  FleetHealthSimItem,
+  FleetLinkSummary,
+  FleetLinkTone,
+  FleetPairTriggerResponse,
+} from './fleetLinkBridge.types';
+
+export function buildFleetPairEndpoint(simId: string): string {
+  const cleanId = encodeURIComponent(simId.trim());
+  return `${FLEET_PAIR_ENDPOINT_PREFIX}/${cleanId}${FLEET_PAIR_ENDPOINT_SUFFIX}`;
 }
 
-export interface FleetHealthPayload {
-  readonly success?: boolean;
-  readonly data?: {
-    readonly summary?: {
-      readonly total?: number;
-      readonly ready?: number;
-      readonly syncing?: number;
-      readonly needsPairing?: number;
-    };
-    readonly sims?: readonly FleetHealthSimItem[];
-  };
-}
-
-export interface FleetLinkSummary {
-  readonly total: number;
-  readonly online: number;
-  readonly syncing: number;
-  readonly needsPairing: number;
-  readonly isLinkedOnline: boolean;
-  readonly primaryLabel: string;
-  readonly primaryPairingCode: string | null;
-  readonly tone: FleetLinkTone;
+export function extractPairingCodeFromResponse(
+  response: FleetPairTriggerResponse | null | undefined
+): string | null {
+  const raw = response?.data?.pairingCode ?? response?.pairingCode ?? response?.code ?? null;
+  if (!raw || typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  return trimmed.length > 0 ? trimmed : null;
 }
 
 export function normalizeFleetHealthSnapshot(
@@ -43,7 +39,8 @@ export function normalizeFleetHealthSnapshot(
   const needsPairing =
     summary?.needsPairing ?? sims.filter(s => s.status === 'NEEDS_PAIRING').length;
 
-  const primary = sims.find(s => s.isPrimaryMaster) ?? sims[0];
+  const primary =
+    payload?.data?.masterAccount ?? sims.find(s => s.isPrimaryMaster) ?? sims[0] ?? null;
   const isLinkedOnline = online > 0;
   const tone: FleetLinkTone = isLinkedOnline
     ? 'emerald'
@@ -53,14 +50,18 @@ export function normalizeFleetHealthSnapshot(
         ? 'rose'
         : 'slate';
 
+  const primaryPairingCode =
+    payload?.data?.pairingState?.masterPairingCode ?? primary?.pairingCode ?? null;
+
   return {
     total,
     online,
     syncing,
     needsPairing,
     isLinkedOnline,
+    primarySimId: primary?.simId ?? null,
     primaryLabel: primary?.label ?? 'Primary WhatsApp SIM',
-    primaryPairingCode: primary?.pairingCode ?? null,
+    primaryPairingCode,
     tone,
   };
 }

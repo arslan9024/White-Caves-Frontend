@@ -1,7 +1,9 @@
-export const FLEET_HEALTH_ENDPOINT = '/api/whatsapp/fleet/health';
-export const FLEET_LINK_REFRESH_MS = 15000;
+import type { FleetLinkTone } from './fleetLinkBridge.types';
 
-export type FleetLinkTone = 'emerald' | 'amber' | 'rose' | 'slate';
+export const FLEET_HEALTH_ENDPOINT = '/api/whatsapp/fleet/health';
+export const FLEET_PAIR_ENDPOINT_PREFIX = '/api/whatsapp/fleet';
+export const FLEET_PAIR_ENDPOINT_SUFFIX = '/pair';
+export const FLEET_LINK_REFRESH_MS = 15000;
 
 export const FLEET_TONE_CLASSES: Readonly<Record<FleetLinkTone, string>> = {
   emerald: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40',

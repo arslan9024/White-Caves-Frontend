@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { AEGIS_COMMAND_BACK_ROUTE } from './aegisCommand.constants';
 import { filterAegisDirectors, resolveAegisDirector } from './aegisCommand.fp';
+import { AegisFeatureBridgePanel } from './AegisFeatureBridgePanel';
 
 export const AegisCommandView: React.FC = () => {
   const navigate = useNavigate();
@@ -123,6 +124,8 @@ export const AegisCommandView: React.FC = () => {
           );
         })}
       </div>
+
+      <AegisFeatureBridgePanel />
 
       {selectedDirector && (
         <div

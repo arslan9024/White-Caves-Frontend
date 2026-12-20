@@ -187,7 +187,7 @@ const ServerStatusPage: React.FC = () => {
                 },
                 {
                   id: 'tui-server',
-                  label: 'White Caves Server (:5001)',
+                  label: 'White Caves Server (:5000)',
                   icon: <Activity className="w-3.5 h-3.5 text-emerald-500" />,
                 },
                 {

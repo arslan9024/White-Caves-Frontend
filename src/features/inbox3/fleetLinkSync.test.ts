@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeFleetHealthSnapshot } from './fleetLinkSync.fp';
+import {
+  buildFleetPairEndpoint,
+  extractPairingCodeFromResponse,
+  normalizeFleetHealthSnapshot,
+} from './fleetLinkSync.fp';
 
 describe('fleetLinkSync.fp', () => {
   it('marks fleet online when at least one SIM is READY', () => {
@@ -14,6 +18,7 @@ describe('fleetLinkSync.fp', () => {
     expect(res.online).toBe(1);
     expect(res.total).toBe(3);
     expect(res.tone).toBe('emerald');
+    expect(res.primarySimId).toBe('sim-1');
     expect(res.primaryLabel).toBe('Master SIM');
   });
 
@@ -22,26 +27,38 @@ describe('fleetLinkSync.fp', () => {
       success: true,
       data: {
         summary: { total: 1, ready: 0, syncing: 0, needsPairing: 1 },
-        sims: [
-          {
-            simId: 'sim-1',
-            label: 'Master SIM',
-            status: 'NEEDS_PAIRING',
-            isPrimaryMaster: true,
-            pairingCode: 'ABCD-1234',
-          },
-        ],
+        masterAccount: {
+          simId: 'sim-0',
+          label: 'Primary Master',
+          status: 'NEEDS_PAIRING',
+          isPrimaryMaster: true,
+        },
+        pairingState: {
+          masterNeedsPairing: true,
+          masterPairingCode: 'ABCD-1234',
+        },
       },
     });
     expect(res.isLinkedOnline).toBe(false);
     expect(res.tone).toBe('amber');
+    expect(res.primarySimId).toBe('sim-0');
     expect(res.primaryPairingCode).toBe('ABCD-1234');
+  });
+
+  it('builds encoded pair endpoint and extracts pairing codes safely', () => {
+    expect(buildFleetPairEndpoint('sim-0')).toBe('/api/whatsapp/fleet/sim-0/pair');
+    expect(extractPairingCodeFromResponse({ data: { pairingCode: '1234-5678' } })).toBe(
+      '1234-5678'
+    );
+    expect(extractPairingCodeFromResponse({ pairingCode: 'WXYZ-9999' })).toBe('WXYZ-9999');
+    expect(extractPairingCodeFromResponse(null)).toBeNull();
   });
 
   it('handles empty or null payloads safely', () => {
     const res = normalizeFleetHealthSnapshot(null);
     expect(res.total).toBe(0);
     expect(res.online).toBe(0);
+    expect(res.primarySimId).toBeNull();
     expect(res.tone).toBe('slate');
   });
 });
