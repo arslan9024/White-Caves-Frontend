@@ -249,6 +249,7 @@ export function useWhatsAppPairing(
     const handleFleetPairing = (payload: {
       simId?: string;
       status?: string;
+      state?: string;
       code?: string | null;
       qr?: string | null;
       error?: string | null;
@@ -256,8 +257,12 @@ export function useWhatsAppPairing(
       if (!payload?.simId) return;
       const canonicalId = toCanonicalSimId(account.id, account.role === 'PRIMARY_MASTER');
       if (payload.simId !== account.id && payload.simId !== canonicalId) return;
-      const nextStatus = String(payload.status ?? '').toUpperCase();
-      if (nextStatus === 'CODE_READY' && payload.code) {
+      const nextStatus = String(payload.status ?? payload.state ?? '').toUpperCase();
+      if (nextStatus === 'READY' || nextStatus === 'CONNECTED') {
+        clearHandshakeTimeout();
+        dispatch({ type: 'PAIRED' });
+        _onPaired?.();
+      } else if (nextStatus === 'CODE_READY' && payload.code) {
         clearHandshakeTimeout();
         dispatch({ type: 'CODE_RECEIVED', code: formatCodeForDisplay(payload.code) });
       } else if (nextStatus === 'QR_READY' && payload.qr) {
@@ -273,6 +278,7 @@ export function useWhatsAppPairing(
     socket.on('whatsapp:pairing_code', handlePairingCode);
     socket.on('pairing_code', handlePairingCode);
     socket.on('whatsapp:fleet:pairing', handleFleetPairing);
+    socket.on('whatsapp:fleet:update', handleFleetPairing);
     socket.on('whatsapp:fleet:status', handleStatusUpdate);
     socket.on('whatsapp:session:ready', handleStatusUpdate);
 
@@ -280,6 +286,7 @@ export function useWhatsAppPairing(
       socket.off('whatsapp:pairing_code', handlePairingCode);
       socket.off('pairing_code', handlePairingCode);
       socket.off('whatsapp:fleet:pairing', handleFleetPairing);
+      socket.off('whatsapp:fleet:update', handleFleetPairing);
       socket.off('whatsapp:fleet:status', handleStatusUpdate);
       socket.off('whatsapp:session:ready', handleStatusUpdate);
       socket.disconnect();
