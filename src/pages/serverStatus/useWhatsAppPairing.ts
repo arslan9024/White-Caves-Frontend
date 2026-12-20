@@ -12,7 +12,7 @@ import {
 } from '../../features/whatsapp/pairingMachine.fp';
 import { type PairingTab, formatCodeForDisplay, isAbortError } from './pairingModalHelpers.fp';
 
-const HANDSHAKE_TIMEOUT_MS = 15_000;
+const HANDSHAKE_TIMEOUT_MS = 95_000;
 
 interface FleetPairApiResponse {
   readonly success?: boolean;
@@ -111,7 +111,7 @@ export function useWhatsAppPairing(
           abortActiveRequest();
           dispatch({
             type: 'FAIL',
-            message: 'Handshake timed out after 15s. Please retry.',
+            message: 'Handshake timed out after 95s. Please retry.',
           });
         }
       }, HANDSHAKE_TIMEOUT_MS);
@@ -232,14 +232,42 @@ export function useWhatsAppPairing(
       }
     };
 
+    const handleFleetPairing = (payload: {
+      simId?: string;
+      status?: string;
+      code?: string | null;
+      qr?: string | null;
+      error?: string | null;
+    }) => {
+      if (!payload?.simId) return;
+      const canonicalId = toCanonicalSimId(account.id, account.role === 'PRIMARY_MASTER');
+      if (payload.simId !== account.id && payload.simId !== canonicalId) return;
+      const nextStatus = String(payload.status ?? '').toUpperCase();
+      if (nextStatus === 'CODE_READY' && payload.code) {
+        clearHandshakeTimeout();
+        dispatch({ type: 'CODE_RECEIVED', code: formatCodeForDisplay(payload.code) });
+      } else if (nextStatus === 'QR_READY' && payload.qr) {
+        clearHandshakeTimeout();
+        setQrCountdown(20);
+        dispatch({ type: 'QR_RECEIVED', qr: payload.qr });
+      } else if (nextStatus === 'ERROR' && payload.error) {
+        clearHandshakeTimeout();
+        dispatch({ type: 'FAIL', message: payload.error });
+      }
+    };
+
     socket.on('whatsapp:pairing_code', handlePairingCode);
     socket.on('pairing_code', handlePairingCode);
+    socket.on('whatsapp:fleet:pairing', handleFleetPairing);
     socket.on('whatsapp:fleet:status', handleStatusUpdate);
     socket.on('whatsapp:session:ready', handleStatusUpdate);
 
     return () => {
       socket.off('whatsapp:pairing_code', handlePairingCode);
       socket.off('pairing_code', handlePairingCode);
+      socket.off('whatsapp:fleet:pairing', handleFleetPairing);
+      socket.off('whatsapp:fleet:status', handleStatusUpdate);
+      socket.off('whatsapp:session:ready', handleStatusUpdate);
       socket.disconnect();
     };
   }, [account, clearHandshakeTimeout]);
