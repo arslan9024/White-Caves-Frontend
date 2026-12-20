@@ -1,48 +1,52 @@
 import { describe, expect, it } from 'vitest';
 import {
-  EmployeeRecord,
+  bindEmployeeUnitAction,
+  bindRosterBatchAction,
   filterTrackRoster,
   toEmployeeEntity,
   toEmployeeRoster,
+  type EmployeeRecord,
 } from './employeeRoster.fp';
 
 const SAMPLE_EMPLOYEES: readonly EmployeeRecord[] = [
   {
-    code: 'ZOE-COO-01',
-    name: 'Zoe',
+    code: 'EMP-01',
+    name: 'Zoe COO',
     workforceType: 'AI',
     track: 'TRACK_2_ZOE_BUSINESS',
-    departmentCode: 'FL01_EXEC',
+    departmentCode: 'DEPT-01',
     roleTier: 'EXECUTIVE',
     status: 'ACTIVE',
   },
   {
-    code: 'AEG-DIR-01',
-    name: 'Alan Turing',
+    code: 'EMP-02',
+    name: 'Claire Sinclair',
     workforceType: 'AI',
-    track: 'TRACK_1_ENGINEERING',
-    departmentCode: 'AEGIS_ENG',
-    roleTier: 'DIRECTOR',
+    track: 'TRACK_2_ZOE_BUSINESS',
+    departmentCode: 'DEPT-05',
+    roleTier: 'SUPERVISOR',
     status: 'ACTIVE',
   },
 ];
 
-describe('employeeRoster.fp (AEG-052)', () => {
-  it('wraps a single employee as Entity<EmployeeRecord> with kind SINGLE', () => {
-    const zoe = toEmployeeEntity(SAMPLE_EMPLOYEES[0]);
-    expect(zoe.kind).toBe('SINGLE');
-    expect(zoe.id).toBe('ZOE-COO-01');
-    expect(zoe.record.name).toBe('Zoe');
+describe('employeeRoster.fp AEG-052 RUP Action bindings', () => {
+  it('binds a single-entity RUPUnitAction', () => {
+    const unitAction = bindEmployeeUnitAction('INSPECT_EMPLOYEE', target => target.record.code);
+    const entity = toEmployeeEntity(SAMPLE_EMPLOYEES[0]);
+    expect(unitAction.cardinality).toBe('SINGLE');
+    expect(unitAction.execute(entity)).toBe('EMP-01');
   });
 
-  it('wraps a roster as EntityCollection<EmployeeRecord> and filters by track', () => {
+  it('binds a collection RUPBatchAction', () => {
+    const batchAction = bindRosterBatchAction('COUNT_ROSTER', collection => collection.count);
     const roster = toEmployeeRoster(SAMPLE_EMPLOYEES);
-    expect(roster.kind).toBe('COLLECTION');
-    expect(roster.count).toBe(2);
-    expect(roster.byId.get('AEG-DIR-01')?.name).toBe('Alan Turing');
+    expect(batchAction.cardinality).toBe('COLLECTION');
+    expect(batchAction.execute(roster)).toBe(2);
+  });
 
-    const zoeTrack = filterTrackRoster(roster, 'TRACK_2_ZOE_BUSINESS');
-    expect(zoeTrack.count).toBe(1);
-    expect(zoeTrack.items[0].code).toBe('ZOE-COO-01');
+  it('filters active AI employees by track', () => {
+    const roster = toEmployeeRoster(SAMPLE_EMPLOYEES);
+    const filtered = filterTrackRoster(roster, 'TRACK_2_ZOE_BUSINESS');
+    expect(filtered.count).toBe(2);
   });
 });

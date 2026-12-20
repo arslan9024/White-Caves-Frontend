@@ -1,6 +1,8 @@
 import {
   Entity,
   EntityCollection,
+  RUPBatchAction,
+  RUPUnitAction,
   toEntity,
   toEntityCollection,
 } from '../../../../../shared/types/cardinality.fp';
@@ -41,4 +43,20 @@ export function filterTrackRoster(
     e => e.workforceType === 'AI' && e.track === track && e.status === 'ACTIVE'
   );
   return toEmployeeRoster(filtered);
+}
+
+/** Bind a single-employee RUPUnitAction (AEG-052). */
+export function bindEmployeeUnitAction<TResult>(
+  name: string,
+  execute: (target: Entity<EmployeeRecord, string>) => TResult
+): RUPUnitAction<EmployeeRecord, TResult> {
+  return { cardinality: 'SINGLE', name, execute };
+}
+
+/** Bind a roster-collection RUPBatchAction (AEG-052). */
+export function bindRosterBatchAction<TResult>(
+  name: string,
+  execute: (target: EntityCollection<EmployeeRecord, string>) => TResult
+): RUPBatchAction<EmployeeRecord, TResult> {
+  return { cardinality: 'COLLECTION', name, execute };
 }
