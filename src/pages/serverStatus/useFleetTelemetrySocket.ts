@@ -7,6 +7,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { io } from 'socket.io-client';
 import { authFetch } from '../../utils/authFetch';
+import { resolveSocketUrl } from '../../config/socketConfig';
+import { getActiveSocketAuthToken, subscribeSocketAuthToken } from '../../services/socketAuthSync';
+import { FLEET_SOCKET_PATH } from './whatsappFleet/fleetRoles.constants';
 import {
   appendBoundedRecoveryEvent,
   isNewerFleetSnapshot,
@@ -62,7 +65,19 @@ export function useFleetTelemetrySocket() {
 
   useEffect(() => {
     void fetchInitialSnapshot();
-    const socket = io({ transports: ['websocket', 'polling'] });
+    const token = getActiveSocketAuthToken();
+    const socket = io(resolveSocketUrl(), {
+      path: FLEET_SOCKET_PATH,
+      withCredentials: true,
+      transports: ['websocket', 'polling'],
+      ...(token ? { auth: { token } } : {}),
+    });
+
+    const unsubscribeAuth = subscribeSocketAuthToken(nextToken => {
+      socket.auth = nextToken ? { token: nextToken } : {};
+      socket.disconnect();
+      socket.connect?.();
+    });
 
     socket.on('connect', () => {
       void fetchInitialSnapshot();
@@ -103,6 +118,7 @@ export function useFleetTelemetrySocket() {
     });
 
     return () => {
+      unsubscribeAuth();
       socket.disconnect();
     };
   }, [fetchInitialSnapshot]);

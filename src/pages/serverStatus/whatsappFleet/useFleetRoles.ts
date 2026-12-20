@@ -2,7 +2,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
 import { authFetch } from '../../../utils/authFetch';
-import { safeStorage } from '../../../utils/safeStorage';
+import { resolveSocketUrl } from '../../../config/socketConfig';
+import {
+  getActiveSocketAuthToken,
+  subscribeSocketAuthToken,
+} from '../../../services/socketAuthSync';
 import {
   FLEET_API_BASE,
   FLEET_ROLES_API_BASE,
@@ -96,11 +100,12 @@ export function useFleetRoles(): UseFleetRolesResult {
 
   useEffect(() => {
     void refresh();
-    const token = safeStorage.get('token') ?? undefined;
-    const socket: Socket = io({
+    const token = getActiveSocketAuthToken();
+    const socket: Socket = io(resolveSocketUrl(), {
       path: FLEET_SOCKET_PATH,
       withCredentials: true,
-      auth: token ? { token } : undefined,
+      transports: ['websocket', 'polling'],
+      ...(token ? { auth: { token } } : {}),
     });
     socket.on('connect', () => setConnected(true));
     socket.on('disconnect', () => setConnected(false));
@@ -142,7 +147,14 @@ export function useFleetRoles(): UseFleetRolesResult {
       }
     );
 
+    const unsubscribeAuth = subscribeSocketAuthToken(nextToken => {
+      socket.auth = nextToken ? { token: nextToken } : {};
+      socket.disconnect();
+      socket.connect?.();
+    });
+
     return () => {
+      unsubscribeAuth();
       socket.disconnect();
     };
   }, [refresh]);

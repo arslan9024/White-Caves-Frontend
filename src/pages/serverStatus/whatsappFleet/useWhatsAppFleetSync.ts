@@ -3,7 +3,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
 import type { FleetSnapshotDTO } from './whatsappFleet.types';
 import { authFetch } from '../../../utils/authFetch';
-import { safeStorage } from '../../../utils/safeStorage';
+import { resolveSocketUrl } from '../../../config/socketConfig';
+import {
+  getActiveSocketAuthToken,
+  subscribeSocketAuthToken,
+} from '../../../services/socketAuthSync';
 
 import { FLEET_API_BASE, FLEET_SOCKET_EVENTS, FLEET_SOCKET_PATH } from './fleetRoles.constants';
 
@@ -55,18 +59,25 @@ export function useWhatsAppFleetSync(): UseWhatsAppFleetSyncResult {
 
   useEffect(() => {
     void refresh();
-    const token = safeStorage.get('token') ?? undefined;
-    const socket: Socket = io({
+    const token = getActiveSocketAuthToken();
+    const socket: Socket = io(resolveSocketUrl(), {
       path: FLEET_SOCKET_PATH,
       withCredentials: true,
-      auth: token ? { token } : undefined,
+      transports: ['websocket', 'polling'],
+      ...(token ? { auth: { token } } : {}),
     });
     socket.on('connect', () => setConnected(true));
     socket.on('disconnect', () => setConnected(false));
     socket.on(FLEET_SOCKET_EVENTS.SNAPSHOT, (payload: FleetSnapshotDTO) => {
       applySnapshot(payload);
     });
+    const unsubscribeAuth = subscribeSocketAuthToken(nextToken => {
+      socket.auth = nextToken ? { token: nextToken } : {};
+      socket.disconnect();
+      socket.connect?.();
+    });
     return () => {
+      unsubscribeAuth();
       socket.disconnect();
     };
   }, [refresh, applySnapshot]);

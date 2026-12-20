@@ -6,6 +6,11 @@ import { setUser, type AppUser } from '../store/userSlice';
 import type { AppDispatch } from '../store/store';
 import { safeStorage } from './safeStorage';
 import {
+  clearAllStoredAuthTokens,
+  getActiveSocketAuthToken,
+  syncSocketAuthToken,
+} from '../services/socketAuthSync';
+import {
   CANONICAL_SUPERUSER_ROLE,
   isCreatorSuperUserEmail,
   normalizeRoleForUserContext,
@@ -98,6 +103,7 @@ export const finalizeAuthenticatedSession = (options: {
     safeStorage.set('token', options.token);
     safeStorage.set('whitecaves_token', options.token);
   }
+  syncSocketAuthToken(options.token ?? getActiveSocketAuthToken());
 
   options.dispatch(setUser(resolvedUser));
   options.dispatch(
@@ -131,8 +137,8 @@ export const finalizeAuthenticatedSession = (options: {
         : (rawUser.isRoleConfirmed ??
           Boolean(
             options.user.role &&
-              options.user.role.toLowerCase() !== 'guest' &&
-              resolvedUser.status !== 'pending'
+            options.user.role.toLowerCase() !== 'guest' &&
+            resolvedUser.status !== 'pending'
           )),
     });
     window.dispatchEvent(new CustomEvent('whitecaves-auth-sync', { detail: sovereignProfile }));
@@ -150,8 +156,8 @@ export const finalizeAuthenticatedSession = (options: {
 };
 
 export const completeClientLogout = (dispatch: AppDispatch): void => {
-  safeStorage.remove('token');
-  safeStorage.remove('whitecaves_token');
+  clearAllStoredAuthTokens();
+  syncSocketAuthToken(null);
   safeStorage.remove('userRole');
   safeStorage.remove('user');
   syncUserToSafeStorage(null);
@@ -214,4 +220,3 @@ export const getPrivilegedRoleFromUser = (user: {
 
   return null;
 };
-

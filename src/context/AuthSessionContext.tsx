@@ -8,7 +8,11 @@ import React, {
   useState,
 } from 'react';
 import { hasPermission, type RbacUser } from '../domain/rbac/rbac.fp';
-import { writeStoredAuthToken } from './authToken.fp';
+import {
+  clearAllStoredAuthTokens,
+  getActiveSocketAuthToken,
+  syncSocketAuthToken,
+} from '../services/socketAuthSync';
 
 export interface AuthState {
   readonly user: RbacUser | null;
@@ -17,7 +21,7 @@ export interface AuthState {
 }
 
 export interface AuthActions {
-  readonly setSession: (user: RbacUser) => void;
+  readonly setSession: (user: RbacUser, token?: string | null) => void;
   readonly clearSession: () => void;
   readonly switchRole: (role: string, floor: number, permissions?: readonly string[]) => void;
   readonly checkPermission: (perm: string) => boolean;
@@ -55,6 +59,7 @@ export const AuthSessionProvider: React.FC<{
         const resolved = 'user' in data ? (data.user ?? null) : (data as RbacUser);
         if (resolved && typeof resolved.id === 'string') {
           setUser(resolved);
+          syncSocketAuthToken(getActiveSocketAuthToken());
         }
       })
       .catch(() => {
@@ -72,13 +77,15 @@ export const AuthSessionProvider: React.FC<{
     };
   }, [skipHydration, initialUser]);
 
-  const setSession = useCallback((nextUser: RbacUser) => {
+  const setSession = useCallback((nextUser: RbacUser, token?: string | null) => {
     setUser(nextUser);
     setIsLoading(false);
+    syncSocketAuthToken(token ?? getActiveSocketAuthToken());
   }, []);
 
   const clearSession = useCallback(() => {
-    writeStoredAuthToken(null);
+    clearAllStoredAuthTokens();
+    syncSocketAuthToken(null);
     setUser(null);
     setIsLoading(false);
   }, []);
