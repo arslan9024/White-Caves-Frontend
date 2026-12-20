@@ -108,40 +108,50 @@ export const PortalShell: FC<PortalShellProps> = ({
   items,
   onRefresh,
 }) => (
-  <main style={shellStyles.container} data-testid={`portal-${portalId}`}>
-    <header style={shellStyles.header}>
+  <main className="min-h-screen bg-slate-50 p-6 text-slate-900" data-testid={`portal-${portalId}`}>
+    <header className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
       <div>
-        <span style={shellStyles.badge}>{subdomain}</span>
-        <h1 style={shellStyles.title}>{title}</h1>
-        <p style={shellStyles.subtitle}>{subtitle}</p>
+        <span className="inline-block rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-600">
+          {subdomain}
+        </span>
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">{title}</h1>
+        <p className="text-sm text-slate-500">{subtitle}</p>
       </div>
       {onRefresh && (
-        <button type="button" style={shellStyles.refreshBtn} onClick={onRefresh}>
+        <button
+          type="button"
+          className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+          onClick={onRefresh}
+        >
           Sync Portal Data
         </button>
       )}
     </header>
 
-    <section style={shellStyles.metricsGrid}>
+    <section className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {metrics.map(m => (
-        <div key={m.label} style={shellStyles.metricCard}>
-          <div style={shellStyles.metricLabel}>{m.label}</div>
-          <div style={{ ...shellStyles.metricValue, ...(m.accent ? { color: '#EF4444' } : {}) }}>
+        <div key={m.label} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="text-xs font-medium text-slate-500">{m.label}</div>
+          <div className={`mt-1 text-xl font-bold ${m.accent ? 'text-red-500' : 'text-slate-900'}`}>
             {m.value}
           </div>
         </div>
       ))}
     </section>
 
-    <section style={shellStyles.itemsGrid}>
+    <section className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
       {items.map(item => (
-        <article key={item.id} style={shellStyles.itemCard}>
-          <div style={shellStyles.itemTitle}>{item.title}</div>
-          <div style={shellStyles.itemSub}>{item.subtitle}</div>
-          <div style={shellStyles.itemStatus}>{item.status}</div>
+        <article
+          key={item.id}
+          className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+        >
+          <div className="text-sm font-semibold text-slate-900">{item.title}</div>
+          <div className="mt-1 text-xs text-slate-500">{item.subtitle}</div>
+          <div className="mt-2 inline-block rounded bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700">
+            {item.status}
+          </div>
         </article>
       ))}
     </section>
   </main>
 );
-

@@ -41,6 +41,7 @@ export interface WhiteCavesContract {
   readonly seatCapBoundary: 13081;
 }
 
+// @public-api
 export const DEFAULT_WHITE_CAVES_CONTRACT: WhiteCavesContract = {
   singletonId: 'WHITE-CAVES',
   companyName: 'White Caves Real Estate LLC',

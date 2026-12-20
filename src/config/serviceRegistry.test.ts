@@ -21,7 +21,7 @@ describe('serviceRegistry', () => {
     expect(getServiceUrl('web', { env: 'development' })).toBe('http://localhost:3000');
     expect(getServiceUrl('frontend', { env: 'development' })).toBe('http://localhost:3001');
     expect(getServiceUrl('server', { env: 'development' })).toBe('http://localhost:5000');
-    expect(getServiceUrl('whatsappBot', { env: 'development' })).toBe('http://localhost:5001');
+    expect(getServiceUrl('whatsappBot', { env: 'development' })).toBe('http://localhost:5000');
     expect(getServiceUrl('aegis', { env: 'development' })).toBe('http://localhost:3333');
   });
 

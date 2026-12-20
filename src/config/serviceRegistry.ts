@@ -5,11 +5,14 @@
  * - white-caves-web (Dev: localhost:3000 -> Prod: https://whitecaves.com)
  * - white-caves-frontend (Dev: localhost:3001 -> Prod: https://app.whitecaves.com)
  * - white-caves-server (Dev: localhost:5000 -> Prod: https://server.whitecaves.com)
- * - whatsapp-bot-linda (Dev: localhost:5001 -> Prod: https://bot.whitecaves.com)
+ * - whatsapp-bot-linda (Consolidated into White-Caves-Server; Dev: localhost:5000 -> Prod: https://bot.whitecaves.com)
  * - aegis (Dev: localhost:3333 -> Prod: https://aegis.whitecaves.com)
  *
  * Supports Cloudflare Tunnels and explicit environment overrides.
  */
+
+import { buildLocalOrigin } from '../../shared/contracts/networkConfig.fp';
+import { CANONICAL_PORTS } from '../../shared/contracts/ports.constants';
 
 export type Environment = 'development' | 'production' | 'staging';
 
@@ -36,11 +39,11 @@ export const SERVICE_REGISTRY: Record<ServiceName, ServiceDefinition> = {
     prod: 'https://app.whitecaves.com',
   },
   server: {
-    dev: 'http://localhost:5000',
+    dev: buildLocalOrigin('server'),
     prod: 'https://server.whitecaves.com',
   },
   whatsappBot: {
-    dev: 'http://localhost:5001',
+    dev: `http://localhost:${CANONICAL_PORTS.server}`,
     prod: 'https://bot.whitecaves.com',
   },
   aegis: {

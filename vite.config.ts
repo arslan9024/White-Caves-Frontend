@@ -5,8 +5,7 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import federation from '@originjs/vite-plugin-federation';
 import { CANONICAL_PORTS } from './shared/contracts/ports.constants';
-import { buildLocalOrigin } from './shared/contracts/networkConfig.fp';
-import { attachSafeProxyHandlers } from './viteProxy.fp';
+import { createViteProxyConfig } from './viteProxy.fp';
 
 function loadCentralFrontendPublicEnv() {
   const filePath = path.resolve(__dirname, '../secrets/frontend-public.env');
@@ -32,7 +31,6 @@ function loadCentralFrontendPublicEnv() {
 
 export default defineConfig(async ({ command }) => {
   loadCentralFrontendPublicEnv();
-  const apiTarget = buildLocalOrigin('server', process.env.API_PORT);
   const pkg = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'package.json'), 'utf8'));
   const appVersion: string = pkg.version || '0.0.0';
   let gitSha = (process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7);
@@ -255,25 +253,7 @@ export default defineConfig(async ({ command }) => {
           '**/*.log',
         ],
       },
-      proxy: {
-        '/socket.io': {
-          target: apiTarget,
-          changeOrigin: true,
-          ws: true,
-          configure: proxy => attachSafeProxyHandlers(proxy, '/socket.io'),
-        },
-        '/api': {
-          target: apiTarget,
-          changeOrigin: true,
-          ws: true,
-          configure: proxy => attachSafeProxyHandlers(proxy, '/api'),
-        },
-        '/uploads': {
-          target: apiTarget,
-          changeOrigin: true,
-          configure: proxy => attachSafeProxyHandlers(proxy, '/uploads'),
-        },
-      },
+      proxy: createViteProxyConfig(process.env.API_PORT),
     },
     resolve: {
       extensions: ['.mjs', '.ts', '.tsx', '.js', '.jsx', '.json'],

@@ -62,10 +62,12 @@ export abstract class ZoeBaseActor {
 }
 
 // Pure functional domain helpers
+// @public-api
 export function formatWhatsAppDispatch(phone: string, template: string): Record<string, unknown> {
   return { channel: 'WHATSAPP_10SIM', recipient: phone.trim(), template, queued: true };
 }
 
+// @public-api
 export function computeEjariComplianceTag(contractMonths: number): Record<string, unknown> {
   return {
     ejariRequired: contractMonths >= 1,
@@ -74,6 +76,7 @@ export function computeEjariComplianceTag(contractMonths: number): Record<string
   };
 }
 
+// @public-api
 export function classifyLeadIntent(source: string, score: number): Record<string, unknown> {
   return {
     source,
@@ -82,11 +85,13 @@ export function classifyLeadIntent(source: string, score: number): Record<string
   };
 }
 
+// @public-api
 export function validateVaultRecord(docType: string, refId: string): Record<string, unknown> {
   return { docType, refId, immutableHash: `WC-${docType}-${refId}`, verified: true };
 }
 
 // OOP Actor Classes
+// @public-api
 export class LindaWhatsAppAgent extends ZoeBaseActor {
   readonly actorId = 'SUP-08-1-01-1';
   readonly actorClass = 'LindaWhatsAppAgent';
@@ -107,6 +112,7 @@ export class LindaWhatsAppAgent extends ZoeBaseActor {
   }
 }
 
+// @public-api
 export class DaisyLeasingAgent extends ZoeBaseActor {
   readonly actorId = 'SUP-03-1-01-1';
   readonly actorClass = 'DaisyLeasingAgent';
@@ -126,6 +132,7 @@ export class DaisyLeasingAgent extends ZoeBaseActor {
   }
 }
 
+// @public-api
 export class NinaBotAgent extends ZoeBaseActor {
   readonly actorId = 'SUP-02-1-01-1';
   readonly actorClass = 'NinaBotAgent';
@@ -146,6 +153,7 @@ export class NinaBotAgent extends ZoeBaseActor {
   }
 }
 
+// @public-api
 export class HenryRecordsAgent extends ZoeBaseActor {
   readonly actorId = 'SUP-11-1-01-1';
   readonly actorClass = 'HenryRecordsAgent';
@@ -166,6 +174,7 @@ export class HenryRecordsAgent extends ZoeBaseActor {
   }
 }
 
+// @public-api
 export const ZOE_DEPARTMENT_AGENT_REGISTRY: Record<string, ZoeBaseActor> = {
   'DEPT-02': new NinaBotAgent(),
   'DEPT-03': new DaisyLeasingAgent(),
@@ -173,6 +182,7 @@ export const ZOE_DEPARTMENT_AGENT_REGISTRY: Record<string, ZoeBaseActor> = {
   'DEPT-11': new HenryRecordsAgent(),
 };
 
+// @public-api
 export function dispatchZoeAgentTask(payload: AgentTaskPayload): AgentTaskResult {
   const actor = ZOE_DEPARTMENT_AGENT_REGISTRY[payload.deptCode];
   if (!actor) {

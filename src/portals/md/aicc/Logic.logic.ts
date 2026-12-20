@@ -42,14 +42,18 @@ function loadInitialDepartments(): DepartmentNode[] {
       const parsed = JSON.parse(raw) as DepartmentNode[];
       if (Array.isArray(parsed) && parsed.length === 12) return parsed;
     }
-  } catch {}
+  } catch (err) {
+    console.warn('[AICC] Failed to load initial departments from localStorage:', err);
+  }
   return SANCTUM_DEPARTMENTS_DATA;
 }
 
 function persistDepartments(depts: DepartmentNode[]) {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(depts));
-  } catch {}
+  } catch (err) {
+    console.warn('[AICC] Failed to persist departments to localStorage:', err);
+  }
 }
 
 export function useAiccSanctumLogic() {
@@ -157,7 +161,9 @@ export function useAiccSanctumLogic() {
       });
       void apiClient
         .post('/sanctum/managers/swap', { sourceAgentId: sourceId, targetAgentId: targetId })
-        .catch(() => {});
+        .catch((err: unknown) => {
+          console.warn('[AICC] Non-blocking API sync failed:', err);
+        });
     },
     [commitDepartments]
   );
@@ -184,7 +190,9 @@ export function useAiccSanctumLogic() {
           sourceAgentId: sourceId,
           targetDepartmentCode: targetDeptCode,
         })
-        .catch(() => {});
+        .catch((err: unknown) => {
+          console.warn('[AICC] Non-blocking API sync failed:', err);
+        });
     },
     [commitDepartments]
   );
@@ -239,7 +247,9 @@ export function useAiccSanctumLogic() {
           roleTitle: roleTitle.trim(),
           gender: 'Female',
         })
-        .catch(() => {});
+        .catch((err: unknown) => {
+          console.warn('[AICC] Non-blocking API sync failed:', err);
+        });
       return true;
     },
     [commitDepartments]
@@ -270,7 +280,11 @@ export function useAiccSanctumLogic() {
         }
         return updated;
       });
-      void apiClient.delete(`/sanctum/managers/${encodeURIComponent(agentId)}`).catch(() => {});
+      void apiClient
+        .delete(`/sanctum/managers/${encodeURIComponent(agentId)}`)
+        .catch((err: unknown) => {
+          console.warn('[AICC] Non-blocking API sync failed:', err);
+        });
     },
     [commitDepartments]
   );

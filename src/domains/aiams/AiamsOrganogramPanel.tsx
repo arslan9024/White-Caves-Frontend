@@ -2,6 +2,7 @@
 import React from 'react';
 import { useAiamsUiStore } from './aiams.store';
 import type { AiamsMeshPayload } from './aiams.queries';
+import { CANONICAL_PORTS } from '../../../shared/contracts/ports.constants';
 
 export interface AiamsOrganogramPanelProps {
   readonly data: AiamsMeshPayload | null;
@@ -19,7 +20,9 @@ export const AiamsOrganogramPanel: React.FC<AiamsOrganogramPanelProps> = ({
   if (isLoading)
     return <div className="p-6 text-slate-400">Syncing 1-12-108 Sovereign Mesh...</div>;
   if (error || !data)
-    return <div className="p-6 text-red-500">AIAMS Telemetry Offline (:5001)</div>;
+    return (
+      <div className="p-6 text-red-500">AIAMS Telemetry Offline (:{CANONICAL_PORTS.server})</div>
+    );
 
   const visibleNodes = selectedFloor
     ? data.supervisors.filter(node => node.floor === selectedFloor)

@@ -665,6 +665,24 @@
         "security": [{ "Bearer": [] }]
       }
     },
+    "/api/ai/agents/dispatch": {
+      "post": {
+        "summary": "Dispatch Zoe Agent Task",
+        "tags": ["AI"],
+        "operationId": "dispatchZoeAgentTaskApi",
+        "responses": { "200": { "description": "Task dispatched" } },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/api/ai/agents/telemetry": {
+      "get": {
+        "summary": "Get Zoe Agent Telemetry",
+        "tags": ["AI"],
+        "operationId": "getZoeAgentTelemetryApi",
+        "responses": { "200": { "description": "Agent telemetry" } },
+        "security": [{ "Bearer": [] }]
+      }
+    },
     "/api/aurora/monitoring/health": {
       "get": {
         "summary": "Get Aurora Technical Health Telemetry",
@@ -713,7 +731,9 @@
         "summary": "Update Captain Lead Availability",
         "tags": ["Captain"],
         "operationId": "updateCaptainLeadAvailability",
-        "parameters": [{ "name": "leadId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "parameters": [
+          { "name": "leadId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
         "responses": { "200": { "description": "Availability updated" } },
         "security": [{ "Bearer": [] }]
       }
@@ -757,7 +777,9 @@
         "summary": "Delete Henry Document Record",
         "tags": ["Henry"],
         "operationId": "deleteHenryRecord",
-        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
         "responses": { "200": { "description": "Henry record deleted" } },
         "security": [{ "Bearer": [] }]
       }
@@ -767,7 +789,9 @@
         "summary": "Sign Henry Document Record",
         "tags": ["Henry"],
         "operationId": "signHenryRecord",
-        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
         "responses": { "200": { "description": "Henry record signed" } },
         "security": [{ "Bearer": [] }]
       }
@@ -811,7 +835,9 @@
         "summary": "Transition HR Job Offer Status",
         "tags": ["HR"],
         "operationId": "transitionHrOffer",
-        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
         "responses": { "200": { "description": "Offer transitioned" } },
         "security": [{ "Bearer": [] }]
       }
@@ -830,7 +856,9 @@
         "summary": "Download HR Offer Letter PDF",
         "tags": ["HR"],
         "operationId": "getHrOfferPdf",
-        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
         "responses": { "200": { "description": "PDF binary stream" } },
         "security": [{ "Bearer": [] }]
       }
@@ -848,7 +876,9 @@
         "summary": "Get Public HR Offer by Token",
         "tags": ["HR"],
         "operationId": "getPublicHrOffer",
-        "parameters": [{ "name": "token", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "parameters": [
+          { "name": "token", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
         "responses": { "200": { "description": "Public offer details" } }
       }
     },
@@ -857,7 +887,9 @@
         "summary": "Respond to Public HR Offer",
         "tags": ["HR"],
         "operationId": "respondPublicHrOffer",
-        "parameters": [{ "name": "token", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "parameters": [
+          { "name": "token", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
         "responses": { "200": { "description": "Offer response recorded" } }
       }
     },
@@ -925,7 +957,9 @@
         "summary": "Get Actor Mobility Audit History",
         "tags": ["Ontology"],
         "operationId": "getActorMobilityHistory",
-        "parameters": [{ "name": "actorId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "parameters": [
+          { "name": "actorId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
         "responses": { "200": { "description": "Mobility audit entries" } },
         "security": [{ "Bearer": [] }]
       }
@@ -953,7 +987,9 @@
         "summary": "Pair WhatsApp Fleet SIM",
         "tags": ["WhatsAppFleet"],
         "operationId": "pairWhatsAppFleetSimApi",
-        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
         "responses": { "200": { "description": "Pairing initiated" } },
         "security": [{ "Bearer": [] }]
       }
@@ -981,7 +1017,9 @@
         "summary": "List Messages for WhatsApp Chat",
         "tags": ["Inbox3"],
         "operationId": "listWhatsAppChatMessages",
-        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
         "responses": { "200": { "description": "Chat messages" } },
         "security": [{ "Bearer": [] }]
       },
@@ -989,7 +1027,9 @@
         "summary": "Send Message to WhatsApp Chat",
         "tags": ["Inbox3"],
         "operationId": "sendWhatsAppChatMessage",
-        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
         "responses": { "200": { "description": "Message sent" } },
         "security": [{ "Bearer": [] }]
       }
@@ -1017,7 +1057,9 @@
         "summary": "Fetch WhatsApp Master Media",
         "tags": ["Inbox3"],
         "operationId": "getWhatsAppMasterMedia",
-        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
         "responses": { "200": { "description": "Media payload" } },
         "security": [{ "Bearer": [] }]
       }
@@ -1027,7 +1069,9 @@
         "summary": "React to Specific WhatsApp Message",
         "tags": ["Inbox3"],
         "operationId": "reactSpecificWhatsAppMessage",
-        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
         "responses": { "200": { "description": "Reaction recorded" } },
         "security": [{ "Bearer": [] }]
       }
@@ -1037,7 +1081,9 @@
         "summary": "Forward Specific WhatsApp Message",
         "tags": ["Inbox3"],
         "operationId": "forwardSpecificWhatsAppMessage",
-        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
         "responses": { "200": { "description": "Message forwarded" } },
         "security": [{ "Bearer": [] }]
       }
@@ -1056,7 +1102,9 @@
         "summary": "Approve Inbox3 AI Draft",
         "tags": ["Inbox3"],
         "operationId": "approveInbox3Draft",
-        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
         "responses": { "200": { "description": "Draft approved" } },
         "security": [{ "Bearer": [] }]
       }
@@ -1066,7 +1114,9 @@
         "summary": "Reject Inbox3 AI Draft",
         "tags": ["Inbox3"],
         "operationId": "rejectInbox3Draft",
-        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
         "responses": { "200": { "description": "Draft rejected" } },
         "security": [{ "Bearer": [] }]
       }
@@ -1116,7 +1166,10 @@
           "simId": { "type": "string" },
           "maskedPhone": { "type": "string" },
           "role": { "type": "string" },
-          "roleTier": { "type": "string", "enum": ["SOVEREIGN_MASTER", "MASTER_HELPER", "SERVANT", "HUNTER"] },
+          "roleTier": {
+            "type": "string",
+            "enum": ["SOVEREIGN_MASTER", "MASTER_HELPER", "SERVANT", "HUNTER"]
+          },
           "status": { "type": "string" },
           "dailyQuota": { "type": "integer" },
           "sentToday": { "type": "integer" }

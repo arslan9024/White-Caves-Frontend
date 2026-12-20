@@ -17,6 +17,7 @@ export {
   reassignTaskToSupervisor,
 } from './supervisorTaskRegistry.types';
 
+// @public-api
 export const INITIAL_SUPERVISOR_TASK_ASSIGNMENTS: SupervisorTaskAssignment[] = [
   // Track A — Auth Gateway, Role-Based Portals (MD/Landlord/Tenant) & 12-Stage Deal Cockpit
   {
