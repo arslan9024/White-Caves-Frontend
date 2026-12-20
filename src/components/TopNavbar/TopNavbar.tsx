@@ -1,10 +1,9 @@
 import React, { FC } from 'react';
-import { Bell, Building2, ChevronDown, Cpu, Home, PanelLeft, PanelRight } from 'lucide-react';
+import { Bell, ChevronDown, PanelLeft, PanelRight } from 'lucide-react';
 import {
   NavbarContainer,
   NavWing,
   OverhangingLogoWrapper,
-  NavLink,
   QuickActionBtn,
   ProfileMenuWrapper,
   ProfileTrigger,
@@ -14,6 +13,7 @@ import { ProfileDropdownMenu } from '../../features/profile';
 import { NotificationsDropdown } from './NotificationsDropdown';
 import { ClearancePill } from './ClearancePill';
 import { SocketHealthBadge } from './SocketHealthBadge';
+import { TeamMemberSearch } from './TeamMemberSearch';
 
 export type { TopNavbarProps };
 
@@ -31,10 +31,6 @@ export const TopNavbar: FC<TopNavbarProps> = props => {
     isNotificationsOpen,
     setIsNotificationsOpen,
     toggleNotifications,
-    isRootDropdownOpen,
-    toggleRootDropdown,
-    activeWorkspace,
-    handleSelectWorkspace,
     handleNavigate,
   } = useTopNavbarLogic(props);
 
@@ -135,7 +131,7 @@ export const TopNavbar: FC<TopNavbarProps> = props => {
       }}
       data-testid="top-navbar"
     >
-      {/* ── Left Wing: Left Sidebar Toggle + Root "White Caves" Dropdown ── */}
+      {/* ── Left Wing: Left Sidebar Toggle + Team Member Search ── */}
       <NavWing $align="left">
         <button
           type="button"
@@ -149,62 +145,7 @@ export const TopNavbar: FC<TopNavbarProps> = props => {
           <PanelLeft size={18} />
         </button>
 
-        <div className="relative">
-          <NavLink
-            $active={
-              currentPath === '/' ||
-              currentPath.startsWith('/dashboard') ||
-              currentPath.startsWith('/crm')
-            }
-            onClick={toggleRootDropdown}
-            data-testid="navbar-root-white-caves"
-            aria-expanded={isRootDropdownOpen}
-            aria-haspopup="menu"
-            title="White Caves — Switch Root Workspace"
-            className="min-h-[44px] inline-flex items-center gap-2"
-          >
-            <Home size={15} />
-            <span>White Caves</span>
-            <ChevronDown size={14} />
-          </NavLink>
-
-          {isRootDropdownOpen && (
-            <div
-              role="menu"
-              data-testid="navbar-root-dropdown"
-              className="absolute left-0 top-full mt-2 w-60 rounded-xl border border-slate-200 bg-white shadow-xl p-1.5 z-[1100]"
-            >
-              <button
-                type="button"
-                role="menuitem"
-                data-testid="root-option-hq"
-                onClick={() => handleSelectWorkspace('WHITE_CAVES_HQ')}
-                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2 rounded-lg text-left text-sm font-semibold transition-colors cursor-pointer ${
-                  activeWorkspace === 'WHITE_CAVES_HQ'
-                    ? 'bg-red-50 text-red-600'
-                    : 'text-slate-800 hover:bg-slate-100'
-                }`}
-              >
-                <Building2 size={16} />
-                <span>White Caves HQ</span>
-              </button>
-              <button
-                type="button"
-                role="menuitem"
-                data-testid="root-option-sanctum"
-                onClick={() => handleSelectWorkspace('AICC_SANCTUM')}
-                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2 rounded-lg text-left text-sm font-semibold transition-colors cursor-pointer ${
-                  activeWorkspace === 'AICC_SANCTUM'
-                    ? 'bg-red-50 text-red-600'
-                    : 'text-slate-800 hover:bg-slate-100'
-                }`}
-              >
-                <Cpu size={16} />
-                <span>AICC-Sanctum</span>
-              </button>
-            </div>
-          )}
-        </div>
+        <TeamMemberSearch onSelectMember={member => handleNavigate(member.route)} />
       </NavWing>
 
       {/* ── Central Overhanging Logo (64px, 50% overhang, Dead Center) ──── */}

@@ -50,15 +50,17 @@ describe('Unified Merged TopNavbar (Consolidation & Even Wings)', () => {
     expect(logoImg.getAttribute('src')).toBe('/company-logo.jpg');
   });
 
-  it('renders left navigation wing with root White Caves dropdown and sidebar toggles', () => {
+  it('renders left navigation wing with team member search bar and sidebar toggles', () => {
     renderNavbar(<TopNavbar />);
     expect(screen.getByTestId('navbar-toggle-left-sidebar')).toBeDefined();
     expect(screen.getByTestId('navbar-toggle-right-sidebar')).toBeDefined();
-    const rootBtn = screen.getByTestId('navbar-root-white-caves');
-    expect(rootBtn.textContent).toContain('White Caves');
-    fireEvent.click(rootBtn);
-    expect(screen.getByTestId('root-option-hq')).toBeDefined();
-    expect(screen.getByTestId('root-option-sanctum')).toBeDefined();
+    const searchInput = screen.getByTestId('navbar-team-search-input');
+    fireEvent.focus(searchInput);
+    fireEvent.change(searchInput, { target: { value: 'Zoe' } });
+    expect(screen.getByTestId('navbar-team-search-results')).toBeDefined();
+    expect(screen.getByTestId('team-search-result-ZOE-COO-001')).toBeDefined();
+    fireEvent.change(searchInput, { target: { value: 'Turing' } });
+    expect(screen.getByTestId('team-search-result-aegis-dir-01')).toBeDefined();
   });
 
   it('renders right navigation wing with notifications and profile trigger', () => {

@@ -106,7 +106,12 @@ export function useWhatsAppFleetSync(): UseWhatsAppFleetSyncResult {
   );
 
   const recoverMaster = useCallback(
-    () => runMutation(`${FLEET_API_BASE}/master/recover`, { method: 'POST', body: '{}' }),
+    () =>
+      runMutation(`${FLEET_API_BASE}/master/recover`, {
+        method: 'POST',
+        body: '{}',
+        signal: AbortSignal.timeout(60_000),
+      }),
     [runMutation]
   );
 
@@ -115,6 +120,7 @@ export function useWhatsAppFleetSync(): UseWhatsAppFleetSyncResult {
       runMutation(`${FLEET_API_BASE}/${encodeURIComponent(simId)}/reconnect`, {
         method: 'POST',
         body: '{}',
+        signal: AbortSignal.timeout(60_000),
       }),
     [runMutation]
   );
