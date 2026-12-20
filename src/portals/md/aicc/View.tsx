@@ -3,8 +3,8 @@
  * 8-Tier Authority Chain: Arslan Malik (MD) -> 1 COO Zoe -> 12 Locked Directors -> 108 Managers
  * -> 1,296 Assistant Managers -> 11,664 Supervisors (Diana, Daisy, Mary, Linda, Henry)
  */
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Plus, Search, X } from 'lucide-react';
 import { useAiccSanctumLogic } from './Logic.logic';
 import { styles } from './Style.style';
@@ -20,10 +20,13 @@ import { SupervisorTelemetryCards } from './SupervisorTelemetryCards';
 import { SupervisorSquadDetailModal } from './SupervisorSquadDetailModal';
 import { ZoeCooProfileCard } from './ZoeCooProfileCard';
 import { DirectorResponsibilitiesPanel } from './DirectorResponsibilitiesPanel';
+import { resolveSanctumMemberProfile } from './sanctumMemberDetail.fp';
+import { SanctumMemberDetailDrawer } from './SanctumMemberDetailDrawer';
 import type { OperationalAiSupervisorChain } from './formulas/aiAssistantSupervisorHierarchy.formula';
 
 export const AiccSanctumView: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const {
     executiveCoo,
     departments,
@@ -57,6 +60,26 @@ export const AiccSanctumView: React.FC = () => {
   } | null>(null);
 
   const metrics = buildSanctumMetrics(standbyRoster.length);
+  const memberParam = searchParams.get('member');
+  const deptParam = searchParams.get('dept');
+
+  const selectedMemberProfile = useMemo(
+    () => resolveSanctumMemberProfile(memberParam, liveDelegations),
+    [memberParam, liveDelegations]
+  );
+
+  useEffect(() => {
+    const targetDept = deptParam || selectedMemberProfile?.employee.departmentCode;
+    if (targetDept && departments.some(d => d.deptCode === targetDept)) {
+      setSelectedDeptCode(targetDept);
+    }
+  }, [deptParam, selectedMemberProfile, departments, setSelectedDeptCode]);
+
+  const handleCloseMemberDrawer = () => {
+    const next = new URLSearchParams(searchParams);
+    next.delete('member');
+    setSearchParams(next, { replace: true });
+  };
 
   return (
     <div className={styles.container} data-testid="aicc-sanctum-command-center">
@@ -259,6 +282,12 @@ export const AiccSanctumView: React.FC = () => {
           chain={selectedSquadChain}
           onClose={() => setSelectedSquadChain(null)}
           onOpenWorkspace={route => navigate(route)}
+        />
+      )}
+      {selectedMemberProfile && (
+        <SanctumMemberDetailDrawer
+          profile={selectedMemberProfile}
+          onClose={handleCloseMemberDrawer}
         />
       )}
     </div>

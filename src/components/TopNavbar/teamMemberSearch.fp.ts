@@ -24,7 +24,7 @@ const ZOE_SANCTUM_MEMBERS: readonly SearchableTeamMember[] = SANCTUM_CANONICAL_R
   route: buildSanctumMemberRoute(emp.id, emp.departmentCode),
 }));
 
-export const ALL_SEARCHABLE_TEAM_MEMBERS: readonly SearchableTeamMember[] = [
+const ALL_SEARCHABLE_TEAM_MEMBERS: readonly SearchableTeamMember[] = [
   ...ZOE_SANCTUM_MEMBERS,
   ...AEGIS_ENGINEERING_DIRECTORS,
 ];

@@ -12,7 +12,7 @@ export interface SanctumEmployee {
   readonly reportsToId: string | null;
 }
 
-export const FEMALE_NAME_ALLOWLIST: ReadonlySet<string> = new Set([
+const FEMALE_NAME_ALLOWLIST: ReadonlySet<string> = new Set([
   'Zoe',
   'AI Corinne',
   'AI Olivia',

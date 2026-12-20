@@ -103,7 +103,7 @@ export const OverhangingLogoWrapper = styled(motion.div)`
   }
 `;
 
-export const NavGroup = styled.div`
+const NavGroup = styled.div`
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -113,7 +113,7 @@ export const NavGroup = styled.div`
   }
 `;
 
-export const NavLink = styled(motion.button)<{ $active?: boolean }>`
+const NavLink = styled(motion.button)<{ $active?: boolean }>`
   background: ${({ $active }) => ($active ? 'rgba(239, 68, 68, 0.12)' : 'transparent')};
   border: 1px solid ${({ $active }) => ($active ? 'rgba(239, 68, 68, 0.35)' : 'transparent')};
   font-family: 'Inter', sans-serif;

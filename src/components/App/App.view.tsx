@@ -42,7 +42,7 @@ import { ownerCrmRedirectRoutes } from './App.routes';
 import { ownerUtilityRoutes } from './App.routes';
 import { publicRoutes } from './App.routes';
 import { AppProviders } from './AppProviders';
-import { AiccSanctumView } from '../../portals/md/aicc';
+import { renderMdSovereignRoutes } from './App.sovereignRoutes';
 export function AppView() {
   const { user, consentGranted, handleRoleSelect } = useAppRuntime();
   useSubdomainIngress();
@@ -169,21 +169,8 @@ export function AppView() {
               }
             />
 
-            {/* ==================== AICC-SANCTUM (MANAGING DIRECTOR SOVEREIGN GATE) ==================== */}
-            <Route
-              path="/aicc-sanctum"
-              element={
-                <ProtectedRoute
-                  allowedRoles={['owner', 'managing_director', 'founder', 'ceo', 'admin']}
-                >
-                  <RouteErrorBoundary section="AICC-Sanctum Executive Command Hub">
-                    <Suspense fallback={<SuspenseLoader />}>
-                      <AiccSanctumView />
-                    </Suspense>
-                  </RouteErrorBoundary>
-                </ProtectedRoute>
-              }
-            />
+            {/* ==================== AICC-SANCTUM & AEGIS-COMMAND (MD SOVEREIGN GATES) ==================== */}
+            {renderMdSovereignRoutes()}
 
             {/* ==================== EXECUTIVE DASHBOARDS ==================== */}
             {/* Previous dashboard preserved at /dashboard2 and /crm */}
