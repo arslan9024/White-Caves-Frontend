@@ -39,8 +39,12 @@ interface SocketPairingPayload {
   readonly pairingCode?: string;
 }
 
+export type PairingMode = 'pair' | 'recover';
+
 export interface UseWhatsAppPairingResult {
   readonly phase: PairingModalPhase;
+  readonly mode: PairingMode;
+  readonly setMode: (mode: PairingMode) => void;
   readonly activeTab: PairingTab;
   readonly setActiveTab: (tab: PairingTab) => void;
   readonly code: string | null;
@@ -58,6 +62,7 @@ export function useWhatsAppPairing(
   onClose: () => void,
   _onPaired?: () => void
 ): UseWhatsAppPairingResult {
+  const [mode, setMode] = useState<PairingMode>('pair');
   const [activeTab, setActiveTab] = useState<PairingTab>('code');
   const [qrCountdown, setQrCountdown] = useState<number>(20);
   const [state, dispatch] = useReducer(pairingMachineReducer, INITIAL_PAIRING_MACHINE_STATE);
@@ -92,7 +97,7 @@ export function useWhatsAppPairing(
   }, [clearHandshakeTimeout, abortActiveRequest, onClose]);
 
   const startPairing = useCallback(
-    async (tab: PairingTab) => {
+    async (tab: PairingTab, targetMode: PairingMode) => {
       if (!account) return;
       clearHandshakeTimeout();
       abortActiveRequest();
@@ -116,7 +121,7 @@ export function useWhatsAppPairing(
         const res = await authFetch(`/api/whatsapp/fleet/${encodeURIComponent(canonicalId)}/pair`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ method: tab, forceFreshPair: true }),
+          body: JSON.stringify({ method: tab, forceFreshPair: targetMode === 'pair' }),
           signal: controller.signal,
         });
 
@@ -155,6 +160,17 @@ export function useWhatsAppPairing(
           return;
         }
 
+        if (targetMode === 'recover') {
+          clearHandshakeTimeout();
+          dispatch({
+            type: 'FAIL',
+            message:
+              json?.message ||
+              'Saved session could not be recovered. Switch to Pair Device to pair again.',
+          });
+          return;
+        }
+
         if (tab === 'code' && rawCode) {
           clearHandshakeTimeout();
           dispatch({ type: 'CODE_RECEIVED', code: formatCodeForDisplay(rawCode) });
@@ -184,12 +200,12 @@ export function useWhatsAppPairing(
       dispatch({ type: 'RESET' });
       return;
     }
-    void startPairing(activeTab);
+    void startPairing(activeTab, mode);
     return () => {
       clearHandshakeTimeout();
       abortActiveRequest();
     };
-  }, [account, activeTab, startPairing, clearHandshakeTimeout, abortActiveRequest]);
+  }, [account, activeTab, mode, startPairing, clearHandshakeTimeout, abortActiveRequest]);
 
   // Listen for Socket.io pairing code events (whichever arrives first: REST or Socket)
   useEffect(() => {
@@ -237,11 +253,13 @@ export function useWhatsAppPairing(
   }, [state.phase, state.qr]);
 
   const retry = useCallback(() => {
-    void startPairing(activeTab);
-  }, [startPairing, activeTab]);
+    void startPairing(activeTab, mode);
+  }, [startPairing, activeTab, mode]);
 
   return {
     phase: state.phase,
+    mode,
+    setMode,
     activeTab,
     setActiveTab,
     code: state.code,
