@@ -1,5 +1,6 @@
 // src/pages/serverStatus/PairingStepViews.tsx
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import QRCode from 'qrcode';
 import { Copy, Check, RefreshCw, AlertTriangle, CheckCircle2, Smartphone } from 'lucide-react';
 import { computeCountdownPct } from './pairingModalHelpers.fp';
 
@@ -126,27 +127,61 @@ export const PairingQrView: React.FC<{
   qrDataUrl: string;
   qrCountdown: number;
   isFallback?: boolean;
-}> = ({ qrDataUrl, qrCountdown, isFallback }) => (
-  <div className="flex flex-col items-center py-2">
-    {isFallback && (
-      <div className="mb-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-[11px] font-medium text-amber-600 dark:text-amber-300">
-        Phone code request was rejected — switched to Live QR fallback.
+}> = ({ qrDataUrl, qrCountdown, isFallback }) => {
+  const [resolvedSrc, setResolvedSrc] = useState<string>(
+    qrDataUrl.startsWith('data:image/') ? qrDataUrl : ''
+  );
+
+  useEffect(() => {
+    if (!qrDataUrl) {
+      setResolvedSrc('');
+      return;
+    }
+    if (qrDataUrl.startsWith('data:image/')) {
+      setResolvedSrc(qrDataUrl);
+      return;
+    }
+    let cancelled = false;
+    void QRCode.toDataURL(qrDataUrl, { width: 176, margin: 1 })
+      .then(url => {
+        if (!cancelled) setResolvedSrc(url);
+      })
+      .catch(() => {
+        if (!cancelled) setResolvedSrc('');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [qrDataUrl]);
+
+  return (
+    <div className="flex flex-col items-center py-2">
+      {isFallback && (
+        <div className="mb-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-[11px] font-medium text-amber-600 dark:text-amber-300">
+          Phone code request was rejected — switched to Live QR fallback.
+        </div>
+      )}
+      {resolvedSrc ? (
+        <img
+          src={resolvedSrc}
+          alt="WhatsApp QR Code"
+          className="h-40 w-40 rounded-xl bg-white p-2 shadow-sm"
+        />
+      ) : (
+        <div className="flex h-40 w-40 items-center justify-center rounded-xl bg-white p-2 text-xs text-slate-400 shadow-sm">
+          Generating QR...
+        </div>
+      )}
+      <div className="mt-3 w-40">
+        <progress
+          value={qrCountdown}
+          max={20}
+          className="h-1.5 w-full overflow-hidden rounded-full accent-emerald-500"
+        />
+        <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+          QR refreshes in {qrCountdown}s
+        </p>
       </div>
-    )}
-    <img
-      src={qrDataUrl}
-      alt="WhatsApp QR Code"
-      className="h-52 w-52 rounded-xl bg-white p-2.5 shadow-sm"
-    />
-    <div className="mt-3 w-52">
-      <progress
-        value={qrCountdown}
-        max={20}
-        className="h-1.5 w-full overflow-hidden rounded-full accent-emerald-500"
-      />
-      <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-        QR refreshes in {qrCountdown}s
-      </p>
     </div>
-  </div>
-);
+  );
+};
