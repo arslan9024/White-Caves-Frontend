@@ -1,37 +1,22 @@
-/**
- * InlinePairingDrawer.tsx — Sequential 8-digit pairing drawer for PrimaryMasterAccountCard.
- * AEG-042 (<320 lines)
- */
-import React from 'react';
-import { KeyRound, X } from 'lucide-react';
-import {
-  computePairingCooldown,
-  formatPairingCountdown,
-  type PairingQueueSim,
-} from './sequentialPairingQueue.fp';
+import React, { useState } from 'react';
+import { KeyRound, X, Copy } from 'lucide-react';
+import { maskSimId } from './primaryMasterCard.fp';
 
-interface Props {
-  readonly pairingSim: PairingQueueSim;
-  readonly queueIndex: number;
-  readonly queueLength: number;
-  readonly countdownSec: number;
-  readonly lastCodeRequestMs: number | null;
-  readonly nowMs: number;
-  readonly onClose: () => void;
-  readonly onRequestNextCode: () => void;
+interface InlinePairingDrawerProps {
+  simId: string;
+  status: string;
+  pairingCode?: string | null;
+  onClose: () => void;
 }
 
-export const InlinePairingDrawer: React.FC<Props> = ({
-  pairingSim,
-  queueIndex,
-  queueLength,
-  countdownSec,
-  lastCodeRequestMs,
-  nowMs,
+export const InlinePairingDrawer: React.FC<InlinePairingDrawerProps> = ({
+  simId,
+  status,
+  pairingCode,
   onClose,
-  onRequestNextCode,
 }) => {
-  const cooldown = computePairingCooldown(lastCodeRequestMs, nowMs);
+  const [copiedCode, setCopiedCode] = useState(false);
+
   return (
     <div
       data-testid="inline-pairing-drawer"
@@ -41,8 +26,7 @@ export const InlinePairingDrawer: React.FC<Props> = ({
         <div className="flex items-center gap-2 text-amber-300">
           <KeyRound className="h-4 w-4" />
           <span className="text-xs font-semibold">
-            Pairing {Math.min(queueIndex + 1, queueLength)} of {queueLength} ({pairingSim.simId} —{' '}
-            {pairingSim.status})
+            Pairing Required ({maskSimId(simId)} — {status})
           </span>
         </div>
         <button
@@ -54,26 +38,24 @@ export const InlinePairingDrawer: React.FC<Props> = ({
           <X className="h-3.5 w-3.5" />
         </button>
       </div>
-      <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
-        <p>
-          8-Digit Pairing Code:{' '}
-          <span className="font-mono text-sm font-bold tracking-widest text-amber-200">
-            {pairingSim.pairingCode ?? 'AWAITING-CODE'}
-          </span>
-        </p>
-        <div className="flex items-center gap-2">
-          <span data-testid="pairing-countdown" className="font-mono text-[11px] text-amber-300">
-            Expires {formatPairingCountdown(countdownSec)}
-          </span>
+      <div className="mt-1.5 flex items-center gap-2 text-xs text-slate-300">
+        <span>8-Digit Pairing Code:</span>
+        <span className="font-mono text-sm font-bold tracking-widest text-amber-200">
+          {pairingCode ?? 'AWAITING-CODE'}
+        </span>
+        {pairingCode && (
           <button
             type="button"
-            onClick={onRequestNextCode}
-            disabled={cooldown.active}
-            className="rounded border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-200 hover:bg-amber-500/20 disabled:opacity-50"
+            onClick={() => {
+              void navigator.clipboard?.writeText(pairingCode);
+              setCopiedCode(true);
+            }}
+            className="inline-flex items-center gap-1 rounded bg-slate-800 px-2 py-0.5 text-[11px] text-slate-200 hover:bg-slate-700"
           >
-            {cooldown.active ? `Cooldown ${cooldown.remainingSec}s` : 'Refresh Code'}
+            <Copy className="h-3 w-3" />
+            {copiedCode ? 'Copied' : 'Copy'}
           </button>
-        </div>
+        )}
       </div>
     </div>
   );
