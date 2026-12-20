@@ -4,6 +4,7 @@ import './Inbox3Page.css';
 import { useLanguage } from '../../context/LanguageContext';
 import { Inbox3LeftRail } from './Inbox3LeftRail';
 import { Inbox3ConversationPane } from './Inbox3ConversationPane';
+import { Inbox3FleetStatusStrip } from './Inbox3FleetStatusStrip';
 import { useInbox3Socket } from './useInbox3Socket';
 import { useInbox3Realtime } from './useInbox3Realtime';
 import { getInbox3Strings } from './inbox3.i18n';
@@ -282,44 +283,47 @@ export const Inbox3Page: React.FC = () => {
     <div
       dir={isRtl ? 'rtl' : 'ltr'}
       data-testid="inbox3-workspace"
-      className="inbox3-workspace min-h-0 w-full max-w-full min-w-0 flex overflow-hidden bg-[#EFEAE2] dark:bg-[#0B141A]"
+      className="inbox3-workspace min-h-0 w-full max-w-full min-w-0 flex flex-col overflow-hidden bg-[#EFEAE2] dark:bg-[#0B141A]"
     >
-      <Inbox3LeftRail
-        status={status}
-        chats={chats}
-        activeChatId={activeChatId}
-        search={search}
-        filter={filter}
-        strings={strings}
-        hasMoreChats={hasMoreChats}
-        isLoadingMoreChats={isLoadingMoreChats}
-        onSearchChange={val => {
-          setChatLimit(50);
-          setSearch(val);
-        }}
-        onFilterChange={nextFilter => {
-          setChatLimit(50);
-          setFilter(nextFilter);
-        }}
-        onSelectChat={handleSelectChat}
-        onRefresh={() => void loadStatusAndChats()}
-        onLoadMoreChats={handleLoadMoreChats}
-      />
-      <Inbox3ConversationPane
-        apiBase={API_BASE}
-        chat={activeChat}
-        chats={chats}
-        messages={messages}
-        draft={draft}
-        strings={strings}
-        hasMoreMessages={hasMoreMessages}
-        isLoadingMoreMessages={isLoadingMoreMessages}
-        onDraftChange={setDraft}
-        onSend={(quotedId, attachment) => void handleSend(quotedId, attachment)}
-        onReact={handleReact}
-        onForward={(targetChatId, msg) => void handleForward(targetChatId, msg)}
-        onLoadMoreMessages={handleLoadMoreMessages}
-      />
+      <Inbox3FleetStatusStrip apiBase={API_BASE} />
+      <div className="min-h-0 flex-1 flex overflow-hidden">
+        <Inbox3LeftRail
+          status={status}
+          chats={chats}
+          activeChatId={activeChatId}
+          search={search}
+          filter={filter}
+          strings={strings}
+          hasMoreChats={hasMoreChats}
+          isLoadingMoreChats={isLoadingMoreChats}
+          onSearchChange={val => {
+            setChatLimit(50);
+            setSearch(val);
+          }}
+          onFilterChange={nextFilter => {
+            setChatLimit(50);
+            setFilter(nextFilter);
+          }}
+          onSelectChat={handleSelectChat}
+          onRefresh={() => void loadStatusAndChats()}
+          onLoadMoreChats={handleLoadMoreChats}
+        />
+        <Inbox3ConversationPane
+          apiBase={API_BASE}
+          chat={activeChat}
+          chats={chats}
+          messages={messages}
+          draft={draft}
+          strings={strings}
+          hasMoreMessages={hasMoreMessages}
+          isLoadingMoreMessages={isLoadingMoreMessages}
+          onDraftChange={setDraft}
+          onSend={(quotedId, attachment) => void handleSend(quotedId, attachment)}
+          onReact={handleReact}
+          onForward={(targetChatId, msg) => void handleForward(targetChatId, msg)}
+          onLoadMoreMessages={handleLoadMoreMessages}
+        />
+      </div>
     </div>
   );
 };
