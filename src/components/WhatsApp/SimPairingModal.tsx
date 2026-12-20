@@ -1,6 +1,6 @@
 // src/components/whatsapp/SimPairingModal.tsx (< 200 lines | AEG-042 & AEG-056)
 import React, { useState } from 'react';
-import { RefreshCw, ShieldAlert, Smartphone } from 'lucide-react';
+import { QrCode, RefreshCw, ShieldAlert, Smartphone } from 'lucide-react';
 import { useSimPairing } from '../../features/whatsapp/useSimPairing';
 import { maskWhatsAppPhone } from '../../utils/whatsapp/pairingState.fp';
 import { PairingCodePanel } from './PairingCodePanel';
@@ -20,9 +20,16 @@ export const SimPairingModal: React.FC<SimPairingModalProps> = ({ simId, phone, 
     isLoading,
     error,
     isUnderReview,
+    qrCode,
     requestPairingCode,
   } = useSimPairing(simId, phone);
   const [forceFreshPair, setForceFreshPair] = useState(true);
+  const [method, setMethod] = useState<'code' | 'qr'>('code');
+
+  const handleMethodChange = (nextMethod: 'code' | 'qr') => {
+    setMethod(nextMethod);
+    void requestPairingCode(forceFreshPair, nextMethod);
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4">
@@ -50,20 +57,55 @@ export const SimPairingModal: React.FC<SimPairingModalProps> = ({ simId, phone, 
           </div>
         )}
 
+        <div className="mb-3 grid grid-cols-2 gap-2 rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
+          <button
+            type="button"
+            onClick={() => handleMethodChange('code')}
+            className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${
+              method === 'code'
+                ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-white'
+                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+            }`}
+          >
+            8-Digit Code
+          </button>
+          <button
+            type="button"
+            onClick={() => handleMethodChange('qr')}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
+              method === 'qr'
+                ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-white'
+                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+            }`}
+          >
+            <QrCode className="h-3.5 w-3.5" />
+            QR Code
+          </button>
+        </div>
+
         <PairingCodePanel
           phase={phase}
           code={pairingCode}
+          qrCode={qrCode}
           remainingSeconds={remainingSeconds}
           retryAfterSeconds={retryAfterSeconds}
           error={error}
-          onRetry={() => requestPairingCode(forceFreshPair, 'code')}
+          onRetry={() => requestPairingCode(forceFreshPair, method)}
         />
 
-        <ol className="mb-4 list-inside list-decimal space-y-1 text-xs text-slate-600 dark:text-slate-400">
-          <li>Open WhatsApp on your phone &rarr; Linked Devices</li>
-          <li>Tap Link a Device &rarr; Link with phone number instead</li>
-          <li>Enter the 8-character code above</li>
-        </ol>
+        {method === 'qr' ? (
+          <ol className="mb-4 list-inside list-decimal space-y-1 text-xs text-slate-600 dark:text-slate-400">
+            <li>Open WhatsApp on your phone &rarr; Linked Devices</li>
+            <li>Tap Link a Device</li>
+            <li>Point your phone camera at the QR code above</li>
+          </ol>
+        ) : (
+          <ol className="mb-4 list-inside list-decimal space-y-1 text-xs text-slate-600 dark:text-slate-400">
+            <li>Open WhatsApp on your phone &rarr; Linked Devices</li>
+            <li>Tap Link a Device &rarr; Link with phone number instead</li>
+            <li>Enter the 8-character code above</li>
+          </ol>
+        )}
 
         <label className="mb-3 flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
           <input
@@ -77,13 +119,15 @@ export const SimPairingModal: React.FC<SimPairingModalProps> = ({ simId, phone, 
         <button
           type="button"
           disabled={isLoading || retryAfterSeconds > 0 || isUnderReview}
-          onClick={() => requestPairingCode(forceFreshPair, 'code')}
+          onClick={() => requestPairingCode(forceFreshPair, method)}
           className="flex w-full items-center justify-center gap-2 rounded-lg bg-red-500 px-4 py-2 text-xs font-semibold text-white hover:bg-red-600 disabled:opacity-40"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} />
           {retryAfterSeconds > 0
             ? `Retry in ${retryAfterSeconds}s`
-            : 'Request 8-Digit Pairing Code'}
+            : method === 'qr'
+              ? 'Refresh QR Code'
+              : 'Request 8-Digit Pairing Code'}
         </button>
       </div>
     </div>

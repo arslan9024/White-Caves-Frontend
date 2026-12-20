@@ -6,6 +6,7 @@ import type { PairingPhase } from '../../utils/whatsapp/pairingState.fp';
 export interface PairingCodePanelProps {
   readonly phase: PairingPhase;
   readonly code: string | null;
+  readonly qrCode?: string | null;
   readonly remainingSeconds: number;
   readonly retryAfterSeconds: number;
   readonly error: string | null;
@@ -15,6 +16,7 @@ export interface PairingCodePanelProps {
 export const PairingCodePanel: React.FC<PairingCodePanelProps> = ({
   phase,
   code,
+  qrCode,
   remainingSeconds,
   retryAfterSeconds,
   error,
@@ -59,7 +61,20 @@ export const PairingCodePanel: React.FC<PairingCodePanelProps> = ({
     );
   }
 
-  if (!code) return null;
+  if (!code && !qrCode) return null;
+
+  if (qrCode && !code) {
+    return (
+      <div className="mb-4 rounded-lg border border-slate-200 bg-slate-50 p-4 text-center dark:border-slate-800 dark:bg-slate-950">
+        <img
+          src={qrCode}
+          alt="WhatsApp Pairing QR Code"
+          className="mx-auto h-40 w-40 rounded-lg border border-slate-200 bg-white p-1.5 dark:border-slate-700"
+        />
+        <div className="mt-2 text-xs text-slate-500">Expires in {remainingSeconds}s</div>
+      </div>
+    );
+  }
 
   return (
     <div className="mb-4 rounded-lg border border-slate-200 bg-slate-50 p-4 text-center dark:border-slate-800 dark:bg-slate-950">
