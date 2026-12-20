@@ -713,9 +713,7 @@
         "summary": "Update Captain Lead Availability",
         "tags": ["Captain"],
         "operationId": "updateCaptainLeadAvailability",
-        "parameters": [
-          { "name": "leadId", "in": "path", "required": true, "schema": { "type": "string" } }
-        ],
+        "parameters": [{ "name": "leadId", "in": "path", "required": true, "schema": { "type": "string" } }],
         "responses": { "200": { "description": "Availability updated" } },
         "security": [{ "Bearer": [] }]
       }
@@ -759,9 +757,7 @@
         "summary": "Delete Henry Document Record",
         "tags": ["Henry"],
         "operationId": "deleteHenryRecord",
-        "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
-        ],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
         "responses": { "200": { "description": "Henry record deleted" } },
         "security": [{ "Bearer": [] }]
       }
@@ -771,9 +767,7 @@
         "summary": "Sign Henry Document Record",
         "tags": ["Henry"],
         "operationId": "signHenryRecord",
-        "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
-        ],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
         "responses": { "200": { "description": "Henry record signed" } },
         "security": [{ "Bearer": [] }]
       }
@@ -817,9 +811,7 @@
         "summary": "Transition HR Job Offer Status",
         "tags": ["HR"],
         "operationId": "transitionHrOffer",
-        "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
-        ],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
         "responses": { "200": { "description": "Offer transitioned" } },
         "security": [{ "Bearer": [] }]
       }
@@ -838,9 +830,7 @@
         "summary": "Download HR Offer Letter PDF",
         "tags": ["HR"],
         "operationId": "getHrOfferPdf",
-        "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
-        ],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
         "responses": { "200": { "description": "PDF binary stream" } },
         "security": [{ "Bearer": [] }]
       }
@@ -858,9 +848,7 @@
         "summary": "Get Public HR Offer by Token",
         "tags": ["HR"],
         "operationId": "getPublicHrOffer",
-        "parameters": [
-          { "name": "token", "in": "path", "required": true, "schema": { "type": "string" } }
-        ],
+        "parameters": [{ "name": "token", "in": "path", "required": true, "schema": { "type": "string" } }],
         "responses": { "200": { "description": "Public offer details" } }
       }
     },
@@ -869,9 +857,7 @@
         "summary": "Respond to Public HR Offer",
         "tags": ["HR"],
         "operationId": "respondPublicHrOffer",
-        "parameters": [
-          { "name": "token", "in": "path", "required": true, "schema": { "type": "string" } }
-        ],
+        "parameters": [{ "name": "token", "in": "path", "required": true, "schema": { "type": "string" } }],
         "responses": { "200": { "description": "Offer response recorded" } }
       }
     },
@@ -939,9 +925,7 @@
         "summary": "Get Actor Mobility Audit History",
         "tags": ["Ontology"],
         "operationId": "getActorMobilityHistory",
-        "parameters": [
-          { "name": "actorId", "in": "path", "required": true, "schema": { "type": "string" } }
-        ],
+        "parameters": [{ "name": "actorId", "in": "path", "required": true, "schema": { "type": "string" } }],
         "responses": { "200": { "description": "Mobility audit entries" } },
         "security": [{ "Bearer": [] }]
       }
@@ -973,10 +957,7 @@
           "simId": { "type": "string" },
           "maskedPhone": { "type": "string" },
           "role": { "type": "string" },
-          "roleTier": {
-            "type": "string",
-            "enum": ["SOVEREIGN_MASTER", "MASTER_HELPER", "SERVANT", "HUNTER"]
-          },
+          "roleTier": { "type": "string", "enum": ["SOVEREIGN_MASTER", "MASTER_HELPER", "SERVANT", "HUNTER"] },
           "status": { "type": "string" },
           "dailyQuota": { "type": "integer" },
           "sentToday": { "type": "integer" }
