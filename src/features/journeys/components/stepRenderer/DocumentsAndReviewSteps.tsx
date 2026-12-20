@@ -56,7 +56,7 @@ export const DocumentsChecklistStep: FC<DocumentsChecklistStepProps> = ({
           }
         }}
         accept=".pdf,image/*,.doc,.docx"
-        style={{ display: 'none' }}
+        className="hidden"
       />
 
       <div className="p-4 rounded-xl bg-gradient-to-r from-amber-500/15 via-slate-900 to-amber-500/5 border border-amber-500/40 text-slate-100 flex flex-wrap items-center justify-between gap-3 shadow-lg">
@@ -235,8 +235,13 @@ export const SmartReviewStep: FC<SmartReviewStepProps> = ({
             </span>
           </div>
 
-          <div className="p-4 bg-white rounded-xl shadow-2xl overflow-x-auto max-h-[600px] border border-slate-700 text-slate-900">
-            <div dangerouslySetInnerHTML={{ __html: compiledDldHtml }} />
+          <div className="p-4 bg-white rounded-xl shadow-2xl overflow-hidden max-h-[600px] border border-slate-700 text-slate-900">
+            <iframe
+              title="Official DLD Unified Tenancy Contract Preview"
+              srcDoc={compiledDldHtml}
+              sandbox=""
+              className="w-full h-[560px] border-0 bg-white"
+            />
           </div>
         </div>
       ) : (

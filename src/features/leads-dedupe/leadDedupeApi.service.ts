@@ -5,6 +5,8 @@
  */
 
 import { authFetch } from '../../utils/authFetch';
+import { createLogger } from '../../utils/logger';
+import { LEAD_DEDUPE_API_BASE } from './leadDedupe.constants';
 import {
   parseDedupeQueueResponse,
   parseMergeClusterResult,
@@ -18,27 +20,29 @@ import type {
   ResolveQuarantineResultDto,
 } from './leadDedupe.types';
 
-const BASE_PATH = '/api/leads';
+const log = createLogger('LeadDedupeApi');
 
 async function readErrorMessage(response: Response, fallback: string): Promise<string> {
   try {
     const payload = (await response.json()) as { error?: unknown; message?: unknown };
     if (typeof payload.error === 'string' && payload.error.trim()) return payload.error;
     if (typeof payload.message === 'string' && payload.message.trim()) return payload.message;
-  } catch {
-    // Ignore non-JSON error payloads
+  } catch (parseErr: unknown) {
+    log.warn(`Non-JSON error response (HTTP ${response.status}):`, parseErr);
   }
   return `${fallback} (HTTP ${response.status})`;
 }
 
-export class LeadDedupeApiService {
+class LeadDedupeApiService {
   public async fetchDedupeQueue(params: {
     limit: number;
     offset: number;
   }): Promise<DedupeQueueResponseDto> {
     const limit = Math.min(200, Math.max(1, Math.trunc(params.limit)));
     const offset = Math.max(0, Math.trunc(params.offset));
-    const response = await authFetch(`${BASE_PATH}/dedupe-queue?limit=${limit}&offset=${offset}`);
+    const response = await authFetch(
+      `${LEAD_DEDUPE_API_BASE}/dedupe-queue?limit=${limit}&offset=${offset}`
+    );
     if (!response.ok) {
       throw new Error(await readErrorMessage(response, 'Failed to load lead deduplication queue'));
     }
@@ -47,7 +51,7 @@ export class LeadDedupeApiService {
   }
 
   public async mergeCluster(payload: MergeClusterPayload): Promise<MergeClusterResultDto> {
-    const response = await authFetch(`${BASE_PATH}/dedupe-queue/merge`, {
+    const response = await authFetch(`${LEAD_DEDUPE_API_BASE}/dedupe-queue/merge`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -72,7 +76,7 @@ export class LeadDedupeApiService {
     if (payload.overridePhone && payload.overridePhone.trim()) {
       body.overridePhone = payload.overridePhone.trim();
     }
-    const response = await authFetch(`${BASE_PATH}/quarantine/resolve`, {
+    const response = await authFetch(`${LEAD_DEDUPE_API_BASE}/quarantine/resolve`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),

@@ -9,7 +9,7 @@ import type {
   HenryDepartmentTag,
   HenryOcrDocCategory,
 } from './HenryDocumentHub.types';
-import { formInputStyle, formTextareaStyle } from './HenryDocumentHub.styles';
+import './HenryDocumentHub.css';
 
 export interface DocumentEditorProps {
   template: DocumentTemplate;
@@ -50,34 +50,16 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
   return (
     <div>
       {/* Statutory OCR & +500 XP Merit Gate Panel */}
-      <div
-        data-testid="henry-ocr-statutory-bar"
-        style={{
-          background: '#162018',
-          border: '1px solid rgba(34, 197, 94, 0.35)',
-          borderRadius: 8,
-          padding: 14,
-          marginBottom: 14,
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: 8,
-            marginBottom: 10,
-          }}
-        >
-          <span style={{ color: '#4ade80', fontWeight: 700, fontSize: 13 }}>
+      <div data-testid="henry-ocr-statutory-bar" className="hdh-ocr-bar">
+        <div className="hdh-ocr-header">
+          <span className="hdh-ocr-title">
             🛡️ End-to-End Statutory OCR Extraction (+500 XP Merit Ledger Gate)
           </span>
-          <span style={{ color: '#9ca3af', fontSize: 11 }}>
+          <span className="hdh-ocr-subtitle">
             AEG-034 Web Worker OCR · AEG-037 +500 XP Statutory Reward
           </span>
         </div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+        <div className="hdh-ocr-actions">
           {(
             [
               { key: 'EMIRATES_ID', label: '🪪 Emirates ID OCR' },
@@ -92,16 +74,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
               data-testid={`henry-ocr-btn-${btn.key}`}
               disabled={isExtracting}
               onClick={() => onOcrDocumentScan?.(btn.key)}
-              style={{
-                padding: '6px 12px',
-                background: '#1f2937',
-                border: '1px solid #374151',
-                borderRadius: 6,
-                color: '#e5e7eb',
-                fontSize: 12,
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
+              className="hdh-ocr-btn"
             >
               {btn.label}
             </button>
@@ -110,38 +83,10 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
       </div>
 
       {/* AI Extraction Panel */}
-      <div
-        style={{
-          background: '#1a1a2e',
-          border: '1px solid #2a2a4a',
-          borderRadius: 8,
-          padding: 16,
-          marginBottom: 20,
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            marginBottom: showPaste ? 12 : 0,
-          }}
-        >
-          <span style={{ color: 'var(--color-9b8ff5, #9b8ff5)', fontWeight: 600, fontSize: 13 }}>
-            🤖 AI Field Extraction
-          </span>
-          <button
-            onClick={() => setShowPaste(p => !p)}
-            style={{
-              padding: '4px 12px',
-              background: '#2a2a4a',
-              border: '1px solid #4a4a8a',
-              borderRadius: 4,
-              color: '#9b8ff5',
-              cursor: 'pointer',
-              fontSize: 12,
-            }}
-          >
+      <div className="hdh-ai-panel">
+        <div className={`hdh-ai-header${showPaste ? ' hdh-ai-header--open' : ''}`}>
+          <span className="hdh-ai-title">🤖 AI Field Extraction</span>
+          <button onClick={() => setShowPaste(p => !p)} className="hdh-ai-toggle-btn">
             {showPaste ? '▲ Hide' : '▼ Paste document text to auto-fill fields'}
           </button>
         </div>
@@ -152,7 +97,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
               onChange={e => setPasteText(e.target.value)}
               rows={4}
               placeholder="Paste document text here to auto-extract fields using AI..."
-              style={formTextareaStyle}
+              className="hdh-form-textarea"
             />
             <button
               onClick={() => {
@@ -160,17 +105,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                 setShowPaste(false);
               }}
               disabled={!pasteText.trim() || isExtracting}
-              style={{
-                marginTop: 8,
-                padding: '6px 16px',
-                background: '#7C3AED',
-                border: 'none',
-                borderRadius: 4,
-                color: '#fff',
-                cursor: 'pointer',
-                fontSize: 13,
-                opacity: !pasteText.trim() || isExtracting ? 0.5 : 1,
-              }}
+              className="hdh-ai-extract-btn"
             >
               {isExtracting ? '⏳ Extracting...' : '✨ Extract Fields'}
             </button>
@@ -179,25 +114,12 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
       </div>
 
       {/* Form Fields */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-          gap: 16,
-        }}
-      >
+      <div className="hdh-form-grid">
         {template.fields.map(field => (
           <div key={field.name}>
-            <label
-              style={{
-                display: 'block',
-                color: 'var(--color-aaa, #aaa)',
-                fontSize: 12,
-                marginBottom: 4,
-              }}
-            >
+            <label className="hdh-field-label">
               {field.label}
-              {field.required && <span style={{ color: 'var(--color-e31e24, #E31E24)' }}> *</span>}
+              {field.required && <span className="hdh-required-star"> *</span>}
             </label>
             {field.type === 'textarea' ? (
               <textarea
@@ -205,13 +127,13 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                 onChange={e => onFieldChange(field.name, e.target.value)}
                 placeholder={field.placeholder}
                 rows={3}
-                style={formTextareaStyle}
+                className="hdh-form-textarea"
               />
             ) : field.type === 'select' ? (
               <select
                 value={String(formData[field.name] ?? '')}
                 onChange={e => onFieldChange(field.name, e.target.value)}
-                style={formInputStyle}
+                className="hdh-form-input"
               >
                 <option value="">Select...</option>
                 {field.options?.map(opt => (
@@ -221,18 +143,15 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                 ))}
               </select>
             ) : field.type === 'boolean' ? (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}>
+              <div className="hdh-checkbox-row">
                 <input
                   type="checkbox"
                   id={field.name}
                   checked={Boolean(formData[field.name])}
                   onChange={e => onFieldChange(field.name, e.target.checked)}
-                  style={{ width: 16, height: 16, cursor: 'pointer' }}
+                  className="hdh-checkbox-input"
                 />
-                <label
-                  htmlFor={field.name}
-                  style={{ color: 'var(--color-ccc, #ccc)', fontSize: 13, cursor: 'pointer' }}
-                >
+                <label htmlFor={field.name} className="hdh-checkbox-label">
                   Yes
                 </label>
               </div>
@@ -253,7 +172,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                   )
                 }
                 placeholder={field.placeholder}
-                style={formInputStyle}
+                className="hdh-form-input"
               />
             )}
           </div>
@@ -261,22 +180,13 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
       </div>
 
       {/* Action Buttons */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 24 }}>
+      <div className="hdh-meta-grid">
         <div>
-          <label
-            style={{
-              display: 'block',
-              color: 'var(--color-aaa, #aaa)',
-              fontSize: 12,
-              marginBottom: 4,
-            }}
-          >
-            Department Tag
-          </label>
+          <label className="hdh-field-label">Department Tag</label>
           <select
             value={selectedDepartmentTag}
             onChange={e => onDepartmentTagChange(e.target.value as HenryDepartmentTag)}
-            style={formInputStyle}
+            className="hdh-form-input"
           >
             <option value="sales">Sales</option>
             <option value="leasing">Leasing</option>
@@ -287,61 +197,24 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
           </select>
         </div>
         <div>
-          <label
-            style={{
-              display: 'block',
-              color: 'var(--color-aaa, #aaa)',
-              fontSize: 12,
-              marginBottom: 4,
-            }}
-          >
-            Owner User Email (optional)
-          </label>
+          <label className="hdh-field-label">Owner User Email (optional)</label>
           <input
             type="email"
             value={selectedOwnerEmail}
             onChange={e => onOwnerEmailChange(e.target.value)}
             placeholder="owner@whitecaves.ae"
-            style={formInputStyle}
+            className="hdh-form-input"
           />
         </div>
       </div>
-      <div style={{ display: 'flex', gap: 12, marginTop: 16 }}>
-        <button
-          onClick={onCheckCompliance}
-          disabled={isChecking}
-          style={{
-            padding: '10px 20px',
-            background: '#1a3a1a',
-            border: '1px solid #2e7d32',
-            borderRadius: 6,
-            color: '#8f8',
-            cursor: 'pointer',
-            fontSize: 14,
-            opacity: isChecking ? 0.6 : 1,
-          }}
-        >
+      <div className="hdh-action-bar">
+        <button onClick={onCheckCompliance} disabled={isChecking} className="hdh-btn-check">
           {isChecking ? '⏳ Checking...' : '⚖️ Check RERA/DLD Compliance'}
         </button>
-        <button
-          onClick={onSaveRecord}
-          disabled={isSaving}
-          style={{
-            padding: '10px 20px',
-            background: '#C9A84C',
-            border: 'none',
-            borderRadius: 6,
-            color: '#000',
-            cursor: 'pointer',
-            fontSize: 14,
-            fontWeight: 600,
-            opacity: isSaving ? 0.6 : 1,
-          }}
-        >
+        <button onClick={onSaveRecord} disabled={isSaving} className="hdh-btn-save">
           {isSaving ? '⏳ Saving...' : '📁 Save to Archive'}
         </button>
       </div>
     </div>
   );
 };
-

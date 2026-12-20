@@ -9,6 +9,7 @@ import { useSearchParams } from 'react-router-dom';
 import type { RupTriadResponse } from '../../../../shared/contracts/ontologyRelation.contract';
 import { fetchRupTriadCached } from '../../../utils/ontologyRelationsCache.fp';
 
+// @public-api
 export function useOntologyRupTriad() {
   const [searchParams, setSearchParams] = useSearchParams();
   const focusNodeParam = searchParams.get('focusNode');

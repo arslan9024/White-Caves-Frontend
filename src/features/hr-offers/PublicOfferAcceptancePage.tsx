@@ -6,6 +6,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { CheckCircle2, FileText, XCircle } from 'lucide-react';
+import { PUBLIC_HR_OFFERS_API_BASE } from './hrOffers.constants';
 import './hrOffers.css';
 
 interface PublicOfferDto {
@@ -34,7 +35,7 @@ export const PublicOfferAcceptancePage: React.FC = () => {
       return;
     }
 
-    fetch(`/api/public/hr-offers/${encodeURIComponent(token)}`)
+    fetch(`${PUBLIC_HR_OFFERS_API_BASE}/${encodeURIComponent(token)}`)
       .then(async res => {
         const body = (await res.json()) as {
           success?: boolean;
@@ -54,7 +55,7 @@ export const PublicOfferAcceptancePage: React.FC = () => {
     setSubmitting(true);
     setError(null);
     try {
-      const res = await fetch(`/api/public/hr-offers/${encodeURIComponent(token)}/respond`, {
+      const res = await fetch(`${PUBLIC_HR_OFFERS_API_BASE}/${encodeURIComponent(token)}/respond`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ decision }),

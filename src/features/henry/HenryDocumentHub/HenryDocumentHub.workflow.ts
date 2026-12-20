@@ -4,6 +4,15 @@
  */
 
 import { executeApiFetch } from '../../../hooks/api/apiFetchCore.fp';
+import {
+  HENRY_AI_EXTRACT_ENDPOINT,
+  HENRY_COMPLIANCE_CHECK_ENDPOINT,
+  HENRY_COMPLIANCE_CHECK_TIMEOUT_MS,
+  HENRY_OCR_EMIRATES_ID_ENDPOINT,
+  HENRY_RECORDS_ENDPOINT,
+  henryRecordEndpoint,
+  henryRecordSignEndpoint,
+} from './HenryDocumentHub.constants';
 import { authFetch } from '../../../utils/authFetch';
 import type {
   ComplianceReport,
@@ -12,7 +21,7 @@ import type {
   HenryOcrDocCategory,
 } from './HenryDocumentHub.types';
 
-export const STATUTORY_OCR_EXTRACTION_PROFILES: Record<
+const STATUTORY_OCR_EXTRACTION_PROFILES: Record<
   HenryOcrDocCategory,
   {
     label: string;
@@ -87,7 +96,7 @@ export async function runStatutoryDocumentOcr(
   const profile = STATUTORY_OCR_EXTRACTION_PROFILES[docCategory];
   if (docCategory === 'EMIRATES_ID' && imageBase64) {
     try {
-      const res = await authFetch('/api/henry/ocr/emirates-id', {
+      const res = await authFetch(HENRY_OCR_EMIRATES_ID_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ imageBase64 }),
@@ -111,8 +120,12 @@ export async function runStatutoryDocumentOcr(
           label: profile.label,
         };
       }
-    } catch {
+    } catch (err) {
       // Fall back to deterministic statutory OCR profile
+      console.warn(
+        '[HenryDocumentHub] Emirates ID OCR request failed, using fallback profile:',
+        err
+      );
     }
   }
   return {
@@ -130,7 +143,7 @@ export async function fetchHenryRecords(): Promise<{
   error?: string;
 }> {
   try {
-    const res = await authFetch('/api/henry/records');
+    const res = await authFetch(HENRY_RECORDS_ENDPOINT);
     const json = (await res.json()) as {
       success: boolean;
       data: { records: HenryRecord[] };
@@ -159,11 +172,11 @@ export async function executeComplianceCheck(
       data: ComplianceReport;
       error?: string;
     }>({
-      url: '/api/henry/compliance/check',
+      url: HENRY_COMPLIANCE_CHECK_ENDPOINT,
       method: 'POST',
       body: { templateKey, documentData: formData },
       idempotencyKey: true,
-      timeoutMs: 60_000,
+      timeoutMs: HENRY_COMPLIANCE_CHECK_TIMEOUT_MS,
     });
     if (json.success && json.data) {
       return { success: true, data: json.data };
@@ -185,7 +198,7 @@ export async function saveDocumentRecord(payload: {
 }): Promise<{ success: boolean; error?: string }> {
   try {
     const fileName = `${payload.template.key}_${Date.now()}.pdf`;
-    const res = await authFetch('/api/henry/records', {
+    const res = await authFetch(HENRY_RECORDS_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -223,7 +236,7 @@ export async function extractDocumentFields(
   error?: string;
 }> {
   try {
-    const res = await authFetch('/api/henry/ai/extract', {
+    const res = await authFetch(HENRY_AI_EXTRACT_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text, templateKey }),
@@ -244,7 +257,7 @@ export async function extractDocumentFields(
 
 export async function removeHenryRecord(id: string): Promise<{ success: boolean; error?: string }> {
   try {
-    const res = await authFetch(`/api/henry/records/${id}`, { method: 'DELETE' });
+    const res = await authFetch(henryRecordEndpoint(id), { method: 'DELETE' });
     const json = (await res.json()) as { success: boolean; error?: string };
     if (json.success) return { success: true };
     return { success: false, error: json.error ?? 'Delete failed' };
@@ -257,7 +270,7 @@ export async function markHenryRecordSigned(
   id: string
 ): Promise<{ success: boolean; error?: string }> {
   try {
-    const res = await authFetch(`/api/henry/records/${id}/sign`, {
+    const res = await authFetch(henryRecordSignEndpoint(id), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
     });

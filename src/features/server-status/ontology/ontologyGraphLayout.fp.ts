@@ -26,8 +26,8 @@ export interface OntologyDagNodeSeed {
   isDimmed?: boolean;
 }
 
-export const ONTOLOGY_NODE_WIDTH = 260;
-export const ONTOLOGY_NODE_HEIGHT = 76;
+const ONTOLOGY_NODE_WIDTH = 260;
+const ONTOLOGY_NODE_HEIGHT = 76;
 
 export function buildGenericOntologyDagLayout<T extends OntologyDagNodeSeed>(
   seeds: readonly T[],

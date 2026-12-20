@@ -4,6 +4,7 @@ import { loginStart, loginFailure } from '../../../../store/authSlice';
 import { createLogger } from '../../../../utils/logger';
 import { authFetch } from '../../../../utils/authFetch';
 import { safeExternalRedirect } from '../../../../utils/safeRedirect';
+import { AUTH_API_ROUTES } from '../../auth.constants';
 import './SocialLogin.css';
 
 const log = createLogger('LinkedInLogin');
@@ -29,7 +30,7 @@ const LinkedInLoginButton = ({
     dispatch(loginStart());
 
     try {
-      const response = await authFetch('/api/auth/linkedin/init', {
+      const response = await authFetch(AUTH_API_ROUTES.LINKEDIN_INIT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -45,8 +46,8 @@ const LinkedInLoginButton = ({
       }
       try {
         sessionStorage.setItem('linkedin_auth_state', state);
-      } catch {
-        // Private browsing or storage quota exceeded — proceed without state persistence
+      } catch (storageErr) {
+        log.warn('Unable to persist LinkedIn OAuth state in sessionStorage:', storageErr);
       }
       safeExternalRedirect(authUrl);
     } catch (error: unknown) {
@@ -80,4 +81,3 @@ const LinkedInLoginButton = ({
 };
 
 export default LinkedInLoginButton;
-

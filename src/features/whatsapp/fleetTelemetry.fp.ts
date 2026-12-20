@@ -1,4 +1,5 @@
 // src/features/whatsapp/fleetTelemetry.fp.ts (< 350 lines | AEG-042 & AEG-043-P)
+// @public-api (consumed by src/components/WhatsApp/FleetVaultTelemetry.tsx)
 export interface SimHealthBadge {
   readonly label: string;
   readonly tone: 'emerald' | 'amber' | 'red' | 'slate';

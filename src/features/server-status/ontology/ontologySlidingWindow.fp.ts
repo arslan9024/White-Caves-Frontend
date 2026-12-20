@@ -28,9 +28,9 @@ export interface PageBounds {
 }
 
 export const DEFAULT_PAGE_LIMIT = 36;
-export const MAX_CANVAS_NODES = 60;
+const MAX_CANVAS_NODES = 60;
 
-export const AEG_043_P_FORBIDDEN_KEYS = new Set<string>([
+const AEG_043_P_FORBIDDEN_KEYS = new Set<string>([
   'doorNumber',
   'plotNumber',
   'sdNumber',

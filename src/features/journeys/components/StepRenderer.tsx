@@ -17,6 +17,11 @@ import {
 } from './stepRenderer/EntityAndTermsSteps';
 import { DocumentsChecklistStep, SmartReviewStep } from './stepRenderer/DocumentsAndReviewSteps';
 import { ProcessingStep, ResultOutcomeStep } from './stepRenderer/ProcessingAndResultSteps';
+import {
+  PROCESSING_COMPLETE_DELAY_MS,
+  PROCESSING_TICK_MS,
+  UPLOAD_STATUS_CLEAR_MS,
+} from './stepRenderer/stepRenderer.constants';
 
 interface StepRendererProps {
   step: JourneyStep;
@@ -51,11 +56,12 @@ export const StepRenderer: React.FC<StepRendererProps> = ({
     try {
       const msg = await scanJourneyUploadedFile(file, data, onUpdateData);
       setUploadStatus(msg);
-    } catch {
+    } catch (err) {
+      console.warn('[StepRenderer] Journey file upload scan failed:', err);
       setUploadStatus(`Error processing "${file.name}". Please review manual fields.`);
     } finally {
       setIsUploading(false);
-      setTimeout(() => setUploadStatus(null), 5000);
+      setTimeout(() => setUploadStatus(null), UPLOAD_STATUS_CLEAR_MS);
     }
   };
 
@@ -67,7 +73,7 @@ export const StepRenderer: React.FC<StepRendererProps> = ({
           clearInterval(interval);
           return prev;
         });
-      }, 450);
+      }, PROCESSING_TICK_MS);
       return () => clearInterval(interval);
     }
   }, [step.type]);
@@ -76,7 +82,7 @@ export const StepRenderer: React.FC<StepRendererProps> = ({
     if (step.type === 'processing' && processingStage === PROCESSING_TASKS.length) {
       const timer = setTimeout(() => {
         onComplete(buildCompletionOutcome(data));
-      }, 700);
+      }, PROCESSING_COMPLETE_DELAY_MS);
       return () => clearTimeout(timer);
     }
   }, [processingStage, step.type]);

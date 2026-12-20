@@ -1,4 +1,5 @@
 // src/features/whatsapp/components/PairingCooldownBadge.tsx
+// @public-api (consumed by src/pages/serverStatus/PrimaryMasterAccountCard.tsx)
 import React from 'react';
 import { Clock, ShieldCheck, AlertTriangle } from 'lucide-react';
 

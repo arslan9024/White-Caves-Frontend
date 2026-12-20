@@ -32,7 +32,8 @@ export const ActorMobilityHistorySection: React.FC<ActorMobilityHistorySectionPr
       .then(items => {
         if (active) setEntries(items);
       })
-      .catch(() => {
+      .catch((err: unknown) => {
+        console.warn('[ActorMobilityHistorySection] Failed to load mobility history:', err);
         if (active) setEntries([]);
       })
       .finally(() => {

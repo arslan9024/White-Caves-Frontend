@@ -45,8 +45,8 @@ const MobileLoginForm: React.FC<MobileLoginFormProps> = ({ onSuccess, onError })
       if (window.recaptchaVerifier) {
         try {
           window.recaptchaVerifier.clear();
-        } catch {
-          // Verifier may already be invalid
+        } catch (clearErr) {
+          log.warn('RecaptchaVerifier clear skipped on unmount:', clearErr);
         }
         window.recaptchaVerifier = null;
       }
@@ -80,16 +80,16 @@ const MobileLoginForm: React.FC<MobileLoginFormProps> = ({ onSuccess, onError })
 
   const handleSendOTP = async (e: React.FormEvent<HTMLFormElement>): Promise<void> => {
     e.preventDefault();
-    
+
     if (!phoneNumber || phoneNumber.length < 9) {
       setError('Please enter a valid phone number');
       return;
     }
-    
+
     setLoading(true);
     setError('');
     dispatch(loginStart());
-    
+
     try {
       setupRecaptcha();
       if (!auth || !window.recaptchaVerifier) {
@@ -101,11 +101,11 @@ const MobileLoginForm: React.FC<MobileLoginFormProps> = ({ onSuccess, onError })
       setStep('otp');
     } catch (error) {
       const authError = error as { message?: string };
-      
+
       setError((error as Error).message || 'Failed to send OTP');
       dispatch(loginFailure((error as Error).message));
       onError?.(error);
-      
+
       if (window.recaptchaVerifier) {
         window.recaptchaVerifier.clear();
         window.recaptchaVerifier = null;
@@ -123,11 +123,11 @@ const MobileLoginForm: React.FC<MobileLoginFormProps> = ({ onSuccess, onError })
     }
     setLoading(true);
     setError('');
-    
+
     try {
       const result = await confirmationResult.confirm(otp);
       const user = result.user;
-      
+
       const userData = {
         id: user.uid,
         uid: user.uid,
@@ -137,18 +137,20 @@ const MobileLoginForm: React.FC<MobileLoginFormProps> = ({ onSuccess, onError })
         photoURL: user.photoURL || undefined,
         provider: 'phone',
       };
-      
+
       const token = await user.getIdToken();
-      dispatch(loginSuccess({
-        user: userData,
-        token,
-        provider: 'phone',
-      }));
-      
+      dispatch(
+        loginSuccess({
+          user: userData,
+          token,
+          provider: 'phone',
+        })
+      );
+
       onSuccess?.(userData);
     } catch (error) {
       const authError = error as { message?: string };
-      
+
       setError('Invalid OTP. Please try again.');
       dispatch(loginFailure((error as Error).message || 'OTP verification failed'));
       onError?.(error);
@@ -183,7 +185,7 @@ const MobileLoginForm: React.FC<MobileLoginFormProps> = ({ onSuccess, onError })
       <div className="phone-input-group">
         <select
           value={countryCode}
-          onChange={(e) => setCountryCode(e.target.value)}
+          onChange={e => setCountryCode(e.target.value)}
           disabled={loading}
           className="country-code-select"
           title="Country code"
@@ -195,11 +197,11 @@ const MobileLoginForm: React.FC<MobileLoginFormProps> = ({ onSuccess, onError })
             </option>
           ))}
         </select>
-        
+
         <input
           type="tel"
           value={phoneNumber}
-          onChange={(e) => {
+          onChange={e => {
             setPhoneNumber(e.target.value.replace(/\D/g, ''));
             setError('');
           }}
@@ -209,21 +211,16 @@ const MobileLoginForm: React.FC<MobileLoginFormProps> = ({ onSuccess, onError })
           className="phone-input"
         />
       </div>
-      
+
       {error && <span className="error-message">{error}</span>}
-      
-      <button
-        type="submit"
-        className="mobile-submit-btn"
-        disabled={loading || !phoneNumber}
-      >
+
+      <button type="submit" className="mobile-submit-btn" disabled={loading || !phoneNumber}>
         {loading ? 'Sending OTP...' : 'Send OTP'}
       </button>
-      
+
       <div id="recaptcha-container"></div>
     </form>
   );
 };
 
 export default MobileLoginForm;
-

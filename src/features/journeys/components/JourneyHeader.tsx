@@ -8,11 +8,30 @@ interface JourneyHeaderProps {
   onJumpToStep: (stepId: string) => void;
 }
 
+const READINESS_WIDTH_CLASSES = [
+  'w-0',
+  'w-[10%]',
+  'w-[20%]',
+  'w-[30%]',
+  'w-[40%]',
+  'w-[50%]',
+  'w-[60%]',
+  'w-[70%]',
+  'w-[80%]',
+  'w-[90%]',
+  'w-full',
+] as const;
+
+const getReadinessWidthClass = (score: number): string => {
+  const bucket = Math.min(10, Math.max(0, Math.round(score / 10)));
+  return READINESS_WIDTH_CLASSES[bucket] ?? 'w-0';
+};
+
 export const JourneyHeader: React.FC<JourneyHeaderProps> = ({
   definition,
   session,
   onSaveAndClose,
-  onJumpToStep
+  onJumpToStep,
 }) => {
   const totalSteps = definition.steps.length;
   const currentStepNum = session.currentStepIndex + 1;
@@ -70,15 +89,13 @@ export const JourneyHeader: React.FC<JourneyHeaderProps> = ({
                   isCurrent
                     ? 'bg-amber-500 text-slate-950 font-semibold shadow-md shadow-amber-500/20 scale-105'
                     : isCompleted
-                    ? 'bg-emerald-950/60 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-900/60'
-                    : isBlocked
-                    ? 'bg-rose-950/60 text-rose-300 border border-rose-500/40 hover:bg-rose-900/60'
-                    : 'bg-slate-800/40 text-slate-400 border border-slate-700/40 cursor-not-allowed opacity-60'
+                      ? 'bg-emerald-950/60 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-900/60'
+                      : isBlocked
+                        ? 'bg-rose-950/60 text-rose-300 border border-rose-500/40 hover:bg-rose-900/60'
+                        : 'bg-slate-800/40 text-slate-400 border border-slate-700/40 cursor-not-allowed opacity-60'
                 }`}
               >
-                <span>
-                  {isCompleted ? '✓' : isBlocked ? '⚠' : idx + 1}
-                </span>
+                <span>{isCompleted ? '✓' : isBlocked ? '⚠' : idx + 1}</span>
                 <span>{step.shortLabel || step.title}</span>
               </button>
               {idx < totalSteps - 1 && (
@@ -105,14 +122,13 @@ export const JourneyHeader: React.FC<JourneyHeaderProps> = ({
         <div className="flex items-center space-x-3 min-w-[200px]">
           <div className="flex-1 bg-slate-800 h-2 rounded-full overflow-hidden border border-slate-700/50">
             <div
-              className={`h-full transition-all duration-500 rounded-full ${
+              className={`h-full transition-all duration-500 rounded-full ${getReadinessWidthClass(session.readinessScore)} ${
                 session.readinessScore >= 90
                   ? 'bg-gradient-to-r from-emerald-500 to-teal-400'
                   : session.readinessScore >= 50
-                  ? 'bg-gradient-to-r from-amber-500 to-yellow-400'
-                  : 'bg-gradient-to-r from-blue-500 to-indigo-400'
+                    ? 'bg-gradient-to-r from-amber-500 to-yellow-400'
+                    : 'bg-gradient-to-r from-blue-500 to-indigo-400'
               }`}
-              style={{ width: `${session.readinessScore}%` }}
             />
           </div>
           <span className="font-bold text-slate-200 min-w-[55px] text-right">
@@ -123,4 +139,3 @@ export const JourneyHeader: React.FC<JourneyHeaderProps> = ({
     </div>
   );
 };
-

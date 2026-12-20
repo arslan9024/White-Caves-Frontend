@@ -5,6 +5,7 @@
  */
 
 import { executeApiFetch } from '../../../hooks/api/apiFetchCore.fp';
+import { ontologyActorMobilityHistoryEndpoint } from './ontologyEndpoints.constants';
 
 export type MobilityAuditAction = 'PROMOTE_ACTOR' | 'DEMOTE_ACTOR' | 'TRANSFER_ACTOR';
 
@@ -73,11 +74,12 @@ export async function fetchActorMobilityHistory(
 ): Promise<readonly MaskedMobilityAuditItem[]> {
   try {
     const data = await executeApiFetch<{ history?: MaskedMobilityAuditItem[] }>({
-      url: `/api/aegis/ontology/actors/${encodeURIComponent(actorId)}/mobility-history`,
+      url: ontologyActorMobilityHistoryEndpoint(actorId),
       method: 'GET',
     });
     return Array.isArray(data.history) ? data.history : [];
-  } catch {
+  } catch (err) {
+    console.warn('[actorMobilityAudit] Failed to fetch mobility history:', err);
     return [];
   }
 }

@@ -1,4 +1,5 @@
 // src/features/whatsapp/ninaStageUi.fp.ts (< 350 lines | AEG-042)
+// @public-api (consumed by src/components/WhatsApp/NinaThreadIntelligenceBar.tsx)
 export type OutreachStep =
   'STEP_1_GREETING' | 'STEP_2_ICEBREAKER' | 'AWAITING_CLIENT_REPLY' | 'STEP_3_INQUIRY_READY';
 

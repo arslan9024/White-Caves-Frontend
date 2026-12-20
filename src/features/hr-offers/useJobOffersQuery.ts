@@ -11,7 +11,7 @@ import {
 } from './hrOffers.api';
 import type { JobOfferFormValues, OfferTransitionAction } from './hrOffers.types';
 
-export const HR_OFFERS_QUERY_KEY = ['hr-offers'] as const;
+const HR_OFFERS_QUERY_KEY = ['hr-offers'] as const;
 
 export function useJobOffersList(statusFilter?: string) {
   return useQuery({

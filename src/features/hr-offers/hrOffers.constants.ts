@@ -6,6 +6,8 @@ import { DEFAULT_COMMISSION_SLABS } from '../../../shared/contracts/commissionSl
 import type { JobOfferFormValues } from './hrOffers.types';
 
 export const HR_OFFERS_API_BASE = '/api/hr/offers';
+export const PUBLIC_HR_OFFERS_API_BASE = '/api/public/hr-offers';
+export const COPY_FEEDBACK_RESET_MS = 2000;
 
 export const HIRING_DEPARTMENT_OPTIONS = [
   { code: 'DEPT-05', label: 'DEPT-05 — Sales, Services & Operations' },

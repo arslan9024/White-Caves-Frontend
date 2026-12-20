@@ -6,6 +6,7 @@
 
 import { invalidateApiCacheByTags } from '../../../hooks/api';
 import { clearRupTriadCache } from '../../../utils/ontologyRelationsCache.fp';
+import { ONTOLOGY_ACTOR_MOBILITY_ENDPOINT } from './ontologyEndpoints.constants';
 
 export type MobilityActionType = 'PROMOTE_ACTOR' | 'DEMOTE_ACTOR' | 'TRANSFER_ACTOR';
 export type RankTier = 'SUPERVISOR' | 'AMGR' | 'MANAGER' | 'DIRECTOR';
@@ -116,7 +117,7 @@ export async function executeActorMobility(
   },
   fetcher: typeof fetch = fetch
 ): Promise<ActorMobilityApiResponse> {
-  const res = await fetcher('/api/aegis/ontology/actors/mobility', {
+  const res = await fetcher(ONTOLOGY_ACTOR_MOBILITY_ENDPOINT, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),

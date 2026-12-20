@@ -5,6 +5,7 @@
 import React, { useState } from 'react';
 import { Copy, Download, Eye, Check } from 'lucide-react';
 import { getOfferPdfUrl } from './hrOffers.api';
+import { COPY_FEEDBACK_RESET_MS } from './hrOffers.constants';
 
 interface OfferLetterLivePreviewProps {
   html: string;
@@ -27,7 +28,7 @@ export const OfferLetterLivePreview: React.FC<OfferLetterLivePreviewProps> = ({
     if (!text) return;
     await navigator.clipboard.writeText(text);
     setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    setTimeout(() => setCopied(false), COPY_FEEDBACK_RESET_MS);
   };
 
   return (

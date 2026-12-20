@@ -6,6 +6,25 @@ interface ProcessingStepProps {
   processingStage: number;
 }
 
+const PROGRESS_WIDTH_CLASSES = [
+  'w-0',
+  'w-[10%]',
+  'w-[20%]',
+  'w-[30%]',
+  'w-[40%]',
+  'w-[50%]',
+  'w-[60%]',
+  'w-[70%]',
+  'w-[80%]',
+  'w-[90%]',
+  'w-full',
+] as const;
+
+const getProgressWidthClass = (pct: number): string => {
+  const bucket = Math.min(10, Math.max(0, Math.round(pct / 10)));
+  return PROGRESS_WIDTH_CLASSES[bucket] ?? 'w-0';
+};
+
 export const ProcessingStep: FC<ProcessingStepProps> = ({ processingStage }) => {
   const progressPct = Math.round((processingStage / PROCESSING_TASKS.length) * 100);
 
@@ -28,8 +47,7 @@ export const ProcessingStep: FC<ProcessingStepProps> = ({ processingStage }) => 
         </div>
         <div className="bg-slate-800 h-2.5 rounded-full overflow-hidden border border-slate-700">
           <div
-            className="bg-gradient-to-r from-amber-500 via-emerald-400 to-teal-400 h-full transition-all duration-300 rounded-full"
-            style={{ width: `${progressPct}%` }}
+            className={`bg-gradient-to-r from-amber-500 via-emerald-400 to-teal-400 h-full transition-all duration-300 rounded-full ${getProgressWidthClass(progressPct)}`}
           />
         </div>
       </div>

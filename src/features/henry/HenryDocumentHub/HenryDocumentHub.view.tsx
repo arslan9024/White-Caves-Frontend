@@ -9,14 +9,7 @@ import { DOCUMENT_TEMPLATES } from './HenryDocumentHub.data';
 import { useHenryDocumentHubLogic } from './HenryDocumentHub.logic';
 import { DocumentEditor } from './HenryDocumentHub.editor';
 import { CompliancePanel, ArchivePanel, HenryEmptyState } from './HenryDocumentHub.fallback';
-import {
-  hubContainerStyle,
-  sidebarStyle,
-  sidebarHeaderStyle,
-  mainContentStyle,
-  errorAlertStyle,
-  successAlertStyle,
-} from './HenryDocumentHub.styles';
+import './HenryDocumentHub.css';
 
 export const HenryDocumentHubView: React.FC<HenryDocumentHubProps> = () => {
   const {
@@ -51,79 +44,46 @@ export const HenryDocumentHubView: React.FC<HenryDocumentHubProps> = () => {
   } = useHenryDocumentHubLogic();
 
   return (
-    <div className="henry-document-hub" style={hubContainerStyle}>
+    <div className="henry-document-hub hdh-hub-container">
       {/* ── Left: Template List ── */}
-      <aside style={sidebarStyle}>
-        <div style={sidebarHeaderStyle}>📄 HENRY — DOCUMENT HUB</div>
+      <aside className="hdh-sidebar">
+        <div className="hdh-sidebar-header">📄 HENRY — DOCUMENT HUB</div>
         {DOCUMENT_TEMPLATES.map(t => (
           <button
             key={t.key}
             onClick={() => handleTemplateSelect(t)}
-            style={{
-              display: 'block',
-              width: '100%',
-              textAlign: 'left',
-              padding: '10px 16px',
-              background: activeTemplate?.key === t.key ? '#1e1e1e' : 'transparent',
-              border: 'none',
-              cursor: 'pointer',
-              color: activeTemplate?.key === t.key ? '#C9A84C' : '#ccc',
-              borderLeft:
-                activeTemplate?.key === t.key ? '3px solid #C9A84C' : '3px solid transparent',
-              fontSize: 13,
-            }}
+            className={`hdh-sidebar-btn${activeTemplate?.key === t.key ? ' hdh-sidebar-btn--active' : ''}`}
           >
-            <span style={{ marginRight: 8 }}>{t.icon}</span>
+            <span className="hdh-sidebar-icon">{t.icon}</span>
             {t.label}
           </button>
         ))}
-        <hr style={{ borderColor: 'var(--color-2a2a2a, #2a2a2a)', margin: '12px 16px' }} />
+        <hr className="hdh-sidebar-hr" />
         <button
           onClick={() => setActivePanel('archive')}
-          style={{
-            display: 'block',
-            width: '100%',
-            textAlign: 'left',
-            padding: '10px 16px',
-            background: activePanel === 'archive' && !activeTemplate ? '#1e1e1e' : 'transparent',
-            border: 'none',
-            cursor: 'pointer',
-            color: '#aaa',
-            fontSize: 13,
-          }}
+          className={`hdh-archive-btn${activePanel === 'archive' && !activeTemplate ? ' hdh-archive-btn--active' : ''}`}
         >
           📁 Archive ({records.length})
         </button>
       </aside>
 
       {/* ── Main Content ── */}
-      <main style={mainContentStyle}>
+      <main className="hdh-main-content">
         {/* Header */}
         {activeTemplate && (
-          <div style={{ marginBottom: 20 }}>
-            <h2 style={{ color: 'var(--white, #fff)', margin: '0 0 6px', fontSize: 20 }}>
+          <div className="hdh-header">
+            <h2 className="hdh-header-title">
               {activeTemplate.icon} {activeTemplate.label}
             </h2>
-            <p style={{ color: 'var(--color-888, #888)', margin: 0, fontSize: 13 }}>
-              {activeTemplate.description}
-            </p>
+            <p className="hdh-header-desc">{activeTemplate.description}</p>
 
             {/* Tab bar */}
-            <div style={{ display: 'flex', gap: 8, marginTop: 16 }}>
+            <div className="hdh-tab-bar">
               {(['editor', 'compliance'] as const).map(panel => (
                 <button
                   key={panel}
                   onClick={() => setActivePanel(panel)}
-                  style={{
-                    padding: '6px 16px',
-                    border: 'none',
-                    borderRadius: 4,
-                    cursor: 'pointer',
-                    background: activePanel === panel ? '#C9A84C' : '#222',
-                    color: activePanel === panel ? '#000' : '#aaa',
-                    fontWeight: activePanel === panel ? 700 : 400,
-                    fontSize: 13,
-                  }}
+                  className={`hdh-tab-btn${activePanel === panel ? ' hdh-tab-btn--active' : ''}`}
                 >
                   {panel === 'editor' ? '✏️ Editor' : '⚖️ Compliance'}
                 </button>
@@ -133,22 +93,7 @@ export const HenryDocumentHubView: React.FC<HenryDocumentHubProps> = () => {
         )}
 
         {/* Alert messages */}
-        <div
-          data-testid="henry-merit-xp-hud"
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            padding: '10px 14px',
-            marginBottom: 16,
-            borderRadius: 8,
-            background: 'rgba(201, 168, 76, 0.1)',
-            border: '1px solid rgba(201, 168, 76, 0.35)',
-            color: '#C9A84C',
-            fontSize: 12,
-            fontWeight: 600,
-          }}
-        >
+        <div data-testid="henry-merit-xp-hud" className="hdh-merit-hud">
           <span>
             🏆 AEG-037 Merit Leaderboard Ledger: {staffXP} XP ({gatesCleared} Statutory Gates
             Cleared)
@@ -156,8 +101,8 @@ export const HenryDocumentHubView: React.FC<HenryDocumentHubProps> = () => {
           <span>⚡ Dynamic Commission Split: {commissionSplitPct}% (AEG-038)</span>
         </div>
 
-        {error && <div style={errorAlertStyle}>❌ {error}</div>}
-        {successMessage && <div style={successAlertStyle}>✅ {successMessage}</div>}
+        {error && <div className="hdh-error-alert">❌ {error}</div>}
+        {successMessage && <div className="hdh-success-alert">✅ {successMessage}</div>}
 
         {/* Editor Panel */}
         {activeTemplate && activePanel === 'editor' && (
@@ -184,7 +129,7 @@ export const HenryDocumentHubView: React.FC<HenryDocumentHubProps> = () => {
           <CompliancePanel report={complianceReport} />
         )}
         {activePanel === 'compliance' && !complianceReport && activeTemplate && (
-          <div style={{ color: 'var(--color-888, #888)', padding: 24, textAlign: 'center' }}>
+          <div className="hdh-compliance-placeholder">
             Fill in the document fields then click &quot;Check Compliance&quot; to run RERA/DLD
             validation.
           </div>
@@ -209,4 +154,3 @@ export const HenryDocumentHubView: React.FC<HenryDocumentHubProps> = () => {
 };
 
 export default HenryDocumentHubView;
-

@@ -4,6 +4,7 @@ import { loginStart, loginFailure } from '../../../../store/authSlice';
 import { createLogger } from '../../../../utils/logger';
 import { authFetch } from '../../../../utils/authFetch';
 import { safeExternalRedirect } from '../../../../utils/safeRedirect';
+import { AUTH_API_ROUTES, AUTH_TIMING } from '../../auth.constants';
 import './SocialLogin.css';
 
 const log = createLogger('UAEPassLogin');
@@ -36,7 +37,7 @@ const UAEPassLoginButton = ({
     dispatch(loginStart());
 
     try {
-      const response = await authFetch('/api/auth/uaepass/initiate');
+      const response = await authFetch(AUTH_API_ROUTES.UAEPASS_INITIATE);
       if (!response.ok) {
         throw new Error(`UAE Pass initiation failed (HTTP ${response.status})`);
       }
@@ -57,11 +58,11 @@ const UAEPassLoginButton = ({
             if (iframe.parentNode) {
               iframe.parentNode.removeChild(iframe);
             }
-          } catch {
-            // iframe already removed — safe to ignore
+          } catch (cleanupErr) {
+            log.warn('UAE Pass deep-link iframe cleanup skipped:', cleanupErr);
           }
           safeExternalRedirect(data.authUrl);
-        }, 2000);
+        }, AUTH_TIMING.UAEPASS_DEEPLINK_FALLBACK_MS);
       } else {
         safeExternalRedirect(data.authUrl);
       }
@@ -100,4 +101,3 @@ const UAEPassLoginButton = ({
 };
 
 export default UAEPassLoginButton;
-

@@ -1,4 +1,5 @@
 // src/features/whatsapp/useSimPairing.ts (< 350 lines | AEG-042)
+// @public-api (consumed by src/components/WhatsApp/SimPairingModal.tsx)
 import { useState, useEffect, useCallback, useReducer } from 'react';
 import { executeApiFetch } from '../../hooks/api/apiFetchCore.fp';
 import { computeRemainingCooldown } from './pairingUi.fp';

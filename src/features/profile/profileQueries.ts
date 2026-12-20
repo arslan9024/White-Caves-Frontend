@@ -6,8 +6,8 @@ import type {
   UserProfile,
 } from '../../../shared/contracts/profile.contract';
 
-export const PROFILE_ME_QUERY_KEY = ['profile', 'me'] as const;
-export const AUTH_SESSION_QUERY_KEY = ['auth', 'session'] as const;
+const PROFILE_ME_QUERY_KEY = ['profile', 'me'] as const;
+const AUTH_SESSION_QUERY_KEY = ['auth', 'session'] as const;
 
 export function useMyProfile() {
   return useQuery<UserProfile, Error>({

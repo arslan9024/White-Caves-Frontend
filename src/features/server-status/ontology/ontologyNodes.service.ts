@@ -5,6 +5,7 @@
  */
 
 import { executeApiFetch } from '../../../hooks/api/apiFetchCore.fp';
+import { ONTOLOGY_NODES_ENDPOINT } from './ontologyEndpoints.constants';
 import {
   DEFAULT_PAGE_LIMIT,
   stripPrivateOntologyFields,
@@ -34,6 +35,7 @@ export interface FetchOntologyNodesParams {
   readonly q?: string;
 }
 
+// @public-api
 export async function fetchPaginatedOntologyNodes(
   params: FetchOntologyNodesParams
 ): Promise<PaginatedOntologyNodesResult> {
@@ -44,7 +46,7 @@ export async function fetchPaginatedOntologyNodes(
     totalChildren?: number;
     ancestors?: OntologyAncestor[];
   }>({
-    url: '/api/ontology/nodes',
+    url: ONTOLOGY_NODES_ENDPOINT,
     method: 'GET',
     params: {
       parentId: params.parentId,

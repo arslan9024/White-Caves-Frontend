@@ -1,5 +1,3 @@
-export const CAPTAIN_DEFAULT_CLUSTERS = ['Vardon', 'Amazonia', 'Claret'] as const;
-
 export const CAPTAIN_LABELS = {
   loading: 'Loading Captain Workspace...',
   loadError: 'Unable to load Captain Workspace.',

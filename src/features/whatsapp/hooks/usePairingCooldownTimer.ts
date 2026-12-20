@@ -1,4 +1,5 @@
 // src/features/whatsapp/hooks/usePairingCooldownTimer.ts
+// @public-api (consumed by src/pages/serverStatus/PrimaryMasterAccountCard.tsx)
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { io } from 'socket.io-client';
 

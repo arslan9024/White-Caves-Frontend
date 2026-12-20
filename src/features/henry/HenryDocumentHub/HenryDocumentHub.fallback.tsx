@@ -3,17 +3,16 @@
  * Fallback empty states, Compliance results viewer, and Archive records table
  */
 
-import React from 'react';
+import React, { useState } from 'react';
 import type { ComplianceReport, HenryRecord } from './HenryDocumentHub.types';
-import { severityColorMap, severityIconMap } from './HenryDocumentHub.styles';
+import { severityIconMap } from './HenryDocumentHub.styles';
+import './HenryDocumentHub.css';
 
 export const HenryEmptyState: React.FC = () => (
-  <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--color-555, #555)' }}>
-    <div style={{ fontSize: 48, marginBottom: 16 }}>📄</div>
-    <div style={{ fontSize: 16, color: 'var(--color-888, #888)' }}>
-      Select a document template from the left panel
-    </div>
-    <div style={{ fontSize: 13, color: 'var(--color-555, #555)', marginTop: 8 }}>
+  <div className="hdh-empty-state">
+    <div className="hdh-empty-icon">📄</div>
+    <div className="hdh-empty-title">Select a document template from the left panel</div>
+    <div className="hdh-empty-subtitle">
       Henry generates RERA/DLD-compliant documents for Dubai real estate transactions
     </div>
   </div>
@@ -21,107 +20,57 @@ export const HenryEmptyState: React.FC = () => (
 
 export const CompliancePanel: React.FC<{ report: ComplianceReport }> = ({ report }) => (
   <div>
-    <div style={{ display: 'flex', gap: 16, marginBottom: 24 }}>
+    <div className="hdh-stats-row">
       {[
-        { label: 'Passed', value: report.passedCount, color: '#22c55e' },
-        { label: 'Errors', value: report.errorCount, color: '#ef4444' },
-        { label: 'Warnings', value: report.warningCount, color: '#f59e0b' },
-        { label: 'Total', value: report.totalRules, color: '#aaa' },
+        { label: 'Passed', value: report.passedCount, modifier: 'passed' },
+        { label: 'Errors', value: report.errorCount, modifier: 'errors' },
+        { label: 'Warnings', value: report.warningCount, modifier: 'warnings' },
+        { label: 'Total', value: report.totalRules, modifier: 'total' },
       ].map(stat => (
-        <div
-          key={stat.label}
-          style={{
-            background: '#1a1a1a',
-            borderRadius: 8,
-            padding: '12px 20px',
-            textAlign: 'center',
-            flex: 1,
-          }}
-        >
-          <div style={{ color: stat.color, fontSize: 24, fontWeight: 700 }}>{stat.value}</div>
-          <div style={{ color: 'var(--color-888, #888)', fontSize: 12 }}>{stat.label}</div>
+        <div key={stat.label} className="hdh-stat-card">
+          <div className={`hdh-stat-value hdh-stat-value--${stat.modifier}`}>{stat.value}</div>
+          <div className="hdh-stat-label">{stat.label}</div>
         </div>
       ))}
     </div>
 
     <div
-      style={{
-        background: report.isCompliant ? '#1a3a1a' : '#3a1a1a',
-        border: `1px solid ${report.isCompliant ? 'rgba(16,185,129,0.4)' : 'rgba(239,68,68,0.4)'}`,
-        borderRadius: 8,
-        padding: '12px 16px',
-        marginBottom: 20,
-        fontSize: 14,
-        color: report.isCompliant ? '#8f8' : '#f88',
-      }}
+      className={`hdh-compliance-banner ${
+        report.isCompliant ? 'hdh-compliance-banner--pass' : 'hdh-compliance-banner--fail'
+      }`}
     >
       {report.isCompliant
         ? '✅ Document is compliant — no blocking errors found'
         : `❌ ${report.errorCount} compliance error(s) must be fixed before this document can be finalised`}
     </div>
 
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <div className="hdh-compliance-list">
       {report.results
         .filter(r => !r.passed)
         .map(result => (
           <div
             key={result.ruleId}
-            style={{
-              background: '#1a1a1a',
-              border: `1px solid ${severityColorMap[result.severity]}30`,
-              borderLeft: `3px solid ${severityColorMap[result.severity]}`,
-              borderRadius: 6,
-              padding: '10px 14px',
-            }}
+            className={`hdh-compliance-item hdh-compliance-item--${result.severity}`}
           >
-            <div
-              style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}
-            >
+            <div className="hdh-compliance-item-row">
               <div>
-                <span style={{ marginRight: 8 }}>{severityIconMap[result.severity]}</span>
-                <strong style={{ color: 'var(--white, #fff)', fontSize: 13 }}>
-                  {result.title}
-                </strong>
+                <span className="hdh-compliance-icon">{severityIconMap[result.severity]}</span>
+                <strong className="hdh-compliance-title">{result.title}</strong>
                 {result.uaeLawReference && (
-                  <span style={{ marginLeft: 8, color: 'var(--color-666, #666)', fontSize: 11 }}>
-                    ({result.uaeLawReference})
-                  </span>
+                  <span className="hdh-compliance-law">({result.uaeLawReference})</span>
                 )}
               </div>
-              <span
-                style={{
-                  color: 'var(--color-666, #666)',
-                  fontSize: 11,
-                  whiteSpace: 'nowrap',
-                  marginLeft: 8,
-                }}
-              >
-                {result.ruleId}
-              </span>
+              <span className="hdh-compliance-rule-id">{result.ruleId}</span>
             </div>
-            <p style={{ color: 'var(--color-aaa, #aaa)', margin: '6px 0 0 24px', fontSize: 12 }}>
-              {result.message}
-            </p>
+            <p className="hdh-compliance-msg">{result.message}</p>
           </div>
         ))}
       {report.results
         .filter(r => r.passed)
         .map(result => (
-          <div
-            key={result.ruleId}
-            style={{
-              background: '#111',
-              border: '1px solid #1a3a1a',
-              borderLeft: '3px solid #2e7d32',
-              borderRadius: 6,
-              padding: '8px 14px',
-              opacity: 0.7,
-            }}
-          >
-            <span style={{ marginRight: 8 }}>✅</span>
-            <strong style={{ color: 'var(--color-666, #666)', fontSize: 12 }}>
-              {result.title}
-            </strong>
+          <div key={result.ruleId} className="hdh-compliance-passed">
+            <span className="hdh-compliance-icon">✅</span>
+            <strong className="hdh-compliance-passed-title">{result.title}</strong>
           </div>
         ))}
     </div>
@@ -134,186 +83,122 @@ export const ArchivePanel: React.FC<{
   onDelete: (id: string) => void;
   onRefresh: () => void;
   onMarkSigned: (id: string) => void;
-}> = ({ records, isLoading, onDelete, onRefresh, onMarkSigned }) => (
-  <div>
-    <div
-      style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        marginBottom: 16,
-      }}
-    >
-      <h3 style={{ color: 'var(--white, #fff)', margin: 0 }}>
-        📁 Document Archive ({records.length})
-      </h3>
-      <button
-        onClick={onRefresh}
-        style={{
-          padding: '6px 14px',
-          background: '#222',
-          border: '1px solid #444',
-          borderRadius: 4,
-          color: '#aaa',
-          cursor: 'pointer',
-          fontSize: 12,
-        }}
-      >
-        🔄 Refresh
-      </button>
-    </div>
+}> = ({ records, isLoading, onDelete, onRefresh, onMarkSigned }) => {
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  return (
+    <div>
+      <div className="hdh-archive-header">
+        <h3 className="hdh-archive-title">📁 Document Archive ({records.length})</h3>
+        <button onClick={onRefresh} className="hdh-archive-refresh">
+          🔄 Refresh
+        </button>
+      </div>
 
-    {isLoading ? (
-      <div style={{ color: 'var(--color-888, #888)', textAlign: 'center', padding: 40 }}>
-        Loading records...
-      </div>
-    ) : records.length === 0 ? (
-      <div style={{ color: 'var(--color-555, #555)', textAlign: 'center', padding: 40 }}>
-        No archived documents yet. Generate and save a document to start the archive.
-      </div>
-    ) : (
-      <div style={{ overflowX: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
-          <thead>
-            <tr style={{ borderBottom: '1px solid var(--color-333, #333)' }}>
-              {[
-                'Template',
-                'File Name',
-                'Department',
-                'Owner',
-                'Unit',
-                'Community',
-                'Tenant',
-                'Status',
-                'Signed At',
-                'Created',
-                '',
-              ].map(h => (
-                <th
-                  key={h}
-                  style={{
-                    color: 'var(--color-888, #888)',
-                    fontWeight: 600,
-                    padding: '8px 12px',
-                    textAlign: 'left',
-                  }}
-                >
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {records.map(r => (
-              <tr key={r.id} style={{ borderBottom: '1px solid var(--color-1a1a1a, #1a1a1a)' }}>
-                <td style={{ color: 'var(--color-c9a84c, #C9A84C)', padding: '8px 12px' }}>
-                  {r.templateLabel}
-                </td>
-                <td
-                  style={{
-                    color: '#ccc',
-                    padding: '8px 12px',
-                    maxWidth: 180,
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {r.fileName}
-                </td>
-                <td style={{ color: 'var(--color-aaa, #aaa)', padding: '8px 12px' }}>
-                  {r.departmentTag ?? '—'}
-                </td>
-                <td style={{ color: 'var(--color-aaa, #aaa)', padding: '8px 12px' }}>
-                  {r.ownerUserEmail ?? '—'}
-                </td>
-                <td style={{ color: 'var(--color-aaa, #aaa)', padding: '8px 12px' }}>
-                  {r.unit ?? '—'}
-                </td>
-                <td style={{ color: 'var(--color-aaa, #aaa)', padding: '8px 12px' }}>
-                  {r.community ?? '—'}
-                </td>
-                <td style={{ color: 'var(--color-aaa, #aaa)', padding: '8px 12px' }}>
-                  {r.tenantName ?? '—'}
-                </td>
-                <td style={{ padding: '8px 12px' }}>
-                  <span
-                    style={{
-                      background:
-                        (r.status ?? (r.isDraft ? 'draft' : 'signed')) === 'signed'
-                          ? '#1a2a1a'
-                          : '#2a2a1a',
-                      color:
-                        (r.status ?? (r.isDraft ? 'draft' : 'signed')) === 'signed'
-                          ? '#22c55e'
-                          : '#f59e0b',
-                      padding: '2px 8px',
-                      borderRadius: 12,
-                      fontSize: 11,
-                    }}
-                  >
-                    {r.status ?? (r.isDraft ? 'draft' : 'signed')}
-                  </span>
-                </td>
-                <td
-                  style={{
-                    color: 'var(--color-666, #666)',
-                    padding: '8px 12px',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {r.signedAt ? new Date(r.signedAt).toLocaleString() : '—'}
-                </td>
-                <td
-                  style={{
-                    color: 'var(--color-666, #666)',
-                    padding: '8px 12px',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {new Date(r.createdAt).toLocaleDateString()}
-                </td>
-                <td style={{ padding: '8px 12px' }}>
-                  {r.status !== 'signed' && (
-                    <button
-                      onClick={() => onMarkSigned(r.id)}
-                      style={{
-                        background: 'transparent',
-                        border: 'none',
-                        color: '#22c55e',
-                        cursor: 'pointer',
-                        fontSize: 14,
-                        padding: 2,
-                        marginRight: 8,
-                      }}
-                      title="Mark signed"
-                    >
-                      ✅
-                    </button>
-                  )}
-                  <button
-                    onClick={() => {
-                      if (window.confirm('Delete this record?')) onDelete(r.id);
-                    }}
-                    style={{
-                      background: 'transparent',
-                      border: 'none',
-                      color: '#ef4444',
-                      cursor: 'pointer',
-                      fontSize: 16,
-                      padding: 2,
-                    }}
-                    title="Delete record"
-                  >
-                    🗑
-                  </button>
-                </td>
+      {isLoading ? (
+        <div className="hdh-archive-loading">Loading records...</div>
+      ) : records.length === 0 ? (
+        <div className="hdh-archive-empty">
+          No archived documents yet. Generate and save a document to start the archive.
+        </div>
+      ) : (
+        <div className="hdh-table-wrap">
+          <table className="hdh-table">
+            <thead>
+              <tr className="hdh-table-head-row">
+                {[
+                  'Template',
+                  'File Name',
+                  'Department',
+                  'Owner',
+                  'Unit',
+                  'Community',
+                  'Tenant',
+                  'Status',
+                  'Signed At',
+                  'Created',
+                  '',
+                ].map(h => (
+                  <th key={h} className="hdh-table-th">
+                    {h}
+                  </th>
+                ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    )}
-  </div>
-);
-
+            </thead>
+            <tbody>
+              {records.map(r => {
+                const status = r.status ?? (r.isDraft ? 'draft' : 'signed');
+                return (
+                  <tr key={r.id} className="hdh-table-row">
+                    <td className="hdh-td-template">{r.templateLabel}</td>
+                    <td className="hdh-td-file">{r.fileName}</td>
+                    <td className="hdh-td-muted">{r.departmentTag ?? '—'}</td>
+                    <td className="hdh-td-muted">{r.ownerUserEmail ?? '—'}</td>
+                    <td className="hdh-td-muted">{r.unit ?? '—'}</td>
+                    <td className="hdh-td-muted">{r.community ?? '—'}</td>
+                    <td className="hdh-td-muted">{r.tenantName ?? '—'}</td>
+                    <td className="hdh-td-cell">
+                      <span
+                        className={`hdh-status-pill ${
+                          status === 'signed' ? 'hdh-status-pill--signed' : 'hdh-status-pill--draft'
+                        }`}
+                      >
+                        {status}
+                      </span>
+                    </td>
+                    <td className="hdh-td-date">
+                      {r.signedAt ? new Date(r.signedAt).toLocaleString() : '—'}
+                    </td>
+                    <td className="hdh-td-date">{new Date(r.createdAt).toLocaleDateString()}</td>
+                    <td className="hdh-td-cell">
+                      {r.status !== 'signed' && (
+                        <button
+                          onClick={() => onMarkSigned(r.id)}
+                          className="hdh-mark-signed-btn"
+                          title="Mark signed"
+                        >
+                          ✅
+                        </button>
+                      )}
+                      {confirmDeleteId === r.id ? (
+                        <span className="inline-flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setConfirmDeleteId(null);
+                              onDelete(r.id);
+                            }}
+                            className="rounded bg-red-600 px-1.5 py-0.5 text-xs text-white hover:bg-red-700"
+                            title="Confirm delete"
+                          >
+                            Confirm
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(null)}
+                            className="rounded border border-slate-600 px-1.5 py-0.5 text-xs text-slate-300 hover:bg-slate-800"
+                            title="Cancel delete"
+                          >
+                            Cancel
+                          </button>
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(r.id)}
+                          className="cursor-pointer border-0 bg-transparent p-0.5 text-base text-red-500"
+                          title="Delete record"
+                        >
+                          🗑
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+};

@@ -5,13 +5,13 @@
 
 import type { CSSProperties } from 'react';
 
-export const hubContainerStyle: CSSProperties = {
+const hubContainerStyle: CSSProperties = {
   display: 'flex',
   height: '100%',
   fontFamily: 'system-ui, sans-serif',
 };
 
-export const sidebarStyle: CSSProperties = {
+const sidebarStyle: CSSProperties = {
   width: 220,
   borderRight: '1px solid #2a2a2a',
   overflowY: 'auto',
@@ -19,7 +19,7 @@ export const sidebarStyle: CSSProperties = {
   padding: '12px 0',
 };
 
-export const sidebarHeaderStyle: CSSProperties = {
+const sidebarHeaderStyle: CSSProperties = {
   padding: '8px 16px 16px',
   color: '#C9A84C',
   fontWeight: 700,
@@ -27,14 +27,14 @@ export const sidebarHeaderStyle: CSSProperties = {
   letterSpacing: 1,
 };
 
-export const mainContentStyle: CSSProperties = {
+const mainContentStyle: CSSProperties = {
   flex: 1,
   overflowY: 'auto',
   background: 'var(--color-0f0f0f, #0f0f0f)',
   padding: 24,
 };
 
-export const errorAlertStyle: CSSProperties = {
+const errorAlertStyle: CSSProperties = {
   background: 'rgba(239, 68, 68, 0.08)',
   border: '1px solid rgba(239, 68, 68, 0.3)',
   borderRadius: 6,
@@ -44,7 +44,7 @@ export const errorAlertStyle: CSSProperties = {
   fontSize: 13,
 };
 
-export const successAlertStyle: CSSProperties = {
+const successAlertStyle: CSSProperties = {
   background: '#1a3a1a',
   border: '1px solid #2e7d32',
   borderRadius: 6,
@@ -54,7 +54,7 @@ export const successAlertStyle: CSSProperties = {
   fontSize: 13,
 };
 
-export const formInputStyle: CSSProperties = {
+const formInputStyle: CSSProperties = {
   width: '100%',
   background: '#1a1a1a',
   border: '1px solid #333',
@@ -65,7 +65,7 @@ export const formInputStyle: CSSProperties = {
   boxSizing: 'border-box',
 };
 
-export const formTextareaStyle: CSSProperties = {
+const formTextareaStyle: CSSProperties = {
   width: '100%',
   background: '#1a1a1a',
   border: '1px solid #333',
@@ -77,7 +77,7 @@ export const formTextareaStyle: CSSProperties = {
   boxSizing: 'border-box',
 };
 
-export const severityColorMap = {
+const severityColorMap = {
   error: '#ef4444',
   warning: '#C9A84C',
   info: '#C9A84C',
@@ -88,4 +88,3 @@ export const severityIconMap = {
   warning: '⚠️',
   info: 'ℹ️',
 } as const;
-

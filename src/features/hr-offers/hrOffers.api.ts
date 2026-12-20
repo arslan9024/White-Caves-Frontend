@@ -3,11 +3,6 @@
  */
 
 import { authFetch } from '../../utils/authFetch';
-import type {
-  CommissionCalculationMode,
-  CommissionSlabSimulationResult,
-  CommissionSlabTier,
-} from '../../../shared/contracts/commissionSlab.fp';
 import { HR_OFFERS_API_BASE } from './hrOffers.constants';
 import type { JobOfferFormValues, JobOfferRecord, OfferTransitionAction } from './hrOffers.types';
 
@@ -55,19 +50,6 @@ export async function renderOfferPreviewApi(
     body: JSON.stringify(values),
   });
   return parseJson<{ html: string; text: string }>(res);
-}
-
-export async function simulateCommissionApi(input: {
-  grossGciAed: number;
-  mode: CommissionCalculationMode;
-  commissionSlabs: readonly CommissionSlabTier[];
-}): Promise<CommissionSlabSimulationResult> {
-  const res = await authFetch(`${HR_OFFERS_API_BASE}/simulate-commission`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(input),
-  });
-  return parseJson<CommissionSlabSimulationResult>(res);
 }
 
 export function getOfferPdfUrl(id: string): string {
