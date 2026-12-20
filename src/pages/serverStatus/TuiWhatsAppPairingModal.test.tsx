@@ -80,7 +80,7 @@ describe('TuiWhatsAppPairingModal', () => {
       <TuiWhatsAppPairingModal account={sampleAccount} onClose={vi.fn()} />
     );
 
-    const modalCard = container.querySelector('.max-w-md');
+    const modalCard = container.querySelector('.max-w-lg');
     expect(modalCard?.className).toContain('bg-white');
     expect(modalCard?.className).toContain('dark:bg-slate-900');
 
@@ -88,7 +88,7 @@ describe('TuiWhatsAppPairingModal', () => {
     expect(tabsContainer?.className).toContain('bg-slate-100');
     expect(tabsContainer?.className).toContain('dark:bg-slate-800/70');
 
-    const contentSurface = container.querySelector('.min-h-\\[220px\\]');
+    const contentSurface = container.querySelector('.min-h-\\[280px\\]');
     expect(contentSurface?.className).toContain('bg-slate-50');
     expect(contentSurface?.className).toContain('dark:bg-slate-950/60');
   });

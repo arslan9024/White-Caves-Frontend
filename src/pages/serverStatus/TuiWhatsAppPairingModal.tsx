@@ -45,7 +45,7 @@ export const TuiWhatsAppPairingModal: React.FC<TuiWhatsAppPairingModalProps> = (
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+      <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-7 text-slate-900 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
         <div className="flex items-center justify-between border-b border-slate-200 pb-4 dark:border-slate-800">
           <div>
             <h3 className="text-base font-bold text-slate-900 dark:text-white">
@@ -117,7 +117,7 @@ export const TuiWhatsAppPairingModal: React.FC<TuiWhatsAppPairingModalProps> = (
           </div>
         )}
 
-        <div className="mt-4 min-h-[220px] rounded-xl border border-slate-200 bg-slate-50 p-4 text-center dark:border-slate-800 dark:bg-slate-950/60">
+        <div className="mt-4 min-h-[280px] rounded-xl border border-slate-200 bg-slate-50 p-5 text-center dark:border-slate-800 dark:bg-slate-950/60">
           {phase === 'PAIRED' ? (
             <PairingReadyView />
           ) : mode === 'recover' ? (
@@ -155,7 +155,7 @@ export const TuiWhatsAppPairingModal: React.FC<TuiWhatsAppPairingModalProps> = (
           ) : isPreparing ? (
             <PairingLoadingView message="Initializing WhatsApp Web QR handshake..." />
           ) : error ? (
-            <PairingErrorView error={error} onRetry={retry} />
+            <PairingErrorView error={error} onRetry={retry} retryAfterSeconds={retryAfterSeconds} />
           ) : qrDataUrl ? (
             <PairingQrView qrDataUrl={qrDataUrl} qrCountdown={qrCountdown} />
           ) : (

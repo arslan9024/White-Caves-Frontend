@@ -20,29 +20,83 @@ export const PairingAuthenticatingView: React.FC<{ message: string | null }> = (
   </div>
 );
 
-export const PairingLoadingView: React.FC<{ message: string | null }> = ({ message }) => (
-  <div className="flex flex-col items-center justify-center py-10 text-slate-300">
-    <RefreshCw className="h-8 w-8 animate-spin text-red-400" />
-    <p className="mt-3 text-xs">{message || 'Initializing fresh handshake...'}</p>
-  </div>
-);
+const PAIRING_STAGES = [
+  'CLEANING_AUTH',
+  'LAUNCHING_BROWSER',
+  'HANDSHAKE_INIT',
+  'REQUESTING_CODE',
+] as const;
 
-export const PairingErrorView: React.FC<{ error: string; onRetry: () => void }> = ({
-  error,
-  onRetry,
-}) => (
-  <div className="flex flex-col items-center justify-center py-6 text-amber-300">
-    <AlertTriangle className="h-8 w-8 text-amber-400" />
-    <p className="mt-2 text-xs">{error}</p>
-    <button
-      type="button"
-      onClick={onRetry}
-      className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700"
-    >
-      <RefreshCw className="h-3.5 w-3.5" /> Retry Pairing
-    </button>
-  </div>
-);
+export const PairingLoadingView: React.FC<{ message: string | null; stage?: string | null }> = ({
+  message,
+  stage,
+}) => {
+  const activeIdx = stage ? PAIRING_STAGES.indexOf(stage as (typeof PAIRING_STAGES)[number]) : -1;
+  return (
+    <div className="flex flex-col items-center justify-center py-8 text-slate-600 dark:text-slate-300">
+      <RefreshCw className="h-9 w-9 animate-spin text-red-500" />
+      <p className="mt-3 text-xs font-medium">{message || 'Initializing fresh handshake...'}</p>
+      {activeIdx >= 0 && (
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5">
+          {PAIRING_STAGES.map((step, idx) => (
+            <span
+              key={step}
+              className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold ${
+                idx < activeIdx
+                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                  : idx === activeIdx
+                    ? 'bg-red-500/15 text-red-600 dark:text-red-400'
+                    : 'bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
+              }`}
+            >
+              {step}
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export const PairingErrorView: React.FC<{
+  error: string;
+  onRetry: () => void;
+  onSwitchToQr?: () => void;
+  retryAfterSeconds?: number | null;
+}> = ({ error, onRetry, onSwitchToQr, retryAfterSeconds }) => {
+  const isRateLimited = typeof retryAfterSeconds === 'number' && retryAfterSeconds > 0;
+  return (
+    <div className="flex flex-col items-center justify-center py-6 text-amber-600 dark:text-amber-300">
+      <AlertTriangle className="h-9 w-9 text-amber-500 dark:text-amber-400" />
+      {isRateLimited && (
+        <span className="mt-2 rounded-full bg-amber-500/15 px-3 py-0.5 font-mono text-[11px] font-semibold text-amber-600 dark:text-amber-300">
+          Rate Limited · Retry in {retryAfterSeconds}s
+        </span>
+      )}
+      <p className="mt-2 max-w-sm text-xs">{error}</p>
+      <div className="mt-4 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={onRetry}
+          disabled={isRateLimited}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-700 disabled:opacity-50"
+        >
+          <RefreshCw className="h-3.5 w-3.5" />
+          {isRateLimited ? `Wait ${retryAfterSeconds}s` : 'Pair Again'}
+        </button>
+        {onSwitchToQr && (
+          <button
+            type="button"
+            onClick={onSwitchToQr}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            Switch to QR
+          </button>
+        )}
+      </div>
+    </div>
+  );
+};
 
 export const PairingCodeView: React.FC<{
   pairingCode: string;
@@ -68,19 +122,31 @@ export const PairingCodeView: React.FC<{
   </div>
 );
 
-export const PairingQrView: React.FC<{ qrDataUrl: string; qrCountdown: number }> = ({
-  qrDataUrl,
-  qrCountdown,
-}) => (
+export const PairingQrView: React.FC<{
+  qrDataUrl: string;
+  qrCountdown: number;
+  isFallback?: boolean;
+}> = ({ qrDataUrl, qrCountdown, isFallback }) => (
   <div className="flex flex-col items-center py-2">
-    <img src={qrDataUrl} alt="WhatsApp QR Code" className="h-44 w-44 rounded-lg bg-white p-2" />
-    <div className="mt-3 w-44">
+    {isFallback && (
+      <div className="mb-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-[11px] font-medium text-amber-600 dark:text-amber-300">
+        Phone code request was rejected — switched to Live QR fallback.
+      </div>
+    )}
+    <img
+      src={qrDataUrl}
+      alt="WhatsApp QR Code"
+      className="h-52 w-52 rounded-xl bg-white p-2.5 shadow-sm"
+    />
+    <div className="mt-3 w-52">
       <progress
         value={qrCountdown}
         max={20}
         className="h-1.5 w-full overflow-hidden rounded-full accent-emerald-500"
       />
-      <p className="mt-1 text-[11px] text-slate-400">QR refreshes in {qrCountdown}s</p>
+      <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+        QR refreshes in {qrCountdown}s
+      </p>
     </div>
   </div>
 );
