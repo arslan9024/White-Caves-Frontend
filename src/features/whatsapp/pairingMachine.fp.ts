@@ -87,6 +87,9 @@ export function pairingMachineReducer(
         return state;
       }
       const nextSeconds = state.retryAfterSeconds - 1;
+      if (nextSeconds <= 0) {
+        return INITIAL_PAIRING_MACHINE_STATE;
+      }
       const updatedError =
         state.error && /\bRetry after \d+s\b/i.test(state.error)
           ? state.error.replace(/\bRetry after \d+s\b/i, `Retry after ${nextSeconds}s`)

@@ -265,7 +265,7 @@ export function useWhatsAppPairing(
       } else if (nextStatus === 'CODE_READY' && payload.code) {
         clearHandshakeTimeout();
         dispatch({ type: 'CODE_RECEIVED', code: formatCodeForDisplay(payload.code) });
-      } else if (nextStatus === 'QR_READY' && payload.qr) {
+      } else if ((nextStatus === 'QR_READY' || nextStatus === 'QR_FALLBACK') && payload.qr) {
         clearHandshakeTimeout();
         setQrCountdown(20);
         dispatch({ type: 'QR_RECEIVED', qr: payload.qr });
