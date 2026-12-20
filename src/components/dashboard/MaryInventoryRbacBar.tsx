@@ -83,7 +83,7 @@ export const MaryInventoryRbacBar = memo(() => {
           </span>
           <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
             <Smartphone size={12} color="#25D366" />
-            10-SIM Policy: 9 Hunters (Discovery) → Primary Master (+971505760056) Follow-Up •
+            Multi-SIM Policy: Hunter SIMs (Discovery) → Primary Master (+971505760056) Follow-Up •
             8-Tier: MD Arslan Malik → Zoe → Dir Clara → Mgr Daisy → 12 AMs → 108 Sups → 1 TL → 10
             Agents
           </span>

@@ -62,7 +62,7 @@ export const MdDailySummaryLiveStrip: FC<MdDailySummaryLiveStripProps> = ({ onNa
 
   const cards = [
     {
-      label: '10-SIM Fleet Live',
+      label: 'Multi-SIM Fleet Live',
       value: summary ? `${summary.simFleet.connectedCount}/${summary.simFleet.poolSize}` : '10/10',
       sub: summary
         ? `${summary.simFleet.connectedHunterCount}/9 Hunters Online`

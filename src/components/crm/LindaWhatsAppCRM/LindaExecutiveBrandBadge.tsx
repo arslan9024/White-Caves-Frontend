@@ -65,7 +65,7 @@ export const LindaExecutiveBrandBadge: FC<LindaExecutiveBrandBadgeProps> = ({
         </div>
         <p style={{ margin: '4px 0 0 0', color: subtitleColor, fontSize: 12 }}>
           SUP-08-1-01-1 · AMGR-08-1-01 AI Nina → MGR-08-1 AI Nadia → DIR-08 AI Maya · Multi-SIM
-          LocalAuth (10-SIM Fleet) · 35 Features (F1–F35) · 10 Playbooks (P1–P10)
+          LocalAuth (Multi-SIM Fleet) · 35 Features (F1–F35) · 10 Playbooks (P1–P10)
         </p>
       </div>
     </div>

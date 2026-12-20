@@ -44,7 +44,7 @@ export const RightSidebarSupervisorQuickLaunch: FC<RightSidebarSupervisorQuickLa
     {
       id: 'linda',
       testId: 'open-linda-main-btn',
-      label: 'AI Linda · WhatsApp (10-SIM)',
+      label: 'AI Linda · WhatsApp (Fleet)',
       tag: 'SUP-08-1-01-1',
       bg: 'linear-gradient(135deg, rgba(37, 211, 102, 0.18), rgba(15, 23, 42, 0.85))',
       border: '1px solid rgba(37, 211, 102, 0.45)',

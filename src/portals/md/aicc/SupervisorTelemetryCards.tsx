@@ -69,7 +69,7 @@ const SUPERVISOR_KPI_MAP: Record<string, SupervisorKpiMeta> = {
     icon: <MessageSquare size={16} className="text-emerald-400" />,
     badgeColor: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
     borderColor: 'hover:border-emerald-500/50',
-    livePill: '10 SIMs Connected',
+    livePill: 'Multi-SIM Fleet',
     kpiChips: [
       { label: 'Inbound Velocity', value: '12 msg/min', color: 'text-emerald-300' },
       { label: 'Landlord Replies', value: '62 Today', color: 'text-amber-300' },

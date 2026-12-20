@@ -124,11 +124,18 @@ export const TuiWhatsAppPairingModal: React.FC<TuiWhatsAppPairingModalProps> = (
             ) : isPreparing ? (
               <PairingLoadingView message="Attempting to recover saved WhatsApp session..." />
             ) : (
-              <div className="flex flex-col items-center">
-                <PairingErrorView
-                  error={error || 'Saved session could not be recovered.'}
-                  onRetry={retry}
-                />
+              <div className="flex flex-col items-center gap-2 py-2">
+                <p className="rounded-md bg-red-500/10 px-2.5 py-1 font-mono text-[11px] font-semibold text-red-600 dark:text-red-400">
+                  ERR_SESSION_UNRECOVERABLE
+                </p>
+                <p className="max-w-xs text-xs text-slate-600 dark:text-slate-300">
+                  Recovery from saved session is not possible because this number needs fresh pairing.
+                </p>
+                {error && (
+                  <p className="max-w-xs text-[11px] text-red-600 dark:text-red-400">
+                    {error}
+                  </p>
+                )}
                 <button
                   type="button"
                   onClick={() => setMode('pair')}

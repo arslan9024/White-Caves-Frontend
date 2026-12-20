@@ -252,6 +252,14 @@ export function useWhatsAppPairing(
     return () => window.clearInterval(timer);
   }, [state.phase, state.qr]);
 
+  useEffect(() => {
+    if (state.phase !== 'PAIRED') return;
+    const closeTimer = window.setTimeout(() => {
+      handleClose();
+    }, 1500);
+    return () => window.clearTimeout(closeTimer);
+  }, [state.phase, handleClose]);
+
   const retry = useCallback(() => {
     void startPairing(activeTab, mode);
   }, [startPairing, activeTab, mode]);

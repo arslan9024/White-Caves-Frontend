@@ -108,7 +108,7 @@ export const MdDailyLeasingCockpit: React.FC<Props> = ({ apiBaseUrl = '', authTo
 
   const kpis = [
     {
-      label: '10-SIM Fleet Online',
+      label: 'Multi-SIM Fleet Online',
       value: data ? `${data.simFleet.connectedCount}/${data.simFleet.poolSize}` : '—',
       sub: data
         ? `${data.simFleet.connectedHunterCount}/9 Hunters • DNC: ${data.dncSuppressedCount}`
