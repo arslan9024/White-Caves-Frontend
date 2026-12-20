@@ -97,6 +97,18 @@ export function useWhatsAppPairingSocket({
         if (res.ok) {
           const statusJson = await res.json().catch(() => null);
           if (statusJson?.stage) applyStageEvent(statusJson.stage);
+          const nextStatus = String(statusJson?.status ?? statusJson?.state ?? '').toUpperCase();
+          if (
+            nextStatus === 'READY' ||
+            nextStatus === 'CONNECTED' ||
+            nextStatus === 'PAIRED' ||
+            statusJson?.connected === true ||
+            statusJson?.paired === true
+          ) {
+            clearHandshakeTimeout();
+            dispatch({ type: 'PAIRED' });
+            onPaired?.();
+          }
         }
       } catch {
         // Ignore transient reconnect hydration errors

@@ -17,6 +17,7 @@ import type {
   UseWhatsAppPairingResult,
 } from './useWhatsAppPairing.types';
 import { useWhatsAppPairingSocket } from './useWhatsAppPairingSocket';
+import { useWhatsAppPairingPolling } from './useWhatsAppPairingPolling';
 
 export type { PairingMode, UseWhatsAppPairingResult } from './useWhatsAppPairing.types';
 
@@ -25,7 +26,7 @@ const HANDSHAKE_TIMEOUT_MS = 95_000;
 export function useWhatsAppPairing(
   account: WhatsAppFleetAccount | null,
   onClose: () => void,
-  _onPaired?: () => void
+  onPaired?: () => void
 ): UseWhatsAppPairingResult {
   const [mode, setMode] = useState<PairingMode>('pair');
   const [activeTab, setActiveTab] = useState<PairingTab>('code');
@@ -63,6 +64,14 @@ export function useWhatsAppPairing(
       timeoutRef.current = null;
     }
   }, []);
+
+  useWhatsAppPairingPolling({
+    account,
+    phase: state.phase,
+    clearHandshakeTimeout,
+    dispatch,
+    onPaired,
+  });
 
   const abortActiveRequest = useCallback(() => {
     if (abortRef.current) {
@@ -138,7 +147,7 @@ export function useWhatsAppPairing(
         if (resolvedStatus === 'READY' || resolvedStatus === 'CONNECTED') {
           clearHandshakeTimeout();
           dispatch({ type: 'PAIRED' });
-          _onPaired?.();
+          onPaired?.();
           return;
         }
 
@@ -205,7 +214,7 @@ export function useWhatsAppPairing(
       if (evt.stage === 'CONNECTED' || evt.stage === 'READY') {
         clearHandshakeTimeout();
         dispatch({ type: 'PAIRED' });
-        _onPaired?.();
+        onPaired?.();
       } else if (evt.stage === 'CODE_READY' && evt.pairingCode) {
         clearHandshakeTimeout();
         dispatch({ type: 'CODE_RECEIVED', code: formatCodeForDisplay(evt.pairingCode) });
@@ -218,7 +227,7 @@ export function useWhatsAppPairing(
         dispatch({ type: 'FAIL', message: evt.error || evt.message || 'Pairing failed' });
       }
     },
-    [clearHandshakeTimeout, _onPaired]
+    [clearHandshakeTimeout, onPaired]
   );
 
   // Trigger pairing or hydrate existing job when modal opens or tab switches
@@ -293,7 +302,7 @@ export function useWhatsAppPairing(
     dispatch,
     setQrCountdown,
     applyStageEvent,
-    onPaired: _onPaired,
+    onPaired: onPaired,
   });
 
   useEffect(() => {
