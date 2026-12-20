@@ -172,8 +172,19 @@ export const PrimaryMasterAccountCard: React.FC = React.memo(() => {
   );
 
   const master =
-    sims.find(s => s.simId === 'master' || s.role?.toUpperCase() === 'MASTER') ?? sims[0];
-  const isReady = master?.status === 'READY';
+    sims.find(
+      s =>
+        ['master', 'session-master', 'sim-0'].includes(s.simId) ||
+        s.role?.toUpperCase() === 'MASTER'
+    ) ?? sims[0];
+  const isReady = master?.status === 'READY' || master?.status === 'ONLINE';
+
+  useEffect(() => {
+    if (!isReady) return;
+    setErrorMsg(null);
+    setDrawerOpen(false);
+    dismissDiagnosticError();
+  }, [isReady, dismissDiagnosticError]);
   const remainingCooldown = getRemainingCooldownSec(cooldownUntilMs);
 
   return (
@@ -232,7 +243,9 @@ export const PrimaryMasterAccountCard: React.FC = React.memo(() => {
               ? `Cooldown (${remainingCooldown}s)`
               : recovering
                 ? 'Recovering...'
-                : 'Recover Master Now'}
+                : isReady
+                  ? 'ONLINE / READY'
+                  : 'Recover Master Now'}
           </button>
           {master && (
             <button

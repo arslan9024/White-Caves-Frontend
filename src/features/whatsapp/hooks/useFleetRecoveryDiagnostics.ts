@@ -7,25 +7,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { invalidateApiCacheByTags, useOptimizedApi } from '../../../hooks/api';
+import type { FleetRecoveryDiagnosticError, FleetRecoverySocketPayload } from '../fleet.types';
 
-export interface FleetRecoveryDiagnosticError {
-  sessionId: string;
-  maskedPhone: string;
-  errorCode: string;
-  message: string;
-  timestamp: string;
-}
-
-interface FleetRecoverySocketPayload {
-  sessionId?: string;
-  simId?: string;
-  maskedPhone?: string;
-  code?: string;
-  errorCode?: string;
-  message?: string;
-  errorDetail?: string;
-  timestamp?: string;
-}
+export type { FleetRecoveryDiagnosticError };
 
 export function useFleetRecoveryDiagnostics() {
   const [error, setError] = useState<FleetRecoveryDiagnosticError | null>(null);
@@ -62,20 +46,35 @@ export function useFleetRecoveryDiagnostics() {
     };
 
     socket.on('whatsapp:fleet_recovery_error', handleDiagnostic);
-    socket.on(
-      'whatsapp:fleet_health',
-      (payload: FleetRecoverySocketPayload & { status?: string }) => {
-        invalidateApiCacheByTags(['whatsapp-fleet', 'linda']);
-        if (payload.status === 'FAILED' && payload.errorDetail) {
-          handleDiagnostic(payload);
-        } else if (payload.status === 'READY') {
-          setError(null);
-        }
+    const handleReadyClear = (
+      payload: FleetRecoverySocketPayload & { status?: string; deviceLinked?: boolean }
+    ) => {
+      invalidateApiCacheByTags(['whatsapp-fleet', 'linda']);
+      const isMaster =
+        !payload.sessionId ||
+        payload.sessionId === 'session-master' ||
+        payload.sessionId === 'sim-0' ||
+        payload.simId === 'sim-0' ||
+        payload.simId === 'session-master';
+      if (
+        isMaster &&
+        (payload.status === 'READY' || payload.status === 'ONLINE' || payload.deviceLinked === true)
+      ) {
+        setError(null);
+        return;
       }
-    );
+      if (payload.status === 'FAILED' && payload.errorDetail) {
+        handleDiagnostic(payload);
+      }
+    };
+
+    socket.on('whatsapp:fleet_health', handleReadyClear);
+    socket.on('whatsapp:fleet:update', handleReadyClear);
 
     return () => {
       socket.off('whatsapp:fleet_recovery_error', handleDiagnostic);
+      socket.off('whatsapp:fleet_health', handleReadyClear);
+      socket.off('whatsapp:fleet:update', handleReadyClear);
       socket.disconnect();
     };
   }, []);
