@@ -36,9 +36,7 @@ export const PrimaryMasterAccountCard: React.FC = React.memo(() => {
     if (!cooldownUntilMs || cooldownUntilMs <= Date.now()) return;
     const timer = window.setInterval(() => {
       setCooldownTick(t => t + 1);
-      if (Date.now() >= cooldownUntilMs) {
-        setCooldownUntilMs(0);
-      }
+      if (Date.now() >= cooldownUntilMs) setCooldownUntilMs(0);
     }, 1000);
     return () => window.clearInterval(timer);
   }, [cooldownUntilMs]);
@@ -64,6 +62,13 @@ export const PrimaryMasterAccountCard: React.FC = React.memo(() => {
       });
       const list = json.data?.sims ?? json.data?.entries ?? [];
       setSims(list);
+      if (list.some(s => (s.role === 'MASTER' || s.simId === 'sim-0') && s.status === 'READY')) {
+        setErrorMsg(null);
+        dismissDiagnosticError();
+      }
+      const retryUntil = (json.data?.pairingState as { retryAfterUntil?: number } | undefined)
+        ?.retryAfterUntil;
+      if (typeof retryUntil === 'number' && retryUntil > Date.now()) setCooldownUntilMs(retryUntil);
       if (json.data?.availableActions?.canRecoverMaster !== undefined) {
         setCanRecoverMaster(Boolean(json.data.availableActions.canRecoverMaster));
       }

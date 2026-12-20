@@ -10,6 +10,7 @@
   },
   "scripts": {
     "ports:check": "npx tsx ../secrets/ports.ts --check",
+    "smoke:whatsapp:duo": "npx playwright test e2e/whatsapp-fleet-master.spec.ts && npm run typecheck && npm run check:limits",
     "clean:cache": "node -e \"const fs=require('fs');['.vite','dist','tsconfig.tsbuildinfo'].forEach(p=>fs.rmSync(p,{recursive:true,force:true}));\"",
     "dev:all": "npx concurrently --kill-others --names \"SERVER,FRONTEND\" --prefix-colors \"cyan,yellow\" \"npm --prefix ../White-Caves-Server run dev\" \"npm run dev\"",
     "dev:trio": "npx concurrently --kill-others --names \"SERVER,FRONTEND,WEB\" --prefix-colors \"cyan,yellow,green\" \"npm --prefix ../White-Caves-Server run dev\" \"npm run dev\" \"npm --prefix ../White-Caves-Web run dev\"",
