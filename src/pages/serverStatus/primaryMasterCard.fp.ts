@@ -33,16 +33,26 @@ export interface MasterScheduleSnapshot {
   queuedOffHoursInboundCount: number;
 }
 
-export function getScheduleBadgeMeta(scheduleState?: string | null): {
+export function getScheduleBadgeMeta(
+  scheduleState?: string | null,
+  status?: string | null
+): {
   label: string;
   className: string;
 } {
   const normalized = (scheduleState ?? '').toUpperCase();
+  const normalizedStatus = (status ?? '').toUpperCase();
   if (normalized === 'WORKING' || normalized === 'ACTIVE_WORK') {
     return { label: 'WORKING', className: 'bg-emerald-500/20 text-emerald-300' };
   }
   if (normalized === 'DAY_BREAK') {
     return { label: 'DAY_BREAK', className: 'bg-amber-500/20 text-amber-300' };
+  }
+  if (normalizedStatus === 'READY' || normalizedStatus === 'ONLINE') {
+    return {
+      label: 'READY (Night Rest — Outbound Paused)',
+      className: 'bg-slate-700/60 text-emerald-300',
+    };
   }
   return { label: 'NIGHT_REST', className: 'bg-slate-700/60 text-slate-300' };
 }

@@ -224,9 +224,9 @@ export const PrimaryMasterAccountCard: React.FC = React.memo(() => {
               {masterSchedule && (
                 <span
                   data-testid="master-schedule-badge"
-                  className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${getScheduleBadgeMeta(masterSchedule.scheduleState).className}`}
+                  className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${getScheduleBadgeMeta(masterSchedule.scheduleState, master?.status).className}`}
                 >
-                  {getScheduleBadgeMeta(masterSchedule.scheduleState).label}
+                  {getScheduleBadgeMeta(masterSchedule.scheduleState, master?.status).label}
                 </span>
               )}
             </div>
