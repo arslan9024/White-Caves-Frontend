@@ -24,3 +24,18 @@ export const FEATURE_TICKET_STATUS_CLASSES: Readonly<Record<FeatureTicketStatus,
   IN_PROGRESS: 'bg-sky-500/15 text-sky-300 border-sky-500/40',
   SHIPPED: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40',
 };
+
+export const FEATURE_TICKET_NEXT_STATUS: Readonly<
+  Record<FeatureTicketStatus, FeatureTicketStatus | null>
+> = {
+  QUEUED: 'IN_PROGRESS',
+  IN_PROGRESS: 'SHIPPED',
+  SHIPPED: null,
+};
+
+export const FEATURE_TICKET_ACTION_LABELS: Readonly<
+  Record<Exclude<FeatureTicketStatus, 'SHIPPED'>, string>
+> = {
+  QUEUED: 'Start Triage',
+  IN_PROGRESS: 'Mark Shipped',
+};

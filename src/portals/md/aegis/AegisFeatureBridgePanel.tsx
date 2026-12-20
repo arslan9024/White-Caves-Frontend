@@ -1,12 +1,18 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ArrowRight, RefreshCw, Send, Ticket } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Play, RefreshCw, Send, Ticket } from 'lucide-react';
 import { executeApiFetch } from '../../../hooks/api/apiFetchCore.fp';
 import {
   FEATURE_BRIDGE_DEPARTMENTS,
   FEATURE_BRIDGE_ENDPOINT,
+  FEATURE_TICKET_ACTION_LABELS,
   FEATURE_TICKET_STATUS_CLASSES,
 } from './featureBridge.constants';
-import { extractFeatureBridgeTickets, validateFeatureBridgeForm } from './featureBridge.fp';
+import {
+  buildFeatureTicketPatchUrl,
+  extractFeatureBridgeTickets,
+  getNextFeatureTicketStatus,
+  validateFeatureBridgeForm,
+} from './featureBridge.fp';
 import type {
   FeatureBridgeCreateResponse,
   FeatureBridgeListResponse,
@@ -17,6 +23,7 @@ export const AegisFeatureBridgePanel: React.FC = () => {
   const [tickets, setTickets] = useState<readonly ZoeFeatureTicket[]>([]);
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const [submittedByZoeId, setSubmittedByZoeId] = useState('zoe-coo-01');
@@ -77,6 +84,32 @@ export const AegisFeatureBridgePanel: React.FC = () => {
       setError(err instanceof Error ? err.message : 'Failed to submit feature bridge ticket.');
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleAdvanceStatus = async (ticket: ZoeFeatureTicket) => {
+    const nextStatus = getNextFeatureTicketStatus(ticket.status);
+    if (!nextStatus) return;
+
+    setUpdatingId(ticket.id);
+    setError(null);
+    try {
+      const res = await executeApiFetch<FeatureBridgeCreateResponse>({
+        url: buildFeatureTicketPatchUrl(ticket.id),
+        method: 'PATCH',
+        body: JSON.stringify({ status: nextStatus }),
+        maxRetries: 0,
+      });
+      const updated = res?.data?.ticket;
+      if (updated) {
+        setTickets(prev => prev.map(item => (item.id === updated.id ? updated : item)));
+      } else {
+        await loadTickets();
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to update ticket status.');
+    } finally {
+      setUpdatingId(null);
     }
   };
 
@@ -197,6 +230,19 @@ export const AegisFeatureBridgePanel: React.FC = () => {
                 >
                   {ticket.status}
                 </span>
+                {ticket.status !== 'SHIPPED' && (
+                  <button
+                    type="button"
+                    onClick={() => void handleAdvanceStatus(ticket)}
+                    disabled={updatingId === ticket.id}
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-800 hover:bg-[#EF4444] text-[10px] font-semibold text-white transition-colors cursor-pointer disabled:opacity-50"
+                  >
+                    {ticket.status === 'QUEUED' ? <Play size={10} /> : <CheckCircle2 size={10} />}
+                    {updatingId === ticket.id
+                      ? 'Updating…'
+                      : FEATURE_TICKET_ACTION_LABELS[ticket.status]}
+                  </button>
+                )}
               </div>
             </div>
           ))}

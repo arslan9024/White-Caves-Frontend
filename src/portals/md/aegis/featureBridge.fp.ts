@@ -3,11 +3,23 @@
  * @description Pure FP helpers for validating and normalizing AEG-112 Feature Bridge tickets.
  */
 
+import { FEATURE_BRIDGE_ENDPOINT, FEATURE_TICKET_NEXT_STATUS } from './featureBridge.constants';
 import type {
   FeatureBridgeListResponse,
+  FeatureTicketStatus,
   SubmitFeatureTicketPayload,
   ZoeFeatureTicket,
 } from './featureBridge.types';
+
+export function getNextFeatureTicketStatus(
+  status: FeatureTicketStatus
+): FeatureTicketStatus | null {
+  return FEATURE_TICKET_NEXT_STATUS[status];
+}
+
+export function buildFeatureTicketPatchUrl(ticketId: string): string {
+  return `${FEATURE_BRIDGE_ENDPOINT}/${encodeURIComponent(ticketId)}`;
+}
 
 export function extractFeatureBridgeTickets(
   response: FeatureBridgeListResponse | null | undefined
