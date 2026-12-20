@@ -125,7 +125,12 @@ export function useWhatsAppPairingSocket({
     socket.on('whatsapp:fleet:status', handleStatusUpdate);
     socket.on('whatsapp:session:ready', handleStatusUpdate);
 
+    const pollTimer = window.setInterval(() => {
+      void handleReconnectHydrate();
+    }, 3000);
+
     return () => {
+      window.clearInterval(pollTimer);
       socket.off('whatsapp:session:stage', handleStageEvent);
       socket.off('connect', handleReconnectHydrate);
       socket.off('reconnect', handleReconnectHydrate);
