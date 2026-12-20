@@ -2,6 +2,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
 import type { FleetSnapshotDTO } from './whatsappFleet.types';
+import { authFetch } from '../../../utils/authFetch';
+import { safeStorage } from '../../../utils/safeStorage';
 
 import { FLEET_API_BASE, FLEET_SOCKET_EVENTS, FLEET_SOCKET_PATH } from './fleetRoles.constants';
 
@@ -38,7 +40,7 @@ export function useWhatsAppFleetSync(): UseWhatsAppFleetSyncResult {
 
   const refresh = useCallback(async () => {
     try {
-      const res = await fetch(`${FLEET_API_BASE}/snapshot`, { credentials: 'include' });
+      const res = await authFetch(`${FLEET_API_BASE}/snapshot`);
       const json = await res.json();
       if (!res.ok || !json?.success) {
         throw new Error(json?.error || `HTTP ${res.status}`);
@@ -53,7 +55,12 @@ export function useWhatsAppFleetSync(): UseWhatsAppFleetSyncResult {
 
   useEffect(() => {
     void refresh();
-    const socket: Socket = io({ path: FLEET_SOCKET_PATH, withCredentials: true });
+    const token = safeStorage.get('token') ?? undefined;
+    const socket: Socket = io({
+      path: FLEET_SOCKET_PATH,
+      withCredentials: true,
+      auth: token ? { token } : undefined,
+    });
     socket.on('connect', () => setConnected(true));
     socket.on('disconnect', () => setConnected(false));
     socket.on(FLEET_SOCKET_EVENTS.SNAPSHOT, (payload: FleetSnapshotDTO) => {
@@ -69,8 +76,7 @@ export function useWhatsAppFleetSync(): UseWhatsAppFleetSyncResult {
       setMutating(true);
       setError(null);
       try {
-        const res = await fetch(url, {
-          credentials: 'include',
+        const res = await authFetch(url, {
           headers: { 'Content-Type': 'application/json', ...(init.headers ?? {}) },
           ...init,
         });

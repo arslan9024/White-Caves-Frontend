@@ -1,6 +1,8 @@
 // src/components/whatsapp/FleetVaultTelemetry.tsx (< 200 lines | AEG-042 & AEG-056)
 import React, { useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
+import { authFetch } from '../../utils/authFetch';
+import { safeStorage } from '../../utils/safeStorage';
 import {
   ShieldCheck,
   ArchiveRestore,
@@ -73,7 +75,13 @@ export const FleetVaultTelemetry: React.FC<FleetVaultTelemetryProps> = ({
   }, [sims]);
 
   useEffect(() => {
-    const socket = io({ path: '/socket.io', transports: ['websocket', 'polling'] });
+    const token = safeStorage.get('token') ?? undefined;
+    const socket = io({
+      path: '/socket.io',
+      withCredentials: true,
+      auth: token ? { token } : undefined,
+      transports: ['websocket', 'polling'],
+    });
     socket.on('whatsapp:probation:transition', (payload: ProbationTransitionEvent) => {
       setLocalSims(prev => applyProbationTransitionToSims(prev, payload));
     });
@@ -81,7 +89,7 @@ export const FleetVaultTelemetry: React.FC<FleetVaultTelemetryProps> = ({
       if (onReconnectSync) {
         onReconnectSync();
       } else {
-        void fetch('/api/whatsapp/fleet/health').catch(() => undefined);
+        void authFetch('/api/whatsapp/fleet/health').catch(() => undefined);
       }
     });
     return () => {

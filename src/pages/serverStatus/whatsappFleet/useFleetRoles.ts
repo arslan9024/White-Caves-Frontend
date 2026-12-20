@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
 import { authFetch } from '../../../utils/authFetch';
+import { safeStorage } from '../../../utils/safeStorage';
 import {
   FLEET_API_BASE,
   FLEET_ROLES_API_BASE,
@@ -95,7 +96,12 @@ export function useFleetRoles(): UseFleetRolesResult {
 
   useEffect(() => {
     void refresh();
-    const socket: Socket = io({ path: FLEET_SOCKET_PATH, withCredentials: true });
+    const token = safeStorage.get('token') ?? undefined;
+    const socket: Socket = io({
+      path: FLEET_SOCKET_PATH,
+      withCredentials: true,
+      auth: token ? { token } : undefined,
+    });
     socket.on('connect', () => setConnected(true));
     socket.on('disconnect', () => setConnected(false));
 
