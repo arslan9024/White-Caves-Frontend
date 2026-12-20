@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import QRCode from 'qrcode';
 import { apiClient } from '../../../utils/apiClient';
+import { CANONICAL_PORTS } from '../../../../shared/contracts/ports.constants';
 
 interface QrResponsePayload {
   success?: boolean;
@@ -90,7 +91,7 @@ export function useLindaLinkAccount(onSuccess: (newPhone: string) => void, onClo
       setError(
         err instanceof Error
           ? err.message
-          : 'Could not reach Linda WhatsApp gateway on :5001 to fetch a live QR code.'
+          : `Could not reach Linda WhatsApp gateway on :${CANONICAL_PORTS.server} to fetch a live QR code.`
       );
     } finally {
       setLoading(false);

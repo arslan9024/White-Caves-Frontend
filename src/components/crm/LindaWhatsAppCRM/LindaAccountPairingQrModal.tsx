@@ -1,6 +1,7 @@
 import React, { memo, useCallback, useEffect, useState } from 'react';
 import { QrCode, RefreshCw, RotateCcw, Smartphone, X } from 'lucide-react';
 import { apiClient } from '../../../utils/apiClient';
+import { CANONICAL_PORTS } from '../../../../shared/contracts/ports.constants';
 
 interface PairingModalProps {
   isOpen?: boolean;
@@ -41,7 +42,7 @@ export const LindaAccountPairingQrModal = memo<PairingModalProps>(
           setStatusMsg(d?.message || 'Click Connect Line to generate QR');
         }
       } catch {
-        setStatusMsg('Unable to query QR — verify server :5001');
+        setStatusMsg(`Unable to query QR — verify server :${CANONICAL_PORTS.server}`);
       }
     }, [encodedPhone]);
 
@@ -84,7 +85,7 @@ export const LindaAccountPairingQrModal = memo<PairingModalProps>(
         await apiClient.post(`/linda/pool/${encodedPhone}/connect`, {});
         setTimeout(() => void fetchQr(), 2500);
       } catch {
-        setStatusMsg('Lockfile reset failed — verify server :5001');
+        setStatusMsg(`Lockfile reset failed — verify server :${CANONICAL_PORTS.server}`);
       } finally {
         setBusy(false);
       }
@@ -101,125 +102,48 @@ export const LindaAccountPairingQrModal = memo<PairingModalProps>(
     if (!isOpen) return null;
 
     return (
-      <div
-        style={{
-          position: 'fixed',
-          inset: 0,
-          background: 'rgba(0,0,0,0.82)',
-          zIndex: 1300,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <div
-          style={{
-            background: '#0F172A',
-            padding: '22px',
-            borderRadius: '14px',
-            border: '1px solid #334155',
-            textAlign: 'center',
-            color: '#fff',
-            width: '340px',
-            maxWidth: '92vw',
-          }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              marginBottom: '12px',
-            }}
-          >
-            <span style={{ fontSize: '13px', fontWeight: 700 }}>Pair SIM {phone}</span>
+      <div className="fixed inset-0 bg-black/80 z-[1300] flex items-center justify-center">
+        <div className="bg-slate-900 p-5 rounded-[14px] border border-slate-700 text-center text-white w-[340px] max-w-[92vw]">
+          <div className="flex justify-between items-center mb-3">
+            <span className="text-[13px] font-bold">Pair SIM {phone}</span>
             <button
               onClick={onClose}
-              style={{ background: 'none', border: 'none', color: '#94A3B8', cursor: 'pointer' }}
+              className="bg-transparent border-0 text-slate-400 cursor-pointer"
             >
               <X size={16} />
             </button>
           </div>
-          <div
-            style={{
-              background: '#fff',
-              padding: '14px',
-              borderRadius: '10px',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              minWidth: '188px',
-              minHeight: '188px',
-              marginBottom: '12px',
-            }}
-          >
+          <div className="bg-white p-3.5 rounded-[10px] inline-flex items-center justify-center min-w-[188px] min-h-[188px] mb-3">
             {isConnected ? (
-              <span style={{ color: '#16A34A', fontWeight: 700, fontSize: '14px' }}>
-                ✓ Linked & Online
-              </span>
+              <span className="text-green-600 font-bold text-sm">✓ Linked & Online</span>
             ) : qrDataUrl ? (
               <img
                 src={qrDataUrl}
                 alt={`WhatsApp QR for ${phone}`}
-                style={{ width: 180, height: 180 }}
+                className="w-[180px] h-[180px]"
               />
             ) : (
               <QrCode size={150} color="#0F172A" />
             )}
           </div>
           {pairCode && (
-            <div
-              style={{
-                background: '#1E293B',
-                padding: '10px',
-                borderRadius: '8px',
-                marginBottom: '10px',
-                letterSpacing: '3px',
-                fontWeight: 800,
-                fontSize: '18px',
-                color: '#25D366',
-              }}
-            >
+            <div className="bg-slate-800 p-2.5 rounded-lg mb-2.5 tracking-[3px] font-extrabold text-lg text-[#25D366]">
               {pairCode}
             </div>
           )}
-          <p style={{ margin: '0 0 12px', fontSize: '11px', color: '#94A3B8' }}>{statusMsg}</p>
-          <div style={{ display: 'flex', gap: '8px', justifyContent: 'center' }}>
+          <p className="m-0 mb-3 text-[11px] text-slate-400">{statusMsg}</p>
+          <div className="flex gap-2 justify-center">
             <button
               disabled={busy}
               onClick={() => void handleConnect()}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                background: '#25D366',
-                color: '#052E16',
-                border: 'none',
-                borderRadius: '8px',
-                padding: '7px 12px',
-                fontSize: '11px',
-                fontWeight: 700,
-                cursor: 'pointer',
-              }}
+              className="inline-flex items-center gap-1.5 bg-[#25D366] text-green-950 border-0 rounded-lg px-3 py-1.5 text-[11px] font-bold cursor-pointer"
             >
               <RefreshCw size={12} /> Connect / Refresh QR
             </button>
             <button
               disabled={busy}
               onClick={() => void handlePairCode()}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                background: '#1E293B',
-                color: '#E2E8F0',
-                border: '1px solid #334155',
-                borderRadius: '8px',
-                padding: '7px 10px',
-                fontSize: '11px',
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
+              className="inline-flex items-center gap-1.5 bg-slate-800 text-slate-200 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold cursor-pointer"
             >
               <Smartphone size={12} /> 8-Digit Code
             </button>
@@ -227,19 +151,7 @@ export const LindaAccountPairingQrModal = memo<PairingModalProps>(
               disabled={busy}
               onClick={() => void handleResetLockfile()}
               title="Clear stale Chromium SingletonLock and force reconnect"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                background: '#7F1D1D',
-                color: '#FECACA',
-                border: '1px solid #EF4444',
-                borderRadius: '8px',
-                padding: '7px 10px',
-                fontSize: '11px',
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
+              className="inline-flex items-center gap-1.5 bg-red-900 text-red-200 border border-red-500 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold cursor-pointer"
             >
               <RotateCcw size={12} /> Reset Lock
             </button>

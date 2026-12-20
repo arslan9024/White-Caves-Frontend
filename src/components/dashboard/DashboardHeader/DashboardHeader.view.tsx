@@ -2,6 +2,7 @@ import React from 'react';
 import { Menu, Bot, Search, Sun, Moon, LayoutDashboard } from 'lucide-react';
 import { DashboardHeaderProps } from './DashboardHeader.types';
 import { TravelStatusPill } from '../../layout/TravelStatusPill';
+import { BackendStatusPill } from '../../layout/BackendStatusPill';
 import { ICON_MAP } from './DashboardHeader.data';
 import { useDashboardHeaderLogic } from './DashboardHeader.logic';
 import { NotificationsDropdownPanel, UserMenuDropdownPanel } from './DashboardHeader.panels';
@@ -43,13 +44,7 @@ export const DashboardHeaderView: React.FC<DashboardHeaderProps> = props => {
 
         {activeAssistant && (
           <div className="active-assistant-context">
-            <div
-              className="assistant-badge"
-              style={{
-                background: `${activeAssistant.color || '#EF4444'}20`,
-                color: activeAssistant.color || '#EF4444',
-              }}
-            >
+            <div className="assistant-badge bg-red-500/15 text-red-500">
               <Bot size={16} />
               <span>{activeAssistant.name}</span>
             </div>
@@ -64,11 +59,6 @@ export const DashboardHeaderView: React.FC<DashboardHeaderProps> = props => {
                 key={feature.id}
                 className={`header-tab ${activeFeature === feature.id ? 'active' : ''}`}
                 onClick={() => handleFeatureClick(feature)}
-                style={
-                  {
-                    '--tab-color': activeAssistant?.color || 'var(--accent-red, #D32F2F)',
-                  } as React.CSSProperties
-                }
               >
                 <Icon size={18} />
                 <span>{feature.label}</span>
@@ -98,6 +88,7 @@ export const DashboardHeaderView: React.FC<DashboardHeaderProps> = props => {
       </div>
 
       <div className="header-right">
+        <BackendStatusPill />
         <TravelStatusPill />
         <button
           className="header-icon-btn theme-toggle"

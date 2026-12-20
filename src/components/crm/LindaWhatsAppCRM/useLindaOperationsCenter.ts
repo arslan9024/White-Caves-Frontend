@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from 'react';
 import { apiClient } from '../../../utils/apiClient';
+import { CANONICAL_PORTS } from '../../../../shared/contracts/ports.constants';
 import {
   type LindaMetricsState,
   type LindaSessionItem,
@@ -236,7 +237,9 @@ export function useLindaOperationsCenter(): UseLindaOperationsCenterReturn {
       void refreshLindaStatus();
     } catch (err) {
       const errMsg =
-        err instanceof Error ? err.message : 'Unable to reach Linda WhatsApp gateway on :5001';
+        err instanceof Error
+          ? err.message
+          : `Unable to reach Linda WhatsApp gateway on :${CANONICAL_PORTS.server}`;
       setControlError(errMsg);
       appendLog(`Runtime toggle failed: ${errMsg}`);
     } finally {

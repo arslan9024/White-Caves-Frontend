@@ -18,6 +18,7 @@
  */
 
 import { useEffect, useState, useCallback } from 'react';
+import { useBackendReadiness } from './useBackendReadiness';
 import { useSelector, useDispatch } from 'react-redux';
 import type { RootState, AppDispatch } from '../store/store';
 import { addNotification } from '../store/slices/notificationSlice';
@@ -39,6 +40,8 @@ export interface UseSocketReturn {
 export function useSocket(): UseSocketReturn {
   const dispatch = useDispatch<AppDispatch>();
   const token = useSelector((state: RootState) => selectSessionToken(state));
+  const { status: backendStatus } = useBackendReadiness();
+  const isBackendOnline = backendStatus === 'online';
   const [status, setStatus] = useState<SocketStatus>(socketService.getStatus());
 
   // Keep status in sync with the service
@@ -47,9 +50,9 @@ export function useSocket(): UseSocketReturn {
     return unsubscribe;
   }, []);
 
-  // Connect / reconnect when the JWT token changes
+  // Connect / reconnect when the JWT token or backend readiness changes
   useEffect(() => {
-    if (!token) {
+    if (!token || !isBackendOnline) {
       socketService.disconnect();
       return;
     }
@@ -184,7 +187,7 @@ export function useSocket(): UseSocketReturn {
       offConversation();
       offPresence();
     };
-  }, [token, dispatch]);
+  }, [token, isBackendOnline, dispatch]);
 
   // Graceful disconnect on unmount (app-level — component unmounts on logout)
   useEffect(() => {
@@ -195,11 +198,11 @@ export function useSocket(): UseSocketReturn {
   }, []);
 
   const reconnect = useCallback(() => {
-    if (token) {
+    if (token && isBackendOnline) {
       socketService.disconnect();
       socketService.connect(token);
     }
-  }, [token]);
+  }, [token, isBackendOnline]);
 
   return {
     status,
@@ -207,4 +210,3 @@ export function useSocket(): UseSocketReturn {
     reconnect,
   };
 }
-
