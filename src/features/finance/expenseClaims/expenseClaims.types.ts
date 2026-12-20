@@ -1,3 +1,4 @@
+// @public-api
 /**
  * Domain types for the Expense Claims feature (Finance module).
  *
@@ -19,13 +20,7 @@ export type CurrencyCode = string;
 
 /** Lifecycle states an expense claim can occupy. */
 export type ExpenseClaimStatus =
-  | 'draft'
-  | 'submitted'
-  | 'in_review'
-  | 'approved'
-  | 'rejected'
-  | 'reimbursed'
-  | 'cancelled';
+  'draft' | 'submitted' | 'in_review' | 'approved' | 'rejected' | 'reimbursed' | 'cancelled';
 
 /** Categories used to classify individual expense line items. */
 export type ExpenseCategory =
@@ -42,11 +37,7 @@ export type ExpenseCategory =
 
 /** Supported payment methods used to fund an expense at time of purchase. */
 export type ExpensePaymentMethod =
-  | 'personal_card'
-  | 'company_card'
-  | 'cash'
-  | 'bank_transfer'
-  | 'other';
+  'personal_card' | 'company_card' | 'cash' | 'bank_transfer' | 'other';
 
 /** A monetary amount paired with the currency it is denominated in. */
 export interface Money {
@@ -285,4 +276,3 @@ export function validateExpenseClaimDraft(draft: ExpenseClaimDraft): ExpenseClai
 
   return { valid: Object.keys(errors).length === 0, errors };
 }
-

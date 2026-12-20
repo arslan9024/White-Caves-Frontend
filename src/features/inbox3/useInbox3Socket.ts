@@ -1,10 +1,9 @@
 import { useState, useCallback, useEffect } from 'react';
 import { authFetch } from '../../utils/authFetch';
 import type { LeadHeatTier } from './inbox3ThreadMeta.fp';
+import { INBOX3_ENDPOINTS, INBOX3_TIMING } from './inbox3.constants';
 
-const BOT_MUTE_DURATION_MS = 30 * 60 * 1000; // 30 minutes
-
-export interface BotMuteState {
+interface BotMuteState {
   mutedUntil: number | null;
   isMuted: boolean;
   remainingMinutes: number;
@@ -34,7 +33,7 @@ export function useInbox3Socket(threadId: string | null) {
   const [now, setNow] = useState<number>(() => Date.now());
 
   useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 30_000);
+    const timer = setInterval(() => setNow(Date.now()), INBOX3_TIMING.SOCKET_CLOCK_TICK_MS);
     return () => clearInterval(timer);
   }, []);
 
@@ -91,7 +90,7 @@ export function useInbox3Socket(threadId: string | null) {
   const activateManualReplyMute = useCallback((targetThreadId: string) => {
     setMutedUntilMap(prev => ({
       ...prev,
-      [targetThreadId]: Date.now() + BOT_MUTE_DURATION_MS,
+      [targetThreadId]: Date.now() + INBOX3_TIMING.BOT_MUTE_DURATION_MS,
     }));
   }, []);
 
@@ -104,7 +103,7 @@ export function useInbox3Socket(threadId: string | null) {
   }, []);
 
   const promoteToHotAndRouteMaster = useCallback(async (targetThreadId: string, phone: string) => {
-    const res = await authFetch('/api/linda/inbound/route-viewing', {
+    const res = await authFetch(INBOX3_ENDPOINTS.LINDA_ROUTE_VIEWING, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

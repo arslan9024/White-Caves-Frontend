@@ -4,8 +4,7 @@ import { mapMessageAckToTick } from '../../utils/inbox3AckTicks.fp';
 import type { Inbox3Message } from './inbox3.types';
 import type { Inbox3Strings } from './inbox3.i18n';
 import { formatMessageTime, getSenderColorClass, getSenderDisplayName } from './inbox3.utils';
-
-const QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
+import { INBOX3_ENDPOINTS, INBOX3_QUICK_REACTIONS } from './inbox3.constants';
 
 interface Inbox3MessageBubbleProps {
   apiBase: string;
@@ -28,7 +27,7 @@ export const Inbox3MessageBubble: React.FC<Inbox3MessageBubbleProps> = ({
 }) => {
   const [showReactBar, setShowReactBar] = useState(false);
   const senderName = getSenderDisplayName(msg.author, msg.from);
-  const mediaUrl = `${apiBase}/api/whatsapp/master/media/${encodeURIComponent(msg.id)}`;
+  const mediaUrl = `${apiBase}${INBOX3_ENDPOINTS.MASTER_MEDIA_PREFIX}/${encodeURIComponent(msg.id)}`;
   const mime = msg.media?.mimetype ?? '';
   const mediaType = msg.media?.type ?? '';
   const isImage = mime.startsWith('image/') || mediaType === 'image' || mediaType === 'sticker';
@@ -65,7 +64,7 @@ export const Inbox3MessageBubble: React.FC<Inbox3MessageBubbleProps> = ({
       </button>
       {showReactBar && (
         <div className="absolute bottom-7 start-0 z-30 flex items-center gap-1 px-2 py-1 rounded-full bg-white dark:bg-[#233138] shadow-lg border border-slate-200 dark:border-[#2A3942]">
-          {QUICK_REACTIONS.map(emoji => (
+          {INBOX3_QUICK_REACTIONS.map(emoji => (
             <button
               key={emoji}
               type="button"

@@ -23,6 +23,7 @@ const STATUS_DOT: Record<SimFleetPill['status'], string> = {
   OFFLINE: 'bg-slate-500',
 };
 
+// @public-api
 export const Inbox3SimFilterBar: React.FC<Inbox3SimFilterBarProps> = ({
   sims,
   selectedSimId,

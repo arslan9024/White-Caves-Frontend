@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Mic, Send, Trash2 } from 'lucide-react';
 import type { Inbox3Strings } from './inbox3.i18n';
 import { formatDuration } from './inbox3.utils';
+import { INBOX3_TIMING } from './inbox3.constants';
 
 interface Inbox3VoiceRecorderProps {
   strings: Inbox3Strings;
@@ -64,8 +65,9 @@ export const Inbox3VoiceRecorder: React.FC<Inbox3VoiceRecorderProps> = ({
       setElapsed(0);
       timerRef.current = window.setInterval(() => {
         setElapsed(prev => prev + 1);
-      }, 1000);
-    } catch {
+      }, INBOX3_TIMING.VOICE_TICK_MS);
+    } catch (err) {
+      console.warn('[Inbox3VoiceRecorder] recording start failed:', err);
       cleanup();
     }
   };

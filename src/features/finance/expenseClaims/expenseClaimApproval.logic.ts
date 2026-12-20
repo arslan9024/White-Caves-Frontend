@@ -1,3 +1,4 @@
+// @public-api
 /**
  * Expense claim approval logic.
  *
@@ -15,13 +16,7 @@ export type ApproverRole = 'team-lead' | 'finance-manager' | 'finance-director';
 
 /** Lifecycle states of an expense claim. */
 export type ExpenseClaimStatus =
-  | 'draft'
-  | 'submitted'
-  | 'in-review'
-  | 'approved'
-  | 'rejected'
-  | 'paid'
-  | 'cancelled';
+  'draft' | 'submitted' | 'in-review' | 'approved' | 'rejected' | 'paid' | 'cancelled';
 
 /** Allowed next statuses from each lifecycle state (simple status machine). */
 const ALLOWED_STATUS_TRANSITIONS: Readonly<
@@ -312,4 +307,3 @@ export function summarizeApprovalProgress(claim: ExpenseClaim): string {
     `approvals=${approveCount}, rejections=${rejectCount}`
   );
 }
-

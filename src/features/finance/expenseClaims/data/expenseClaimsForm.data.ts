@@ -1,3 +1,4 @@
+// @public-api
 import type { ExpenseClaimCategory } from '../expenseClaims.types';
 
 export interface ExpenseClaimFormCopy {
@@ -58,4 +59,3 @@ export const EXPENSE_CLAIM_CATEGORY_LABELS: Record<
   utilities: { en: 'Utilities', ar: 'المرافق' },
   other: { en: 'Other', ar: 'أخرى' },
 };
-

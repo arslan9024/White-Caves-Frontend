@@ -32,6 +32,7 @@ export function maskSensitivePreview(text: string): string {
     );
 }
 
+// @public-api
 export function formatLastReplyTime(isoOrMs?: string | number | null): string {
   if (!isoOrMs) return '—';
   const d = new Date(isoOrMs);
@@ -39,6 +40,7 @@ export function formatLastReplyTime(isoOrMs?: string | number | null): string {
   return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
+// @public-api
 export function extractDh2CampaignTag(tags?: string[]): string | null {
   if (!Array.isArray(tags)) return null;
   const match = tags.find(t => /dh2/i.test(t));

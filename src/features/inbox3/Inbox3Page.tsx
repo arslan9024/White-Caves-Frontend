@@ -9,6 +9,7 @@ import { useInbox3Socket } from './useInbox3Socket';
 import { useInbox3Realtime } from './useInbox3Realtime';
 import { getInbox3Strings } from './inbox3.i18n';
 import { fileToBase64 } from './inbox3.utils';
+import { INBOX3_ENDPOINTS, INBOX3_LIMITS } from './inbox3.constants';
 import type {
   Inbox3Chat,
   Inbox3Filter,
@@ -38,10 +39,10 @@ export const Inbox3Page: React.FC = () => {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<Inbox3Filter>('all');
   const [draft, setDraft] = useState('');
-  const [chatLimit, setChatLimit] = useState(50);
+  const [chatLimit, setChatLimit] = useState<number>(INBOX3_LIMITS.INITIAL_PAGE_SIZE);
   const [hasMoreChats, setHasMoreChats] = useState(false);
   const [isLoadingMoreChats, setIsLoadingMoreChats] = useState(false);
-  const [messageLimit, setMessageLimit] = useState(50);
+  const [messageLimit, setMessageLimit] = useState<number>(INBOX3_LIMITS.INITIAL_PAGE_SIZE);
   const [hasMoreMessages, setHasMoreMessages] = useState(false);
   const [isLoadingMoreMessages, setIsLoadingMoreMessages] = useState(false);
 
@@ -56,19 +57,20 @@ export const Inbox3Page: React.FC = () => {
 
   const loadStatusAndChats = useCallback(async () => {
     executeApiFetch<{ success?: boolean; data?: Inbox3Status }>({
-      url: `${API_BASE}/api/whatsapp/master/status`,
+      url: `${API_BASE}${INBOX3_ENDPOINTS.MASTER_STATUS}`,
       method: 'GET',
       maxRetries: 0,
     })
       .then(statusRes => {
         if (statusRes?.success && statusRes.data) setStatus(statusRes.data);
       })
-      .catch(() => {
+      .catch((err: unknown) => {
+        console.warn('[Inbox3Page] status fetch failed:', err);
         setStatus(prev => ({ ...prev, connectionState: 'DISCONNECTED' }));
       });
 
     executeApiFetch<{ success?: boolean; data?: Inbox3Chat[] }>({
-      url: `${API_BASE}/api/whatsapp/master/chats`,
+      url: `${API_BASE}${INBOX3_ENDPOINTS.MASTER_CHATS}`,
       method: 'GET',
       params: { search, filter, limit: chatLimit },
       maxRetries: 0,
@@ -76,10 +78,14 @@ export const Inbox3Page: React.FC = () => {
       .then(chatsRes => {
         if (chatsRes?.success && Array.isArray(chatsRes.data)) {
           setChats(chatsRes.data);
-          setHasMoreChats(chatsRes.data.length >= chatLimit && chatLimit < 500);
+          setHasMoreChats(
+            chatsRes.data.length >= chatLimit && chatLimit < INBOX3_LIMITS.MAX_PAGE_SIZE
+          );
         }
       })
-      .catch(() => {})
+      .catch((err: unknown) => {
+        console.warn('[Inbox3Page] chats fetch failed:', err);
+      })
       .finally(() => setIsLoadingMoreChats(false));
   }, [search, filter, chatLimit]);
 
@@ -100,7 +106,7 @@ export const Inbox3Page: React.FC = () => {
   useEffect(() => {
     if (!activeChatId) return;
     void executeApiFetch<{ success?: boolean; data?: Inbox3Message[] }>({
-      url: `${API_BASE}/api/whatsapp/master/chats/${encodeURIComponent(activeChatId)}/messages`,
+      url: `${API_BASE}${INBOX3_ENDPOINTS.MASTER_CHATS}/${encodeURIComponent(activeChatId)}/messages`,
       method: 'GET',
       params: { limit: messageLimit },
       maxRetries: 0,
@@ -108,10 +114,14 @@ export const Inbox3Page: React.FC = () => {
       .then(res => {
         if (res?.success && Array.isArray(res.data)) {
           setMessages(res.data);
-          setHasMoreMessages(res.data.length >= messageLimit && messageLimit < 500);
+          setHasMoreMessages(
+            res.data.length >= messageLimit && messageLimit < INBOX3_LIMITS.MAX_PAGE_SIZE
+          );
         }
       })
-      .catch(() => {})
+      .catch((err: unknown) => {
+        console.warn('[Inbox3Page] messages fetch failed:', err);
+      })
       .finally(() => setIsLoadingMoreMessages(false));
   }, [activeChatId, messageLimit]);
 
@@ -172,7 +182,7 @@ export const Inbox3Page: React.FC = () => {
     try {
       const mediaBase64 = attachment ? await fileToBase64(attachment.file) : undefined;
       const res = await executeApiFetch<{ success?: boolean; data?: Inbox3Message }>({
-        url: `${API_BASE}/api/whatsapp/master/send`,
+        url: `${API_BASE}${INBOX3_ENDPOINTS.MASTER_SEND}`,
         method: 'POST',
         body: {
           chatId: activeChatId,
@@ -191,7 +201,8 @@ export const Inbox3Page: React.FC = () => {
         setMessages(prev => prev.filter(m => m.id !== tempId));
         setDraft(textPart);
       }
-    } catch {
+    } catch (err) {
+      console.warn('[Inbox3Page] send message failed:', err);
       setMessages(prev => prev.filter(m => m.id !== tempId));
       setDraft(textPart);
     }
@@ -207,12 +218,13 @@ export const Inbox3Page: React.FC = () => {
     );
     try {
       await executeApiFetch<unknown>({
-        url: `${API_BASE}/api/whatsapp/master/react`,
+        url: `${API_BASE}${INBOX3_ENDPOINTS.MASTER_REACT}`,
         method: 'POST',
         body: { messageId, emoji },
         maxRetries: 0,
       });
-    } catch {
+    } catch (err) {
+      console.warn('[Inbox3Page] react message failed:', err);
       setMessages(prev =>
         prev.map(m =>
           m.id === messageId
@@ -239,7 +251,7 @@ export const Inbox3Page: React.FC = () => {
       if (hasMedia) {
         try {
           const blob = await executeApiFetch<Blob>({
-            url: `${API_BASE}/api/whatsapp/master/media/${encodeURIComponent(msg.id)}`,
+            url: `${API_BASE}${INBOX3_ENDPOINTS.MASTER_MEDIA_PREFIX}/${encodeURIComponent(msg.id)}`,
             method: 'GET',
             responseType: 'blob',
             maxRetries: 0,
@@ -252,15 +264,15 @@ export const Inbox3Page: React.FC = () => {
           mediaBase64 = btoa(binary);
           mediaMimetype = msg.media?.mimetype || blob.type || 'application/octet-stream';
           mediaFilename = msg.media?.filename ?? undefined;
-        } catch {
-          // ignore media fetch failure
+        } catch (err) {
+          console.warn('[Inbox3Page] forward media fetch failed:', err);
         }
       }
 
       if (!msg.body && !mediaBase64) return;
 
       await executeApiFetch<unknown>({
-        url: `${API_BASE}/api/whatsapp/master/send`,
+        url: `${API_BASE}${INBOX3_ENDPOINTS.MASTER_SEND}`,
         method: 'POST',
         body: {
           chatId: targetChatId,
@@ -272,8 +284,8 @@ export const Inbox3Page: React.FC = () => {
         maxRetries: 0,
       });
       void loadStatusAndChats();
-    } catch {
-      // ignore forward failure
+    } catch (err) {
+      console.warn('[Inbox3Page] forward message failed:', err);
     }
   };
 

@@ -1,3 +1,4 @@
+// @public-api
 export const EXPENSE_RECEIPT_MIME_TYPES = ['application/pdf', 'image/jpeg', 'image/png'] as const;
 export const MAX_EXPENSE_RECEIPT_SIZE_BYTES = 10 * 1024 * 1024;
 
@@ -33,4 +34,3 @@ export function validateExpenseReceiptMetadata(
 
   return { valid: Object.keys(errors).length === 0, errors };
 }
-

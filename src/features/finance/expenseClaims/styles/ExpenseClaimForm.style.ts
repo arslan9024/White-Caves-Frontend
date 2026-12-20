@@ -1,3 +1,4 @@
+// @public-api
 import styled from 'styled-components';
 import { Z_INDEX } from '../../../../styles/zIndexTokens';
 
@@ -98,4 +99,3 @@ export const ExpenseClaimError = styled.p`
   font-size: 0.8rem;
   font-weight: 700;
 `;
-

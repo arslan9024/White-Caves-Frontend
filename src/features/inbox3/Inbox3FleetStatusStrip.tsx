@@ -15,7 +15,7 @@ import {
   type FleetPairTriggerResponse,
 } from './fleetLinkSync.fp';
 
-export interface Inbox3FleetStatusStripProps {
+interface Inbox3FleetStatusStripProps {
   readonly apiBase: string;
 }
 
@@ -36,7 +36,8 @@ export const Inbox3FleetStatusStrip: React.FC<Inbox3FleetStatusStripProps> = ({ 
         maxRetries: 0,
       });
       setSummary(normalizeFleetHealthSnapshot(payload));
-    } catch {
+    } catch (err) {
+      console.warn('[Inbox3FleetStatusStrip] fleet health fetch failed:', err);
       setSummary(prev => ({ ...prev, isLinkedOnline: false, tone: 'rose' }));
     } finally {
       setRefreshing(false);

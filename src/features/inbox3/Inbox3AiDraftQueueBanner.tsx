@@ -10,6 +10,7 @@ interface Inbox3AiDraftQueueBannerProps {
   isBusy?: boolean;
 }
 
+// @public-api
 export const Inbox3AiDraftQueueBanner: React.FC<Inbox3AiDraftQueueBannerProps> = ({
   drafts,
   onApprove,

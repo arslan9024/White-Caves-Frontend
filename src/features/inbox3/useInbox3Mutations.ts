@@ -3,7 +3,9 @@ import { executeApiFetch } from '../../hooks/api/apiFetchCore.fp';
 import { inbox3Keys, type Inbox3AiDraft } from './useInbox3Queries';
 import type { Inbox3Message, Inbox3PendingAttachment } from './inbox3.types';
 import { fileToBase64 } from './inbox3.utils';
+import { INBOX3_ENDPOINTS } from './inbox3.constants';
 
+// @public-api
 export interface SendMessageVars {
   chatId: string;
   body: string;
@@ -12,6 +14,7 @@ export interface SendMessageVars {
   clientTempId: string;
 }
 
+// @public-api
 export function useSendInbox3MessageMutation(
   apiBase: string,
   activeChatId: string | null,
@@ -36,7 +39,7 @@ export function useSendInbox3MessageMutation(
         data?: Inbox3Message;
         error?: string;
       }>({
-        url: `${apiBase}/api/whatsapp/master/chats/${encodeURIComponent(vars.chatId)}/messages`,
+        url: `${apiBase}${INBOX3_ENDPOINTS.MASTER_CHATS}/${encodeURIComponent(vars.chatId)}/messages`,
         method: 'POST',
         body: {
           text: vars.body,
@@ -84,6 +87,7 @@ export function useSendInbox3MessageMutation(
   });
 }
 
+// @public-api
 export function useReactInbox3MessageMutation(
   apiBase: string,
   activeChatId: string | null,
@@ -95,7 +99,7 @@ export function useReactInbox3MessageMutation(
   return useMutation({
     mutationFn: async (vars: { messageId: string; emoji: string }) => {
       const res = await executeApiFetch<{ success?: boolean; data?: unknown; error?: string }>({
-        url: `${apiBase}/api/whatsapp/master/messages/${encodeURIComponent(vars.messageId)}/react`,
+        url: `${apiBase}${INBOX3_ENDPOINTS.MASTER_MESSAGES_PREFIX}/${encodeURIComponent(vars.messageId)}/react`,
         method: 'POST',
         body: { emoji: vars.emoji },
         maxRetries: 0,
@@ -121,12 +125,13 @@ export function useReactInbox3MessageMutation(
   });
 }
 
+// @public-api
 export function useForwardInbox3MessageMutation(apiBase: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (vars: { messageId: string; targetChatId: string }) => {
       const res = await executeApiFetch<{ success?: boolean; data?: unknown; error?: string }>({
-        url: `${apiBase}/api/whatsapp/master/messages/${encodeURIComponent(vars.messageId)}/forward`,
+        url: `${apiBase}${INBOX3_ENDPOINTS.MASTER_MESSAGES_PREFIX}/${encodeURIComponent(vars.messageId)}/forward`,
         method: 'POST',
         body: { targetChatId: vars.targetChatId },
         maxRetries: 0,
@@ -140,13 +145,14 @@ export function useForwardInbox3MessageMutation(apiBase: string) {
   });
 }
 
+// @public-api
 export function useApproveInbox3DraftMutation(apiBase: string, activeChatId: string | null) {
   const queryClient = useQueryClient();
   const draftsKey = inbox3Keys.drafts(activeChatId);
   return useMutation({
     mutationFn: async (vars: { draftId: string; editedText?: string }) => {
       const res = await executeApiFetch<{ success?: boolean; data?: unknown; error?: string }>({
-        url: `${apiBase}/api/inbox3/drafts/${encodeURIComponent(vars.draftId)}/approve`,
+        url: `${apiBase}${INBOX3_ENDPOINTS.DRAFTS}/${encodeURIComponent(vars.draftId)}/approve`,
         method: 'POST',
         body: { text: vars.editedText },
         maxRetries: 0,
@@ -172,13 +178,14 @@ export function useApproveInbox3DraftMutation(apiBase: string, activeChatId: str
   });
 }
 
+// @public-api
 export function useRejectInbox3DraftMutation(apiBase: string, activeChatId: string | null) {
   const queryClient = useQueryClient();
   const draftsKey = inbox3Keys.drafts(activeChatId);
   return useMutation({
     mutationFn: async (vars: { draftId: string; reason?: string }) => {
       const res = await executeApiFetch<{ success?: boolean; data?: unknown; error?: string }>({
-        url: `${apiBase}/api/inbox3/drafts/${encodeURIComponent(vars.draftId)}/reject`,
+        url: `${apiBase}${INBOX3_ENDPOINTS.DRAFTS}/${encodeURIComponent(vars.draftId)}/reject`,
         method: 'POST',
         body: { reason: vars.reason },
         maxRetries: 0,

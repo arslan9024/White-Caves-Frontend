@@ -1,3 +1,4 @@
+// @public-api
 import { useMemo, useState } from 'react';
 import {
   EXPENSE_CLAIM_CATEGORIES,
@@ -76,4 +77,3 @@ export function useExpenseClaimForm() {
     submit,
   };
 }
-
