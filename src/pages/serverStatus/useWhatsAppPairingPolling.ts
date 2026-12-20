@@ -17,6 +17,7 @@ interface UseWhatsAppPairingPollingParams {
 }
 
 const PAIRING_POLL_INTERVAL_MS = 10_000;
+const REQUESTING_CODE_WATCHDOG_MS = 20_000;
 
 export function useWhatsAppPairingPolling({
   account,
@@ -51,9 +52,33 @@ export function useWhatsAppPairingPolling({
           state?: string;
           connected?: boolean;
           paired?: boolean;
+          qr?: string | null;
+          code?: string | null;
+          error?: string | null;
+          retryAfterSeconds?: number | null;
         } | null;
         if (!json || cancelled) return;
         const nextStatus = String(json.status ?? json.state ?? '').toUpperCase();
+        if (nextStatus === 'QR_FALLBACK' || (nextStatus === 'QR_READY' && json.qr)) {
+          clearHandshakeTimeout();
+          dispatch({ type: 'QR_RECEIVED', qr: json.qr ?? '' });
+          return;
+        }
+        if (nextStatus === 'CODE_READY' && json.code) {
+          clearHandshakeTimeout();
+          dispatch({ type: 'CODE_RECEIVED', code: json.code });
+          return;
+        }
+        if (nextStatus === 'ERROR' || nextStatus === 'FAILED') {
+          clearHandshakeTimeout();
+          const retrySec =
+            json.retryAfterSeconds && json.retryAfterSeconds > 0 ? json.retryAfterSeconds : 60;
+          dispatch({
+            type: 'FAIL',
+            message: json.error ?? `Pairing failed. Retry after ${retrySec}s or use Live QR.`,
+          });
+          return;
+        }
         if (
           nextStatus === 'READY' ||
           nextStatus === 'CONNECTED' ||
