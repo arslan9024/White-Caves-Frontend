@@ -2,7 +2,7 @@ import React from 'react';
 import { Search, Eye, EyeOff, X, Building, ShieldCheck } from 'lucide-react';
 import { useAkoyaGrid } from './AkoyaGrid.logic';
 import { AKOYA_GRID_STYLES as STYLES } from './AkoyaGrid.style';
-import { PROPERTY_STATUS_CODES } from '../../../lib/codecs/akoyaPmsCodec.fp';
+import { PROPERTY_STATUS_CODES } from '../../../../shared/contracts/akoyaPmsCodec.fp';
 
 export const AkoyaPMSGridView: React.FC = () => {
   const {
