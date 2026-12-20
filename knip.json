@@ -1,18 +1,6 @@
 {
-  "ignore": [
-    "**/*.test.ts",
-    "**/*.test.tsx",
-    "**/*.spec.ts",
-    "**/*.spec.tsx",
-    "**/*.d.ts",
-    "vite.config.ts",
-    "playwright.config.ts"
-  ],
-  "ignoreDependencies": [
-    "lucide-react",
-    "react",
-    "react-dom",
-    "react-router-dom",
-    "framer-motion"
-  ]
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": ["src/main.tsx", "src/App.tsx", "vite.config.ts", "scripts/**/*.ts"],
+  "project": ["src/**/*.{ts,tsx}"],
+  "ignore": ["**/*.test.ts", "**/*.test.tsx", "dist/**"]
 }

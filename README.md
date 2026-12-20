@@ -64,3 +64,14 @@ inventory, not proof of architecture compliance or test coverage. The separate
 - **Managing Director:** Arslan Malik Bashir Ahmad · `arslanmalikgoraha@gmail.com`
 - **Portal:** [whitecaves.com](https://whitecaves.com) · **WhatsApp:** +971 50 576 0056
 - **HQ:** Office D-72, El Shaye - 4 Building, Dubai, UAE
+
+<!-- AEGIS:METRICS:START -->
+
+**AEGIS V6.1 Live Telemetry** (generated `2026-12-20T14:14:08.884Z`)
+
+- **Symbols Indexed:** 16558 across 6897 files
+- **Architecture:** 798 OOP classes | 1637 FP functions | 2439 React components | 143 Prisma models
+- **AI Actors:** 266 total (12 Directors, 133 Subagents, 121 Zoe Business Assistants)
+- **RUP Triads:** 492 actions | 0 domain objects | 0 linked symbols
+
+<!-- AEGIS:METRICS:END -->
