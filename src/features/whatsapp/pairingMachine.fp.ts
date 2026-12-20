@@ -21,6 +21,7 @@ export type PairingMachineAction =
   | { type: 'QR_RECEIVED'; qr: string }
   | { type: 'PAIRED' }
   | { type: 'RATE_LIMITED'; message: string; retryAfterSeconds?: number }
+  | { type: 'TICK_RATE_LIMIT' }
   | { type: 'FAIL'; message: string };
 
 export const INITIAL_PAIRING_MACHINE_STATE: PairingMachineState = {
@@ -77,6 +78,25 @@ export function pairingMachineReducer(
         error: action.message,
         retryAfterSeconds: action.retryAfterSeconds ?? 60,
       };
+    case 'TICK_RATE_LIMIT': {
+      if (
+        state.phase !== 'RATE_LIMITED' ||
+        state.retryAfterSeconds === null ||
+        state.retryAfterSeconds <= 0
+      ) {
+        return state;
+      }
+      const nextSeconds = state.retryAfterSeconds - 1;
+      const updatedError =
+        state.error && /\bRetry after \d+s\b/i.test(state.error)
+          ? state.error.replace(/\bRetry after \d+s\b/i, `Retry after ${nextSeconds}s`)
+          : state.error;
+      return {
+        ...state,
+        error: updatedError,
+        retryAfterSeconds: nextSeconds,
+      };
+    }
     case 'FAIL':
       return {
         ...state,

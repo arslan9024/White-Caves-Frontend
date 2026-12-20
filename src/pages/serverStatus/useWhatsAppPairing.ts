@@ -72,6 +72,20 @@ export function useWhatsAppPairing(
     phaseRef.current = state.phase;
   }, [state.phase]);
 
+  useEffect(() => {
+    if (
+      state.phase !== 'RATE_LIMITED' ||
+      state.retryAfterSeconds === null ||
+      state.retryAfterSeconds <= 0
+    ) {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      dispatch({ type: 'TICK_RATE_LIMIT' });
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [state.phase, state.retryAfterSeconds]);
+
   const abortRef = useRef<AbortController | null>(null);
   const timeoutRef = useRef<number | null>(null);
 

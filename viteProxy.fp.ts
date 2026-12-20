@@ -80,10 +80,41 @@ export function resolveProxyTarget(apiPortEnv?: string): string {
 }
 
 export function attachSafeProxyHandlers(proxy: HttpProxy.Server, label: string): void {
-  proxy.on('error', (err, _req, res) => {
-    if (!isTransientProxyError(err)) {
-      console.error(`[vite-proxy:${label}] proxy error:`, formatErrorMessage(err));
+  const existingErrorListeners =
+    typeof proxy.rawListeners === 'function' ? proxy.rawListeners('error') : [];
+  if (typeof proxy.removeAllListeners === 'function') {
+    proxy.removeAllListeners('error');
+    proxy.removeAllListeners('proxyReqWs');
+  }
+
+  proxy.on('error', (err, req, res) => {
+    if (isTransientProxyError(err)) {
+      if (isHttpServerResponse(res)) {
+        if (label === '/api' && !res.headersSent) {
+          res.writeHead(503, {
+            'Content-Type': 'application/json',
+            'Retry-After': RESTART_RETRY_AFTER_SECONDS,
+            'Cache-Control': 'no-store',
+          });
+          res.end(RESTART_RESPONSE_BODY);
+        }
+        return;
+      }
+
+      if (isDestroyableSocket(res) && !res.destroyed) {
+        res.destroy();
+      }
+      return;
     }
+
+    if (existingErrorListeners.length > 0) {
+      for (const listener of existingErrorListeners) {
+        (listener as (...args: unknown[]) => void).call(proxy, err, req, res);
+      }
+      return;
+    }
+
+    console.error(`[vite-proxy:${label}] proxy error:`, formatErrorMessage(err));
 
     if (isHttpServerResponse(res)) {
       if (label === '/api' && !res.headersSent) {
