@@ -28,16 +28,22 @@ export const FleetSimCrudTab: React.FC<FleetSimCrudTabProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
 
+  const nextSimId = `sim-${String(sims.length + 1).padStart(2, '0')}-${form.role.toLowerCase()}`;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
     setFeedback(null);
 
     try {
+      const payload: CreateFleetSimInput = {
+        ...form,
+        simId: form.simId.trim() || nextSimId,
+      };
       const res = await fetch('/api/whatsapp/fleet/sims', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify(payload),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error || 'Failed to register SIM');
@@ -78,11 +84,11 @@ export const FleetSimCrudTab: React.FC<FleetSimCrudTabProps> = ({
         className="grid grid-cols-1 gap-3 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-5 dark:border-slate-800 dark:bg-slate-950"
       >
         <input
-          required
-          placeholder="SIM ID (e.g. sim-01-linda)"
-          value={form.simId}
-          onChange={e => setForm({ ...form, simId: e.target.value })}
-          className="rounded-md border border-slate-300 px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-900"
+          readOnly
+          aria-label="Auto-generated SIM ID"
+          placeholder="SIM ID (auto-generated)"
+          value={nextSimId}
+          className="rounded-md border border-slate-200 bg-slate-50 px-3 py-1.5 font-mono text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-400"
         />
         <input
           required

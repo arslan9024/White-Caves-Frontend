@@ -4,6 +4,7 @@
 // ============================================================================
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { authFetch } from '../../utils/authFetch';
 import { io, type Socket } from 'socket.io-client';
 import type { FleetFilterTab, FleetSim, FleetSimMap, PairingStageEvent } from './types/fleet.types';
 import {
@@ -32,10 +33,11 @@ export const WhatsAppFleetPage: React.FC = () => {
   const [isReconciling, setIsReconciling] = useState<boolean>(false);
 
   const fetchFleetHealth = useCallback(async () => {
-    const res = await fetch('/api/whatsapp/fleet/health');
+    const res = await authFetch('/api/whatsapp/fleet/health');
     if (!res.ok) return;
     const data = await res.json();
-    const list: FleetSim[] = Array.isArray(data?.sims) ? data.sims : [];
+    const rawSims = data?.data?.sims ?? data?.sims;
+    const list: FleetSim[] = Array.isArray(rawSims) ? rawSims : [];
     setFleetMap(hydrateFleetMap(list));
   }, []);
 

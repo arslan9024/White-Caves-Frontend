@@ -131,14 +131,14 @@ await Promise.all([
         id: 's1',
         title: '1. The Decoupled Repository Topology',
         content:
-          'White Caves is decoupled into four sovereign nodes: Frontend (:3000), Server (:5001), Web (Next.js 16), and Mobile (Expo). This ensures isolated builds and high-velocity iteration.',
+          'White Caves is decoupled into four sovereign nodes: Frontend (:5173), Server (:5000), Web (Next.js 16), and Mobile (Expo). This ensures isolated builds and high-velocity iteration.',
         codeSnippets: [
           {
             language: 'bash',
             filename: 'services.config',
             code: `# Port allocation matrix
 White-Caves-Frontend -> http://localhost:3000
-White-Caves-Server   -> http://localhost:5001
+White-Caves-Server   -> http://localhost:5000
 White-Caves-Web      -> http://localhost:3001
 White-Caves-Mobile   -> exp://localhost:8081`,
           },
@@ -247,7 +247,7 @@ White-Caves-Mobile   -> exp://localhost:8081`,
         id: 's2',
         title: 'Multi-Repo Sovereignty & Real-Time Linda Sync',
         content:
-          'Fixed port isolation across Frontend (:3000), Web (:3001), Linda (:3002), Aegis-Sterling (:3333), Server (:5001), and Mobile (:8081) eliminates collisions. Server Linda webhook relays (/api/v1/webhooks/linda/*) stream whatsapp:linda:hot_lead and whatsapp:linda:campaign events directly to the CRM.',
+          'Fixed port isolation across Frontend (:5173), Web (:3001), Linda (:3002), Aegis-Sterling (:3333), Server (:5000), and Mobile (:8081) eliminates collisions. Server Linda webhook relays (/api/v1/webhooks/linda/*) stream whatsapp:linda:hot_lead and whatsapp:linda:campaign events directly to the CRM.',
         keyTakeaways: [
           'Deterministic port audit via npm run ports:check.',
           'Real-time Socket.IO hot-lead escalation and campaign telemetry.',
@@ -287,4 +287,3 @@ White-Caves-Mobile   -> exp://localhost:8081`,
     ],
   },
 ];
-

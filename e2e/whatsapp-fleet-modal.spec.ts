@@ -123,7 +123,7 @@ test.describe('WhatsApp Fleet Unified Architecture & Multi-Stage Modal', () => {
     await page.goto(FLEET_ROUTE);
     await page.getByRole('button', { name: 'Add & Manage SIMs (CRUD)' }).click();
 
-    await page.getByPlaceholder('SIM ID (e.g. sim-01-linda)').fill('sim-02-captain');
+    await expect(page.getByLabel('Auto-generated SIM ID')).toHaveValue('sim-02-agent');
     await page.getByPlaceholder('E.164 Phone (+97150...)').fill('+971509996136');
     await page.getByRole('combobox').first().selectOption('CAPTAIN');
     await page.getByPlaceholder('Display Label (e.g. Linda Master)').fill('Captain Desk');

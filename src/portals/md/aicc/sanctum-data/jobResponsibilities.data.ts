@@ -209,7 +209,7 @@ export const DIRECTOR_JOB_RESPONSIBILITIES: Record<string, DirectorJobResponsibi
     domainMandate:
       'Own platform reliability, AI agent orchestration, cybersecurity, and cloud-agnostic infra.',
     coreDeliverables: [
-      'Maintain 99.9% uptime across Server (:5001), CRM (:3000), Web (:3001)',
+      'Maintain 99.9% uptime across Server (:5000), CRM (:5173), Web (:3001)',
       'Enforce AEG-051 3-Tier Need-to-Know & fail-closed DTOs',
       'Monitor API latency, database health, and zero-secret leakage',
     ],

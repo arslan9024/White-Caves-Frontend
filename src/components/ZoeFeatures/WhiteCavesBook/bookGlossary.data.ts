@@ -11,7 +11,7 @@ export const TOPIC_GLOSSARY: Record<string, TopicGlossaryItem> = {
     targetSlug: 'chapter-08-multi-repo-rbac',
     category: 'Multi-Repo Decoupling',
     definition:
-      'White-Caves-Server: Node.js/Express 5 + Prisma ORM + MongoDB Atlas backend running on port 5001.',
+      'White-Caves-Server: Node.js/Express 5 + Prisma ORM + MongoDB Atlas backend running on port 5000.',
   },
   Mobile: {
     targetSlug: 'chapter-08-multi-repo-rbac',
@@ -48,7 +48,7 @@ export const TOPIC_GLOSSARY: Record<string, TopicGlossaryItem> = {
     definition:
       'Hierarchical rule ingestion: Tier 1 Global (~/.gemini) -> Tier 2 Monorepo Umbrella -> Tier 3 Project Nodes.',
   },
-  'WatchdogLoop': {
+  WatchdogLoop: {
     targetSlug: 'chapter-03-WatchdogLoop',
     category: 'Autonomous Mesh',
     definition:
@@ -85,4 +85,3 @@ export const TOPIC_GLOSSARY: Record<string, TopicGlossaryItem> = {
       'Real-time telemetry, automated velocity calculation, and milestone completion forecasting.',
   },
 };
-
