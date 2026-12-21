@@ -74,6 +74,9 @@ export interface FleetSnapshotDTO {
   pairingCount: number;
   disconnectedCount: number;
   bootQueue: FleetBootQueueDTO;
+  accountsByKey?: Record<string, FleetSimSnapshotDTO>;
+  masterKey?: string | null;
+  secondaryKeys?: string[];
   master: FleetSimSnapshotDTO | null;
   secondaries: FleetSimSnapshotDTO[];
   sims: FleetSimSnapshotDTO[];

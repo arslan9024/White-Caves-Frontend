@@ -51,16 +51,32 @@ export const WhatsAppFleetView: React.FC = () => {
     setRoleTierFilter('ALL');
   };
 
-  const totalSecondaries = snapshot?.secondaries.length ?? 0;
+  const masterSim = useMemo(() => {
+    if (snapshot?.masterKey && snapshot?.accountsByKey) {
+      return snapshot.accountsByKey[snapshot.masterKey] ?? snapshot.master ?? null;
+    }
+    return snapshot?.master ?? null;
+  }, [snapshot]);
+
+  const secondarySims = useMemo(() => {
+    if (snapshot?.secondaryKeys && snapshot?.accountsByKey) {
+      return snapshot.secondaryKeys
+        .map(key => snapshot.accountsByKey?.[key])
+        .filter((sim): sim is NonNullable<typeof sim> => Boolean(sim));
+    }
+    return snapshot?.secondaries ?? [];
+  }, [snapshot]);
+
+  const totalSecondaries = secondarySims.length;
 
   const filteredSecondaries = useMemo(() => {
-    const pillFiltered = filterFleetByPill(snapshot?.secondaries ?? [], activeFilter);
+    const pillFiltered = filterFleetByPill(secondarySims, activeFilter);
     return filterFleetSims(pillFiltered, {
       searchQuery,
       status: statusFilter,
       roleTier: roleTierFilter,
     });
-  }, [snapshot?.secondaries, activeFilter, searchQuery, statusFilter, roleTierFilter]);
+  }, [secondarySims, activeFilter, searchQuery, statusFilter, roleTierFilter]);
 
   const selectedVaultSim = useMemo(
     () => snapshot?.sims.find(s => s.simId === vaultSimId) ?? null,
@@ -148,7 +164,7 @@ export const WhatsAppFleetView: React.FC = () => {
           )}
 
           <PrimaryMasterHeroCard
-            master={snapshot?.master ?? null}
+            master={masterSim}
             mutating={mutating}
             onRecoverMaster={() => void recoverMaster()}
             onPairMaster={(simId, phone) => handleOpenPairing(simId, phone)}
