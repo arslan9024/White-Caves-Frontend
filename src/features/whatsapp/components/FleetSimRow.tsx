@@ -5,6 +5,7 @@
 
 import React, { useState } from 'react';
 import { Crown, Lock, MoreHorizontal, RefreshCw, ShieldCheck, Trash2 } from 'lucide-react';
+import { useTheme } from '../../../context/ThemeContext';
 import type { FleetSim, FleetSimRole } from '../types/fleet.types';
 
 const ROLE_BADGE_STYLES: Record<FleetSimRole, string> = {
@@ -32,6 +33,7 @@ export const FleetSimRow: React.FC<FleetSimRowProps> = ({
   onDisconnect,
   onDelete,
 }) => {
+  const { privacyBlur } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const isReady = sim.status === 'READY';
@@ -74,7 +76,7 @@ export const FleetSimRow: React.FC<FleetSimRowProps> = ({
               </span>
             </div>
             <div className="mt-0.5 font-mono text-[11px] text-slate-500">
-              {sim.simId} · {sim.maskedPhone}
+              {sim.simId} · {privacyBlur ? sim.maskedPhone : sim.phoneNumber}
             </div>
           </div>
         </div>
