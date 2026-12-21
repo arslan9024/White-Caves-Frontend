@@ -19,7 +19,7 @@ import { FleetCommandHeader } from './components/FleetCommandHeader';
 import { FleetControlToolbar } from './components/FleetControlToolbar';
 import { FleetSimCrudTab } from './components/FleetSimCrudTab';
 import { FleetUnifiedTable } from './components/FleetUnifiedTable';
-import { UnifiedFleetPairingModal } from './components/UnifiedFleetPairingModal';
+import { TuiWhatsAppPairingModal } from '../../pages/serverStatus/TuiWhatsAppPairingModal';
 import { selectFleetTelemetry, type FleetSimEntity } from './store/fleetStore.fp';
 
 export const WhatsAppFleetPage: React.FC = () => {
@@ -205,11 +205,25 @@ export const WhatsAppFleetPage: React.FC = () => {
         />
       )}
 
-      <UnifiedFleetPairingModal
-        sim={activePairingSim}
-        socket={socket}
-        onClose={handleModalClose}
-        onStageEvent={evt => setFleetMap(prev => applyStageEventToMap(prev, evt))}
+      <TuiWhatsAppPairingModal
+        account={
+          activePairingSim
+            ? {
+                id: activePairingSim.simId,
+                phone: activePairingSim.phoneNumber ?? '',
+                label: activePairingSim.label ?? activePairingSim.simId,
+                role: activePairingSim.role,
+                status:
+                  activePairingSim.status === 'READY'
+                    ? 'ONLINE'
+                    : activePairingSim.status === 'PAIRING'
+                      ? 'PAIRING'
+                      : 'OFFLINE',
+              }
+            : null
+        }
+        onClose={() => handleModalClose(true)}
+        onPaired={fetchFleetHealth}
       />
     </div>
   );
