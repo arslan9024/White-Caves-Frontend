@@ -215,6 +215,9 @@ export function useWhatsAppPairing(
         clearHandshakeTimeout();
         dispatch({ type: 'PAIRED' });
         onPaired?.();
+      } else if (evt.stage === 'AUTHENTICATED_SYNCING') {
+        setStageMessage(evt.message || 'Linking device & syncing session...');
+        dispatch({ type: 'START_HANDSHAKE' });
       } else if (evt.stage === 'CODE_READY' && evt.pairingCode) {
         clearHandshakeTimeout();
         dispatch({ type: 'CODE_RECEIVED', code: formatCodeForDisplay(evt.pairingCode) });
