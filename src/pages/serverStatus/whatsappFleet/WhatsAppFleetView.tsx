@@ -147,7 +147,10 @@ export const WhatsAppFleetView: React.FC = () => {
 
           <TuiWhatsAppPairingModal
             account={selectedPairingAccount}
-            onClose={() => setPairingSimId(null)}
+            onClose={() => {
+              setPairingSimId(null);
+              void refresh();
+            }}
             onPaired={() => void refresh()}
           />
         </>

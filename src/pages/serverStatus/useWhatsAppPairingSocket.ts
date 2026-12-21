@@ -30,8 +30,39 @@ export function useWhatsAppPairingSocket({
     const socket: Socket = io({ withCredentials: true, transports: ['websocket', 'polling'] });
     const canonicalId = toCanonicalSimId(account.id, account.role === 'PRIMARY_MASTER');
 
+    const matchesSimId = (incomingId?: string): boolean => {
+      if (!incomingId) return false;
+      const normalized = incomingId.replace(/^session-/, '');
+      return (
+        incomingId === account.id ||
+        incomingId === canonicalId ||
+        normalized === account.id ||
+        normalized === canonicalId
+      );
+    };
+
+    const applyIntermediateStage = (nextStatus: string, simId: string) => {
+      const stageMap: Record<string, { message: string; progressPct: number }> = {
+        PAIRING: { message: 'Device scanned — pairing in progress...', progressPct: 65 },
+        AUTHENTICATING: { message: 'Logging in on WhatsApp...', progressPct: 75 },
+        LOGGING_IN: { message: 'Logging in on WhatsApp...', progressPct: 80 },
+        SYNCING: { message: 'Connected — syncing session...', progressPct: 90 },
+      };
+      const info = stageMap[nextStatus];
+      if (!info) return false;
+      clearHandshakeTimeout();
+      dispatch({ type: 'START_HANDSHAKE' });
+      applyStageEvent({
+        simId,
+        stage: nextStatus,
+        message: info.message,
+        progressPct: info.progressPct,
+      });
+      return true;
+    };
+
     const handlePairingCode = (payload: SocketPairingPayload) => {
-      if (payload?.simId && payload.simId !== account.id) return;
+      if (payload?.simId && !matchesSimId(payload.simId)) return;
       const rawCode = payload?.code ?? payload?.pairingCode;
       if (!rawCode) return;
       clearHandshakeTimeout();
@@ -39,13 +70,14 @@ export function useWhatsAppPairingSocket({
     };
 
     const handleStatusUpdate = (payload: { simId?: string; status?: string }) => {
-      if (!payload?.simId) return;
-      if (payload.simId !== account.id && payload.simId !== canonicalId) return;
+      if (!matchesSimId(payload?.simId)) return;
       const nextStatus = String(payload.status ?? '').toUpperCase();
       if (nextStatus === 'READY' || nextStatus === 'CONNECTED') {
         clearHandshakeTimeout();
         dispatch({ type: 'PAIRED' });
         onPaired?.();
+      } else if (payload.simId) {
+        applyIntermediateStage(nextStatus, payload.simId);
       }
     };
 
@@ -57,13 +89,14 @@ export function useWhatsAppPairingSocket({
       qr?: string | null;
       error?: string | null;
     }) => {
-      if (!payload?.simId) return;
-      if (payload.simId !== account.id && payload.simId !== canonicalId) return;
+      if (!matchesSimId(payload?.simId)) return;
       const nextStatus = String(payload.status ?? payload.state ?? '').toUpperCase();
       if (nextStatus === 'READY' || nextStatus === 'CONNECTED') {
         clearHandshakeTimeout();
         dispatch({ type: 'PAIRED' });
         onPaired?.();
+      } else if (payload.simId && applyIntermediateStage(nextStatus, payload.simId)) {
+        return;
       } else if (nextStatus === 'CODE_READY' && payload.code) {
         clearHandshakeTimeout();
         dispatch({ type: 'CODE_RECEIVED', code: formatCodeForDisplay(payload.code) });

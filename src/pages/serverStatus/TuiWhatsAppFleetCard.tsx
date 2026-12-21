@@ -246,7 +246,10 @@ export const TuiWhatsAppFleetCard: React.FC<TuiWhatsAppFleetCardProps> = React.m
 
         <TuiWhatsAppPairingModal
           account={pairingAccount}
-          onClose={() => setPairingAccount(null)}
+          onClose={() => {
+            setPairingAccount(null);
+            void refreshFleet();
+          }}
           onPaired={() => void refreshFleet()}
         />
 
