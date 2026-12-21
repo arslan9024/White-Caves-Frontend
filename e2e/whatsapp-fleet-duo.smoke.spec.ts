@@ -105,6 +105,6 @@ test.describe('Desktop Chromium Duo Smoke', () => {
 });
 
 test.describe('Mobile Chrome Duo Smoke', () => {
-  test.use({ ...devices['Pixel 7'] });
+  test.use({ viewport: devices['Pixel 7'].viewport, isMobile: true, hasTouch: true });
   runFleetDuoSmoke('mobile-chrome');
 });
