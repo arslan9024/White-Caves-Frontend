@@ -29,7 +29,7 @@ export function useWhatsAppPairing(
   onPaired?: () => void
 ): UseWhatsAppPairingResult {
   const [mode, setMode] = useState<PairingMode>('pair');
-  const [activeTab, setActiveTab] = useState<PairingTab>('code');
+  const [activeTab, setActiveTab] = useState<PairingTab>('qr');
   const [qrCountdown, setQrCountdown] = useState<number>(20);
   const [stage, setStage] = useState<string | null>(null);
   const [stageMessage, setStageMessage] = useState<string | null>(null);
