@@ -20,11 +20,15 @@ const ROLE_PRIORITY: Record<FleetSimRole, number> = {
 
 /** Rejects legacy hardcoded `00000` ghost rows or malformed IDs */
 export const isValidFleetSim = (sim: Partial<FleetSim>): sim is FleetSim => {
-  if (!sim.simId || !sim.phoneNumber) return false;
-  if (sim.simId.includes('00000') || sim.phoneNumber.endsWith('00000')) return false;
+  if (!sim.simId || (!sim.phoneNumber && !sim.maskedPhone)) return false;
+  if (sim.simId.includes('00000')) return false;
   if (/(?:^|\D)0000$/.test(sim.simId.trim())) return false;
   if (sim.maskedPhone && /(?:^|\D)0000$/.test(sim.maskedPhone.trim())) return false;
-  return /^\+?[1-9]\d{6,14}$/.test(sim.phoneNumber.replace(/\s+/g, ''));
+  if (sim.phoneNumber) {
+    if (sim.phoneNumber.endsWith('00000')) return false;
+    return /^\+?[1-9]\d{6,14}$/.test(sim.phoneNumber.replace(/\s+/g, ''));
+  }
+  return true;
 };
 
 /** Hydrates an O(1) Map<simId, FleetSim> from API payload, deduplicating by simId & phone */
@@ -34,11 +38,20 @@ export const hydrateFleetMap = (sims: readonly FleetSim[]): FleetSimMap => {
 
   for (const raw of sims) {
     if (!isValidFleetSim(raw)) continue;
-    const normalizedPhone = raw.phoneNumber.replace(/\s+/g, '');
+    const normalizedPhone = (raw.phoneNumber || raw.maskedPhone || raw.simId).replace(/\s+/g, '');
     if (seenPhones.has(normalizedPhone)) continue;
 
     seenPhones.add(normalizedPhone);
-    next.set(raw.simId, { ...raw, phoneNumber: normalizedPhone });
+    next.set(raw.simId, {
+      ...raw,
+      phoneNumber: normalizedPhone,
+      maskedPhone: raw.maskedPhone ?? raw.simId,
+      role: raw.role ?? 'HUNTER',
+      label: raw.label ?? raw.maskedPhone ?? raw.simId,
+      deviceLinked: raw.deviceLinked ?? raw.status === 'READY',
+      threeWayVerified: raw.threeWayVerified ?? false,
+      updatedAt: raw.updatedAt ?? new Date().toISOString(),
+    });
   }
   return next;
 };

@@ -9,7 +9,7 @@ test.describe('WhatsApp Fleet Dynamic SSOT UI', () => {
     const quickAccessBtn = page.getByRole('button', {
       name: /Quick Access: Sign in as Arslan Malik/i,
     });
-    const fleetContent = page.getByText('***0056');
+    const fleetContent = page.getByText('***0056').first();
 
     await expect(quickAccessBtn.or(fleetContent)).toBeVisible({
       timeout: 15000,
