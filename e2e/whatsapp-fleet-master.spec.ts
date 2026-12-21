@@ -23,10 +23,8 @@ test.describe('WhatsApp Fleet Master Live Duo Verification', () => {
       await quickAccessBtn.click();
       // Wait for the login form to unmount so auth state/storage is committed before navigating
       await expect(quickAccessBtn).toBeHidden({ timeout: 15000 });
-
-      if (!page.url().includes('/whatsapp-fleet')) {
-        await page.goto(FLEET_URL);
-      }
+      await page.waitForLoadState('networkidle');
+      await page.goto(FLEET_URL);
     }
 
     await expect(fleetContent).toBeVisible({ timeout: 15000 });
