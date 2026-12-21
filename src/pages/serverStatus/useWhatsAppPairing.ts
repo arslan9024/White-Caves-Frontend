@@ -43,7 +43,8 @@ export function useWhatsAppPairing(
   }, [state.phase]);
 
   useEffect(() => {
-    if (state.phase !== 'RATE_LIMITED' || !state.retryAfterSeconds || state.retryAfterSeconds <= 0) return;
+    if (state.phase !== 'RATE_LIMITED' || !state.retryAfterSeconds || state.retryAfterSeconds <= 0)
+      return;
     const timer = window.setInterval(() => dispatch({ type: 'TICK_RATE_LIMIT' }), 1000);
     return () => window.clearInterval(timer);
   }, [state.phase, state.retryAfterSeconds]);
@@ -287,7 +288,15 @@ export function useWhatsAppPairing(
       clearHandshakeTimeout();
       abortActiveRequest();
     };
-  }, [account, activeTab, mode, startPairing, applyStageEvent, clearHandshakeTimeout, abortActiveRequest]);
+  }, [
+    account,
+    activeTab,
+    mode,
+    startPairing,
+    applyStageEvent,
+    clearHandshakeTimeout,
+    abortActiveRequest,
+  ]);
 
   useWhatsAppPairingSocket({
     account,
@@ -312,7 +321,10 @@ export function useWhatsAppPairing(
     return () => window.clearTimeout(closeTimer);
   }, [state.phase, handleClose]);
 
-  const retry = useCallback(() => void startPairing(activeTab, mode), [startPairing, activeTab, mode]);
+  const retry = useCallback(
+    () => void startPairing(activeTab, mode),
+    [startPairing, activeTab, mode]
+  );
 
   return {
     phase: state.phase,
