@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 const FLEET_URL = process.env.FLEET_E2E_URL || 'http://localhost:5173/server-status/whatsapp-fleet';
 
 test.describe('WhatsApp Fleet Master Live Duo Verification', () => {
-  test('PrimaryMasterAccountCard shows READY/ONLINE for ***0056 with zero error or 429 banners', async ({
+  test('Unified WhatsAppFleetPage shows READY/ONLINE for ***0056 with zero error or 429 banners', async ({
     page,
   }) => {
     await page.goto(FLEET_URL);

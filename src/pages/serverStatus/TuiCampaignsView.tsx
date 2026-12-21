@@ -2,7 +2,7 @@
 import React from 'react';
 import { MessageSquare, Play, Radio, RefreshCw } from 'lucide-react';
 import type { AegisHealthSnapshot } from './serverStatus.fp';
-import { TuiWhatsAppFleetCard } from './TuiWhatsAppFleetCard';
+import { WhatsAppFleetPage } from '../../features/whatsapp/WhatsAppFleetPage';
 import { TuiLindaCampaignsPanel } from './TuiLindaCampaignsPanel';
 import { TuiLiveCampaignMonitor } from './TuiLiveCampaignMonitor';
 import { TuiCampaignResultsCard } from './TuiCampaignResultsCard';
@@ -53,12 +53,7 @@ export const TuiCampaignsView: React.FC<TuiCampaignsViewProps> = React.memo(
           onExecuteCommand={onExecuteCommand}
         />
         <TuiLeadFunnelCard parts={parts} queueCount={dh2Queued} />
-        <TuiWhatsAppFleetCard
-          snapshot={snapshot}
-          isConfidential={isConfidential}
-          executing={executing}
-          onExecuteCommand={onExecuteCommand}
-        />
+        <WhatsAppFleetPage />
         <TuiLindaCampaignsPanel
           snapshot={snapshot}
           isConfidential={isConfidential}
