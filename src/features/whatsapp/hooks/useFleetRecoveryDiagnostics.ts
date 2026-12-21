@@ -45,6 +45,10 @@ export function useFleetRecoveryDiagnostics() {
       });
     };
 
+    const handleSocketReconnect = () => {
+      invalidateApiCacheByTags(['whatsapp-fleet', 'linda']);
+    };
+    socket.on('connect', handleSocketReconnect);
     socket.on('whatsapp:fleet_recovery_error', handleDiagnostic);
     const handleReadyClear = (
       payload: FleetRecoverySocketPayload & { status?: string; deviceLinked?: boolean }
