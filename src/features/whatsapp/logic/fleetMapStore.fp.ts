@@ -1,0 +1,130 @@
+// ============================================================================
+// FILE: White-Caves-Frontend/src/features/whatsapp/logic/fleetMapStore.fp.ts
+// AEGIS V6.0 | Pure FP Map Reducers & Ghost-Row Rejector
+// ============================================================================
+
+import type {
+  FleetFilterTab,
+  FleetSim,
+  FleetSimMap,
+  FleetSimRole,
+  PairingStageEvent,
+} from '../types/fleet.types';
+
+const ROLE_PRIORITY: Record<FleetSimRole, number> = {
+  MASTER: 0,
+  CAPTAIN: 1,
+  HUNTER: 2,
+  AGENT: 3,
+};
+
+/** Rejects legacy hardcoded `00000` ghost rows or malformed IDs */
+export const isValidFleetSim = (sim: Partial<FleetSim>): sim is FleetSim => {
+  if (!sim.simId || !sim.phoneNumber) return false;
+  if (sim.simId.includes('00000') || sim.phoneNumber.endsWith('00000')) return false;
+  return /^\+?[1-9]\d{6,14}$/.test(sim.phoneNumber.replace(/\s+/g, ''));
+};
+
+/** Hydrates an O(1) Map<simId, FleetSim> from API payload, deduplicating by simId & phone */
+export const hydrateFleetMap = (sims: readonly FleetSim[]): FleetSimMap => {
+  const next = new Map<string, FleetSim>();
+  const seenPhones = new Set<string>();
+
+  for (const raw of sims) {
+    if (!isValidFleetSim(raw)) continue;
+    const normalizedPhone = raw.phoneNumber.replace(/\s+/g, '');
+    if (seenPhones.has(normalizedPhone)) continue;
+
+    seenPhones.add(normalizedPhone);
+    next.set(raw.simId, { ...raw, phoneNumber: normalizedPhone });
+  }
+  return next;
+};
+
+/** Applies a real-time Socket.IO pairing stage update into the Map */
+export const applyStageEventToMap = (
+  current: FleetSimMap,
+  event: PairingStageEvent
+): FleetSimMap => {
+  const existing = current.get(event.simId);
+  if (!existing) return current;
+
+  const next = new Map(current);
+  next.set(event.simId, {
+    ...existing,
+    status: event.stage,
+    deviceLinked:
+      event.stage === 'READY' || event.stage === 'AUTHENTICATED' || event.stage === 'SYNCING'
+        ? true
+        : event.stage === 'DISCONNECTED' || event.stage === 'NEEDS_PAIRING'
+          ? false
+          : existing.deviceLinked,
+    updatedAt: event.updatedAt,
+  });
+  return next;
+};
+
+/** Upserts a single SIM record (used after CRUD add/edit or modal close reconciliation) */
+export const upsertFleetSim = (current: FleetSimMap, sim: FleetSim): FleetSimMap => {
+  if (!isValidFleetSim(sim)) return current;
+  const next = new Map(current);
+  next.set(sim.simId, sim);
+  return next;
+};
+
+/** Removes a deleted SIM from the Map */
+export const removeFleetSim = (current: FleetSimMap, simId: string): FleetSimMap => {
+  if (!current.has(simId)) return current;
+  const next = new Map(current);
+  next.delete(simId);
+  return next;
+};
+
+/** Computes single-pass badge counts for the unified filter toolbar */
+export const computeFleetStatusCounts = (map: FleetSimMap): Record<FleetFilterTab, number> => {
+  const counts: Record<FleetFilterTab, number> = {
+    ALL: 0,
+    READY: 0,
+    NEEDS_PAIRING: 0,
+    COOLDOWN: 0,
+    DISCONNECTED: 0,
+    UNDER_REVIEW: 0,
+  };
+
+  for (const sim of map.values()) {
+    counts.ALL += 1;
+    if (sim.status in counts) {
+      counts[sim.status as FleetFilterTab] += 1;
+    }
+  }
+  return counts;
+};
+
+/** Filters and sorts Map entries deterministically by Role Priority -> simId */
+export const selectFilteredSortedSims = (
+  map: FleetSimMap,
+  activeFilter: FleetFilterTab,
+  searchQuery: string
+): readonly FleetSim[] => {
+  const q = searchQuery.trim().toLowerCase();
+  const result: FleetSim[] = [];
+
+  for (const sim of map.values()) {
+    if (activeFilter !== 'ALL' && sim.status !== activeFilter) continue;
+    if (
+      q &&
+      !sim.simId.toLowerCase().includes(q) &&
+      !sim.maskedPhone.toLowerCase().includes(q) &&
+      !sim.label.toLowerCase().includes(q) &&
+      !sim.role.toLowerCase().includes(q)
+    ) {
+      continue;
+    }
+    result.push(sim);
+  }
+
+  return result.sort((a, b) => {
+    const roleDiff = ROLE_PRIORITY[a.role] - ROLE_PRIORITY[b.role];
+    return roleDiff !== 0 ? roleDiff : a.simId.localeCompare(b.simId);
+  });
+};
