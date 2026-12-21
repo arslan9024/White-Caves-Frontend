@@ -2,11 +2,21 @@
 import React, { useState } from 'react';
 import { Activity, Plus, RefreshCw, ShieldAlert, Wifi, WifiOff } from 'lucide-react';
 import type { FleetSnapshotDTO } from './whatsappFleet.types';
+import { computeFleetSummaryStats, type FleetFilterPill } from './fleetLifecycle.fp';
+
+const FILTER_PILLS: readonly { id: FleetFilterPill; label: string }[] = [
+  { id: 'ALL', label: 'ALL' },
+  { id: 'READY', label: 'READY' },
+  { id: 'NEEDS_PAIRING', label: 'NEEDS_PAIRING' },
+  { id: 'COOLDOWN', label: 'COOLDOWN' },
+];
 
 interface FleetCommandHeaderProps {
   snapshot: FleetSnapshotDTO | null;
   connected: boolean;
   mutating: boolean;
+  activeFilter?: FleetFilterPill;
+  onFilterChange?: (filter: FleetFilterPill) => void;
   onRefresh: () => void;
   onRecoverMaster: () => void;
   onAddSim: (phoneNumber: string, label?: string) => Promise<void>;
@@ -16,6 +26,8 @@ export const FleetCommandHeader: React.FC<FleetCommandHeaderProps> = ({
   snapshot,
   connected,
   mutating,
+  activeFilter = 'ALL',
+  onFilterChange,
   onRefresh,
   onRecoverMaster,
   onAddSim,
@@ -23,6 +35,7 @@ export const FleetCommandHeader: React.FC<FleetCommandHeaderProps> = ({
   const [showAdd, setShowAdd] = useState(false);
   const [phone, setPhone] = useState('');
   const [label, setLabel] = useState('');
+  const stats = computeFleetSummaryStats(snapshot?.sims ?? []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,7 +74,7 @@ export const FleetCommandHeader: React.FC<FleetCommandHeaderProps> = ({
             </div>
             <p className="mt-0.5 font-mono text-xs text-slate-400">
               {snapshot
-                ? `${snapshot.readyCount}/${snapshot.totalSims} READY · ${snapshot.pairingCount} PAIRING · ${snapshot.disconnectedCount} OFFLINE`
+                ? `${stats.readyCount}/${snapshot.totalSims} READY · ${stats.pairingCount} PAIRING · ${stats.cooldownCount} COOLDOWN · ${stats.offlineCount} OFFLINE`
                 : 'Awaiting canonical snapshot from :5000...'}
             </p>
           </div>
@@ -102,6 +115,36 @@ export const FleetCommandHeader: React.FC<FleetCommandHeaderProps> = ({
           </button>
         </div>
       </div>
+
+      {onFilterChange && (
+        <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-slate-200 dark:border-slate-800 pt-3">
+          {FILTER_PILLS.map(pill => {
+            const isSelected = activeFilter === pill.id;
+            const count =
+              pill.id === 'ALL'
+                ? (snapshot?.totalSims ?? 0)
+                : pill.id === 'READY'
+                  ? stats.readyCount
+                  : pill.id === 'NEEDS_PAIRING'
+                    ? stats.needsPairingCount
+                    : stats.cooldownCount;
+            return (
+              <button
+                key={pill.id}
+                type="button"
+                onClick={() => onFilterChange(pill.id)}
+                className={`rounded px-2.5 py-1 font-mono text-[11px] font-semibold transition ${
+                  isSelected
+                    ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
+                }`}
+              >
+                {pill.label} ({count})
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {showAdd && (
         <form

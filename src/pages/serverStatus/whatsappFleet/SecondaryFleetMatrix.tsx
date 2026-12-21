@@ -4,6 +4,13 @@ import { KeyRound, RefreshCw, Shield, Trash2 } from 'lucide-react';
 import type { FleetSimSnapshotDTO } from './whatsappFleet.types';
 import { FleetDispatchStatusBadge } from './FleetDispatchStatusBadge';
 import { isSimUnderReviewLock } from './fleetDispatchBadge.fp';
+import {
+  computeCooldownRemainingSeconds,
+  formatCooldownMmSs,
+  isSimPairing,
+  resolveSimPairButtonLabel,
+  resolveSimRecoverButtonLabel,
+} from './fleetLifecycle.fp';
 import { resolveSafeMaskedPhone } from './fleetRoles.fp';
 
 interface SecondaryFleetMatrixProps {
@@ -54,6 +61,8 @@ export const SecondaryFleetMatrix: React.FC<SecondaryFleetMatrixProps> = ({
               sim.approvalStatus === 'UNDER_REVIEW' ||
               isSimUnderReviewLock(sim.status, maskedPhone) ||
               isSimUnderReviewLock(sim.status, sim.simId);
+            const cooldownSeconds = computeCooldownRemainingSeconds(sim);
+            const isPairingActive = isSimPairing(sim);
             return (
               <tr key={sim.simId} className="hover:bg-slate-50 dark:hover:bg-slate-900/50">
                 <td className="px-3 py-2.5">
@@ -70,10 +79,17 @@ export const SecondaryFleetMatrix: React.FC<SecondaryFleetMatrixProps> = ({
                   </div>
                 </td>
                 <td className="px-3 py-2.5">
-                  <FleetDispatchStatusBadge
-                    status={sim.status}
-                    simIdOrPhone={maskedPhone || sim.simId}
-                  />
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <FleetDispatchStatusBadge
+                      status={sim.status}
+                      simIdOrPhone={maskedPhone || sim.simId}
+                    />
+                    {cooldownSeconds > 0 && (
+                      <span className="rounded border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/60 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-amber-700 dark:text-amber-300">
+                        {formatCooldownMmSs(cooldownSeconds)}
+                      </span>
+                    )}
+                  </div>
                 </td>
                 <td className="px-3 py-2.5">
                   <div className="flex items-center gap-2">
@@ -97,21 +113,27 @@ export const SecondaryFleetMatrix: React.FC<SecondaryFleetMatrixProps> = ({
                   <div className="inline-flex items-center gap-1.5">
                     <button
                       type="button"
-                      disabled={mutating || isUnderReview}
+                      disabled={mutating || isUnderReview || isPairingActive}
                       onClick={() => onRecover(sim.simId)}
-                      title={isUnderReview ? 'UNDER_REVIEW (Locked)' : 'Recover SIM'}
-                      className="rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-1.5 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50"
+                      title={
+                        isUnderReview ? 'UNDER_REVIEW (Locked)' : resolveSimRecoverButtonLabel(sim)
+                      }
+                      className="inline-flex items-center gap-1 rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2 py-1 text-[11px] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50"
                     >
-                      <RefreshCw className="h-3.5 w-3.5" />
+                      <RefreshCw className="h-3 w-3" />
+                      <span>{resolveSimRecoverButtonLabel(sim)}</span>
                     </button>
                     <button
                       type="button"
-                      disabled={mutating || isUnderReview}
+                      disabled={mutating || isUnderReview || isPairingActive}
                       onClick={() => onPair(sim.simId, maskedPhone)}
-                      title={isUnderReview ? 'UNDER_REVIEW (Locked)' : 'Pair SIM'}
-                      className="rounded border border-amber-300 dark:border-amber-700/70 bg-amber-50 dark:bg-amber-950/50 p-1.5 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 disabled:opacity-50"
+                      title={
+                        isUnderReview ? 'UNDER_REVIEW (Locked)' : resolveSimPairButtonLabel(sim)
+                      }
+                      className="inline-flex items-center gap-1 rounded border border-amber-300 dark:border-amber-700/70 bg-amber-50 dark:bg-amber-950/50 px-2 py-1 text-[11px] text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 disabled:opacity-50"
                     >
-                      <KeyRound className="h-3.5 w-3.5" />
+                      <KeyRound className="h-3 w-3" />
+                      <span>{resolveSimPairButtonLabel(sim)}</span>
                     </button>
                     <button
                       type="button"

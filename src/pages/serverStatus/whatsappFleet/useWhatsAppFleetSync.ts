@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
 import type { FleetSnapshotDTO } from './whatsappFleet.types';
+import { shouldAcceptFleetUpdate } from './fleetLifecycle.fp';
 import { authFetch } from '../../../utils/authFetch';
 import { resolveSocketUrl } from '../../../config/socketConfig';
 import {
@@ -35,8 +36,7 @@ export function useWhatsAppFleetSync(): UseWhatsAppFleetSyncResult {
   const localSeqRef = useRef(0);
 
   const applySnapshot = useCallback((incoming: FleetSnapshotDTO | null | undefined) => {
-    if (!incoming || typeof incoming.seq !== 'number') return;
-    if (incoming.seq <= localSeqRef.current) return;
+    if (!incoming || !shouldAcceptFleetUpdate(localSeqRef.current, incoming.seq)) return;
     localSeqRef.current = incoming.seq;
     setSnapshot(incoming);
     setError(null);

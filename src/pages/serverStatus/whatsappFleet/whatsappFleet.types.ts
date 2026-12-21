@@ -52,6 +52,7 @@ export interface FleetSimSnapshotDTO {
   dailyLimit: number;
   pacingMode: string;
   cooldownUntil: string | null;
+  retryAfterSeconds?: number | null;
   pairingCode: string | null;
   hasDiskProfile: boolean;
   hasSingletonLock: boolean;

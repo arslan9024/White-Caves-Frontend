@@ -7,6 +7,7 @@ import { FleetRolesAdminTab } from './FleetRolesAdminTab';
 import { PrimaryMasterHeroCard } from './PrimaryMasterHeroCard';
 import { SecondaryFleetMatrix } from './SecondaryFleetMatrix';
 import { WHATSAPP_FLEET_VIEW_TABS } from './fleetRoles.constants';
+import { filterFleetSims, type FleetFilterPill } from './fleetLifecycle.fp';
 import { resolveInitialFleetViewTab, resolveSafeMaskedPhone } from './fleetRoles.fp';
 import type { WhatsAppFleetViewTab } from './fleetRoles.types';
 import { useWhatsAppFleetSync } from './useWhatsAppFleetSync';
@@ -33,6 +34,12 @@ export const WhatsAppFleetView: React.FC = () => {
 
   const [vaultSimId, setVaultSimId] = useState<string | null>(null);
   const [pairingSimId, setPairingSimId] = useState<string | null>(null);
+  const [activeFilter, setActiveFilter] = useState<FleetFilterPill>('ALL');
+
+  const filteredSecondaries = useMemo(
+    () => filterFleetSims(snapshot?.secondaries ?? [], activeFilter),
+    [snapshot?.secondaries, activeFilter]
+  );
 
   const selectedVaultSim = useMemo(
     () => snapshot?.sims.find(s => s.simId === vaultSimId) ?? null,
@@ -103,6 +110,8 @@ export const WhatsAppFleetView: React.FC = () => {
             snapshot={snapshot}
             connected={connected}
             mutating={mutating || loading}
+            activeFilter={activeFilter}
+            onFilterChange={setActiveFilter}
             onRefresh={() => void refresh()}
             onRecoverMaster={() => void recoverMaster()}
             onAddSim={addSim}
@@ -126,7 +135,7 @@ export const WhatsAppFleetView: React.FC = () => {
           />
 
           <SecondaryFleetMatrix
-            sims={snapshot?.secondaries ?? []}
+            sims={filteredSecondaries}
             mutating={mutating}
             onRecover={simId => void recoverSim(simId)}
             onPair={(simId, phone) => handleOpenPairing(simId, phone)}

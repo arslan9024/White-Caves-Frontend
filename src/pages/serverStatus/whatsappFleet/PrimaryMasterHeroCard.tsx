@@ -3,6 +3,14 @@ import React from 'react';
 import { Cpu, KeyRound, ShieldCheck, Smartphone, Wrench } from 'lucide-react';
 import type { FleetSimSnapshotDTO } from './whatsappFleet.types';
 import { FleetDispatchStatusBadge } from './FleetDispatchStatusBadge';
+import {
+  computeCooldownRemainingSeconds,
+  formatCooldownMmSs,
+  isSimPairing,
+  isSimReady,
+  resolveSimPairButtonLabel,
+  resolveSimRecoverButtonLabel,
+} from './fleetLifecycle.fp';
 import { resolveSafeMaskedPhone } from './fleetRoles.fp';
 
 interface PrimaryMasterHeroCardProps {
@@ -32,8 +40,11 @@ export const PrimaryMasterHeroCard: React.FC<PrimaryMasterHeroCardProps> = ({
 
   const activeIdx = BOOT_STEPS.indexOf(master.status);
   const maskedPhone = resolveSafeMaskedPhone(master);
+  const isReady = isSimReady(master);
+  const isPairingActive = isSimPairing(master);
+  const cooldownSeconds = computeCooldownRemainingSeconds(master);
   const showPairingDrawer =
-    Boolean(master.pairingCode) || master.status === 'PAIRING' || master.status === 'NEEDS_PAIRING';
+    Boolean(master.pairingCode) || master.status === 'PAIRING' || master.status === 'INITIALIZING';
 
   return (
     <div className="rounded-lg border border-emerald-200 dark:border-emerald-800/70 bg-white dark:bg-slate-950 p-4 text-slate-900 dark:text-slate-100">
@@ -60,6 +71,11 @@ export const PrimaryMasterHeroCard: React.FC<PrimaryMasterHeroCardProps> = ({
                 simIdOrPhone={maskedPhone || master.simId}
                 onNeedsPairingClick={() => onPairMaster(master.simId, maskedPhone)}
               />
+              {cooldownSeconds > 0 && (
+                <span className="rounded border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 font-mono text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+                  COOLDOWN {formatCooldownMmSs(cooldownSeconds)}
+                </span>
+              )}
             </div>
             <p className="mt-0.5 font-mono text-xs text-slate-600 dark:text-slate-300">
               {master.simId} · {maskedPhone} · Sent {master.sentToday}/{master.dailyLimit} (
@@ -83,21 +99,21 @@ export const PrimaryMasterHeroCard: React.FC<PrimaryMasterHeroCardProps> = ({
           </button>
           <button
             type="button"
-            disabled={mutating}
+            disabled={mutating || isPairingActive}
             onClick={() => onPairMaster(master.simId, maskedPhone)}
             className="inline-flex items-center gap-1 rounded border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/60 px-2.5 py-1 font-mono text-xs text-amber-700 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/60 disabled:opacity-50"
           >
             <KeyRound className="h-3.5 w-3.5" />
-            PAIR
+            {resolveSimPairButtonLabel(master)}
           </button>
           <button
             type="button"
-            disabled={mutating}
+            disabled={mutating || isPairingActive || master.vault.generationCount === 0}
             onClick={onRecoverMaster}
             className="inline-flex items-center gap-1 rounded border border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-950/60 px-2.5 py-1 font-mono text-xs text-red-700 dark:text-red-200 hover:bg-red-100 dark:hover:bg-red-900/60 disabled:opacity-50"
           >
             <Wrench className="h-3.5 w-3.5" />
-            RECOVER
+            {resolveSimRecoverButtonLabel(master)}
           </button>
         </div>
       </div>
