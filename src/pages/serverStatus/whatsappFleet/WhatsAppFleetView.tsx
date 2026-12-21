@@ -6,8 +6,14 @@ import { FleetRecoveryVaultDrawer } from './FleetRecoveryVaultDrawer';
 import { FleetRolesAdminTab } from './FleetRolesAdminTab';
 import { PrimaryMasterHeroCard } from './PrimaryMasterHeroCard';
 import { SecondaryFleetMatrix } from './SecondaryFleetMatrix';
+import { WhatsAppFleetFilterBar } from './WhatsAppFleetFilterBar';
 import { WHATSAPP_FLEET_VIEW_TABS } from './fleetRoles.constants';
-import { filterFleetSims, type FleetFilterPill } from './fleetLifecycle.fp';
+import { filterFleetSims as filterFleetByPill, type FleetFilterPill } from './fleetLifecycle.fp';
+import {
+  filterFleetSims,
+  type FleetRoleTierFilter,
+  type FleetStatusFilter,
+} from '../../../features/whatsapp-fleet/utils/filterFleetSims.fp';
 import { resolveInitialFleetViewTab, resolveSafeMaskedPhone } from './fleetRoles.fp';
 import type { WhatsAppFleetViewTab } from './fleetRoles.types';
 import { useWhatsAppFleetSync } from './useWhatsAppFleetSync';
@@ -35,11 +41,26 @@ export const WhatsAppFleetView: React.FC = () => {
   const [vaultSimId, setVaultSimId] = useState<string | null>(null);
   const [pairingSimId, setPairingSimId] = useState<string | null>(null);
   const [activeFilter, setActiveFilter] = useState<FleetFilterPill>('ALL');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<FleetStatusFilter>('ALL');
+  const [roleTierFilter, setRoleTierFilter] = useState<FleetRoleTierFilter>('ALL');
 
-  const filteredSecondaries = useMemo(
-    () => filterFleetSims(snapshot?.secondaries ?? [], activeFilter),
-    [snapshot?.secondaries, activeFilter]
-  );
+  const resetToolbarFilters = () => {
+    setSearchQuery('');
+    setStatusFilter('ALL');
+    setRoleTierFilter('ALL');
+  };
+
+  const totalSecondaries = snapshot?.secondaries.length ?? 0;
+
+  const filteredSecondaries = useMemo(() => {
+    const pillFiltered = filterFleetByPill(snapshot?.secondaries ?? [], activeFilter);
+    return filterFleetSims(pillFiltered, {
+      searchQuery,
+      status: statusFilter,
+      roleTier: roleTierFilter,
+    });
+  }, [snapshot?.secondaries, activeFilter, searchQuery, statusFilter, roleTierFilter]);
 
   const selectedVaultSim = useMemo(
     () => snapshot?.sims.find(s => s.simId === vaultSimId) ?? null,
@@ -134,14 +155,44 @@ export const WhatsAppFleetView: React.FC = () => {
             onOpenVault={setVaultSimId}
           />
 
-          <SecondaryFleetMatrix
-            sims={filteredSecondaries}
-            mutating={mutating}
-            onRecover={simId => void recoverSim(simId)}
-            onPair={(simId, phone) => handleOpenPairing(simId, phone)}
-            onRemove={simId => void removeSim(simId)}
-            onOpenVault={setVaultSimId}
+          <WhatsAppFleetFilterBar
+            searchQuery={searchQuery}
+            statusFilter={statusFilter}
+            roleTierFilter={roleTierFilter}
+            shownCount={filteredSecondaries.length}
+            totalCount={totalSecondaries}
+            onSearchChange={setSearchQuery}
+            onStatusChange={setStatusFilter}
+            onRoleTierChange={setRoleTierFilter}
+            onReset={resetToolbarFilters}
           />
+
+          {totalSecondaries > 0 && filteredSecondaries.length === 0 ? (
+            <div
+              data-testid="fleet-empty-filter-state"
+              className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/40 px-4 py-8 text-center"
+            >
+              <p className="font-mono text-xs font-semibold text-slate-700 dark:text-slate-200">
+                No SIMs match the active search or filter criteria.
+              </p>
+              <button
+                type="button"
+                onClick={resetToolbarFilters}
+                className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 font-mono text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+              >
+                Reset filters
+              </button>
+            </div>
+          ) : (
+            <SecondaryFleetMatrix
+              sims={filteredSecondaries}
+              mutating={mutating}
+              onRecover={simId => void recoverSim(simId)}
+              onPair={(simId, phone) => handleOpenPairing(simId, phone)}
+              onRemove={simId => void removeSim(simId)}
+              onOpenVault={setVaultSimId}
+            />
+          )}
 
           <FleetRecoveryVaultDrawer sim={selectedVaultSim} onClose={() => setVaultSimId(null)} />
 
