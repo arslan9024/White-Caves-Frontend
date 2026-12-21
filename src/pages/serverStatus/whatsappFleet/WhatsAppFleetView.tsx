@@ -59,12 +59,15 @@ export const WhatsAppFleetView: React.FC = () => {
   }, [snapshot]);
 
   const secondarySims = useMemo(() => {
-    if (snapshot?.secondaryKeys && snapshot?.accountsByKey) {
-      return snapshot.secondaryKeys
-        .map(key => snapshot.accountsByKey?.[key])
-        .filter((sim): sim is NonNullable<typeof sim> => Boolean(sim));
-    }
-    return snapshot?.secondaries ?? [];
+    const raw =
+      snapshot?.secondaryKeys && snapshot?.accountsByKey
+        ? snapshot.secondaryKeys
+            .map(key => snapshot.accountsByKey?.[key])
+            .filter((sim): sim is NonNullable<typeof sim> => Boolean(sim))
+        : (snapshot?.secondaries ?? []);
+    return raw.filter(
+      sim => resolveSafeMaskedPhone(sim) !== '***0000' && !/(?:^|\D)0000$/.test(sim.simId)
+    );
   }, [snapshot]);
 
   const totalSecondaries = secondarySims.length;

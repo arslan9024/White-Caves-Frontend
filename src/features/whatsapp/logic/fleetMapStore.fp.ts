@@ -22,6 +22,8 @@ const ROLE_PRIORITY: Record<FleetSimRole, number> = {
 export const isValidFleetSim = (sim: Partial<FleetSim>): sim is FleetSim => {
   if (!sim.simId || !sim.phoneNumber) return false;
   if (sim.simId.includes('00000') || sim.phoneNumber.endsWith('00000')) return false;
+  if (/(?:^|\D)0000$/.test(sim.simId.trim())) return false;
+  if (sim.maskedPhone && /(?:^|\D)0000$/.test(sim.maskedPhone.trim())) return false;
   return /^\+?[1-9]\d{6,14}$/.test(sim.phoneNumber.replace(/\s+/g, ''));
 };
 

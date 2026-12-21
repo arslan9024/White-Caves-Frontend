@@ -15,7 +15,9 @@ import {
   upsertFleetSim,
 } from './logic/fleetMapStore.fp';
 import { FleetSimCrudTab } from './components/FleetSimCrudTab';
+import { FleetCommandHeader } from './components/FleetCommandHeader';
 import { TuiWhatsAppPairingModal } from './components/TuiWhatsAppPairingModal';
+import { selectFleetTelemetry, type FleetSimEntity } from './store/fleetStore.fp';
 
 const FILTER_TABS: readonly FleetFilterTab[] = [
   'ALL',
@@ -33,6 +35,7 @@ export const WhatsAppFleetPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [pairingSimId, setPairingSimId] = useState<string | null>(null);
   const [socket, setSocket] = useState<Socket | null>(null);
+  const [isReconciling, setIsReconciling] = useState<boolean>(false);
 
   const fetchFleetHealth = useCallback(async () => {
     const res = await fetch('/api/whatsapp/fleet/health');
@@ -49,6 +52,13 @@ export const WhatsAppFleetPage: React.FC = () => {
 
     s.on('whatsapp:fleet:update', () => {
       void fetchFleetHealth();
+    });
+    s.on('whatsapp:fleet:snapshot', (payload: { sims?: FleetSim[] }) => {
+      if (Array.isArray(payload?.sims)) {
+        setFleetMap(hydrateFleetMap(payload.sims));
+      } else {
+        void fetchFleetHealth();
+      }
     });
     s.on('whatsapp:session:stage', (evt: PairingStageEvent) => {
       setFleetMap(prev => applyStageEventToMap(prev, evt));
@@ -67,6 +77,37 @@ export const WhatsAppFleetPage: React.FC = () => {
   const allSimsSorted = useMemo(() => selectFilteredSortedSims(fleetMap, 'ALL', ''), [fleetMap]);
   const activePairingSim = pairingSimId ? (fleetMap.get(pairingSimId) ?? null) : null;
 
+  const telemetry = useMemo(() => {
+    const entityMap = new Map<string, FleetSimEntity>();
+    for (const [id, sim] of fleetMap.entries()) {
+      entityMap.set(id, {
+        id,
+        slotIndex: 0,
+        label: sim.label,
+        role: (sim.role as FleetSimEntity['role']) || 'AGENT',
+        phoneMasked: sim.maskedPhone,
+        phoneHash: '',
+        status: (sim.status as FleetSimEntity['status']) || 'DISCONNECTED',
+        deviceLinked: sim.deviceLinked,
+        dailySent: 0,
+        dailyCap: 0,
+        vaultShards: '',
+        connectedAt: sim.updatedAt ? Date.parse(sim.updatedAt) : null,
+        lastHeartbeatAt: sim.updatedAt ? Date.parse(sim.updatedAt) : Date.now(),
+      });
+    }
+    return selectFleetTelemetry(entityMap);
+  }, [fleetMap]);
+
+  const handleReconcile = useCallback(async () => {
+    setIsReconciling(true);
+    try {
+      await fetchFleetHealth();
+    } finally {
+      setIsReconciling(false);
+    }
+  }, [fetchFleetHealth]);
+
   const handleModalClose = useCallback(
     (shouldReconcile: boolean) => {
       setPairingSimId(null);
@@ -77,6 +118,11 @@ export const WhatsAppFleetPage: React.FC = () => {
 
   return (
     <div className="space-y-5 p-4">
+      <FleetCommandHeader
+        telemetry={telemetry}
+        isReconciling={isReconciling}
+        onReconcile={handleReconcile}
+      />
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3 dark:border-slate-800">
         <div className="flex gap-2">
           <button
