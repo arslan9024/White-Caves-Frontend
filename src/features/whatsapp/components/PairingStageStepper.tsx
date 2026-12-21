@@ -1,17 +1,17 @@
 // ============================================================================
 // FILE: White-Caves-Frontend/src/features/whatsapp/components/PairingStageStepper.tsx
-// AEGIS V6.0 | Pure Presentational Component (< 350 lines, zero inline styles)
+// AEGIS V6.0 | 5-Stage Horizontal Progress Stepper (< 100 lines, AEG-042)
 // ============================================================================
 
 import React from 'react';
 import type { FleetSimStatus } from '../types/fleet.types';
 
 const HAPPY_PATH_STAGES: readonly { key: FleetSimStatus; label: string }[] = [
-  { key: 'INITIALIZING', label: '1. Initializing' },
-  { key: 'PAIRING', label: '2. Pairing Code' },
+  { key: 'INITIALIZING', label: '1. Init' },
+  { key: 'PAIRING', label: '2. Scan / Code' },
   { key: 'AUTHENTICATED', label: '3. Authenticated' },
-  { key: 'SYNCING', label: '4. Syncing' },
-  { key: 'READY', label: '5. Ready' },
+  { key: 'SYNCING', label: '4. Vault Sync' },
+  { key: 'READY', label: '5. Live Ready' },
 ];
 
 const ALERT_STATUSES: ReadonlySet<FleetSimStatus> = new Set([
@@ -46,9 +46,9 @@ export const PairingStageStepper: React.FC<PairingStageStepperProps> = ({
               : 'text-emerald-600 dark:text-emerald-400'
           }
         >
-          Status: {currentStage}
+          Stage: {currentStage}
         </span>
-        <span className="text-slate-500">{clampedPct}%</span>
+        <span className="font-mono text-slate-500">{clampedPct}%</span>
       </div>
 
       <progress

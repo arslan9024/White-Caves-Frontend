@@ -1,6 +1,6 @@
 // ============================================================================
 // FILE: White-Caves-Frontend/src/features/whatsapp/WhatsAppFleetPage.tsx
-// AEGIS V6.0 | Unified Two-Tab Workspace + Deduplicated Filter Toolbar + Map Sync
+// AEGIS V6.0 | Unified Fleet Workspace + Map Sync (< 210 lines, AEG-042)
 // ============================================================================
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
@@ -14,19 +14,12 @@ import {
   selectFilteredSortedSims,
   upsertFleetSim,
 } from './logic/fleetMapStore.fp';
-import { FleetSimCrudTab } from './components/FleetSimCrudTab';
 import { FleetCommandHeader } from './components/FleetCommandHeader';
-import { TuiWhatsAppPairingModal } from './components/TuiWhatsAppPairingModal';
+import { FleetControlToolbar } from './components/FleetControlToolbar';
+import { FleetSimCrudTab } from './components/FleetSimCrudTab';
+import { FleetUnifiedTable } from './components/FleetUnifiedTable';
+import { UnifiedFleetPairingModal } from './components/UnifiedFleetPairingModal';
 import { selectFleetTelemetry, type FleetSimEntity } from './store/fleetStore.fp';
-
-const FILTER_TABS: readonly FleetFilterTab[] = [
-  'ALL',
-  'READY',
-  'NEEDS_PAIRING',
-  'COOLDOWN',
-  'DISCONNECTED',
-  'UNDER_REVIEW',
-];
 
 export const WhatsAppFleetPage: React.FC = () => {
   const [fleetMap, setFleetMap] = useState<FleetSimMap>(() => new Map());
@@ -35,6 +28,7 @@ export const WhatsAppFleetPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [pairingSimId, setPairingSimId] = useState<string | null>(null);
   const [socket, setSocket] = useState<Socket | null>(null);
+  const [socketConnected, setSocketConnected] = useState<boolean>(false);
   const [isReconciling, setIsReconciling] = useState<boolean>(false);
 
   const fetchFleetHealth = useCallback(async () => {
@@ -50,9 +44,9 @@ export const WhatsAppFleetPage: React.FC = () => {
     const s = io({ path: '/socket.io' });
     setSocket(s);
 
-    s.on('whatsapp:fleet:update', () => {
-      void fetchFleetHealth();
-    });
+    s.on('connect', () => setSocketConnected(true));
+    s.on('disconnect', () => setSocketConnected(false));
+    s.on('whatsapp:fleet:update', () => void fetchFleetHealth());
     s.on('whatsapp:fleet:snapshot', (payload: { sims?: FleetSim[] }) => {
       if (Array.isArray(payload?.sims)) {
         setFleetMap(hydrateFleetMap(payload.sims));
@@ -108,6 +102,35 @@ export const WhatsAppFleetPage: React.FC = () => {
     }
   }, [fetchFleetHealth]);
 
+  const handleSyncVault = useCallback(
+    async (simId: string) => {
+      await fetch(`/api/whatsapp/fleet/sims/${encodeURIComponent(simId)}/vault/sync`, {
+        method: 'POST',
+      });
+      await fetchFleetHealth();
+    },
+    [fetchFleetHealth]
+  );
+
+  const handleDisconnect = useCallback(
+    async (simId: string) => {
+      await fetch(`/api/whatsapp/fleet/sims/${encodeURIComponent(simId)}/disconnect`, {
+        method: 'POST',
+      });
+      await fetchFleetHealth();
+    },
+    [fetchFleetHealth]
+  );
+
+  const handleDelete = useCallback(async (simId: string) => {
+    const res = await fetch(`/api/whatsapp/fleet/sims/${encodeURIComponent(simId)}`, {
+      method: 'DELETE',
+    });
+    if (res.ok) {
+      setFleetMap(prev => removeFleetSim(prev, simId));
+    }
+  }, []);
+
   const handleModalClose = useCallback(
     (shouldReconcile: boolean) => {
       setPairingSimId(null);
@@ -120,9 +143,12 @@ export const WhatsAppFleetPage: React.FC = () => {
     <div className="space-y-5 p-4">
       <FleetCommandHeader
         telemetry={telemetry}
+        socketConnected={socketConnected}
         isReconciling={isReconciling}
         onReconcile={handleReconcile}
+        onAddSim={() => setActiveTab('CRUD')}
       />
+
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3 dark:border-slate-800">
         <div className="flex gap-2">
           <button
@@ -145,80 +171,27 @@ export const WhatsAppFleetPage: React.FC = () => {
                 : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-900'
             }`}
           >
-            Add & Manage SIMs (CRUD)
+            Add &amp; Manage SIMs (CRUD)
           </button>
         </div>
       </div>
 
       {activeTab === 'FLEET' ? (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap gap-1.5">
-              {FILTER_TABS.map(tab => (
-                <button
-                  key={tab}
-                  type="button"
-                  onClick={() => setStatusFilter(tab)}
-                  className={`rounded-full px-3 py-1 text-[11px] font-medium ${
-                    statusFilter === tab
-                      ? 'bg-red-600 text-white'
-                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-900 dark:text-slate-300'
-                  }`}
-                >
-                  {tab} ({counts[tab]})
-                </button>
-              ))}
-            </div>
-            <input
-              type="search"
-              placeholder="Search SIM ID, role, masked phone..."
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              className="w-full rounded-md border border-slate-300 px-3 py-1.5 text-xs sm:w-64 dark:border-slate-700 dark:bg-slate-900"
-            />
-          </div>
-
-          <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 text-slate-600 dark:bg-slate-900 dark:text-slate-400">
-                <tr>
-                  <th className="px-4 py-2.5">Role</th>
-                  <th className="px-4 py-2.5">SIM ID / Label</th>
-                  <th className="px-4 py-2.5">Number</th>
-                  <th className="px-4 py-2.5">Lifecycle Status</th>
-                  <th className="px-4 py-2.5">3-Way Verified</th>
-                  <th className="px-4 py-2.5 text-right">Lifecycle Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                {visibleSims.map(sim => (
-                  <tr key={sim.simId} className="hover:bg-slate-50/70 dark:hover:bg-slate-900/40">
-                    <td className="px-4 py-2.5 font-semibold">{sim.role}</td>
-                    <td className="px-4 py-2.5">
-                      <div className="font-medium">{sim.label}</div>
-                      <div className="font-mono text-[11px] text-slate-500">{sim.simId}</div>
-                    </td>
-                    <td className="px-4 py-2.5 font-mono">{sim.maskedPhone}</td>
-                    <td className="px-4 py-2.5">
-                      <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-[11px] dark:bg-slate-800">
-                        {sim.status}
-                      </span>
-                    </td>
-                    <td className="px-4 py-2.5">{sim.threeWayVerified ? 'YES' : 'NO'}</td>
-                    <td className="px-4 py-2.5 text-right">
-                      <button
-                        type="button"
-                        onClick={() => setPairingSimId(sim.simId)}
-                        className="rounded-md bg-emerald-600 px-3 py-1 text-xs font-medium text-white hover:bg-emerald-700"
-                      >
-                        {sim.status === 'READY' ? 'Verify / Re-Pair' : 'Pair Device'}
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <FleetControlToolbar
+            statusFilter={statusFilter}
+            counts={counts}
+            searchQuery={searchQuery}
+            onFilterChange={setStatusFilter}
+            onSearchChange={setSearchQuery}
+          />
+          <FleetUnifiedTable
+            sims={visibleSims}
+            onPair={setPairingSimId}
+            onSyncVault={handleSyncVault}
+            onDisconnect={handleDisconnect}
+            onDelete={handleDelete}
+          />
         </div>
       ) : (
         <FleetSimCrudTab
@@ -228,7 +201,7 @@ export const WhatsAppFleetPage: React.FC = () => {
         />
       )}
 
-      <TuiWhatsAppPairingModal
+      <UnifiedFleetPairingModal
         sim={activePairingSim}
         socket={socket}
         onClose={handleModalClose}
