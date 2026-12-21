@@ -2,6 +2,11 @@
 import React, { useEffect, useState } from 'react';
 import { AlertTriangle, Check, Copy, Loader2, RefreshCw } from 'lucide-react';
 import type { PairingModalPhase } from './pairingMachine.fp';
+import {
+  classifyPairingError,
+  getPairingStageMeta,
+  type PairingStage,
+} from './pairingStageMachine.fp';
 
 export interface PairingCodeViewProps {
   readonly phase: PairingModalPhase;
@@ -11,7 +16,7 @@ export interface PairingCodeViewProps {
   readonly onRetry: () => void;
 }
 
-const HANDSHAKE_TIMEOUT_SECONDS = 15;
+const HANDSHAKE_TIMEOUT_SECONDS = 25;
 const CODE_TTL_SECONDS = 60;
 
 export const PairingCodeView: React.FC<PairingCodeViewProps> = ({
@@ -53,24 +58,29 @@ export const PairingCodeView: React.FC<PairingCodeViewProps> = ({
   };
 
   if (phase === 'RATE_LIMITED' || phase === 'FAILED') {
+    const classified = classifyPairingError(error);
+    const stage: PairingStage = phase === 'RATE_LIMITED' ? 'COOLDOWN' : classified.targetStage;
+    const meta = getPairingStageMeta(stage, retryAfterSeconds ?? classified.retryAfterSeconds);
     return (
       <div
         className="flex flex-col items-center gap-3 py-6 text-center"
         data-testid="pairing-error-banner"
       >
         <AlertTriangle className="h-8 w-8 text-red-400" />
-        <p className="text-xs font-medium text-red-300">{error || 'Pairing failed.'}</p>
-        {retryAfterSeconds ? (
-          <p className="text-[11px] text-slate-400">Retry available in {retryAfterSeconds}s</p>
+        <p className="text-xs font-medium text-red-300">{error || meta.label}</p>
+        {meta.retryAfterSeconds > 0 ? (
+          <p className="text-[11px] text-slate-400">Retry available in {meta.retryAfterSeconds}s</p>
         ) : null}
-        <button
-          type="button"
-          onClick={onRetry}
-          disabled={Boolean(retryAfterSeconds && retryAfterSeconds > 0)}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-red-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-600 disabled:opacity-50"
-        >
-          <RefreshCw className="h-3.5 w-3.5" /> Retry
-        </button>
+        {meta.canRetry ? (
+          <button
+            type="button"
+            onClick={onRetry}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-red-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-600"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            {meta.recommendForceFresh ? 'Force Fresh Pair & Retry' : 'Retry'}
+          </button>
+        ) : null}
       </div>
     );
   }
@@ -78,20 +88,25 @@ export const PairingCodeView: React.FC<PairingCodeViewProps> = ({
   if (phase === 'PREPARING') {
     const timedOut = handshakeElapsed >= HANDSHAKE_TIMEOUT_SECONDS;
     return (
-      <div className="flex flex-col items-center gap-3 py-8 text-center">
+      <div className="flex flex-col items-center gap-3 py-6 text-center">
         <Loader2 className="h-7 w-7 animate-spin text-red-400" />
-        <p className="text-xs text-slate-300">
+        <p className="text-xs font-medium text-slate-200">
           {timedOut
-            ? 'Handshake is taking longer than 15s. You can retry now.'
-            : 'Initializing WhatsApp Web handshake...'}
+            ? 'Handshake is taking longer than 25s. You can retry now.'
+            : `Initializing WhatsApp Web handshake (${handshakeElapsed}s / 25s)...`}
         </p>
+        <div className="grid w-full max-w-xs grid-cols-3 gap-1.5 text-[10px] font-medium">
+          <div className="rounded bg-emerald-500/15 px-1.5 py-1 text-emerald-400">1. Session</div>
+          <div className="rounded bg-red-500/15 px-1.5 py-1 text-red-300">2. Load WA Web</div>
+          <div className="rounded bg-slate-800 px-1.5 py-1 text-slate-400">3. Ready</div>
+        </div>
         {timedOut ? (
           <button
             type="button"
             onClick={onRetry}
             className="inline-flex items-center gap-1.5 rounded-lg bg-red-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-600"
           >
-            <RefreshCw className="h-3.5 w-3.5" /> Retry
+            <RefreshCw className="h-3.5 w-3.5" /> Retry Handshake
           </button>
         ) : null}
       </div>

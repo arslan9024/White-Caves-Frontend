@@ -25,10 +25,17 @@ export const SimPairingModal: React.FC<SimPairingModalProps> = ({ simId, phone, 
   } = useSimPairing(simId, phone);
   const [forceFreshPair, setForceFreshPair] = useState(true);
   const [method, setMethod] = useState<'code' | 'qr'>('code');
+  const digitsOnly = phone.replace(/\D/g, '');
+  const isPlaceholderPhone = digitsOnly.length < 8 || digitsOnly.endsWith('0000');
 
   const handleMethodChange = (nextMethod: 'code' | 'qr') => {
     setMethod(nextMethod);
     void requestPairingCode(forceFreshPair, nextMethod);
+  };
+
+  const handleForceFreshRetry = () => {
+    setForceFreshPair(true);
+    void requestPairingCode(true, method);
   };
 
   return (
@@ -83,6 +90,22 @@ export const SimPairingModal: React.FC<SimPairingModalProps> = ({ simId, phone, 
           </button>
         </div>
 
+        {isPlaceholderPhone && method === 'code' && (
+          <div className="mb-3 flex items-center justify-between gap-2 rounded-lg border border-amber-300 bg-amber-50 p-2.5 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200">
+            <span>
+              Placeholder phone ({maskWhatsAppPhone(phone)}) detected. Use QR Code or update the SIM
+              number.
+            </span>
+            <button
+              type="button"
+              onClick={() => handleMethodChange('qr')}
+              className="shrink-0 rounded bg-amber-600 px-2 py-1 text-[11px] font-semibold text-white hover:bg-amber-700"
+            >
+              Use QR
+            </button>
+          </div>
+        )}
+
         <PairingCodePanel
           phase={phase}
           code={pairingCode}
@@ -91,6 +114,7 @@ export const SimPairingModal: React.FC<SimPairingModalProps> = ({ simId, phone, 
           retryAfterSeconds={retryAfterSeconds}
           error={error}
           onRetry={() => requestPairingCode(forceFreshPair, method)}
+          onForceFreshRetry={handleForceFreshRetry}
         />
 
         {method === 'qr' ? (
