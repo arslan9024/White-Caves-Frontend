@@ -6,6 +6,7 @@
 import React from 'react';
 import type { FleetSim } from '../types/fleet.types';
 import { FleetSimRow } from './FleetSimRow';
+import { AEGIS_TABLE } from '../../../styles/aegisTokens.styles';
 
 export interface FleetUnifiedTableProps {
   readonly sims: readonly FleetSim[];
@@ -23,21 +24,18 @@ export const FleetUnifiedTable: React.FC<FleetUnifiedTableProps> = ({
   onDelete,
 }) => {
   return (
-    <div
-      className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-950"
-      data-testid="fleet-unified-table"
-    >
-      <table className="w-full text-left text-xs">
-        <thead className="border-b border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
+    <div className={AEGIS_TABLE.wrapper} data-testid="fleet-unified-table">
+      <table className={AEGIS_TABLE.table}>
+        <thead className={AEGIS_TABLE.thead}>
           <tr>
-            <th className="px-4 py-3 font-semibold">SIM Identity & Role</th>
-            <th className="px-4 py-3 font-semibold">Live Status & Heartbeat</th>
-            <th className="px-4 py-3 font-semibold">Dispatch Ramp</th>
-            <th className="px-4 py-3 font-semibold">Vault Integrity</th>
-            <th className="px-4 py-3 text-right font-semibold">Actions</th>
+            <th className={AEGIS_TABLE.th}>SIM Identity & Role</th>
+            <th className={AEGIS_TABLE.th}>Live Status & Heartbeat</th>
+            <th className={AEGIS_TABLE.th}>Dispatch Ramp</th>
+            <th className={AEGIS_TABLE.th}>Vault Integrity</th>
+            <th className={`${AEGIS_TABLE.th} text-right`}>Actions</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+        <tbody className={AEGIS_TABLE.tbody}>
           {sims.length === 0 ? (
             <tr>
               <td colSpan={5} className="px-4 py-8 text-center text-xs text-slate-500">

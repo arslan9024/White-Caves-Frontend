@@ -9,34 +9,17 @@
 }
 
 .uwl-root {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  width: 100vw;
-  background-color: var(--white, #ffffff);
   font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
 }
 
 .uwl-body {
-  display: flex;
-  flex: 1;
-  padding-top: 68px;
-  padding-bottom: 32px;
-  height: calc(100vh - 68px);
-  overflow: hidden;
+  min-height: 0;
 }
 
 .uwl-main {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  background-color: var(--white, #ffffff);
-  overflow: hidden;
+  min-width: 0;
 }
 
 .uwl-content-body {
-  flex: 1;
-  padding: 28px;
-  overflow-y: auto;
-  background-color: var(--bg-light, #f8fafc);
+  overscroll-behavior: contain;
 }

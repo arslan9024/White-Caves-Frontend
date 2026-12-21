@@ -21,6 +21,7 @@ import { computeNextNavState, createInitialNavState } from '../../shared/contrac
 import { RESPONSIVE_NAV_RULES } from '../../shared/contracts/navigation.constants';
 import { resolveInitialSidebarState } from '../../shared/contracts/layoutShell.fp';
 import type { UnifiedWorkspaceLayoutProps } from './UnifiedWorkspaceLayout.types';
+import { AEGIS_SHELL } from '../styles/aegisTokens.styles';
 import './UnifiedWorkspaceLayout.css';
 
 export const UnifiedWorkspaceLayout: React.FC<UnifiedWorkspaceLayoutProps> = ({
@@ -101,7 +102,7 @@ export const UnifiedWorkspaceLayout: React.FC<UnifiedWorkspaceLayoutProps> = ({
   const alertBadge = hasAlerts ? <span className="uwl-alert-badge" /> : null;
 
   return (
-    <div className="uwl-root">
+    <div className={`uwl-root ${AEGIS_SHELL.root}`}>
       {/* ── FIXED TOP NAVBAR ────────────────────────────────────────────────── */}
       <TopNavbar
         isMDMode={isLevel5}
@@ -144,7 +145,7 @@ export const UnifiedWorkspaceLayout: React.FC<UnifiedWorkspaceLayoutProps> = ({
         )}
 
       {/* ── MAIN WORKSPACE BODY ─────────────────────────────────────────────── */}
-      <div className="uwl-body">
+      <div className={`uwl-body ${AEGIS_SHELL.body}`}>
         {/* ── UNIFIED RECURSIVE LEFT SIDEBAR ─────────────────────────────────── */}
         <UnifiedWorkspaceSidebar
           isSidebarCollapsed={isSidebarCollapsed}
@@ -189,7 +190,7 @@ export const UnifiedWorkspaceLayout: React.FC<UnifiedWorkspaceLayoutProps> = ({
         />
 
         {/* ── MAIN CONTENT CANVAS ───────────────────────────────────────────── */}
-        <main className="uwl-main">
+        <main className={`uwl-main ${AEGIS_SHELL.main}`}>
           {/* Content Header Banner */}
           <UnifiedWorkspaceContentHeader
             richViewData={richViewData}
@@ -198,7 +199,7 @@ export const UnifiedWorkspaceLayout: React.FC<UnifiedWorkspaceLayoutProps> = ({
           />
 
           {/* Content Body Viewport */}
-          <div className="uwl-content-body">
+          <div className={`uwl-content-body ${AEGIS_SHELL.contentBody}`}>
             {children ? children : <Outlet />}
             {!children && !activeView && (
               <UnifiedWorkspaceDefaultContent

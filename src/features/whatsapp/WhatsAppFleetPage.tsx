@@ -142,44 +142,46 @@ export const WhatsAppFleetPage: React.FC = () => {
   );
 
   return (
-    <div className="space-y-5 p-4">
-      <FleetCommandHeader
-        telemetry={telemetry}
-        socketConnected={socketConnected}
-        isReconciling={isReconciling}
-        onReconcile={handleReconcile}
-        onAddSim={() => setActiveTab('CRUD')}
-      />
+    <div className="space-y-3 overflow-x-hidden">
+      <div className="space-y-3 mb-4">
+        <FleetCommandHeader
+          telemetry={telemetry}
+          socketConnected={socketConnected}
+          isReconciling={isReconciling}
+          onReconcile={handleReconcile}
+          onAddSim={() => setActiveTab('CRUD')}
+        />
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3 dark:border-slate-800">
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={() => setActiveTab('FLEET')}
-            className={`rounded-md px-3.5 py-1.5 text-xs font-semibold ${
-              activeTab === 'FLEET'
-                ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-950'
-                : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-900'
-            }`}
-          >
-            Fleet Management ({counts.ALL})
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('CRUD')}
-            className={`rounded-md px-3.5 py-1.5 text-xs font-semibold ${
-              activeTab === 'CRUD'
-                ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-950'
-                : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-900'
-            }`}
-          >
-            Add &amp; Manage SIMs (CRUD)
-          </button>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-2.5 dark:border-slate-800">
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setActiveTab('FLEET')}
+              className={`rounded-md px-3.5 py-1.5 text-xs font-semibold ${
+                activeTab === 'FLEET'
+                  ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-950'
+                  : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-900'
+              }`}
+            >
+              Fleet Management ({counts.ALL})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('CRUD')}
+              className={`rounded-md px-3.5 py-1.5 text-xs font-semibold ${
+                activeTab === 'CRUD'
+                  ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-950'
+                  : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-900'
+              }`}
+            >
+              Add &amp; Manage SIMs (CRUD)
+            </button>
+          </div>
         </div>
       </div>
 
       {activeTab === 'FLEET' ? (
-        <div className="space-y-4">
+        <div className="space-y-3">
           <FleetControlToolbar
             statusFilter={statusFilter}
             counts={counts}
