@@ -8,6 +8,8 @@ import { FleetRecoveryErrorBanner } from '../../features/whatsapp/components/Fle
 import { PairingCooldownBadge } from '../../features/whatsapp/components/PairingCooldownBadge';
 import { useFleetRecoveryDiagnostics } from '../../features/whatsapp/hooks/useFleetRecoveryDiagnostics';
 import { usePairingCooldownTimer } from '../../features/whatsapp/hooks/usePairingCooldownTimer';
+import { usePostPairingLiveSync } from './postPairing/usePostPairingLiveSync';
+import { isAuthenticatedOrReady } from './postPairing/postPairingLifecycle.fp';
 import { executeApiFetch } from '../../hooks/api/apiFetchCore.fp';
 import {
   computeCooldownUntilMs,
@@ -99,6 +101,18 @@ export const PrimaryMasterAccountCard: React.FC = React.memo(() => {
   useEffect(() => {
     void fetchHealth();
   }, [fetchHealth]);
+
+  const { lifecycle } = usePostPairingLiveSync('sim-0', fetchHealth);
+
+  useEffect(() => {
+    if (isAuthenticatedOrReady(lifecycle)) {
+      setCooldownUntilMs(0);
+      setErrorMsg(null);
+      setDrawerOpen(false);
+      setPairingSim(null);
+      void fetchHealth();
+    }
+  }, [lifecycle, fetchHealth]);
 
   const handleRecoverMaster = useCallback(async () => {
     if (getRemainingCooldownSec(cooldownUntilMs) > 0) return;
