@@ -180,7 +180,7 @@ export const TuiWhatsAppPairingModal: React.FC<TuiWhatsAppPairingModalProps> = (
           <button
             type="button"
             onClick={retry}
-            disabled={isPreparing}
+            disabled={Boolean(retryAfterSeconds && retryAfterSeconds > 0)}
             className="inline-flex items-center gap-2 rounded-lg bg-red-500 px-4 py-2 text-xs font-semibold text-white hover:bg-red-600 disabled:opacity-50"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${isPreparing ? 'animate-spin' : ''}`} />
