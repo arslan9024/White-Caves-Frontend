@@ -9,12 +9,29 @@ test.describe('WhatsApp Fleet Master Live Duo Verification', () => {
   test('PrimaryMasterAccountCard shows READY/ONLINE for ***0056 with zero error or 429 banners', async ({
     page,
   }) => {
-    await page.goto(FLEET_URL, { waitUntil: 'networkidle' });
+    await page.goto(FLEET_URL);
 
-    const bodyText = await page.locator('body').innerText();
-    expect(bodyText).toContain('***0056');
-    expect(bodyText).toMatch(/ONLINE|READY/i);
-    expect(bodyText).not.toContain('ERR_SESSION_UNRECOVERABLE');
-    expect(bodyText).not.toMatch(/429|Rate limited/i);
+    // Wait for either the protected route content or the login screen to finish mounting
+    const quickAccessBtn = page.getByRole('button', {
+      name: /Quick Access: Sign in as Arslan Malik/i,
+    });
+    const fleetContent = page.getByText('***0056');
+
+    await expect(quickAccessBtn.or(fleetContent)).toBeVisible({ timeout: 15000 });
+
+    if (await quickAccessBtn.isVisible()) {
+      await quickAccessBtn.click();
+      // Wait for the login form to unmount so auth state/storage is committed before navigating
+      await expect(quickAccessBtn).toBeHidden({ timeout: 15000 });
+
+      if (!page.url().includes('/whatsapp-fleet')) {
+        await page.goto(FLEET_URL);
+      }
+    }
+
+    await expect(fleetContent).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText(/ONLINE|READY/i).first()).toBeVisible();
+    await expect(page.getByText('ERR_SESSION_UNRECOVERABLE')).toHaveCount(0);
+    await expect(page.getByText(/429|Rate limited/i)).toHaveCount(0);
   });
 });

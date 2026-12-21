@@ -18,6 +18,7 @@ import type {
 } from './useWhatsAppPairing.types';
 import { useWhatsAppPairingSocket } from './useWhatsAppPairingSocket';
 import { useWhatsAppPairingPolling } from './useWhatsAppPairingPolling';
+import { reconcileSimOnClose } from '../../features/whatsapp/fleetSelectors.fp';
 
 export type { PairingMode, UseWhatsAppPairingResult } from './useWhatsAppPairing.types';
 
@@ -42,16 +43,8 @@ export function useWhatsAppPairing(
   }, [state.phase]);
 
   useEffect(() => {
-    if (
-      state.phase !== 'RATE_LIMITED' ||
-      state.retryAfterSeconds === null ||
-      state.retryAfterSeconds <= 0
-    ) {
-      return;
-    }
-    const timer = window.setInterval(() => {
-      dispatch({ type: 'TICK_RATE_LIMIT' });
-    }, 1000);
+    if (state.phase !== 'RATE_LIMITED' || !state.retryAfterSeconds || state.retryAfterSeconds <= 0) return;
+    const timer = window.setInterval(() => dispatch({ type: 'TICK_RATE_LIMIT' }), 1000);
     return () => window.clearInterval(timer);
   }, [state.phase, state.retryAfterSeconds]);
 
@@ -83,9 +76,14 @@ export function useWhatsAppPairing(
   const handleClose = useCallback(() => {
     clearHandshakeTimeout();
     abortActiveRequest();
+    reconcileSimOnClose(
+      account ? toCanonicalSimId(account.id, account.role === 'PRIMARY_MASTER') : null,
+      authFetch,
+      onPaired
+    );
     dispatch({ type: 'RESET' });
     onClose();
-  }, [clearHandshakeTimeout, abortActiveRequest, onClose]);
+  }, [account, clearHandshakeTimeout, abortActiveRequest, onClose, onPaired]);
 
   const startPairing = useCallback(
     async (tab: PairingTab, targetMode: PairingMode) => {
@@ -289,15 +287,7 @@ export function useWhatsAppPairing(
       clearHandshakeTimeout();
       abortActiveRequest();
     };
-  }, [
-    account,
-    activeTab,
-    mode,
-    startPairing,
-    applyStageEvent,
-    clearHandshakeTimeout,
-    abortActiveRequest,
-  ]);
+  }, [account, activeTab, mode, startPairing, applyStageEvent, clearHandshakeTimeout, abortActiveRequest]);
 
   useWhatsAppPairingSocket({
     account,
@@ -318,15 +308,11 @@ export function useWhatsAppPairing(
 
   useEffect(() => {
     if (state.phase !== 'PAIRED') return;
-    const closeTimer = window.setTimeout(() => {
-      handleClose();
-    }, 1500);
+    const closeTimer = window.setTimeout(() => handleClose(), 1500);
     return () => window.clearTimeout(closeTimer);
   }, [state.phase, handleClose]);
 
-  const retry = useCallback(() => {
-    void startPairing(activeTab, mode);
-  }, [startPairing, activeTab, mode]);
+  const retry = useCallback(() => void startPairing(activeTab, mode), [startPairing, activeTab, mode]);
 
   return {
     phase: state.phase,
