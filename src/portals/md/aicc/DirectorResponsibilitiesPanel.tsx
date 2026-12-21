@@ -1,6 +1,12 @@
-import React from 'react';
-import { Briefcase, CheckCircle2, Gauge, Layers } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Briefcase, CheckCircle2, Gauge, Layers, Play } from 'lucide-react';
 import { getDirectorJobResponsibilities } from './sanctum-data/jobResponsibilities.data';
+import {
+  dispatchFloorRevenueWorkflow,
+  getFloorWorkflow,
+  type WorkflowActionResult,
+} from './workflows/zoeFloorWorkflows.fp';
+import type { ZoeFloorWorkflowDef } from './workflows/zoeFloorWorkflows.constants';
 
 interface DirectorResponsibilitiesPanelProps {
   dirCode: string;
@@ -12,10 +18,24 @@ export const DirectorResponsibilitiesPanel: React.FC<DirectorResponsibilitiesPan
   deptCode,
 }) => {
   const resp = getDirectorJobResponsibilities(dirCode) ?? getDirectorJobResponsibilities(deptCode);
+  const [dispatchResult, setDispatchResult] = useState<WorkflowActionResult<{
+    workflow: ZoeFloorWorkflowDef;
+    actorId: string;
+    chain: string;
+  }> | null>(null);
+
+  useEffect(() => {
+    setDispatchResult(null);
+  }, [dirCode, deptCode]);
 
   if (!resp) {
     return null;
   }
+
+  const floorWorkflow = getFloorWorkflow(resp.deptCode).data;
+  const handleDispatch = () => {
+    setDispatchResult(dispatchFloorRevenueWorkflow(resp.deptCode, resp.dirCode));
+  };
 
   return (
     <section
@@ -72,6 +92,35 @@ export const DirectorResponsibilitiesPanel: React.FC<DirectorResponsibilitiesPan
           <p className="text-slate-300">{resp.tmsOwnership}</p>
         </div>
       </div>
+
+      {floorWorkflow && (
+        <div className="mt-3 rounded-lg bg-slate-950/80 border border-slate-800 p-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="text-xs">
+            <span className="font-bold text-rose-400">Revenue Workflow:</span>{' '}
+            <span className="text-slate-200">{floorWorkflow.revenueAction}</span>{' '}
+            <span className="text-slate-400">({floorWorkflow.slaMinutes}m SLA)</span>
+          </div>
+          <button
+            type="button"
+            onClick={handleDispatch}
+            data-testid={`dispatch-revenue-workflow-${resp.deptCode}`}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition-colors"
+          >
+            <Play className="h-3.5 w-3.5" />
+            Dispatch Revenue Workflow
+          </button>
+        </div>
+      )}
+
+      {dispatchResult?.ok && dispatchResult.data && (
+        <div
+          data-testid={`dispatch-revenue-status-${resp.deptCode}`}
+          className="mt-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30 px-3 py-2 text-xs text-emerald-300"
+        >
+          <span className="font-bold">{dispatchResult.status}</span> ·{' '}
+          {dispatchResult.data.workflow.revenueAction} · Chain: {dispatchResult.data.chain}
+        </div>
+      )}
     </section>
   );
 };
