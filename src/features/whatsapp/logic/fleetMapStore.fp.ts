@@ -42,11 +42,16 @@ export const hydrateFleetMap = (sims: readonly FleetSim[]): FleetSimMap => {
     if (seenPhones.has(normalizedPhone)) continue;
 
     seenPhones.add(normalizedPhone);
+    const isMasterSim =
+      raw.simId === 'sim-0' ||
+      raw.simId === 'session-master' ||
+      normalizedPhone.endsWith('0056') ||
+      (raw.maskedPhone ?? '').endsWith('0056');
     next.set(raw.simId, {
       ...raw,
       phoneNumber: normalizedPhone,
       maskedPhone: raw.maskedPhone ?? raw.simId,
-      role: raw.role ?? 'HUNTER',
+      role: isMasterSim ? 'MASTER' : (raw.role ?? 'HUNTER'),
       label: raw.label ?? raw.maskedPhone ?? raw.simId,
       deviceLinked: raw.deviceLinked ?? raw.status === 'READY',
       threeWayVerified: raw.threeWayVerified ?? false,
