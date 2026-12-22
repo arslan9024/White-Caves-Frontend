@@ -4,6 +4,15 @@
  * Standard: Normalized 0-100 Score, Intent Classification, and SLA Routing
  */
 
+import {
+  evaluateManRule,
+  type ManAuthorityLevel,
+  type ManEvaluationData,
+  type ManFundingType,
+  type ManNeedUrgency,
+  type ManUseCase,
+} from './manRule';
+
 export interface LeadScoringProfile {
   clientId: string;
   budgetAed: number;
@@ -14,6 +23,10 @@ export interface LeadScoringProfile {
   lastActiveHoursAgo: number;
   inquirySource: 'WHATSAPP_CONCIERGE' | 'PORTAL_BAYUT' | 'DIRECT_WEBSITE' | 'REFERRAL';
   buyerType: 'END_USER' | 'INVESTOR' | 'UNSPECIFIED';
+  fundingType?: ManFundingType;
+  authorityLevel?: ManAuthorityLevel;
+  needUrgency?: ManNeedUrgency;
+  useCase?: ManUseCase;
 }
 
 export interface LeadScoringResult {
@@ -31,6 +44,8 @@ export interface LeadScoringResult {
     qualificationScore: number;
     engagementScore: number;
   };
+  manQualification: ManEvaluationData;
+  manPillarLabel: string;
 }
 
 export function evaluateLeadScore(profile: LeadScoringProfile): LeadScoringResult {
@@ -104,6 +119,38 @@ export function evaluateLeadScore(profile: LeadScoringProfile): LeadScoringResul
     suggestedAction = 'Standard agent follow-up within 1 hour';
   }
 
+  const manResult = evaluateManRule({
+    leadId: clientId,
+    budgetAed,
+    fundingType: profile.fundingType ?? (hasPreApprovalOrProofOfFunds ? 'MORTGAGE_PREAPPROVED' : 'UNKNOWN'),
+    hasProofOfFunds: hasPreApprovalOrProofOfFunds,
+    authorityLevel: profile.authorityLevel ?? (hasPreApprovalOrProofOfFunds ? 'SOLE_DECISION_MAKER' : 'UNKNOWN'),
+    needUrgency:
+      profile.needUrgency ??
+      (timelineDays <= 90 ? 'IMMEDIATE_0_3M' : timelineDays <= 180 ? 'SHORT_TERM_3_6M' : 'LONG_TERM_6M_PLUS'),
+    useCase:
+      profile.useCase ??
+      (profile.buyerType === 'END_USER'
+        ? 'END_USER_LIVING'
+        : profile.buyerType === 'INVESTOR'
+          ? 'INVESTMENT_YIELD'
+          : 'UNSPECIFIED'),
+  });
+
+  const manQualification: ManEvaluationData = manResult.data ?? {
+    leadId: clientId,
+    pillarsConfirmed: 0,
+    totalScore: 0,
+    routingGate: 'AUTOMATED_RETARGET_POOL',
+    targetSlaMinutes: 1440,
+    recommendedAction: 'Add to automated nurture campaign',
+    breakdown: {
+      money: { pillar: 'MONEY', qualified: false, score: 0, maxScore: 40, reason: 'Unverified' },
+      authority: { pillar: 'AUTHORITY', qualified: false, score: 0, maxScore: 30, reason: 'Unverified' },
+      need: { pillar: 'NEED', qualified: false, score: 0, maxScore: 30, reason: 'Unverified' },
+    },
+  };
+
   return {
     clientId,
     overallScore,
@@ -118,7 +165,9 @@ export function evaluateLeadScore(profile: LeadScoringProfile): LeadScoringResul
       timelineScore,
       qualificationScore,
       engagementScore
-    }
+    },
+    manQualification,
+    manPillarLabel: `${manQualification.pillarsConfirmed}/3`,
   };
 }
 

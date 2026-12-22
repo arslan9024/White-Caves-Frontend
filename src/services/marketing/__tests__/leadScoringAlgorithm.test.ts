@@ -20,6 +20,11 @@ describe('Performance Marketing: Client Lead Scoring Algorithm', () => {
     expect(res.tier).toBe('VIP_PLATINUM');
     expect(res.routingRecommendation.targetSlaMinutes).toBe(5);
     expect(res.routingRecommendation.assignedDepartment).toBe('DEPT-01-LUXURY');
+    expect(res.manPillarLabel).toBe('3/3');
+    expect(res.manQualification.routingGate).toBe('SQL_PRIORITY_DISPATCH');
+    expect(res.manQualification.breakdown.money.qualified).toBe(true);
+    expect(res.manQualification.breakdown.authority.qualified).toBe(true);
+    expect(res.manQualification.breakdown.need.qualified).toBe(true);
   });
 
   it('classifies early stage browser as COLD_NURTURE with 24-hour SLA', () => {
@@ -39,6 +44,8 @@ describe('Performance Marketing: Client Lead Scoring Algorithm', () => {
     expect(res.overallScore).toBeLessThan(45);
     expect(res.tier).toBe('COLD_NURTURE');
     expect(res.routingRecommendation.targetSlaMinutes).toBe(1440);
+    expect(res.manPillarLabel).toBe('0/3');
+    expect(res.manQualification.routingGate).toBe('AUTOMATED_RETARGET_POOL');
   });
 });
 

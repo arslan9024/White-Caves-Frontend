@@ -49,14 +49,15 @@ export default function AutomationTab({ state }: AutomationTabProps) {
 
         <div className="automation-card">
           <div className="card-header">
-            <h4>Lead Scoring</h4>
-            <span className="badge beta">Beta</span>
+            <h4>Lead Scoring (MAN Rule)</h4>
+            <span className="badge active">3/3 SQL Gate</span>
           </div>
-          <p className="card-desc">AI-powered lead qualification and prioritization</p>
+          <p className="card-desc">Money, Authority &amp; Need qualification with MQL → SQL SLA routing</p>
           <div className="stats-row">
-            <span>Rules: 8</span>
-            <span>Qualified: 342</span>
-            <span>Accuracy: 89%</span>
+            <span>Money: Pass</span>
+            <span>Authority: Pass</span>
+            <span>Need: Pass</span>
+            <span>SLA: 5m SQL</span>
           </div>
           <button className="btn btn-secondary">Setup Rules</button>
         </div>
