@@ -7,6 +7,7 @@ import {
   type LindaThread,
 } from './LindaCommandCenter.logic';
 import { LindaSessionQrPanel } from './LindaSessionQrPanel';
+import { NinaVoiceControls } from '../NinaWhatsAppBotCRM/NinaVoiceControls';
 
 export interface LindaCommandCenterViewProps {
   threads: LindaThread[];
@@ -51,6 +52,9 @@ export const LindaCommandCenterView: React.FC<LindaCommandCenterViewProps> = ({
           </div>
         </div>
         {showQrPanel && <LindaSessionQrPanel onStatusChange={setLiveStatus} />}
+        <div className="p-2 border-b border-[var(--border-subtle)]">
+          <NinaVoiceControls />
+        </div>
         {threads.map(t => (
           <button
             key={t.id}

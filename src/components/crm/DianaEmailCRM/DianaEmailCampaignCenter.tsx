@@ -7,6 +7,7 @@
 import React, { FC, useState, useEffect } from 'react';
 import { Send, Eye } from 'lucide-react';
 import { DianaCampaignHeader, DianaCampaignFeedbackPanels } from './DianaCampaignFeedbackPanels';
+import { NinaVoiceControls } from '../NinaWhatsAppBotCRM/NinaVoiceControls';
 import { safeStorage } from '../../../utils/safeStorage';
 
 function buildAuthHeaders(includeJson = false): Record<string, string> {
@@ -145,6 +146,8 @@ export const DianaEmailCampaignCenter: FC = () => {
         transportReady={Boolean(mailerStatus?.transportReady)}
         recipientCount={parsedEmails.length}
       />
+
+      <NinaVoiceControls />
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
         <label style={LABEL_STYLE}>
