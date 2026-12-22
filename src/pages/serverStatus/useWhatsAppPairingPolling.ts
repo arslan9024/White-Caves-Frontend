@@ -30,7 +30,9 @@ export function useWhatsAppPairingPolling({
     if (!account || (phase !== 'CODE_READY' && phase !== 'QR_READY' && phase !== 'PREPARING')) {
       return;
     }
-    const canonicalId = toCanonicalSimId(account.id, account.role === 'PRIMARY_MASTER');
+    const isMaster =
+      account.role === 'PRIMARY_MASTER' || account.role === 'MASTER' || account.id === '***0056';
+    const canonicalId = isMaster ? 'sim-0' : toCanonicalSimId(account.id, false);
     let cancelled = false;
     let intervalId: number | null = null;
 
@@ -59,6 +61,19 @@ export function useWhatsAppPairingPolling({
           pairingCode?: string | null;
           error?: string | null;
           retryAfterSeconds?: number | null;
+          result?: {
+            status?: string;
+            state?: string;
+            connected?: boolean;
+            paired?: boolean;
+            qr?: string | null;
+            qrCode?: string | null;
+            qrDataUrl?: string | null;
+            code?: string | null;
+            pairingCode?: string | null;
+            error?: string | null;
+            retryAfterSeconds?: number | null;
+          } | null;
           data?: {
             status?: string;
             state?: string;
@@ -74,7 +89,7 @@ export function useWhatsAppPairingPolling({
           };
         } | null;
         if (!raw || cancelled) return;
-        const json = raw.data ? { ...raw, ...raw.data } : raw;
+        const json = { ...raw, ...(raw.data ?? {}), ...(raw.result ?? {}) };
         const resolvedQr = json.qr ?? json.qrCode ?? json.qrDataUrl ?? null;
         const resolvedCode = json.code ?? json.pairingCode ?? null;
         const nextStatus = String(json.status ?? json.state ?? '').toUpperCase();

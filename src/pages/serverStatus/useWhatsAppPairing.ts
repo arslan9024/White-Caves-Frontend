@@ -82,8 +82,10 @@ export function useWhatsAppPairing(
   const handleClose = useCallback(() => {
     clearHandshakeTimeout();
     abortActiveRequest();
+    const isMaster =
+      account?.role === 'PRIMARY_MASTER' || account?.role === 'MASTER' || account?.id === '***0056';
     reconcileSimOnClose(
-      account ? toCanonicalSimId(account.id, account.role === 'PRIMARY_MASTER') : null,
+      account ? (isMaster ? 'sim-0' : toCanonicalSimId(account.id, false)) : null,
       authFetch,
       onPaired
     );
@@ -112,7 +114,11 @@ export function useWhatsAppPairing(
       }, HANDSHAKE_TIMEOUT_MS);
 
       try {
-        const canonicalId = toCanonicalSimId(account.id, account.role === 'PRIMARY_MASTER');
+        const isMaster =
+          account.role === 'PRIMARY_MASTER' ||
+          account.role === 'MASTER' ||
+          account.id === '***0056';
+        const canonicalId = isMaster ? 'sim-0' : toCanonicalSimId(account.id, false);
         const res = await authFetch(`/api/whatsapp/fleet/${encodeURIComponent(canonicalId)}/pair`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },

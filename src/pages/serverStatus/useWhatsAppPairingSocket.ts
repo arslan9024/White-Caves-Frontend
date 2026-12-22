@@ -28,9 +28,14 @@ export function useWhatsAppPairingSocket({
   useEffect(() => {
     if (!account) return;
     const socket: Socket = io({ withCredentials: true, transports: ['websocket', 'polling'] });
-    const canonicalId = toCanonicalSimId(account.id, account.role === 'PRIMARY_MASTER');
+    const isMaster =
+      account.role === 'PRIMARY_MASTER' || account.role === 'MASTER' || account.id === '***0056';
+    const canonicalId = isMaster ? 'sim-0' : toCanonicalSimId(account.id, false);
 
-    const matchesSimId = (incomingId?: string): boolean => {
+    const matchesSimId = (incomingId?: string, maskedMsisdn?: string): boolean => {
+      if (maskedMsisdn && (maskedMsisdn === account.id || maskedMsisdn === account.phone)) {
+        return true;
+      }
       if (!incomingId) return false;
       const normalized = incomingId.replace(/^session-/, '');
       return (
@@ -110,13 +115,8 @@ export function useWhatsAppPairingSocket({
       }
     };
 
-    const handleStageEvent = (payload: PairingStagePayload) => {
-      if (
-        payload?.simId &&
-        payload.simId !== account.id &&
-        payload.simId !== canonicalId &&
-        payload.sessionId !== account.id
-      ) {
+    const handleStageEvent = (payload: PairingStagePayload & { maskedMsisdn?: string }) => {
+      if (!matchesSimId(payload?.simId ?? payload?.sessionId, payload?.maskedMsisdn)) {
         return;
       }
       applyStageEvent(payload);
