@@ -55,18 +55,77 @@ export const TuiWhatsAppPairingModal: React.FC<TuiWhatsAppPairingModalProps> = (
 
   const [viewOverride, setViewOverride] = useState<PairingModalView | null>(null);
   const [isActionBusy, setIsActionBusy] = useState(false);
+  const [isAutoRecovering, setIsAutoRecovering] = useState(false);
+  const [recoveryError, setRecoveryError] = useState<string | null>(null);
   const [pingStatus, setPingStatus] = useState<string | null>(null);
 
   useEffect(() => {
     setViewOverride(null);
     setPingStatus(null);
+    setRecoveryError(null);
+    setIsAutoRecovering(false);
   }, [account?.id]);
+
+  useEffect(() => {
+    if (!account || String(account.status).toUpperCase() !== 'DISCONNECTED') return;
+    let cancelled = false;
+    const isMaster =
+      account.role === 'PRIMARY_MASTER' || account.role === 'MASTER' || account.id === '***0056';
+    const simId = getCanonicalId(account);
+    const endpoint = isMaster
+      ? '/api/whatsapp/fleet/master/recover'
+      : `/api/whatsapp/fleet/${encodeURIComponent(simId)}/reconnect`;
+
+    setIsAutoRecovering(true);
+    setRecoveryError(null);
+
+    void (async () => {
+      try {
+        const res = await authFetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: '{}',
+        });
+        const json = (await res.json().catch(() => null)) as {
+          success?: boolean;
+          error?: string;
+          message?: string;
+        } | null;
+        if (cancelled) return;
+        if (res.ok && json?.success !== false) {
+          onSimUpdated?.({ ...account, status: 'ONLINE' });
+          onPaired?.();
+          handleClose();
+          return;
+        }
+        setRecoveryError(
+          json?.message || json?.error || `Session recovery failed (HTTP ${res.status})`
+        );
+        setViewOverride('ONBOARDING');
+        setMode('pair');
+      } catch (err) {
+        if (cancelled) return;
+        setRecoveryError(err instanceof Error ? err.message : 'Session recovery failed');
+        setViewOverride('ONBOARDING');
+        setMode('pair');
+      } finally {
+        if (!cancelled) setIsAutoRecovering(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [account, handleClose, onPaired, onSimUpdated, setMode]);
 
   const resolvedState = account
     ? resolvePairingModalState({
         status: account.status,
         lastHeartbeatAt: account.lastHeartbeatMs ?? null,
-        sessionExists: account.status === 'ONLINE' || account.status === 'PAIRED',
+        sessionExists:
+          account.status === 'ONLINE' ||
+          account.status === 'PAIRED' ||
+          String(account.status).toUpperCase() === 'DISCONNECTED',
         deviceLinked: account.status === 'ONLINE',
       })
     : null;
@@ -208,8 +267,8 @@ export const TuiWhatsAppPairingModal: React.FC<TuiWhatsAppPairingModalProps> = (
           <PairingRecoveryView
             status={account.status}
             heartbeatAgeMs={resolvedState?.heartbeatAgeMs ?? null}
-            error={error}
-            isBusy={isActionBusy || phase === 'PREPARING'}
+            error={recoveryError ?? error}
+            isBusy={isActionBusy || isAutoRecovering || phase === 'PREPARING'}
             onResumeSession={handleResumeSession}
             onForceRepair={handleForceRepair}
           />

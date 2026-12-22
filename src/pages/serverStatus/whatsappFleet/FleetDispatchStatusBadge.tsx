@@ -41,8 +41,9 @@ export const FleetDispatchStatusBadge: React.FC<FleetDispatchStatusBadgeProps> =
             ? Lock
             : WifiOff;
 
+    const upperStatus = String(status ?? '').toUpperCase();
     const isNeedsPairingClickable =
-      String(status ?? '').toUpperCase() === 'NEEDS_PAIRING' &&
+      (upperStatus === 'NEEDS_PAIRING' || upperStatus === 'DISCONNECTED') &&
       typeof onNeedsPairingClick === 'function';
 
     return (
@@ -51,7 +52,7 @@ export const FleetDispatchStatusBadge: React.FC<FleetDispatchStatusBadgeProps> =
           <button
             type="button"
             onClick={onNeedsPairingClick}
-            title="Click to open pairing modal"
+            title="Click to open pairing / recovery modal"
             data-testid="fleet-dispatch-badge"
             data-dispatch-mode={meta.mode}
             className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold cursor-pointer transition hover:brightness-110 ${meta.className}`}

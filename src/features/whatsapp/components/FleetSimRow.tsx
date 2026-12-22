@@ -84,11 +84,24 @@ export const FleetSimRow: React.FC<FleetSimRowProps> = ({
 
       {/* 2. Live Status & Heartbeat */}
       <td className="px-4 py-3">
-        <span
-          className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${statusClass}`}
-        >
-          {statusLabel}
-        </span>
+        {sim.status === 'DISCONNECTED' || sim.status === 'NEEDS_PAIRING' ? (
+          <button
+            type="button"
+            onClick={() => onPair(sim.simId)}
+            title="Click to recover session or pair device"
+            data-testid={`fleet-sim-status-${sim.simId}`}
+            className={`inline-flex cursor-pointer rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition hover:brightness-110 ${statusClass}`}
+          >
+            {statusLabel}
+          </button>
+        ) : (
+          <span
+            data-testid={`fleet-sim-status-${sim.simId}`}
+            className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${statusClass}`}
+          >
+            {statusLabel}
+          </span>
+        )}
         <div className="mt-1 text-[11px] text-slate-500">
           {sim.updatedAt ? new Date(sim.updatedAt).toLocaleTimeString() : 'Just now'}
         </div>
