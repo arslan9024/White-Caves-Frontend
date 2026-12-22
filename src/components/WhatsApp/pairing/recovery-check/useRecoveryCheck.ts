@@ -1,41 +1,45 @@
 // src/components/WhatsApp/pairing/recovery-check/useRecoveryCheck.ts (< 350 lines | AEG-042)
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { executeApiFetch } from '../../../../hooks/api/apiFetchCore.fp';
 import { PAIRING_HANDSHAKE_TIMEOUT_MS } from '../pairing.constants';
 import { isRecoveredSimStatus } from '../pairing.fp';
 import type { ReconnectResponse } from '../pairing.types';
 
-export function useRecoveryCheck(simId: string, onRecovered: () => void): boolean {
-  const [isRecoveringSession, setIsRecoveringSession] = useState(true);
+export interface RecoveryCheckState {
+  readonly isRecoveringSession: boolean;
+  readonly recoveryFailed: boolean;
+  readonly triggerRecovery: () => Promise<void>;
+}
 
-  useEffect(() => {
-    let active = true;
-    const checkRecovery = async () => {
-      try {
-        const res = await executeApiFetch<ReconnectResponse>({
-          url: `/api/whatsapp/fleet/${encodeURIComponent(simId)}/reconnect`,
-          method: 'POST',
-          body: JSON.stringify({ forceNewPairing: false }),
-          timeoutMs: PAIRING_HANDSHAKE_TIMEOUT_MS,
-          maxRetries: 0,
-        });
-        if (!active) return;
-        if (res?.data?.mode === 'RESUME_SAVED_SESSION' || isRecoveredSimStatus(res?.data?.status)) {
-          onRecovered();
-          return;
-        }
-      } catch {
-        // Fall back to manual Code/QR pairing choice
+export function useRecoveryCheck(simId: string, onRecovered: () => void): RecoveryCheckState {
+  const [isRecoveringSession, setIsRecoveringSession] = useState(true);
+  const [recoveryFailed, setRecoveryFailed] = useState(false);
+
+  const triggerRecovery = useCallback(async () => {
+    setIsRecoveringSession(true);
+    setRecoveryFailed(false);
+    try {
+      const res = await executeApiFetch<ReconnectResponse>({
+        url: `/api/whatsapp/fleet/${encodeURIComponent(simId)}/reconnect`,
+        method: 'POST',
+        body: JSON.stringify({ forceNewPairing: false }),
+        timeoutMs: PAIRING_HANDSHAKE_TIMEOUT_MS,
+        maxRetries: 0,
+      });
+      if (res?.data?.mode === 'RESUME_SAVED_SESSION' || isRecoveredSimStatus(res?.data?.status)) {
+        onRecovered();
+        return;
       }
-      if (active) {
-        setIsRecoveringSession(false);
-      }
-    };
-    void checkRecovery();
-    return () => {
-      active = false;
-    };
+      setRecoveryFailed(true);
+    } catch {
+      setRecoveryFailed(true);
+    }
+    setIsRecoveringSession(false);
   }, [simId, onRecovered]);
 
-  return isRecoveringSession;
+  useEffect(() => {
+    void triggerRecovery();
+  }, [triggerRecovery]);
+
+  return { isRecoveringSession, recoveryFailed, triggerRecovery };
 }
