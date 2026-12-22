@@ -1,223 +1,343 @@
-import React, { useState } from 'react';
-import { generatePdcSchedule, ChequeScheduleItem, chequeCountToFrequencyLabel } from '../utils/generatePdcSchedule';
+import React, { useEffect, useState } from 'react';
+import { AlertCircle, ArrowLeft, ArrowRight, X } from 'lucide-react';
+import {
+  generatePdcSchedule,
+  ChequeScheduleItem,
+  chequeCountToFrequencyLabel,
+} from '../utils/generatePdcSchedule';
+import { useToast } from './Toast';
+import {
+  EJARI_STATUSES,
+  EjariStatus,
+  ChequeCount,
+  Step,
+  STEPS,
+  buildSummaryItems,
+  getNextStep,
+  getPrevStep,
+  parseEjariStatus,
+  validateStep,
+} from './LeasingIntakeModal.fp';
+import {
+  LeasingIntakeEjariStep,
+  LeasingIntakePdcStep,
+  LeasingIntakeReviewStep,
+} from './LeasingIntakeReviewSteps';
+import './LeasingIntakeModal.css';
 
-/**
- * LeasingIntakeModal – Full‑screen wizard for creating new lease contracts.
- * Implements the UI spec from business_docs/09_crm_features/leasing-intake-forms.md.
- * Designed with White‑Caves premium dark‑theme palette (midnight #0d0d1a, accent #ff6b6b).
- */
 export interface LeasingIntakeModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
-type Step = 1 | 2 | 3 | 4;
-
+/**
+ * Full-screen wizard modal for creating new Dubai lease contracts.
+ */
 export const LeasingIntakeModal: React.FC<LeasingIntakeModalProps> = ({ isOpen, onClose }) => {
+  const toast = useToast();
   const [step, setStep] = useState<Step>(1);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  // ==== Form state ==== //
   const [propertyId, setPropertyId] = useState('');
   const [tenantId, setTenantId] = useState('');
-  const [landlordId, setLandlordId] = useState(''); // auto‑filled from logged‑in user elsewhere
+  const [landlordId] = useState('');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [monthlyRent, setMonthlyRent] = useState('');
   const [depositAmount, setDepositAmount] = useState('');
 
-  // Step 2 – Ejari fields
   const [ejariNumber, setEjariNumber] = useState('');
-  const [ejariStatus, setEjariStatus] = useState<'Pending' | 'Registered' | 'Expired' | 'Cancelled'>('Pending');
+  const [ejariStatus, setEjariStatus] = useState<EjariStatus>('Pending');
 
-  // Step 3 – PDC schedule
-  const [chequeCount, setChequeCount] = useState<1 | 2 | 4 | 6 | 12>(1);
+  const [chequeCount, setChequeCount] = useState<ChequeCount>(1);
   const [pdcSchedule, setPdcSchedule] = useState<ChequeScheduleItem[]>([]);
 
-  // Step 4 – Final review
   const [finalize, setFinalize] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
-  const next = () => setStep((prev) => (prev < 4 ? ((prev + 1) as Step) : prev));
-  const back = () => setStep((prev) => (prev > 1 ? ((prev - 1) as Step) : prev));
-
-  const handleGenerateSchedule = () => {
-    if (!monthlyRent || !startDate) return;
-    const annualRent = Number(monthlyRent) * 12;
-    const schedule = generatePdcSchedule(annualRent, chequeCount, startDate);
-    setPdcSchedule(schedule);
-  };
-
-  const handleSubmit = async () => {
-    setLoading(true);
-    const payload = {
+  const handleNext = () => {
+    const validationError = validateStep(step, {
       propertyId,
       tenantId,
+      startDate,
+      endDate,
+      monthlyRent,
+      depositAmount,
+      ejariNumber,
+      pdcScheduleLength: pdcSchedule.length,
+    });
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+    setError(null);
+    setStep(prev => getNextStep(prev));
+  };
+
+  const handleBack = () => {
+    setError(null);
+    setStep(prev => getPrevStep(prev));
+  };
+
+  const handleGenerateSchedule = () => {
+    const rent = Number(monthlyRent);
+    if (!startDate || !Number.isFinite(rent) || rent <= 0) {
+      setError('Valid Monthly Rent and Start Date are required to generate the PDC schedule.');
+      return;
+    }
+    setError(null);
+    setPdcSchedule(generatePdcSchedule(rent * 12, chequeCount, startDate));
+  };
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!finalize) {
+      setError('Please confirm that you have verified all lease data before submitting.');
+      return;
+    }
+
+    setError(null);
+    setLoading(true);
+    const payload = {
+      propertyId: propertyId.trim(),
+      tenantId: tenantId.trim(),
       landlordId,
       startDate: startDate ? new Date(startDate).toISOString() : undefined,
       endDate: endDate ? new Date(endDate).toISOString() : undefined,
       monthlyRent: Number(monthlyRent),
       depositAmount: Number(depositAmount),
-      ejariNumber,
+      ejariNumber: ejariNumber.trim(),
       ejariStatus,
       pdcSchedule,
     };
+
     try {
       const res = await fetch('/api/leases/intake', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
-      if (!res.ok) throw new Error('Failed to create lease');
+      if (!res.ok) {
+        throw new Error(`Failed to create lease (HTTP ${res.status})`);
+      }
+      toast.success('Lease contract created successfully.');
       onClose();
-    } catch (e) {
-      console.error(e);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to create lease contract.';
+      setError(message);
+      toast.error(message);
     } finally {
       setLoading(false);
     }
   };
 
-  const inputStyle: React.CSSProperties = {
-    width: '100%',
-    padding: '10px 14px',
-    marginBottom: '12px',
-    backgroundColor: '#1a1a2e',
-    border: '1px solid #333',
-    borderRadius: '6px',
-    color: '#fff',
-    fontSize: '0.9rem',
-    outline: 'none',
-  };
+  const summaryItems = buildSummaryItems({
+    propertyId,
+    tenantId,
+    startDate,
+    endDate,
+    monthlyRent,
+    depositAmount,
+    ejariNumber,
+    ejariStatus,
+    frequencyLabel: chequeCountToFrequencyLabel(chequeCount),
+    pdcCount: pdcSchedule.length,
+  });
 
-  const buttonStyle: React.CSSProperties = {
-    padding: '10px 20px',
-    backgroundColor: '#ff6b6b',
-    color: '#fff',
-    border: 'none',
-    borderRadius: '6px',
-    cursor: 'pointer',
-    fontWeight: 600,
-    fontSize: '0.9rem',
-    marginRight: '8px',
-  };
+  return (
+    <div className="leasing-intake-overlay">
+      <div
+        className="leasing-intake-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="leasing-intake-modal-title"
+      >
+        <div className="leasing-intake-header">
+          <h2 id="leasing-intake-modal-title" className="leasing-intake-title">
+            Leasing Intake Wizard
+          </h2>
+          <button
+            type="button"
+            className="leasing-intake-close"
+            onClick={onClose}
+            aria-label="Close"
+          >
+            <X size={20} aria-hidden="true" />
+          </button>
+        </div>
 
-  const secondaryBtnStyle: React.CSSProperties = {
-    ...buttonStyle,
-    backgroundColor: '#333',
-    color: '#ccc',
-  };
+        <nav className="leasing-intake-stepper" aria-label="Wizard progress">
+          <ol className="leasing-intake-stepper-list">
+            {STEPS.map(item => {
+              const isActive = step === item.number;
+              const isCompleted = step > item.number;
+              const stateClass = isActive
+                ? 'leasing-intake-step--active'
+                : isCompleted
+                  ? 'leasing-intake-step--completed'
+                  : '';
+              return (
+                <li
+                  key={item.number}
+                  className={`leasing-intake-step ${stateClass}`.trim()}
+                  aria-current={isActive ? 'step' : undefined}
+                >
+                  <span className="leasing-intake-step-badge">{item.number}</span>
+                  <span>{item.label}</span>
+                </li>
+              );
+            })}
+          </ol>
+        </nav>
 
-  const renderStep = () => {
-    switch (step) {
-      case 1:
-        return (
-          <div>
-            <h3 style={{ color: 'var(--color-ff6b6b, #ff6b6b)', marginTop: 0, marginBottom: '16px' }}>Step 1 – Core Lease Details</h3>
-            <input placeholder="Property ID" value={propertyId} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPropertyId(e.target.value)} style={inputStyle} />
-            <input placeholder="Tenant ID" value={tenantId} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTenantId(e.target.value)} style={inputStyle} />
-            <input type="date" value={startDate} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setStartDate(e.target.value)} style={inputStyle} />
-            <input type="date" value={endDate} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEndDate(e.target.value)} style={inputStyle} />
-            <input placeholder="Monthly Rent (AED)" type="number" value={monthlyRent} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setMonthlyRent(e.target.value)} style={inputStyle} />
-            <input placeholder="Deposit (AED)" type="number" value={depositAmount} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setDepositAmount(e.target.value)} style={inputStyle} />
-            <div style={{ textAlign: 'right', marginTop: '16px' }}>
-              <button style={buttonStyle} onClick={next}>Next →</button>
-            </div>
+        {error && (
+          <div className="leasing-intake-alert" role="alert">
+            <AlertCircle size={16} aria-hidden="true" />
+            <span>{error}</span>
           </div>
-        );
-      case 2:
-        return (
+        )}
+
+        {step === 1 && (
           <div>
-            <h3 style={{ color: 'var(--color-ff6b6b, #ff6b6b)', marginTop: 0, marginBottom: '16px' }}>Step 2 – Ejari Compliance</h3>
-            <input placeholder="Ejari Number" value={ejariNumber} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEjariNumber(e.target.value)} style={inputStyle} />
-            <select value={ejariStatus} onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setEjariStatus(e.target.value as any)} style={inputStyle}>
-              <option value="Pending">Pending</option>
-              <option value="Registered">Registered</option>
-              <option value="Expired">Expired</option>
-              <option value="Cancelled">Cancelled</option>
-            </select>
-            <div style={{ textAlign: 'right', marginTop: '16px' }}>
-              <button style={secondaryBtnStyle} onClick={back}>← Back</button>
-              <button style={buttonStyle} onClick={next}>Next →</button>
+            <h3 className="leasing-intake-step-heading">Step 1 – Core Lease Details</h3>
+            <div className="leasing-intake-grid">
+              <div className="leasing-intake-field">
+                <label htmlFor="lease-property-id" className="leasing-intake-label">
+                  Property ID
+                </label>
+                <input
+                  id="lease-property-id"
+                  className="leasing-intake-input"
+                  placeholder="e.g. PROP-101"
+                  value={propertyId}
+                  onChange={e => setPropertyId(e.target.value)}
+                />
+              </div>
+              <div className="leasing-intake-field">
+                <label htmlFor="lease-tenant-id" className="leasing-intake-label">
+                  Tenant ID
+                </label>
+                <input
+                  id="lease-tenant-id"
+                  className="leasing-intake-input"
+                  placeholder="e.g. TEN-204"
+                  value={tenantId}
+                  onChange={e => setTenantId(e.target.value)}
+                />
+              </div>
+              <div className="leasing-intake-field">
+                <label htmlFor="lease-start-date" className="leasing-intake-label">
+                  Start Date
+                </label>
+                <input
+                  id="lease-start-date"
+                  type="date"
+                  className="leasing-intake-input"
+                  value={startDate}
+                  onChange={e => setStartDate(e.target.value)}
+                />
+              </div>
+              <div className="leasing-intake-field">
+                <label htmlFor="lease-end-date" className="leasing-intake-label">
+                  End Date
+                </label>
+                <input
+                  id="lease-end-date"
+                  type="date"
+                  className="leasing-intake-input"
+                  value={endDate}
+                  onChange={e => setEndDate(e.target.value)}
+                />
+              </div>
+              <div className="leasing-intake-field">
+                <label htmlFor="lease-monthly-rent" className="leasing-intake-label">
+                  Monthly Rent (AED)
+                </label>
+                <input
+                  id="lease-monthly-rent"
+                  type="number"
+                  min="1"
+                  className="leasing-intake-input"
+                  placeholder="e.g. 12000"
+                  value={monthlyRent}
+                  onChange={e => setMonthlyRent(e.target.value)}
+                />
+              </div>
+              <div className="leasing-intake-field">
+                <label htmlFor="lease-deposit-amount" className="leasing-intake-label">
+                  Deposit (AED)
+                </label>
+                <input
+                  id="lease-deposit-amount"
+                  type="number"
+                  min="0"
+                  className="leasing-intake-input"
+                  placeholder="e.g. 7200"
+                  value={depositAmount}
+                  onChange={e => setDepositAmount(e.target.value)}
+                />
+              </div>
             </div>
-          </div>
-        );
-      case 3:
-        return (
-          <div>
-            <h3 style={{ color: 'var(--color-ff6b6b, #ff6b6b)', marginTop: 0, marginBottom: '16px' }}>Step 3 – PDC Cheque Schedule</h3>
-            <select value={chequeCount} onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setChequeCount(Number(e.target.value) as any)} style={inputStyle}>
-              <option value={1}>1 – Annual</option>
-              <option value={2}>2 – Bi‑annual</option>
-              <option value={4}>4 – Quarterly</option>
-              <option value={6}>6 – Bi‑monthly</option>
-              <option value={12}>12 – Monthly</option>
-            </select>
-            <button style={{ ...buttonStyle, backgroundColor: 'var(--accent-blue, #EF4444)', marginBottom: '16px' }} onClick={handleGenerateSchedule}>Generate Schedule</button>
-            {pdcSchedule.length > 0 && (
-              <table style={{ width: '100%', borderCollapse: 'collapse', color: 'var(--white, #fff)', fontSize: '0.85rem', marginBottom: '16px' }}>
-                <thead>
-                  <tr style={{ borderBottom: '1px solid var(--color-333, #333)', textAlign: 'left' }}>
-                    <th style={{ padding: '8px' }}>Cheque #</th>
-                    <th style={{ padding: '8px' }}>Bank</th>
-                    <th style={{ padding: '8px' }}>Due Date</th>
-                    <th style={{ padding: '8px' }}>Amount (AED)</th>
-                    <th style={{ padding: '8px' }}>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {pdcSchedule.map((c) => (
-                    <tr key={c.chequeNumber} style={{ borderBottom: '1px solid var(--color-222, #222)' }}>
-                      <td style={{ padding: '8px' }}>{c.chequeNumber}</td>
-                      <td style={{ padding: '8px' }}>{c.bankName}</td>
-                      <td style={{ padding: '8px' }}>{c.dueDate}</td>
-                      <td style={{ padding: '8px' }}>{c.amountAED}</td>
-                      <td style={{ padding: '8px' }}>{c.status}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-            <div style={{ textAlign: 'right', marginTop: '16px' }}>
-              <button style={secondaryBtnStyle} onClick={back}>← Back</button>
-              <button style={buttonStyle} onClick={next}>Next →</button>
-            </div>
-          </div>
-        );
-      case 4:
-        return (
-          <div>
-            <h3 style={{ color: 'var(--color-ff6b6b, #ff6b6b)', marginTop: 0, marginBottom: '16px' }}>Step 4 – Review & Submit</h3>
-            <pre style={{ background: 'var(--color-111, #111)', padding: '1rem', borderRadius: '4px', color: 'var(--color-00ffcc, #00ffcc)', fontSize: '0.8rem', overflowX: 'auto', maxHeight: '200px' }}>
-{JSON.stringify({ propertyId, tenantId, startDate, endDate, monthlyRent, depositAmount, ejariNumber, ejariStatus, chequeCount: chequeCountToFrequencyLabel(chequeCount), pdcSchedule }, null, 2)}
-            </pre>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--white, #fff)', margin: '16px 0', cursor: 'pointer' }}>
-              <input type="checkbox" checked={finalize} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFinalize(e.target.checked)} />
-              Confirm I have verified all data
-            </label>
-            <div style={{ textAlign: 'right', marginTop: '16px' }}>
-              <button style={secondaryBtnStyle} onClick={back}>← Back</button>
-              <button style={{ ...buttonStyle, backgroundColor: finalize ? 'var(--accent-green, #10b981)' : 'var(--color-555, #555)', cursor: finalize ? 'pointer' : 'not-allowed' }} disabled={!finalize || loading} onClick={handleSubmit}>
-                {loading ? 'Creating...' : 'Create Lease'}
+            <div className="leasing-intake-actions">
+              <button
+                type="button"
+                className="leasing-intake-btn leasing-intake-btn--primary"
+                onClick={handleNext}
+              >
+                <span>Next</span>
+                <ArrowRight size={16} aria-hidden="true" />
               </button>
             </div>
           </div>
-        );
-    }
-  };
+        )}
 
-  return (
-    <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(8px)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 1000 }}>
-      <div style={{ backgroundColor: 'var(--color-0d0d1a, #0d0d1a)', border: '1px solid var(--color-333, #333)', borderRadius: '12px', padding: '24px', width: '90%', maxWidth: '700px', maxHeight: '90vh', overflowY: 'auto', color: 'var(--white, #fff)' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--color-222, #222)', paddingBottom: '12px', marginBottom: '20px' }}>
-          <h2 style={{ margin: 0, fontSize: '1.25rem' }}>Leasing Intake Wizard</h2>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--color-888, #888)', fontSize: '1.5rem', cursor: 'pointer' }}>×</button>
-        </div>
-        {renderStep()}
+        {step === 2 && (
+          <LeasingIntakeEjariStep
+            ejariNumber={ejariNumber}
+            onEjariNumberChange={setEjariNumber}
+            ejariStatus={ejariStatus}
+            onEjariStatusChange={setEjariStatus}
+            ejariStatuses={EJARI_STATUSES}
+            onBack={handleBack}
+            onNext={handleNext}
+          />
+        )}
+
+        {step === 3 && (
+          <LeasingIntakePdcStep
+            chequeCount={chequeCount}
+            onChequeCountChange={setChequeCount}
+            onGenerateSchedule={handleGenerateSchedule}
+            pdcSchedule={pdcSchedule}
+            onBack={handleBack}
+            onNext={handleNext}
+          />
+        )}
+
+        {step === 4 && (
+          <LeasingIntakeReviewStep
+            summaryItems={summaryItems}
+            finalize={finalize}
+            onFinalizeChange={setFinalize}
+            loading={loading}
+            onBack={handleBack}
+            onSubmit={handleSubmit}
+          />
+        )}
       </div>
     </div>
   );
 };
 
 export default LeasingIntakeModal;
-

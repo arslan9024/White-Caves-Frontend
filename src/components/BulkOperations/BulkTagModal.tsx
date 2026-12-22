@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { X, Plus, Trash2 } from 'lucide-react';
 import './BulkStatusModal.css';
 
@@ -50,15 +50,29 @@ const BulkTagModal: React.FC<BulkTagModalProps> = ({
     }
   };
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') handleCancel();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   return (
     <div className="modal-overlay">
-      <div className="bulk-tag-modal">
+      <div
+        className="bulk-tag-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="bulk-tag-modal-title"
+      >
         <div className="modal-header">
-          <h2>Add Tags to Properties</h2>
-          <button className="modal-close" onClick={handleCancel}>
-            <X size={20} />
+          <h2 id="bulk-tag-modal-title">Add Tags to Properties</h2>
+          <button type="button" className="modal-close" onClick={handleCancel} aria-label="Close">
+            <X size={20} aria-hidden="true" />
           </button>
         </div>
 
@@ -69,20 +83,22 @@ const BulkTagModal: React.FC<BulkTagModalProps> = ({
           </p>
 
           <div className="tag-input-wrapper">
-            <div style={{ display: 'flex', gap: '8px', marginBottom: '10px' }}>
+            <div className="tag-input-row">
               <input
                 type="text"
                 placeholder="Enter a tag..."
                 value={tagInput}
                 onChange={e => setTagInput(e.target.value)}
                 onKeyPress={handleKeyPress}
+                aria-label="Tag name"
               />
               <button
-                className="btn-confirm"
+                type="button"
+                className="btn-confirm tag-add-btn"
                 onClick={handleAddTag}
-                style={{ padding: '10px 15px', width: 'auto' }}
+                aria-label="Add tag"
               >
-                <Plus size={16} />
+                <Plus size={16} aria-hidden="true" />
               </button>
             </div>
 
@@ -91,8 +107,12 @@ const BulkTagModal: React.FC<BulkTagModalProps> = ({
                 {tags.map((tag, index) => (
                   <div key={index} className="tag-item">
                     <span>{tag}</span>
-                    <button onClick={() => handleRemoveTag(index)}>
-                      <Trash2 size={12} />
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveTag(index)}
+                      aria-label={`Remove ${tag}`}
+                    >
+                      <Trash2 size={12} aria-hidden="true" />
                     </button>
                   </div>
                 ))}
@@ -115,4 +135,3 @@ const BulkTagModal: React.FC<BulkTagModalProps> = ({
 };
 
 export default BulkTagModal;
-

@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { X, AlertCircle } from 'lucide-react';
+import { BULK_STATUS_OPTIONS } from './BulkOperations.constants';
 import './BulkStatusModal.css';
 
 interface BulkStatusModalProps {
@@ -17,16 +18,6 @@ const BulkStatusModal: React.FC<BulkStatusModalProps> = ({
 }) => {
   const [selectedStatus, setSelectedStatus] = useState('');
 
-  const statuses = [
-    { value: 'available', label: 'Available', color: '#10b981' },
-    { value: 'occupied', label: 'Occupied', color: '#ef4444' },
-    { value: 'maintenance', label: 'Maintenance', color: '#6b7280' },
-    { value: 'ready_for_leasing', label: 'Ready for Leasing', color: '#10b981' },
-    { value: 'offer_in_progress', label: 'Offer In Progress', color: '#f59e0b' },
-    { value: 'contract_generation', label: 'Contract Generation', color: '#EF4444' },
-    { value: 'archived', label: 'Archived', color: '#9ca3af' },
-  ];
-
   const handleConfirm = () => {
     if (selectedStatus) {
       onConfirm(selectedStatus);
@@ -39,15 +30,29 @@ const BulkStatusModal: React.FC<BulkStatusModalProps> = ({
     onCancel();
   };
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') handleCancel();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   return (
     <div className="modal-overlay">
-      <div className="bulk-status-modal">
+      <div
+        className="bulk-status-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="bulk-status-modal-title"
+      >
         <div className="modal-header">
-          <h2>Update Property Status</h2>
-          <button className="modal-close" onClick={handleCancel}>
-            <X size={20} />
+          <h2 id="bulk-status-modal-title">Update Property Status</h2>
+          <button type="button" className="modal-close" onClick={handleCancel} aria-label="Close">
+            <X size={20} aria-hidden="true" />
           </button>
         </div>
 
@@ -58,13 +63,14 @@ const BulkStatusModal: React.FC<BulkStatusModalProps> = ({
           </p>
 
           <div className="status-grid">
-            {statuses.map(status => (
+            {BULK_STATUS_OPTIONS.map(status => (
               <button
+                type="button"
                 key={status.value}
                 className={`status-option ${selectedStatus === status.value ? 'selected' : ''}`}
                 onClick={() => setSelectedStatus(status.value)}
               >
-                <div className="status-color" style={{ backgroundColor: status.color }}></div>
+                <div className={`status-color ${status.dotClass}`}></div>
                 <span>{status.label}</span>
               </button>
             ))}
@@ -72,10 +78,10 @@ const BulkStatusModal: React.FC<BulkStatusModalProps> = ({
 
           {selectedStatus && (
             <div className="status-preview">
-              <AlertCircle size={16} />
+              <AlertCircle size={16} aria-hidden="true" />
               <p>
                 Will update all {propertyCount} properties to{' '}
-                <strong>{statuses.find(s => s.value === selectedStatus)?.label}</strong>
+                <strong>{BULK_STATUS_OPTIONS.find(s => s.value === selectedStatus)?.label}</strong>
               </p>
             </div>
           )}
@@ -95,4 +101,3 @@ const BulkStatusModal: React.FC<BulkStatusModalProps> = ({
 };
 
 export default BulkStatusModal;
-

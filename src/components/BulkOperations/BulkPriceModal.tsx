@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { X, AlertCircle } from 'lucide-react';
 import './BulkStatusModal.css';
 
@@ -17,7 +17,6 @@ const BulkPriceModal: React.FC<BulkPriceModalProps> = ({
 }) => {
   const [priceValue, setPriceValue] = useState('');
   const [operationType, setOperationType] = useState('set');
-  const [preview, setPreview] = useState(null);
 
   const handleConfirm = () => {
     if (priceValue) {
@@ -27,26 +26,38 @@ const BulkPriceModal: React.FC<BulkPriceModalProps> = ({
       });
       setPriceValue('');
       setOperationType('set');
-      setPreview(null);
     }
   };
 
   const handleCancel = () => {
     setPriceValue('');
     setOperationType('set');
-    setPreview(null);
     onCancel();
   };
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') handleCancel();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
   return (
     <div className="modal-overlay">
-      <div className="bulk-price-modal">
+      <div
+        className="bulk-price-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="bulk-price-modal-title"
+      >
         <div className="modal-header">
-          <h2>Update Property Prices</h2>
-          <button className="modal-close" onClick={handleCancel}>
-            <X size={20} />
+          <h2 id="bulk-price-modal-title">Update Property Prices</h2>
+          <button type="button" className="modal-close" onClick={handleCancel} aria-label="Close">
+            <X size={20} aria-hidden="true" />
           </button>
         </div>
 
@@ -68,10 +79,12 @@ const BulkPriceModal: React.FC<BulkPriceModalProps> = ({
             </select>
             <input
               type="number"
+              min="0"
               placeholder="Enter value"
               value={priceValue}
               onChange={e => setPriceValue(e.target.value)}
               step="0.01"
+              aria-label="Price value"
             />
             {operationType === 'set' && <span>AED</span>}
             {operationType === 'percentage' && <span>%</span>}
@@ -99,4 +112,3 @@ const BulkPriceModal: React.FC<BulkPriceModalProps> = ({
 };
 
 export default BulkPriceModal;
-

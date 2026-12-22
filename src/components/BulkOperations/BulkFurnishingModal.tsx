@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { X, AlertCircle } from 'lucide-react';
+import { BULK_FURNISHING_OPTIONS } from './BulkOperations.constants';
 import './BulkStatusModal.css';
 
 interface BulkFurnishingModalProps {
@@ -17,13 +18,6 @@ const BulkFurnishingModal: React.FC<BulkFurnishingModalProps> = ({
 }) => {
   const [selectedFurnishing, setSelectedFurnishing] = useState('');
 
-  const furnishingTypes = [
-    { value: 'unfurnished', label: 'Unfurnished' },
-    { value: 'semi-furnished', label: 'Semi-Furnished' },
-    { value: 'furnished', label: 'Furnished' },
-    { value: 'luxury-furnished', label: 'Luxury Furnished' },
-  ];
-
   const handleConfirm = () => {
     if (selectedFurnishing) {
       onConfirm(selectedFurnishing);
@@ -36,15 +30,29 @@ const BulkFurnishingModal: React.FC<BulkFurnishingModalProps> = ({
     onCancel();
   };
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') handleCancel();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   return (
     <div className="modal-overlay">
-      <div className="bulk-furnishing-modal">
+      <div
+        className="bulk-furnishing-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="bulk-furnishing-modal-title"
+      >
         <div className="modal-header">
-          <h2>Update Furnishing Type</h2>
-          <button className="modal-close" onClick={handleCancel}>
-            <X size={20} />
+          <h2 id="bulk-furnishing-modal-title">Update Furnishing Type</h2>
+          <button type="button" className="modal-close" onClick={handleCancel} aria-label="Close">
+            <X size={20} aria-hidden="true" />
           </button>
         </div>
 
@@ -55,8 +63,9 @@ const BulkFurnishingModal: React.FC<BulkFurnishingModalProps> = ({
           </p>
 
           <div className="status-grid">
-            {furnishingTypes.map(type => (
+            {BULK_FURNISHING_OPTIONS.map(type => (
               <button
+                type="button"
                 key={type.value}
                 className={`status-option ${selectedFurnishing === type.value ? 'selected' : ''}`}
                 onClick={() => setSelectedFurnishing(type.value)}
@@ -68,10 +77,12 @@ const BulkFurnishingModal: React.FC<BulkFurnishingModalProps> = ({
 
           {selectedFurnishing && (
             <div className="status-preview">
-              <AlertCircle size={16} />
+              <AlertCircle size={16} aria-hidden="true" />
               <p>
                 Will update all {propertyCount} properties to{' '}
-                <strong>{furnishingTypes.find(t => t.value === selectedFurnishing)?.label}</strong>
+                <strong>
+                  {BULK_FURNISHING_OPTIONS.find(t => t.value === selectedFurnishing)?.label}
+                </strong>
               </p>
             </div>
           )}
@@ -91,4 +102,3 @@ const BulkFurnishingModal: React.FC<BulkFurnishingModalProps> = ({
 };
 
 export default BulkFurnishingModal;
-

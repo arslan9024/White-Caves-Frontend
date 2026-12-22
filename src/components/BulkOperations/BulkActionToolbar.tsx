@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertCircle, Trash2, Mail, Tag, DollarSign, Home, Check } from 'lucide-react';
+import { Trash2, Mail, Tag, DollarSign, Home, Check, X } from 'lucide-react';
 import './BulkActionToolbar.css';
 
 interface BulkActionToolbarProps {
@@ -101,12 +101,14 @@ const BulkActionToolbar: React.FC<BulkActionToolbarProps> = ({
 
         {/* Clear Button */}
         <button
+          type="button"
           className="toolbar-btn-clear"
           onClick={onClear}
           disabled={isLoading}
           title="Clear selection"
+          aria-label="Clear selection"
         >
-          ✕
+          <X size={16} aria-hidden="true" />
         </button>
       </div>
 
@@ -122,4 +124,3 @@ const BulkActionToolbar: React.FC<BulkActionToolbarProps> = ({
 };
 
 export default BulkActionToolbar;
-

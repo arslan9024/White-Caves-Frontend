@@ -1,12 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
+import { BULK_NOTIFICATION_TEMPLATES, BulkNotificationTemplate } from './BulkOperations.constants';
 import './BulkStatusModal.css';
-
-interface NotificationTemplate {
-  label: string;
-  message: string;
-  type: string;
-}
 
 interface BulkNotificationModalProps {
   isOpen: boolean;
@@ -24,33 +19,7 @@ const BulkNotificationModal: React.FC<BulkNotificationModalProps> = ({
   const [message, setMessage] = useState('');
   const [messageType, setMessageType] = useState('info');
 
-  const templates = [
-    {
-      label: 'Viewings Available',
-      message:
-        'These properties are now available for viewings. Please schedule appointments with interested clients.',
-      type: 'info',
-    },
-    {
-      label: 'Price Update',
-      message:
-        'The rental rates for these properties have been updated. Please inform clients accordingly.',
-      type: 'info',
-    },
-    {
-      label: 'Maintenance Notice',
-      message: 'These properties are scheduled for maintenance. Please coordinate with tenants.',
-      type: 'warning',
-    },
-    {
-      label: 'Lease Renewal',
-      message:
-        'Lease renewal documents are ready for the following properties. Please contact tenants.',
-      type: 'info',
-    },
-  ];
-
-  const handleUseTemplate = (template: NotificationTemplate) => {
+  const handleUseTemplate = (template: BulkNotificationTemplate) => {
     setMessage(template.message);
     setMessageType(template.type);
   };
@@ -72,15 +41,29 @@ const BulkNotificationModal: React.FC<BulkNotificationModalProps> = ({
     onCancel();
   };
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') handleCancel();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   return (
     <div className="modal-overlay">
-      <div className="bulk-notification-modal">
+      <div
+        className="bulk-notification-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="bulk-notification-modal-title"
+      >
         <div className="modal-header">
-          <h2>Send Notification</h2>
-          <button className="modal-close" onClick={handleCancel}>
-            <X size={20} />
+          <h2 id="bulk-notification-modal-title">Send Notification</h2>
+          <button type="button" className="modal-close" onClick={handleCancel} aria-label="Close">
+            <X size={20} aria-hidden="true" />
           </button>
         </div>
 
@@ -90,8 +73,9 @@ const BulkNotificationModal: React.FC<BulkNotificationModalProps> = ({
           </p>
 
           <div className="notification-template">
-            {templates.map((template, index) => (
+            {BULK_NOTIFICATION_TEMPLATES.map((template, index) => (
               <button
+                type="button"
                 key={index}
                 className="template-btn"
                 onClick={() => handleUseTemplate(template)}
@@ -106,30 +90,18 @@ const BulkNotificationModal: React.FC<BulkNotificationModalProps> = ({
             placeholder="Enter your message here..."
             value={message}
             onChange={e => setMessage(e.target.value)}
+            aria-label="Notification message"
           />
 
-          <div style={{ marginTop: '10px' }}>
-            <label
-              style={{
-                fontSize: '13px',
-                fontWeight: '600',
-                color: 'var(--text-primary)',
-                display: 'block',
-                marginBottom: '8px',
-              }}
-            >
+          <div className="notification-type-group">
+            <label htmlFor="bulk-notification-type" className="notification-type-label">
               Notification Type:
             </label>
             <select
+              id="bulk-notification-type"
+              className="notification-type-select"
               value={messageType}
               onChange={e => setMessageType(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '8px 12px',
-                border: '1px solid #d1d5db',
-                borderRadius: '6px',
-                fontSize: '13px',
-              }}
             >
               <option value="info">Information</option>
               <option value="warning">Warning</option>
@@ -152,4 +124,3 @@ const BulkNotificationModal: React.FC<BulkNotificationModalProps> = ({
 };
 
 export default BulkNotificationModal;
-
