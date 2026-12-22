@@ -12,10 +12,10 @@
 
 <!-- AEGIS:METRICS:START -->
 
-**AEGIS V6.1 Live Telemetry** (generated `2026-12-22T14:50:56.036Z`)
+**AEGIS V6.1 Live Telemetry** (generated `2026-12-22T16:12:32.765Z`)
 
-- **Symbols Indexed:** 16651 across 6937 files
-- **Architecture:** 806 OOP classes | 1700 FP functions | 2444 React components | 143 Prisma models
+- **Symbols Indexed:** 16654 across 6938 files
+- **Architecture:** 806 OOP classes | 1703 FP functions | 2444 React components | 143 Prisma models
 - **AI Actors:** 1684 total (12 Directors, 134 Subagents, 1538 Zoe Business Assistants)
 - **RUP Triads:** 499 actions | 0 domain objects | 499 linked symbols
 

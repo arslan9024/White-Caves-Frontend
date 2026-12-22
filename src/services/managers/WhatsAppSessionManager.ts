@@ -17,8 +17,45 @@ export class WhatsAppSessionManager {
   private sessions: Map<string, ActiveSession> = new Map();
   private takeoverTimers: Map<string, number> = new Map();
   private readonly takeoverDurationMs = 30 * 60 * 1000; // 30 minutes
+  private readonly storageKey = 'wc_whatsapp_fleet_sessions_v1';
 
-  private constructor() {}
+  private constructor() {
+    this.hydrateFromStorage();
+  }
+
+  private hydrateFromStorage(): void {
+    try {
+      if (typeof window === 'undefined' || !window.localStorage) return;
+      const raw = window.localStorage.getItem(this.storageKey);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as ActiveSession[];
+      if (!Array.isArray(parsed)) return;
+      const now = Date.now();
+      for (const item of parsed) {
+        if (!item?.sessionId) continue;
+        const takeoverActive =
+          Boolean(item.humanTakeoverActive) &&
+          typeof item.takeoverExpiresAt === 'number' &&
+          item.takeoverExpiresAt > now;
+        this.sessions.set(item.sessionId, {
+          ...item,
+          humanTakeoverActive: takeoverActive,
+          takeoverExpiresAt: takeoverActive ? item.takeoverExpiresAt : null,
+        });
+      }
+    } catch {
+      // Ignore corrupted storage
+    }
+  }
+
+  private persistToStorage(): void {
+    try {
+      if (typeof window === 'undefined' || !window.localStorage) return;
+      window.localStorage.setItem(this.storageKey, JSON.stringify(this.listSessions()));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
 
   public static getInstance(): WhatsAppSessionManager {
     if (!WhatsAppSessionManager.instance) {
@@ -32,6 +69,7 @@ export class WhatsAppSessionManager {
     if (existing) {
       existing.phoneNumber = phoneNumber;
       existing.paired = paired;
+      this.persistToStorage();
       return existing;
     }
 
@@ -44,6 +82,7 @@ export class WhatsAppSessionManager {
       lastMessageTimestamp: Date.now(),
     };
     this.sessions.set(sessionId, session);
+    this.persistToStorage();
     return session;
   }
 
@@ -78,6 +117,7 @@ export class WhatsAppSessionManager {
     }, this.takeoverDurationMs);
 
     this.takeoverTimers.set(sessionId, timer);
+    this.persistToStorage();
     return true;
   }
 
@@ -96,6 +136,7 @@ export class WhatsAppSessionManager {
 
     session.humanTakeoverActive = false;
     session.takeoverExpiresAt = null;
+    this.persistToStorage();
     return true;
   }
 
@@ -103,11 +144,13 @@ export class WhatsAppSessionManager {
     const session = this.sessions.get(sessionId);
     if (session) {
       session.lastMessageTimestamp = Date.now();
+      this.persistToStorage();
     }
   }
 
   public removeSession(sessionId: string): void {
     this.releaseHumanTakeover(sessionId);
     this.sessions.delete(sessionId);
+    this.persistToStorage();
   }
 }

@@ -55,7 +55,7 @@ export const hydrateFleetMap = (sims: readonly FleetSim[]): FleetSimMap => {
       label: raw.label ?? raw.maskedPhone ?? raw.simId,
       deviceLinked: raw.deviceLinked ?? raw.status === 'READY',
       threeWayVerified: raw.threeWayVerified ?? false,
-      updatedAt: raw.updatedAt ?? new Date().toISOString(),
+      updatedAt: raw.updatedAt ?? '',
     });
   }
   return next;
@@ -119,7 +119,7 @@ export const applyLiveStatusEventToMap = (
           ? false
           : existing.deviceLinked),
     threeWayVerified: payload.threeWayVerified ?? existing.threeWayVerified,
-    updatedAt: payload.updatedAt ?? payload.timestamp ?? new Date().toISOString(),
+    updatedAt: payload.updatedAt ?? payload.timestamp ?? '',
   });
   return next;
 };
@@ -145,7 +145,7 @@ export const applyStageEventToMap = (
         : nextStatus === 'DISCONNECTED' || nextStatus === 'NEEDS_PAIRING'
           ? false
           : existing.deviceLinked,
-    updatedAt: event.updatedAt ?? new Date().toISOString(),
+    updatedAt: event.updatedAt ?? '',
   });
   return next;
 };

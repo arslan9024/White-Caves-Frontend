@@ -8,7 +8,8 @@ import {
   transitionPairingState,
 } from '../../utils/whatsapp/pairingState.fp';
 
-const HANDSHAKE_TIMEOUT_MS = 15_000;
+const HANDSHAKE_TIMEOUT_MS = 95_000;
+const PAIRING_STATUS_POLL_MS = 3_000;
 
 export function useSimPairing(simId: string, phone: string) {
   const [machine, dispatch] = useReducer(transitionPairingState, INITIAL_PAIRING_STATE);
@@ -17,6 +18,7 @@ export function useSimPairing(simId: string, phone: string) {
   const [retryAfterSeconds, setRetryAfterSeconds] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [isUnderReview, setIsUnderReview] = useState(false);
+  const [isLinked, setIsLinked] = useState(false);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -25,6 +27,33 @@ export function useSimPairing(simId: string, phone: string) {
     }, 1000);
     return () => clearInterval(timer);
   }, [expiresAtIso]);
+
+  useEffect(() => {
+    if (machine.phase !== 'CODE_READY' && machine.phase !== 'QR_READY') return;
+    let active = true;
+    const poll = async () => {
+      try {
+        const res = await executeApiFetch<{ status?: string; paired?: boolean }>({
+          url: `/api/whatsapp/fleet/sims/${encodeURIComponent(simId)}/pairing-status`,
+          method: 'GET',
+          timeoutMs: 5_000,
+          maxRetries: 0,
+        });
+        if (!active) return;
+        const s = res?.status?.toUpperCase();
+        if (res?.paired || s === 'ONLINE' || s === 'CONNECTED' || s === 'READY' || s === 'PAIRED') {
+          setIsLinked(true);
+        }
+      } catch {
+        // Keep polling until linked or modal closes
+      }
+    };
+    const interval = setInterval(poll, PAIRING_STATUS_POLL_MS);
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
+  }, [machine.phase, simId]);
 
   const requestPairingCode = useCallback(
     async (forceFreshPair = true, method: 'code' | 'qr' = 'code') => {
@@ -99,7 +128,7 @@ export function useSimPairing(simId: string, phone: string) {
         }
         const msg =
           apiErr.code === 'ABORTED' || (err instanceof Error && err.name === 'AbortError')
-            ? 'Pairing handshake timed out after 15s. Click Retry.'
+            ? 'Pairing handshake timed out after 95s. Click Retry.'
             : err instanceof Error
               ? err.message
               : 'PAIRING_REQUEST_FAILED';
@@ -126,6 +155,7 @@ export function useSimPairing(simId: string, phone: string) {
     retryAfterSeconds,
     isLoading,
     isUnderReview,
+    isLinked,
     requestPairingCode,
   };
 }
