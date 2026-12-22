@@ -6,5 +6,8 @@ export { PairingOnboardingView } from './PairingOnboardingView';
 export { PairingRecoveryView } from './PairingRecoveryView';
 export { PairingHealthView } from './PairingHealthView';
 export { PairingModalFooter } from './PairingModalFooter';
+export * from './recovery-check';
+export * from './method-tabs';
+export * from './instructions';
 export { SimPairingModal } from '../SimPairingModal';
 export { TuiWhatsAppPairingModal } from '../../../pages/serverStatus/TuiWhatsAppPairingModal';
