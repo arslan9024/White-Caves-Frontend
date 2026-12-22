@@ -27,6 +27,7 @@ export const SimPairingModal: React.FC<SimPairingModalProps> = ({ simId, phone, 
   const [forceFreshPair, setForceFreshPair] = useState(true);
   const [method, setMethod] = useState<'code' | 'qr'>('code');
   const [isRecoveringSession, setIsRecoveringSession] = useState(true);
+  const [recoveryState, setRecoveryState] = useState<'idle' | 'recovering' | 'failed'>('idle');
   const digitsOnly = phone.replace(/\D/g, '');
   const isPlaceholderPhone = digitsOnly.length < 8 || digitsOnly.endsWith('0000');
 
@@ -69,6 +70,35 @@ export const SimPairingModal: React.FC<SimPairingModalProps> = ({ simId, phone, 
     void requestPairingCode(true, method);
   };
 
+  const handleRecoverSession = async () => {
+    setRecoveryState('recovering');
+    try {
+      const res = await executeApiFetch<{
+        data?: { mode?: string; status?: string };
+      }>({
+        url: `/api/whatsapp/fleet/${encodeURIComponent(simId)}/reconnect`,
+        method: 'POST',
+        body: JSON.stringify({ forceNewPairing: false }),
+        timeoutMs: 95_000,
+        maxRetries: 0,
+      });
+      const status = res?.data?.status?.toUpperCase();
+      if (
+        res?.data?.mode === 'RESUME_SAVED_SESSION' ||
+        status === 'CONNECTED' ||
+        status === 'READY' ||
+        status === 'ONLINE' ||
+        status === 'PAIRED'
+      ) {
+        onClose();
+        return;
+      }
+      setRecoveryState('failed');
+    } catch {
+      setRecoveryState('failed');
+    }
+  };
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4">
       <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 shadow-xl dark:border-slate-800 dark:bg-slate-900">
@@ -107,6 +137,25 @@ export const SimPairingModal: React.FC<SimPairingModalProps> = ({ simId, phone, 
           </div>
         ) : (
           <>
+            <div className="mb-3 flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-800 dark:bg-slate-800/60">
+              <span className="text-xs text-slate-600 dark:text-slate-300">
+                {recoveryState === 'failed'
+                  ? 'Recovery not possible — please pair again with 8-Digit Code or QR Code below.'
+                  : 'Try recovering saved WhatsApp session first.'}
+              </span>
+              <button
+                type="button"
+                onClick={() => void handleRecoverSession()}
+                disabled={recoveryState === 'recovering' || isLoading || isUnderReview}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white hover:bg-slate-700 disabled:opacity-40 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
+              >
+                <RefreshCw
+                  className={`h-3 w-3 ${recoveryState === 'recovering' ? 'animate-spin' : ''}`}
+                />
+                {recoveryState === 'recovering' ? 'Recovering...' : 'Recover First'}
+              </button>
+            </div>
+
             <div className="mb-3 grid grid-cols-2 gap-2 rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
               <button
                 type="button"
