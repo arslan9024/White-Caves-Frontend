@@ -5,7 +5,8 @@
  * Single Purpose File Law: < 350 lines
  */
 
-export type SupportedLanguage = 'en' | 'ar' | 'es' | 'ru';
+import type { SupportedLanguage } from '../../../shared/i18n.types';
+export type { SupportedLanguage };
 
 export interface DealTranslations {
   dir: 'ltr' | 'rtl';
@@ -134,4 +135,3 @@ export function getDealI18n(lang: SupportedLanguage = 'en'): DealTranslations {
 }
 
 export default DEAL_TRANSLATIONS;
-

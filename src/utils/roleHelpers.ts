@@ -5,7 +5,7 @@
 
 import { getRank, resolveBackendRole, ROLE_HIERARCHY } from './permissions';
 
-export { getRank } from './permissions';
+export { getRank, isStaff, isCustomer, isGeneralUser } from './permissions';
 
 export function isOwnerRole(role: string | null): boolean {
   return resolveBackendRole(role ?? '') === 'owner';
@@ -16,18 +16,6 @@ export function isAdminOrAbove(role: string | null): boolean {
   // eslint-disable-next-line security/detect-object-injection
   const level = ROLE_HIERARCHY[resolved] ?? 0;
   return level >= 80;
-}
-
-export function isStaff(role: string | null): boolean {
-  return getRank(role) === 2;
-}
-
-export function isCustomer(role: string | null): boolean {
-  return getRank(role) === 3;
-}
-
-export function isGeneralUser(role: string | null): boolean {
-  return getRank(role) === 1;
 }
 
 export function isAgentRole(role: string | null): boolean {
@@ -98,4 +86,3 @@ export function getRoleBadgeColor(role: string | null): string {
   if (resolved === 'property_owner') return '#f97316'; // orange
   return '#6b7280'; // gray — default
 }
-
