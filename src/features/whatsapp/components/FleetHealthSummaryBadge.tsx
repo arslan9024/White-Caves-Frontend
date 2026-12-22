@@ -8,7 +8,7 @@ import { Link } from 'react-router-dom';
 import { computeFleetStatusCounts, hydrateFleetMap } from '../logic/fleetMapStore.fp';
 import type { FleetSim } from '../types/fleet.types';
 
-export const FleetHealthSummaryBadge: React.FC = () => {
+const FleetHealthSummaryBadge: React.FC = () => {
   const [readyCount, setReadyCount] = useState<number>(0);
   const [totalCount, setTotalCount] = useState<number>(0);
   const [masterVerified, setMasterVerified] = useState<boolean>(false);

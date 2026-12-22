@@ -22,7 +22,7 @@ interface UnifiedFleetPairingModalProps {
   readonly onStageEvent: (event: PairingStageEvent) => void;
 }
 
-export const UnifiedFleetPairingModal: React.FC<UnifiedFleetPairingModalProps> = ({
+const UnifiedFleetPairingModal: React.FC<UnifiedFleetPairingModalProps> = ({
   sim,
   socket,
   onClose,
