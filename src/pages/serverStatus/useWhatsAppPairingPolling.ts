@@ -16,7 +16,7 @@ interface UseWhatsAppPairingPollingParams {
   onPaired?: () => void;
 }
 
-const PAIRING_POLL_INTERVAL_MS = 10_000;
+const PAIRING_POLL_INTERVAL_MS = 2_000;
 const REQUESTING_CODE_WATCHDOG_MS = 20_000;
 
 export function useWhatsAppPairingPolling({
