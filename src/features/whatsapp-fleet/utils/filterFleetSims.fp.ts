@@ -40,7 +40,7 @@ export function isMasterSim(sim: FleetSimFilterable): boolean {
   if (sim.isPrimaryMaster || sim.isPinnedMaster) return true;
   const id = (sim.simId ?? '').trim().toLowerCase();
   const phone = (sim.maskedPhone ?? '').trim();
-  if (id === 'session-master' || id === 'session-sim-0' || id === '***0056') return true;
+  if (id === 'session-master' || id === 'session-971505760056' || id === '***0056') return true;
   if (phone === '***0056') return true;
   const role = normalizeToken(sim.role ?? sim.roleTier ?? sim.tier);
   return role === 'MASTER' || role === 'SOVEREIGN_MASTER' || role === 'PRIMARY_MASTER';
