@@ -1,7 +1,7 @@
 import React, { FC, useState } from 'react';
 import { RefreshCw, CheckCircle2, AlertCircle, QrCode, X, Volume2, VolumeX, Bell } from 'lucide-react';
 import { apiClient } from '../../../utils/apiClient';
-import { SimPairingModal } from '../../WhatsApp/pairing';
+import { WhatsAppPairingModal } from '../../comms/WhatsAppPairingModal/WhatsAppPairingModal';
 import { lindaAudioToast } from './LindaAudioToastNotificationService';
 
 export interface LindaLiveTopBarProps {
@@ -306,11 +306,7 @@ export const LindaLiveTopBar: FC<LindaLiveTopBarProps> = ({
             >
               <X size={16} />
             </button>
-            <SimPairingModal
-              simId="sim-0"
-              phone="+971505760056"
-              onClose={() => setShowPairingModal(false)}
-            />
+            <WhatsAppPairingModal />
           </div>
         </div>
       )}
