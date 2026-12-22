@@ -125,6 +125,22 @@ export const PairingOnboardingView: React.FC<PairingOnboardingViewProps> = ({
           <PairingQrView qrDataUrl={qrDataUrl} qrCountdown={qrCountdown} />
         )}
 
+        {phase === 'SYNCING' && (
+          <div
+            data-testid="pairing-syncing-view"
+            className="flex flex-col items-center justify-center gap-3 py-6 text-center"
+          >
+            <PairingLoadingView
+              stage={stage ?? 'SYNCING'}
+              message={stageMessage ?? 'Syncing WhatsApp Session...'}
+              progressPct={progressPct ?? 85}
+            />
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              Keep your phone connected
+            </p>
+          </div>
+        )}
+
         {phase === 'PAIRED' && <PairingReadyView />}
 
         {(phase === 'FAILED' || phase === 'RATE_LIMITED') && (

@@ -38,6 +38,30 @@ describe('pairingMachine.fp', () => {
     });
   });
 
+  it('transitions QR_READY and CODE_READY -> SYNCING -> PAIRED and clears credentials', () => {
+    const qrState = pairingMachineReducer(INITIAL_PAIRING_MACHINE_STATE, {
+      type: 'QR_RECEIVED',
+      qr: 'data:image/png;base64,abc',
+    });
+    expect(qrState.phase).toBe('QR_READY');
+
+    const syncingFromQr = pairingMachineReducer(qrState, { type: 'SYNCING' });
+    expect(syncingFromQr.phase).toBe('SYNCING');
+    expect(syncingFromQr.qr).toBeNull();
+    expect(syncingFromQr.code).toBeNull();
+
+    const codeState = pairingMachineReducer(INITIAL_PAIRING_MACHINE_STATE, {
+      type: 'CODE_RECEIVED',
+      code: 'ABCD-1234',
+    });
+    const syncingFromCode = pairingMachineReducer(codeState, { type: 'SYNCING' });
+    expect(syncingFromCode.phase).toBe('SYNCING');
+    expect(syncingFromCode.code).toBeNull();
+
+    const paired = pairingMachineReducer(syncingFromCode, { type: 'PAIRED' });
+    expect(paired.phase).toBe('PAIRED');
+  });
+
   it('masks phone numbers for UI display', () => {
     expect(maskPhoneDisplay('+971503869886')).toBe('+971***9886');
   });

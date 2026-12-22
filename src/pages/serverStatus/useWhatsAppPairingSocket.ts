@@ -119,6 +119,11 @@ export function useWhatsAppPairingSocket({
       if (!matchesSimId(payload?.simId ?? payload?.sessionId, payload?.maskedMsisdn)) {
         return;
       }
+      const stageUpper = String(payload?.stage ?? '').toUpperCase();
+      if (stageUpper === 'AUTHENTICATED' || stageUpper === 'SYNCING') {
+        clearHandshakeTimeout();
+        dispatch({ type: 'SYNCING' });
+      }
       applyStageEvent(payload);
     };
 
