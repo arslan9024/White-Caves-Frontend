@@ -61,3 +61,13 @@ export function computeCountdownPct(remainingSec: number, totalSec: number): num
   if (totalSec <= 0) return 0;
   return Math.max(0, Math.min(100, Math.round((remainingSec / totalSec) * 100)));
 }
+
+export function extractQrFromPairResponse(
+  json: Record<string, unknown> | null
+): string | undefined {
+  if (!json) return undefined;
+  const data = json.data as Record<string, unknown> | undefined;
+  const val =
+    data?.qr ?? data?.qrCode ?? data?.qrDataUrl ?? json.qr ?? json.qrCode ?? json.qrDataUrl;
+  return typeof val === 'string' && val.length > 0 ? val : undefined;
+}

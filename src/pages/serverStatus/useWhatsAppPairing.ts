@@ -9,7 +9,12 @@ import {
   pairingMachineReducer,
   maskPhoneDisplay,
 } from '../../features/whatsapp/pairingMachine.fp';
-import { type PairingTab, formatCodeForDisplay, isAbortError } from './pairingModalHelpers.fp';
+import {
+  type PairingTab,
+  extractQrFromPairResponse,
+  formatCodeForDisplay,
+  isAbortError,
+} from './pairingModalHelpers.fp';
 import type {
   FleetPairApiResponse,
   PairingMode,
@@ -140,7 +145,7 @@ export function useWhatsAppPairing(
 
         const rawCode =
           json?.data?.code ?? json?.data?.pairingCode ?? json?.code ?? json?.pairingCode;
-        const rawQr = json?.data?.qr ?? json?.data?.qrCode ?? json?.qr ?? json?.qrCode;
+        const rawQr = extractQrFromPairResponse(json as Record<string, unknown> | null);
         const resolvedStatus = String(json?.data?.status ?? '').toUpperCase();
 
         if (resolvedStatus === 'READY' || resolvedStatus === 'CONNECTED') {

@@ -47,26 +47,45 @@ export function useWhatsAppPairingPolling({
           return;
         }
         if (!res.ok || cancelled) return;
-        const json = (await res.json().catch(() => null)) as {
+        const raw = (await res.json().catch(() => null)) as {
           status?: string;
           state?: string;
           connected?: boolean;
           paired?: boolean;
           qr?: string | null;
+          qrCode?: string | null;
+          qrDataUrl?: string | null;
           code?: string | null;
+          pairingCode?: string | null;
           error?: string | null;
           retryAfterSeconds?: number | null;
+          data?: {
+            status?: string;
+            state?: string;
+            connected?: boolean;
+            paired?: boolean;
+            qr?: string | null;
+            qrCode?: string | null;
+            qrDataUrl?: string | null;
+            code?: string | null;
+            pairingCode?: string | null;
+            error?: string | null;
+            retryAfterSeconds?: number | null;
+          };
         } | null;
-        if (!json || cancelled) return;
+        if (!raw || cancelled) return;
+        const json = raw.data ? { ...raw, ...raw.data } : raw;
+        const resolvedQr = json.qr ?? json.qrCode ?? json.qrDataUrl ?? null;
+        const resolvedCode = json.code ?? json.pairingCode ?? null;
         const nextStatus = String(json.status ?? json.state ?? '').toUpperCase();
-        if (nextStatus === 'QR_FALLBACK' || (nextStatus === 'QR_READY' && json.qr)) {
+        if (nextStatus === 'QR_FALLBACK' || (nextStatus === 'QR_READY' && resolvedQr)) {
           clearHandshakeTimeout();
-          dispatch({ type: 'QR_RECEIVED', qr: json.qr ?? '' });
+          dispatch({ type: 'QR_RECEIVED', qr: resolvedQr ?? '' });
           return;
         }
-        if (nextStatus === 'CODE_READY' && json.code) {
+        if (nextStatus === 'CODE_READY' && resolvedCode) {
           clearHandshakeTimeout();
-          dispatch({ type: 'CODE_RECEIVED', code: json.code });
+          dispatch({ type: 'CODE_RECEIVED', code: resolvedCode });
           return;
         }
         if (nextStatus === 'ERROR' || nextStatus === 'FAILED') {
