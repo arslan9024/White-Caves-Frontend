@@ -19,6 +19,7 @@ import { FilterDesk } from './sections/FilterDesk';
 import { InventoryHeader } from './sections/InventoryHeader';
 import { PropertyMatrix } from './sections/PropertyMatrix';
 import { MaryGoogleSheetsSupervisorModal } from './sections/MaryGoogleSheetsSupervisorModal';
+import { NinaVoiceControls } from '../NinaWhatsAppBotCRM/NinaVoiceControls';
 import {
   buildFallbackOwner,
   buildOwnerMap,
@@ -155,6 +156,11 @@ export default function MaryInventoryCRM() {
         analyticsKPIs={analyticsKPIs}
         onOpenAddModal={() => setShowAddModal(true)}
         onOpenSheetsSupervisor={() => setShowSheetsModal(true)}
+      />
+
+      <NinaVoiceControls
+        onDispatchTranscript={text => setSearchTerm(text)}
+        dispatchLabel="Search Inventory"
       />
 
       <FilterDesk

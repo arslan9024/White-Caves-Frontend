@@ -2,13 +2,23 @@
  * NinaVoiceControls — Real-Time Voice UI Bar (AEG-042, zero inline styles)
  */
 
-import React from 'react';
-import { Mic, MicOff, Volume2, VolumeX, Globe, Trash2, AlertCircle } from 'lucide-react';
+import React, { useEffect } from 'react';
+import { Mic, MicOff, Volume2, VolumeX, Globe, Trash2, AlertCircle, Send } from 'lucide-react';
 import { useNinaVoice } from '../../../features/ninaVoice/useNinaVoice';
 import { NINA_VOICE_LANGUAGES } from '../../../features/ninaVoice/ninaVoice.constants';
 import type { NinaVoiceLanguage } from '../../../features/ninaVoice/ninaVoice.types';
 
-export const NinaVoiceControls: React.FC = () => {
+export interface NinaVoiceControlsProps {
+  onTranscriptChange?: (transcript: string) => void;
+  onDispatchTranscript?: (transcript: string, language: NinaVoiceLanguage) => void;
+  dispatchLabel?: string;
+}
+
+export const NinaVoiceControls: React.FC<NinaVoiceControlsProps> = ({
+  onTranscriptChange,
+  onDispatchTranscript,
+  dispatchLabel = 'Send',
+}) => {
   const {
     status,
     language,
@@ -27,6 +37,19 @@ export const NinaVoiceControls: React.FC = () => {
   const isListening = status === 'LISTENING';
   const isSpeaking = status === 'SPEAKING';
   const displayTranscript = [transcript, interimTranscript].filter(Boolean).join(' ').trim();
+
+  useEffect(() => {
+    if (onTranscriptChange) {
+      onTranscriptChange(displayTranscript);
+    }
+  }, [displayTranscript, onTranscriptChange]);
+
+  const handleDispatch = () => {
+    if (onDispatchTranscript && displayTranscript) {
+      onDispatchTranscript(displayTranscript, language);
+      clearTranscript();
+    }
+  };
 
   const handleToggleMic = () => {
     if (isListening) {
@@ -96,6 +119,18 @@ export const NinaVoiceControls: React.FC = () => {
             )}
             <span>{isSpeaking ? 'Stop' : 'Speak'}</span>
           </button>
+
+          {displayTranscript && onDispatchTranscript && (
+            <button
+              type="button"
+              onClick={handleDispatch}
+              data-testid="nina-voice-dispatch-btn"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-500 px-2.5 py-1.5 text-xs font-semibold text-slate-950 hover:bg-cyan-400"
+            >
+              <Send className="h-3.5 w-3.5" />
+              <span>{dispatchLabel}</span>
+            </button>
+          )}
 
           {displayTranscript && (
             <button

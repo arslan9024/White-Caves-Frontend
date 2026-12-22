@@ -1,5 +1,6 @@
 import React, { FC, useState, useRef, useCallback } from 'react';
 import styled, { keyframes } from 'styled-components';
+import { NinaVoiceControls } from '../../crm/NinaWhatsAppBotCRM/NinaVoiceControls';
 
 const fadeIn = keyframes`from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); }`;
 const blink = keyframes`0%, 100% { opacity: 1; } 50% { opacity: 0; }`;
@@ -115,6 +116,12 @@ export const NadiaAiChatbot: FC = () => {
       <QuickReplies>
         {QUICK.map(q => <QuickBtn key={q} onClick={() => sendMessage(q)}>{q}</QuickBtn>)}
       </QuickReplies>
+      <div className="px-4">
+        <NinaVoiceControls
+          onDispatchTranscript={text => sendMessage(text)}
+          dispatchLabel="Send to Nadia"
+        />
+      </div>
       <InputArea>
         <ChatInput
           placeholder="Ask Nadia about Dubai properties..."

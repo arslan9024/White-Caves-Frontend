@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi, afterEach } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { NinaVoiceControls } from './NinaVoiceControls';
 
 describe('NinaVoiceControls', () => {
@@ -24,5 +24,64 @@ describe('NinaVoiceControls', () => {
     fireEvent.click(screen.getByTestId('nina-voice-mic-btn'));
     expect(screen.getByTestId('nina-voice-status')).toHaveTextContent('ERROR');
     expect(screen.getByTestId('nina-voice-error')).toBeInTheDocument();
+  });
+
+  afterEach(() => {
+    delete (window as unknown as Record<string, unknown>).SpeechRecognition;
+  });
+
+  it('dispatches finalized voice transcript to message composition and clears it', () => {
+    let instance: {
+      onstart: (() => void) | null;
+      onresult: ((e: { resultIndex: number; results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> }) => void) | null;
+      start: () => void;
+      stop: () => void;
+      abort: () => void;
+    } | null = null;
+
+    (window as unknown as Record<string, unknown>).SpeechRecognition = class {
+      lang = 'en-AE';
+      continuous = true;
+      interimResults = true;
+      onstart: (() => void) | null = null;
+      onresult = null;
+      onerror = null;
+      onend = null;
+      constructor() {
+        instance = this as typeof instance;
+      }
+      start() {
+        this.onstart?.();
+      }
+      stop() {}
+      abort() {}
+    };
+
+    const onTranscriptChange = vi.fn();
+    const onDispatchTranscript = vi.fn();
+
+    render(
+      <NinaVoiceControls
+        onTranscriptChange={onTranscriptChange}
+        onDispatchTranscript={onDispatchTranscript}
+        dispatchLabel="Send to Nadia"
+      />
+    );
+
+    fireEvent.click(screen.getByTestId('nina-voice-mic-btn'));
+    act(() => {
+      instance?.onresult?.({
+        resultIndex: 0,
+        results: [{ isFinal: true, 0: { transcript: 'Show me Dubai Marina villas' } }],
+      });
+    });
+
+    expect(onTranscriptChange).toHaveBeenCalledWith('Show me Dubai Marina villas');
+    const dispatchBtn = screen.getByTestId('nina-voice-dispatch-btn');
+    expect(dispatchBtn).toHaveTextContent('Send to Nadia');
+
+    fireEvent.click(dispatchBtn);
+    expect(onDispatchTranscript).toHaveBeenCalledWith('Show me Dubai Marina villas', 'en-AE');
+    expect(screen.queryByTestId('nina-voice-dispatch-btn')).not.toBeInTheDocument();
   });
 });
