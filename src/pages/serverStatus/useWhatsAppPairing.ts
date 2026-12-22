@@ -29,6 +29,11 @@ export type { PairingMode, UseWhatsAppPairingResult } from './useWhatsAppPairing
 
 const HANDSHAKE_TIMEOUT_MS = 95_000;
 
+const resolveCanonicalSimId = (acc: WhatsAppFleetAccount): string =>
+  acc.role === 'PRIMARY_MASTER' || acc.role === 'MASTER' || acc.id === '***0056'
+    ? 'sim-0'
+    : toCanonicalSimId(acc.id, false);
+
 export function useWhatsAppPairing(
   account: WhatsAppFleetAccount | null,
   onClose: () => void,
@@ -82,13 +87,7 @@ export function useWhatsAppPairing(
   const handleClose = useCallback(() => {
     clearHandshakeTimeout();
     abortActiveRequest();
-    const isMaster =
-      account?.role === 'PRIMARY_MASTER' || account?.role === 'MASTER' || account?.id === '***0056';
-    reconcileSimOnClose(
-      account ? (isMaster ? 'sim-0' : toCanonicalSimId(account.id, false)) : null,
-      authFetch,
-      onPaired
-    );
+    reconcileSimOnClose(account ? resolveCanonicalSimId(account) : null, authFetch, onPaired);
     dispatch({ type: 'RESET' });
     onClose();
   }, [account, clearHandshakeTimeout, abortActiveRequest, onClose, onPaired]);
@@ -114,11 +113,7 @@ export function useWhatsAppPairing(
       }, HANDSHAKE_TIMEOUT_MS);
 
       try {
-        const isMaster =
-          account.role === 'PRIMARY_MASTER' ||
-          account.role === 'MASTER' ||
-          account.id === '***0056';
-        const canonicalId = isMaster ? 'sim-0' : toCanonicalSimId(account.id, false);
+        const canonicalId = resolveCanonicalSimId(account);
         const res = await authFetch(`/api/whatsapp/fleet/${encodeURIComponent(canonicalId)}/pair`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -194,17 +189,7 @@ export function useWhatsAppPairing(
   );
 
   const applyStageEvent = useCallback(
-    (evt: {
-      simId?: string;
-      sessionId?: string;
-      stage?: string;
-      progressPct?: number;
-      message?: string;
-      qrDataUrl?: string | null;
-      pairingCode?: string | null;
-      retryAfterSeconds?: number | null;
-      error?: string | null;
-    }) => {
+    (evt: PairingStagePayload) => {
       if (!evt?.stage) return;
       setStage(evt.stage);
       if (typeof evt.progressPct === 'number') setProgressPct(evt.progressPct);

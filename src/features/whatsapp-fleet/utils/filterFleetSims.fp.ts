@@ -46,7 +46,7 @@ export function isMasterSim(sim: FleetSimFilterable): boolean {
   return role === 'MASTER' || role === 'SOVEREIGN_MASTER' || role === 'PRIMARY_MASTER';
 }
 
-export function matchesFleetStatus(simStatus: string, filterStatus: FleetStatusFilter): boolean {
+function matchesFleetStatus(simStatus: string, filterStatus: FleetStatusFilter): boolean {
   if (filterStatus === 'ALL') return true;
   const normalized = normalizeToken(simStatus);
   switch (filterStatus) {
@@ -63,7 +63,7 @@ export function matchesFleetStatus(simStatus: string, filterStatus: FleetStatusF
   }
 }
 
-export function matchesFleetRoleTier(
+function matchesFleetRoleTier(
   sim: FleetSimFilterable,
   filterRoleTier: FleetRoleTierFilter
 ): boolean {
@@ -86,7 +86,7 @@ export function matchesFleetRoleTier(
   return true;
 }
 
-export function matchesFleetSearchQuery(sim: FleetSimFilterable, searchQuery: string): boolean {
+function matchesFleetSearchQuery(sim: FleetSimFilterable, searchQuery: string): boolean {
   const needle = searchQuery.trim().toLowerCase();
   if (!needle) return true;
 
