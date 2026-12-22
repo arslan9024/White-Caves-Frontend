@@ -61,25 +61,91 @@ export const hydrateFleetMap = (sims: readonly FleetSim[]): FleetSimMap => {
   return next;
 };
 
+const resolveFleetSimKey = (
+  current: FleetSimMap,
+  simId?: string | null,
+  sessionId?: string | null
+): string | null => {
+  if (simId && current.has(simId)) return simId;
+  if (sessionId && current.has(sessionId)) return sessionId;
+  if (simId === 'session-master' && current.has('sim-0')) return 'sim-0';
+  if (simId === 'sim-0' && current.has('session-master')) return 'session-master';
+  return null;
+};
+
+const normalizeLiveStatus = (raw?: string | null): FleetSim['status'] | undefined => {
+  if (!raw) return undefined;
+  if (raw === 'CONNECTED') return 'READY';
+  return raw as FleetSim['status'];
+};
+
+export interface LiveFleetStatusPayload {
+  readonly simId?: string | null;
+  readonly sessionId?: string | null;
+  readonly status?: string | null;
+  readonly state?: string | null;
+  readonly stage?: string | null;
+  readonly deviceLinked?: boolean;
+  readonly threeWayVerified?: boolean;
+  readonly updatedAt?: string | null;
+  readonly timestamp?: string | null;
+}
+
+/** Applies a real-time Socket.IO status, pairing, or heartbeat payload into the Map */
+export const applyLiveStatusEventToMap = (
+  current: FleetSimMap,
+  payload: LiveFleetStatusPayload
+): FleetSimMap => {
+  const key = resolveFleetSimKey(current, payload.simId, payload.sessionId);
+  if (!key) return current;
+  const existing = current.get(key);
+  if (!existing) return current;
+
+  const nextStatus =
+    normalizeLiveStatus(payload.status) ??
+    normalizeLiveStatus(payload.state) ??
+    normalizeLiveStatus(payload.stage) ??
+    existing.status;
+
+  const next = new Map(current);
+  next.set(key, {
+    ...existing,
+    status: nextStatus,
+    deviceLinked:
+      payload.deviceLinked ??
+      (nextStatus === 'READY' || nextStatus === 'AUTHENTICATED' || nextStatus === 'SYNCING'
+        ? true
+        : nextStatus === 'DISCONNECTED' || nextStatus === 'NEEDS_PAIRING'
+          ? false
+          : existing.deviceLinked),
+    threeWayVerified: payload.threeWayVerified ?? existing.threeWayVerified,
+    updatedAt: payload.updatedAt ?? payload.timestamp ?? new Date().toISOString(),
+  });
+  return next;
+};
+
 /** Applies a real-time Socket.IO pairing stage update into the Map */
 export const applyStageEventToMap = (
   current: FleetSimMap,
   event: PairingStageEvent
 ): FleetSimMap => {
-  const existing = current.get(event.simId);
+  const key = resolveFleetSimKey(current, event.simId);
+  if (!key) return current;
+  const existing = current.get(key);
   if (!existing) return current;
 
+  const nextStatus = normalizeLiveStatus(event.stage) ?? existing.status;
   const next = new Map(current);
-  next.set(event.simId, {
+  next.set(key, {
     ...existing,
-    status: event.stage,
+    status: nextStatus,
     deviceLinked:
-      event.stage === 'READY' || event.stage === 'AUTHENTICATED' || event.stage === 'SYNCING'
+      nextStatus === 'READY' || nextStatus === 'AUTHENTICATED' || nextStatus === 'SYNCING'
         ? true
-        : event.stage === 'DISCONNECTED' || event.stage === 'NEEDS_PAIRING'
+        : nextStatus === 'DISCONNECTED' || nextStatus === 'NEEDS_PAIRING'
           ? false
           : existing.deviceLinked,
-    updatedAt: event.updatedAt,
+    updatedAt: event.updatedAt ?? new Date().toISOString(),
   });
   return next;
 };

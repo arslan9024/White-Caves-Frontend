@@ -8,12 +8,14 @@ import { authFetch } from '../../utils/authFetch';
 import { io, type Socket } from 'socket.io-client';
 import type { FleetFilterTab, FleetSim, FleetSimMap, PairingStageEvent } from './types/fleet.types';
 import {
+  applyLiveStatusEventToMap,
   applyStageEventToMap,
   computeFleetStatusCounts,
   hydrateFleetMap,
   removeFleetSim,
   selectFilteredSortedSims,
   upsertFleetSim,
+  type LiveFleetStatusPayload,
 } from './logic/fleetMapStore.fp';
 import { FleetCommandHeader } from './components/FleetCommandHeader';
 import { FleetControlToolbar } from './components/FleetControlToolbar';
@@ -46,9 +48,20 @@ export const WhatsAppFleetPage: React.FC = () => {
     const s = io({ path: '/socket.io' });
     setSocket(s);
 
+    const handleLiveStatus = (payload: LiveFleetStatusPayload) => {
+      if (payload?.simId || payload?.sessionId) {
+        setFleetMap(prev => applyLiveStatusEventToMap(prev, payload));
+      } else {
+        void fetchFleetHealth();
+      }
+    };
+
     s.on('connect', () => setSocketConnected(true));
     s.on('disconnect', () => setSocketConnected(false));
-    s.on('whatsapp:fleet:update', () => void fetchFleetHealth());
+    s.on('whatsapp:fleet:update', handleLiveStatus);
+    s.on('whatsapp:fleet:status', handleLiveStatus);
+    s.on('whatsapp:fleet:pairing', handleLiveStatus);
+    s.on('whatsapp:fleet:heartbeat', handleLiveStatus);
     s.on('whatsapp:fleet:snapshot', (payload: { sims?: FleetSim[] }) => {
       if (Array.isArray(payload?.sims)) {
         setFleetMap(hydrateFleetMap(payload.sims));
