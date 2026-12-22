@@ -12,7 +12,7 @@ export interface RecoveryCheckState {
 }
 
 export function useRecoveryCheck(simId: string, onRecovered: () => void): RecoveryCheckState {
-  const [isRecoveringSession, setIsRecoveringSession] = useState(true);
+  const [isRecoveringSession, setIsRecoveringSession] = useState(false);
   const [recoveryFailed, setRecoveryFailed] = useState(false);
 
   const triggerRecovery = useCallback(async () => {
@@ -36,10 +36,6 @@ export function useRecoveryCheck(simId: string, onRecovered: () => void): Recove
     }
     setIsRecoveringSession(false);
   }, [simId, onRecovered]);
-
-  useEffect(() => {
-    void triggerRecovery();
-  }, [triggerRecovery]);
 
   return { isRecoveringSession, recoveryFailed, triggerRecovery };
 }
