@@ -15,6 +15,8 @@ export const FLEET_API_ENDPOINTS = {
   reconnectOne: (simId: string) => `/api/whatsapp/fleet/${encodeURIComponent(simId)}/reconnect`,
   FLEET_BASE: '/api/whatsapp/fleet',
   updateSim: (simId: string) => `/api/whatsapp/fleet/${encodeURIComponent(simId)}`,
+  SIMS: '/api/whatsapp/fleet/sims',
+  deleteSim: (simId: string) => `/api/whatsapp/fleet/sims/${encodeURIComponent(simId)}`,
 } as const;
 
 export const FLEET_SIM_ROLES = ['hunter', 'servant', 'probation', 'master'] as const;

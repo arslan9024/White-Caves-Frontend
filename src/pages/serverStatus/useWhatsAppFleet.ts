@@ -146,11 +146,44 @@ export function useWhatsAppFleet() {
   }, [refreshFleet, schedulePostReconnectPolls]);
 
   const saveHunter = useCallback(
-    (input: { editingId: string | null; label: string; phone: string; role: string }) => {
+    async (input: { editingId: string | null; label: string; phone: string; role: string }) => {
       const trimmedLabel = input.label.trim();
       const trimmedPhone = input.phone.trim();
       if (!trimmedLabel || !trimmedPhone) return false;
       const resolvedRole = input.role.trim() || DEFAULT_HUNTER_ROLE;
+      setErrorMsg(null);
+      try {
+        if (input.editingId && !input.editingId.startsWith('custom-hunter-')) {
+          const res = await authFetch(FLEET_API_ENDPOINTS.updateSim(input.editingId), {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              label: trimmedLabel,
+              phoneNumber: trimmedPhone,
+              role: resolvedRole,
+            }),
+          });
+          if (!res.ok) throw new Error(`Failed to update SIM (HTTP ${res.status})`);
+          await refreshFleet();
+          return true;
+        }
+        if (!input.editingId) {
+          const res = await authFetch(FLEET_API_ENDPOINTS.SIMS, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              phoneNumber: trimmedPhone,
+              label: trimmedLabel,
+              role: 'hunter',
+            }),
+          });
+          if (!res.ok) throw new Error(`Failed to add SIM (HTTP ${res.status})`);
+          await refreshFleet();
+          return true;
+        }
+      } catch (err) {
+        setErrorMsg(err instanceof Error ? err.message : 'Failed to sync SIM with backend');
+      }
       const next = input.editingId
         ? customHunters.map(h =>
             h.id === input.editingId
@@ -172,16 +205,28 @@ export function useWhatsAppFleet() {
       saveCustomHunters(next);
       return true;
     },
-    [customHunters]
+    [customHunters, refreshFleet]
   );
 
   const deleteHunter = useCallback(
-    (id: string) => {
+    async (id: string) => {
+      setErrorMsg(null);
+      if (!id.startsWith('custom-hunter-')) {
+        try {
+          const res = await authFetch(FLEET_API_ENDPOINTS.deleteSim(id), {
+            method: 'DELETE',
+          });
+          if (!res.ok) throw new Error(`Failed to delete SIM (HTTP ${res.status})`);
+          await refreshFleet();
+        } catch (err) {
+          setErrorMsg(err instanceof Error ? err.message : 'Failed to delete SIM');
+        }
+      }
       const next = customHunters.filter(h => h.id !== id);
       setCustomHunters(next);
       saveCustomHunters(next);
     },
-    [customHunters]
+    [customHunters, refreshFleet]
   );
 
   return {
