@@ -1,15 +1,6 @@
 import styled from 'styled-components';
 
-export const WidgetContainer = styled.div<{ $isRtl: boolean }>`
-  background: var(--white, #FFFFFF);
-  border-radius: 12px;
-  border: 1px solid var(--text-secondary, #E2E8F0);
-  padding: 1.5rem;
-  font-family: ${props => props.$isRtl ? "'Tajawal', sans-serif" : "'Inter', sans-serif"};
-  direction: ${props => props.$isRtl ? 'rtl' : 'ltr'};
-  text-align: ${props => props.$isRtl ? 'right' : 'left'};
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-`;
+export { WidgetContainer } from '../../shared/WidgetContainer.shared.style';
 
 export const WidgetHeader = styled.div`
   margin-bottom: 2rem;
@@ -21,13 +12,13 @@ export const WidgetHeader = styled.div`
     margin: 0 0 0.25rem 0;
     font-size: 1.25rem;
     font-weight: 800;
-    color: var(--color-1e293b, #1E293B);
+    color: var(--color-1e293b, #1e293b);
   }
 
   p {
     margin: 0;
     font-size: 0.85rem;
-    color: var(--text-secondary, #64748B);
+    color: var(--text-secondary, #64748b);
   }
 `;
 
@@ -68,19 +59,19 @@ export const COAItem = styled.div`
   align-items: center;
   gap: 12px;
   padding: 12px;
-  background: var(--color-f8fafc, #F8FAFC);
-  border: 1px solid var(--color-e2e8f0, #E2E8F0);
+  background: var(--color-f8fafc, #f8fafc);
+  border: 1px solid var(--color-e2e8f0, #e2e8f0);
   border-radius: 8px;
 
   .label {
     font-weight: 600;
-    color: var(--color-1e293b, #1E293B);
+    color: var(--color-1e293b, #1e293b);
   }
 `;
 
 export const FTACard = styled.div`
-  background: var(--color-f0fdf4, #F0FDF4);
-  border: 1px solid var(--color-bbf7d0, #BBF7D0);
+  background: var(--color-f0fdf4, #f0fdf4);
+  border: 1px solid var(--color-bbf7d0, #bbf7d0);
   border-radius: 8px;
   padding: 1rem;
 
@@ -97,7 +88,7 @@ export const FTACard = styled.div`
   p {
     margin: 0;
     font-size: 0.85rem;
-    color: var(--color-15803d, #15803D);
+    color: var(--color-15803d, #15803d);
     line-height: 1.5;
   }
 `;
@@ -109,9 +100,9 @@ export const ActionButton = styled.button`
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
-  background: var(--white, #FFFFFF);
+  background: var(--white, #ffffff);
   color: var(--color-475569, #475569);
-  border: 1px solid var(--color-cbd5e1, #CBD5E1);
+  border: 1px solid var(--color-cbd5e1, #cbd5e1);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -119,8 +110,7 @@ export const ActionButton = styled.button`
   transition: all 0.2s;
 
   &:hover {
-    background: var(--color-f8fafc, #F8FAFC);
-    color: var(--color-1e293b, #1E293B);
+    background: var(--color-f8fafc, #f8fafc);
+    color: var(--color-1e293b, #1e293b);
   }
 `;
-

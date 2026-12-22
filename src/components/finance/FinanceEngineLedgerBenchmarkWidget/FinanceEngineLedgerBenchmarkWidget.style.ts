@@ -1,15 +1,6 @@
 import styled from 'styled-components';
 
-export const WidgetContainer = styled.div<{ $isRtl: boolean }>`
-  background: var(--white, #FFFFFF);
-  border-radius: 12px;
-  border: 1px solid var(--text-secondary, #E2E8F0);
-  padding: 1.5rem;
-  font-family: ${props => props.$isRtl ? "'Tajawal', sans-serif" : "'Inter', sans-serif"};
-  direction: ${props => props.$isRtl ? 'rtl' : 'ltr'};
-  text-align: ${props => props.$isRtl ? 'right' : 'left'};
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-`;
+export { WidgetContainer } from '../../shared/WidgetContainer.shared.style';
 
 export const WidgetHeader = styled.div`
   margin-bottom: 2rem;
@@ -21,17 +12,20 @@ export const WidgetHeader = styled.div`
     margin: 0 0 0.25rem 0;
     font-size: 1.25rem;
     font-weight: 800;
-    color: var(--color-1e293b, #1E293B);
+    color: var(--color-1e293b, #1e293b);
   }
 
   p {
     margin: 0;
     font-size: 0.85rem;
-    color: var(--text-secondary, #64748B);
+    color: var(--text-secondary, #64748b);
   }
 `;
 
-export const StatusBanner = styled.div<{ $status: 'idle' | 'running' | 'complete'; $isPass: boolean }>`
+export const StatusBanner = styled.div<{
+  $status: 'idle' | 'running' | 'complete';
+  $isPass: boolean;
+}>`
   display: flex;
   align-items: center;
   justify-content: center;
@@ -40,7 +34,7 @@ export const StatusBanner = styled.div<{ $status: 'idle' | 'running' | 'complete
   border-radius: 8px;
   margin-bottom: 2rem;
   font-weight: 700;
-  
+
   ${props => {
     if (props.$status === 'idle') {
       return `
@@ -56,11 +50,13 @@ export const StatusBanner = styled.div<{ $status: 'idle' | 'running' | 'complete
         border: 1px solid var(--color-bfdbfe, #BFDBFE);
       `;
     }
-    return props.$isPass ? `
+    return props.$isPass
+      ? `
       background: var(--color-ecfdf5, #ECFDF5);
       color: var(--color-059669, #059669);
       border: 1px solid var(--color-a7f3d0, #A7F3D0);
-    ` : `
+    `
+      : `
       background: var(--color-fef2f2, #FEF2F2);
       color: var(--color-dc2626, #DC2626);
       border: 1px solid var(--color-fecaca, #FECACA);
@@ -80,10 +76,11 @@ export const MetricsGrid = styled.div`
 `;
 
 export const MetricCard = styled.div<{ $highlight?: boolean; $isPass?: boolean }>`
-  background: ${props => props.$highlight ? (props.$isPass ? 'var(--color-ecfdf5, #ECFDF5)' : 'var(--color-fef2f2, #FEF2F2)') : 'var(--color-f8fafc, #F8FAFC)'};
+  background: ${props => (props.$highlight ? (props.$isPass ? 'var(--color-ecfdf5, #ECFDF5)' : 'var(--color-fef2f2, #FEF2F2)') : 'var(--color-f8fafc, #F8FAFC)')};
   padding: 1rem;
   border-radius: 8px;
-  border: 1px solid ${props => props.$highlight ? (props.$isPass ? 'var(--color-a7f3d0, #A7F3D0)' : 'var(--color-fecaca, #FECACA)') : 'var(--color-e2e8f0, #E2E8F0)'};
+  border: 1px solid
+    ${props => (props.$highlight ? (props.$isPass ? 'var(--color-a7f3d0, #A7F3D0)' : 'var(--color-fecaca, #FECACA)') : 'var(--color-e2e8f0, #E2E8F0)')};
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -92,7 +89,7 @@ export const MetricCard = styled.div<{ $highlight?: boolean; $isPass?: boolean }
 
   .label {
     font-size: 0.75rem;
-    color: var(--color-64748b, #64748B);
+    color: var(--color-64748b, #64748b);
     text-transform: uppercase;
     letter-spacing: 0.05em;
     margin-bottom: 0.5rem;
@@ -101,7 +98,7 @@ export const MetricCard = styled.div<{ $highlight?: boolean; $isPass?: boolean }
   .value {
     font-size: 1.5rem;
     font-weight: 800;
-    color: ${props => props.$highlight ? (props.$isPass ? 'var(--color-059669, #059669)' : 'var(--color-dc2626, #DC2626)') : 'var(--color-1e293b, #1E293B)'};
+    color: ${props => (props.$highlight ? (props.$isPass ? 'var(--color-059669, #059669)' : 'var(--color-dc2626, #DC2626)') : 'var(--color-1e293b, #1E293B)')};
   }
 `;
 
@@ -111,19 +108,18 @@ export const ActionButton = styled.button<{ $isRunning: boolean }>`
   border-radius: 8px;
   font-size: 1rem;
   font-weight: 700;
-  cursor: ${props => props.$isRunning ? 'not-allowed' : 'pointer'};
-  background: var(--accent-red, #EF4444);
-  color: var(--white, #FFFFFF);
+  cursor: ${props => (props.$isRunning ? 'not-allowed' : 'pointer')};
+  background: var(--accent-red, #ef4444);
+  color: var(--white, #ffffff);
   border: none;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   transition: all 0.2s;
-  opacity: ${props => props.$isRunning ? 0.7 : 1};
+  opacity: ${props => (props.$isRunning ? 0.7 : 1)};
 
   &:hover {
-    background: ${props => props.$isRunning ? 'var(--accent-red, #EF4444)' : 'var(--color-dc2626, #DC2626)'};
+    background: ${props => (props.$isRunning ? 'var(--accent-red, #EF4444)' : 'var(--color-dc2626, #DC2626)')};
   }
 `;
-

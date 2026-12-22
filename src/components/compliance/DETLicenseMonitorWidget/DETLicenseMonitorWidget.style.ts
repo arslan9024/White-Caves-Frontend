@@ -1,15 +1,6 @@
 import styled from 'styled-components';
 
-export const WidgetContainer = styled.div<{ $isRtl: boolean }>`
-  background: var(--white, #FFFFFF);
-  border-radius: 12px;
-  border: 1px solid var(--text-secondary, #E2E8F0);
-  padding: 1.5rem;
-  font-family: ${props => props.$isRtl ? "'Tajawal', sans-serif" : "'Inter', sans-serif"};
-  direction: ${props => props.$isRtl ? 'rtl' : 'ltr'};
-  text-align: ${props => props.$isRtl ? 'right' : 'left'};
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-`;
+export { WidgetContainer } from '../../shared/WidgetContainer.shared.style';
 
 export const WidgetHeader = styled.div`
   margin-bottom: 1.5rem;
@@ -21,7 +12,7 @@ export const WidgetHeader = styled.div`
     margin: 0 0 0.25rem 0;
     font-size: 1.25rem;
     font-weight: 800;
-    color: var(--color-1e293b, #1E293B);
+    color: var(--color-1e293b, #1e293b);
     display: flex;
     align-items: center;
     gap: 8px;
@@ -30,13 +21,14 @@ export const WidgetHeader = styled.div`
   p {
     margin: 0;
     font-size: 0.85rem;
-    color: var(--text-secondary, #64748B);
+    color: var(--text-secondary, #64748b);
   }
 `;
 
 export const AlertBanner = styled.div<{ $type: 'warning' | 'danger' | 'info' }>`
-  background: ${props => props.$type === 'warning' ? 'var(--color-fffbeb, #FFFBEB)' : props.$type === 'danger' ? 'var(--color-fef2f2, #FEF2F2)' : 'var(--color-eff6ff, #EFF6FF)'};
-  border-left: 4px solid ${props => props.$type === 'warning' ? 'var(--color-f59e0b, #F59E0B)' : props.$type === 'danger' ? 'var(--color-ef4444, #EF4444)' : 'var(--color-3b82f6, #3B82F6)'};
+  background: ${props => (props.$type === 'warning' ? 'var(--color-fffbeb, #FFFBEB)' : props.$type === 'danger' ? 'var(--color-fef2f2, #FEF2F2)' : 'var(--color-eff6ff, #EFF6FF)')};
+  border-left: 4px solid
+    ${props => (props.$type === 'warning' ? 'var(--color-f59e0b, #F59E0B)' : props.$type === 'danger' ? 'var(--color-ef4444, #EF4444)' : 'var(--color-3b82f6, #3B82F6)')};
   padding: 12px 16px;
   border-radius: 4px;
   margin-bottom: 1.5rem;
@@ -44,7 +36,7 @@ export const AlertBanner = styled.div<{ $type: 'warning' | 'danger' | 'info' }>`
   align-items: flex-start;
   gap: 12px;
   font-size: 0.9rem;
-  color: ${props => props.$type === 'warning' ? 'var(--color-b45309, #B45309)' : props.$type === 'danger' ? 'var(--color-b91c1c, #B91C1C)' : 'var(--color-1d4ed8, #1D4ED8)'};
+  color: ${props => (props.$type === 'warning' ? 'var(--color-b45309, #B45309)' : props.$type === 'danger' ? 'var(--color-b91c1c, #B91C1C)' : 'var(--color-1d4ed8, #1D4ED8)')};
 
   svg {
     flex-shrink: 0;
@@ -64,8 +56,8 @@ export const InfoCardGrid = styled.div`
 `;
 
 export const InfoCard = styled.div`
-  background: var(--color-f8fafc, #F8FAFC);
-  border: 1px solid var(--color-e2e8f0, #E2E8F0);
+  background: var(--color-f8fafc, #f8fafc);
+  border: 1px solid var(--color-e2e8f0, #e2e8f0);
   padding: 1rem;
   border-radius: 8px;
   display: flex;
@@ -75,18 +67,18 @@ export const InfoCard = styled.div`
   .label {
     font-size: 0.75rem;
     font-weight: 700;
-    color: var(--color-64748b, #64748B);
+    color: var(--color-64748b, #64748b);
     text-transform: uppercase;
   }
 
   .value {
     font-size: 1.1rem;
     font-weight: 800;
-    color: var(--color-1e293b, #1E293B);
+    color: var(--color-1e293b, #1e293b);
 
     &.mono {
       font-family: monospace;
-      color: var(--accent-gold, #D4AF37);
+      color: var(--accent-gold, #d4af37);
     }
   }
 `;
@@ -99,22 +91,23 @@ export const PhaseContainer = styled.div`
 `;
 
 export const PhaseCard = styled.div<{ $active: boolean; $past: boolean }>`
-  background: ${props => props.$active ? 'var(--color-eff6ff, #EFF6FF)' : props.$past ? 'var(--color-f8fafc, #F8FAFC)' : 'var(--white, #FFFFFF)'};
-  border: 1px solid ${props => props.$active ? 'var(--color-bfdbfe, #BFDBFE)' : 'var(--color-e2e8f0, #E2E8F0)'};
+  background: ${props => (props.$active ? 'var(--color-eff6ff, #EFF6FF)' : props.$past ? 'var(--color-f8fafc, #F8FAFC)' : 'var(--white, #FFFFFF)')};
+  border: 1px solid
+    ${props => (props.$active ? 'var(--color-bfdbfe, #BFDBFE)' : 'var(--color-e2e8f0, #E2E8F0)')};
   border-radius: 8px;
   padding: 1rem;
   display: flex;
   align-items: center;
   gap: 12px;
-  opacity: ${props => props.$past ? 0.6 : 1};
+  opacity: ${props => (props.$past ? 0.6 : 1)};
 
   .icon {
-    color: ${props => props.$active ? 'var(--color-3b82f6, #3B82F6)' : props.$past ? 'var(--color-10b981, #10B981)' : 'var(--color-94a3b8, #94A3B8)'};
+    color: ${props => (props.$active ? 'var(--color-3b82f6, #3B82F6)' : props.$past ? 'var(--color-10b981, #10B981)' : 'var(--color-94a3b8, #94A3B8)')};
   }
 
   .text {
     font-weight: 600;
-    color: ${props => props.$active ? 'var(--color-1e3a8a, #1E3A8A)' : 'var(--color-475569, #475569)'};
+    color: ${props => (props.$active ? 'var(--color-1e3a8a, #1E3A8A)' : 'var(--color-475569, #475569)')};
   }
 `;
 
@@ -124,8 +117,8 @@ export const ActionsContainer = styled.div`
 `;
 
 export const ActionButton = styled.button`
-  background: var(--accent-gold, #D4AF37);
-  color: var(--white, #FFFFFF);
+  background: var(--accent-gold, #d4af37);
+  color: var(--white, #ffffff);
   border: none;
   padding: 12px 24px;
   border-radius: 8px;
@@ -138,7 +131,6 @@ export const ActionButton = styled.button`
   transition: all 0.2s;
 
   &:hover {
-    background: var(--color-b8962e, #B8962E);
+    background: var(--color-b8962e, #b8962e);
   }
 `;
-

@@ -1,15 +1,6 @@
 import styled from 'styled-components';
 
-export const WidgetContainer = styled.div<{ $isRtl: boolean }>`
-  background: var(--white, #FFFFFF);
-  border-radius: 12px;
-  border: 1px solid var(--text-secondary, #E2E8F0);
-  padding: 1.5rem;
-  font-family: ${props => props.$isRtl ? "'Tajawal', sans-serif" : "'Inter', sans-serif"};
-  direction: ${props => props.$isRtl ? 'rtl' : 'ltr'};
-  text-align: ${props => props.$isRtl ? 'right' : 'left'};
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-`;
+export { WidgetContainer } from '../../shared/WidgetContainer.shared.style';
 
 export const WidgetHeader = styled.div`
   margin-bottom: 2rem;
@@ -21,7 +12,7 @@ export const WidgetHeader = styled.div`
     margin: 0 0 0.25rem 0;
     font-size: 1.25rem;
     font-weight: 800;
-    color: var(--color-1e293b, #1E293B);
+    color: var(--color-1e293b, #1e293b);
     display: flex;
     align-items: center;
     gap: 8px;
@@ -30,7 +21,7 @@ export const WidgetHeader = styled.div`
   p {
     margin: 0;
     font-size: 0.85rem;
-    color: var(--text-secondary, #64748B);
+    color: var(--text-secondary, #64748b);
   }
 `;
 
@@ -46,8 +37,8 @@ export const ArchitectureGrid = styled.div`
 `;
 
 export const ModuleCard = styled.div<{ $color: string }>`
-  background: var(--color-f8fafc, #F8FAFC);
-  border: 1px solid var(--color-e2e8f0, #E2E8F0);
+  background: var(--color-f8fafc, #f8fafc);
+  border: 1px solid var(--color-e2e8f0, #e2e8f0);
   border-top: 4px solid ${props => props.$color};
   padding: 1.5rem;
   border-radius: 8px;
@@ -63,7 +54,7 @@ export const ModuleCard = styled.div<{ $color: string }>`
 
   .icon-wrapper {
     color: ${props => props.$color};
-    background: var(--white, #FFFFFF);
+    background: var(--white, #ffffff);
     width: 48px;
     height: 48px;
     border-radius: 50%;
@@ -78,13 +69,13 @@ export const ModuleCard = styled.div<{ $color: string }>`
     margin: 0;
     font-size: 1.1rem;
     font-weight: 700;
-    color: var(--color-1e293b, #1E293B);
+    color: var(--color-1e293b, #1e293b);
   }
 
   p {
     margin: 0;
     font-size: 0.9rem;
-    color: var(--color-64748b, #64748B);
+    color: var(--color-64748b, #64748b);
     line-height: 1.5;
   }
 `;
@@ -94,8 +85,8 @@ export const EngineStatus = styled.div`
   align-items: center;
   gap: 16px;
   padding: 1rem;
-  background: var(--color-ecfdf5, #ECFDF5);
-  border: 1px solid var(--color-a7f3d0, #A7F3D0);
+  background: var(--color-ecfdf5, #ecfdf5);
+  border: 1px solid var(--color-a7f3d0, #a7f3d0);
   border-radius: 8px;
   margin-bottom: 1.5rem;
 
@@ -103,14 +94,14 @@ export const EngineStatus = styled.div`
     width: 12px;
     height: 12px;
     border-radius: 50%;
-    background: var(--color-10b981, #10B981);
+    background: var(--color-10b981, #10b981);
     box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2);
     animation: pulse 2s infinite;
   }
 
   .status-text {
     font-weight: 700;
-    color: var(--color-065f46, #065F46);
+    color: var(--color-065f46, #065f46);
     flex-grow: 1;
   }
 
@@ -120,9 +111,15 @@ export const EngineStatus = styled.div`
   }
 
   @keyframes pulse {
-    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
-    70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    0% {
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4);
+    }
+    70% {
+      box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+    }
   }
 `;
 
@@ -148,7 +145,9 @@ export const ActionButton = styled.button<{ $variant: 'primary' | 'secondary' }>
   gap: 8px;
   transition: all 0.2s;
 
-  ${props => props.$variant === 'primary' ? `
+  ${props =>
+    props.$variant === 'primary'
+      ? `
     background: var(--color-1e293b, #1E293B);
     color: var(--white, #FFFFFF);
     border: none;
@@ -156,7 +155,8 @@ export const ActionButton = styled.button<{ $variant: 'primary' | 'secondary' }>
     &:hover {
       background: var(--color-0f172a, #0F172A);
     }
-  ` : `
+  `
+      : `
     background: var(--white, #FFFFFF);
     color: var(--color-1e293b, #1E293B);
     border: 1px solid var(--color-cbd5e1, #CBD5E1);
@@ -166,4 +166,3 @@ export const ActionButton = styled.button<{ $variant: 'primary' | 'secondary' }>
     }
   `}
 `;
-
