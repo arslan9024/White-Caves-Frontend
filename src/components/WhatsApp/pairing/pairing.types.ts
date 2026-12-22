@@ -22,3 +22,11 @@ export interface PairingStatusResponse {
   readonly status?: string;
   readonly paired?: boolean;
 }
+
+export interface ReconnectResponse {
+  readonly success?: boolean;
+  readonly data?: {
+    readonly mode?: string;
+    readonly status?: string;
+  };
+}

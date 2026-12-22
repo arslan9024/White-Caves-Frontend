@@ -1,13 +1,13 @@
 // src/components/whatsapp/SimPairingModal.tsx (< 200 lines | AEG-042 & AEG-056)
-import React, { useEffect, useState } from 'react';
-import { QrCode, RefreshCw, ShieldAlert, Smartphone } from 'lucide-react';
-import { executeApiFetch } from '../../hooks/api/apiFetchCore.fp';
+import React, { useState } from 'react';
+import { RefreshCw, ShieldAlert, Smartphone } from 'lucide-react';
 import { useSimPairing } from '../../features/whatsapp/useSimPairing';
 import {
-  PAIRING_CONTEXT_TIMEOUT_MS,
+  PairingInstructions,
+  PairingMethodTabs,
+  RecoverySpinnerView,
   isPlaceholderSimPhone,
-  isRecoveredSimStatus,
-  type PairingContextResponse,
+  useRecoveryCheck,
 } from './pairing';
 import { maskWhatsAppPhone } from '../../utils/whatsapp/pairingState.fp';
 import { PairingCodePanel } from './PairingCodePanel';
@@ -32,36 +32,8 @@ export const SimPairingModal: React.FC<SimPairingModalProps> = ({ simId, phone, 
   } = useSimPairing(simId, phone);
   const [forceFreshPair, setForceFreshPair] = useState(true);
   const [method, setMethod] = useState<'code' | 'qr'>('code');
-  const [isRecoveringSession, setIsRecoveringSession] = useState(true);
+  const isRecoveringSession = useRecoveryCheck(simId, onClose);
   const isPlaceholderPhone = isPlaceholderSimPhone(phone);
-
-  useEffect(() => {
-    let active = true;
-    const checkRecovery = async () => {
-      try {
-        const res = await executeApiFetch<PairingContextResponse>({
-          url: `/api/whatsapp/fleet/sims/${encodeURIComponent(simId)}/pairing-context`,
-          method: 'GET',
-          timeoutMs: PAIRING_CONTEXT_TIMEOUT_MS,
-          maxRetries: 0,
-        });
-        if (!active) return;
-        if (isRecoveredSimStatus(res?.status)) {
-          onClose();
-          return;
-        }
-      } catch {
-        // Fall back to manual Code/QR pairing choice
-      }
-      if (active) {
-        setIsRecoveringSession(false);
-      }
-    };
-    void checkRecovery();
-    return () => {
-      active = false;
-    };
-  }, [simId, onClose]);
 
   const handleMethodChange = (nextMethod: 'code' | 'qr') => {
     setMethod(nextMethod);
@@ -100,42 +72,10 @@ export const SimPairingModal: React.FC<SimPairingModalProps> = ({ simId, phone, 
         )}
 
         {isRecoveringSession ? (
-          <div className="my-6 flex flex-col items-center justify-center gap-3 text-center">
-            <RefreshCw className="h-6 w-6 animate-spin text-red-500" />
-            <p className="text-sm font-medium text-slate-900 dark:text-white">
-              Trying to recover session...
-            </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Checking saved WhatsApp Web auth before requesting a new code or QR.
-            </p>
-          </div>
+          <RecoverySpinnerView />
         ) : (
           <>
-            <div className="mb-3 grid grid-cols-2 gap-2 rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
-              <button
-                type="button"
-                onClick={() => handleMethodChange('code')}
-                className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${
-                  method === 'code'
-                    ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-white'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                }`}
-              >
-                8-Digit Code
-              </button>
-              <button
-                type="button"
-                onClick={() => handleMethodChange('qr')}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
-                  method === 'qr'
-                    ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-white'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                }`}
-              >
-                <QrCode className="h-3.5 w-3.5" />
-                QR Code
-              </button>
-            </div>
+            <PairingMethodTabs method={method} onChange={handleMethodChange} />
 
             {isPlaceholderPhone && method === 'code' && (
               <div className="mb-3 flex items-center justify-between gap-2 rounded-lg border border-amber-300 bg-amber-50 p-2.5 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200">
@@ -164,19 +104,7 @@ export const SimPairingModal: React.FC<SimPairingModalProps> = ({ simId, phone, 
               onForceFreshRetry={handleForceFreshRetry}
             />
 
-            {method === 'qr' ? (
-              <ol className="mb-4 list-inside list-decimal space-y-1 text-xs text-slate-600 dark:text-slate-400">
-                <li>Open WhatsApp on your phone &rarr; Linked Devices</li>
-                <li>Tap Link a Device</li>
-                <li>Point your phone camera at the QR code above</li>
-              </ol>
-            ) : (
-              <ol className="mb-4 list-inside list-decimal space-y-1 text-xs text-slate-600 dark:text-slate-400">
-                <li>Open WhatsApp on your phone &rarr; Linked Devices</li>
-                <li>Tap Link a Device &rarr; Link with phone number instead</li>
-                <li>Enter the 8-character code above</li>
-              </ol>
-            )}
+            <PairingInstructions method={method} />
           </>
         )}
 
