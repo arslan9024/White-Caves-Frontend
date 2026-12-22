@@ -130,7 +130,7 @@ export const TuiWhatsAppPairingModal: React.FC<TuiWhatsAppPairingModalProps> = (
                 stage={stage}
                 progressPct={progressPct}
               />
-            ) : (
+            ) : error ? (
               <div className="flex flex-col items-center gap-2 py-2">
                 <p className="rounded-md bg-red-500/10 px-2.5 py-1 font-mono text-[11px] font-semibold text-red-600 dark:text-red-400">
                   ERR_SESSION_UNRECOVERABLE
@@ -139,9 +139,7 @@ export const TuiWhatsAppPairingModal: React.FC<TuiWhatsAppPairingModalProps> = (
                   Recovery from saved session is not possible because this number needs fresh
                   pairing.
                 </p>
-                {error && (
-                  <p className="max-w-xs text-[11px] text-red-600 dark:text-red-400">{error}</p>
-                )}
+                <p className="max-w-xs text-[11px] text-red-600 dark:text-red-400">{error}</p>
                 <button
                   type="button"
                   onClick={() => setMode('pair')}
@@ -149,6 +147,29 @@ export const TuiWhatsAppPairingModal: React.FC<TuiWhatsAppPairingModalProps> = (
                 >
                   <KeyRound className="h-3.5 w-3.5" /> Pair Again
                 </button>
+              </div>
+            ) : (
+              <div className="flex flex-col items-center gap-3 py-4">
+                <p className="max-w-xs text-xs text-slate-600 dark:text-slate-300">
+                  Attempt to restore the saved WhatsApp session for this device before starting a
+                  fresh pairing.
+                </p>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={retry}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" /> Recover Saved Session
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMode('pair')}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                  >
+                    <KeyRound className="h-3.5 w-3.5" /> Pair Again
+                  </button>
+                </div>
               </div>
             )
           ) : activeTab === 'code' ? (

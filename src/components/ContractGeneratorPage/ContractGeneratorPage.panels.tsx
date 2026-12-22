@@ -1,156 +1,345 @@
 /**
- * Contract Generator Page — Panels Layer (Mary Allen Wilkes Architecture)
- * Wizard stepper, Offer summary card, and Contract preview container
+ * Contract Generator Page — Panels Layer (12-Way Wilkes Architecture)
+ * Pure presentation components using lucide-react icons and shared UI library primitives.
  */
 
 import React from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  Copy,
+  Download,
+  FileText,
+  Loader2,
+  ShieldCheck,
+  SlidersHorizontal,
+} from 'lucide-react';
+import EmptyState from '../ui/EmptyState';
+import { CONTRACT_PAGE_COPY } from './ContractGeneratorPage.constants';
+import { CONTRACT_ADDENDA_FIELDS, CONTRACT_GEN_STEPS } from './ContractGeneratorPage.data';
+import {
+  countPopulatedAddenda,
+  deriveStepStates,
+  formatOfferAmountAed,
+  formatOfferDate,
+  isStepAccessible,
+} from './ContractGeneratorPage.fp';
 import type {
+  AddendaFieldKey,
+  ContractCustomizations,
   ContractGenStep,
-  OfferPayload,
   GeneratedContract,
+  OfferPayload,
 } from './ContractGeneratorPage.types';
 
-export const ContractGenStepper: React.FC<{ currentStep: ContractGenStep }> = ({ currentStep }) => {
-  const steps: { id: ContractGenStep; label: string }[] = [
-    { id: 'preview', label: '1. Offer Review' },
-    { id: 'review', label: '2. Contract Clauses' },
-    { id: 'customize', label: '3. Special Addenda' },
-    { id: 'ready', label: '4. Ready for Sign' },
-  ];
+export const ContractGenStepper: React.FC<{
+  currentStep: ContractGenStep;
+  contract: GeneratedContract | null;
+  onSelectStep: (step: ContractGenStep) => void;
+}> = ({ currentStep, contract, onSelectStep }) => {
+  const stepModels = deriveStepStates(CONTRACT_GEN_STEPS, currentStep);
 
   return (
-    <div style={{ display: 'flex', gap: 12, marginBottom: 20 }}>
-      {steps.map(s => (
-        <div
-          key={s.id}
-          style={{
-            flex: 1,
-            padding: '8px 12px',
-            borderRadius: 6,
-            background: currentStep === s.id ? '#B03737' : '#F1F5F9',
-            color: currentStep === s.id ? '#FFFFFF' : '#475569',
-            fontWeight: 800,
-            fontSize: '0.8rem',
-            textAlign: 'center',
-          }}
-        >
-          {s.label}
-        </div>
-      ))}
-    </div>
+    <nav aria-label={CONTRACT_PAGE_COPY.STEPPER_ARIA_LABEL}>
+      <ol className="wc-cg-stepper">
+        {stepModels.map(stepItem => {
+          const accessible = isStepAccessible(stepItem.id, contract);
+          return (
+            <li key={stepItem.id}>
+              <button
+                type="button"
+                className="wc-cg-step-btn font-inter"
+                data-state={stepItem.state}
+                aria-current={stepItem.state === 'current' ? 'step' : undefined}
+                disabled={!accessible}
+                onClick={() => onSelectStep(stepItem.id)}
+              >
+                {stepItem.state === 'completed' ? <Check size={15} aria-hidden="true" /> : null}
+                <span>{stepItem.label}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
   );
 };
 
 export const OfferSummaryCard: React.FC<{
   offer: OfferPayload | null;
+  isGenerating: boolean;
   onGenerate: () => void;
-}> = ({ offer, onGenerate }) => (
-  <div
-    style={{
-      background: '#FFFFFF',
-      padding: '1.5rem',
-      borderRadius: 8,
-      border: '1px solid #E2E8F0',
-      marginBottom: 20,
-    }}
-  >
-    <h3 style={{ margin: '0 0 1rem 0', fontSize: '1.1rem', color: '#1E293B' }}>
-      Verified Offer Parameters
-    </h3>
+}> = ({ offer, isGenerating, onGenerate }) => (
+  <section className="wc-cg-card" aria-labelledby="wc-cg-offer-heading">
+    <div className="wc-cg-card-header">
+      <h2 id="wc-cg-offer-heading" className="wc-cg-card-title font-playfair">
+        <FileText size={18} aria-hidden="true" />
+        <span>{CONTRACT_PAGE_COPY.OFFER_SUMMARY_TITLE}</span>
+      </h2>
+    </div>
+
     {offer ? (
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-          gap: 16,
-        }}
-      >
-        <div>
-          <span style={{ fontSize: '0.75rem', color: '#64748B' }}>Offer Amount</span>
-          <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#0F766E' }}>
-            AED {offer.offerAmount?.toLocaleString() || '0'}
+      <>
+        <div className="wc-cg-offer-grid font-inter">
+          <div className="wc-cg-metric">
+            <span className="wc-cg-metric-label">{CONTRACT_PAGE_COPY.OFFER_AMOUNT_LABEL}</span>
+            <span className="wc-cg-metric-value wc-cg-metric-value--amount">
+              {formatOfferAmountAed(offer.offerAmount)}
+            </span>
+          </div>
+          <div className="wc-cg-metric">
+            <span className="wc-cg-metric-label">{CONTRACT_PAGE_COPY.PROPERTY_TARGET_LABEL}</span>
+            <span className="wc-cg-metric-value">
+              {offer.propertyTitle || CONTRACT_PAGE_COPY.UNNAMED_PROPERTY}
+            </span>
+          </div>
+          <div className="wc-cg-metric">
+            <span className="wc-cg-metric-label">{CONTRACT_PAGE_COPY.BUYER_LABEL}</span>
+            <span className="wc-cg-metric-value">
+              {offer.buyerName || CONTRACT_PAGE_COPY.UNSPECIFIED_VALUE}
+            </span>
+          </div>
+          <div className="wc-cg-metric">
+            <span className="wc-cg-metric-label">{CONTRACT_PAGE_COPY.SELLER_LABEL}</span>
+            <span className="wc-cg-metric-value">
+              {offer.sellerName || CONTRACT_PAGE_COPY.UNSPECIFIED_VALUE}
+            </span>
+          </div>
+          <div className="wc-cg-metric">
+            <span className="wc-cg-metric-label">{CONTRACT_PAGE_COPY.PROPERTY_ADDRESS_LABEL}</span>
+            <span className="wc-cg-metric-value">
+              {offer.propertyAddress || CONTRACT_PAGE_COPY.UNSPECIFIED_VALUE}
+            </span>
+          </div>
+          <div className="wc-cg-metric">
+            <span className="wc-cg-metric-label">{CONTRACT_PAGE_COPY.OFFER_DATE_LABEL}</span>
+            <span className="wc-cg-metric-value">{formatOfferDate(offer.createdAt)}</span>
           </div>
         </div>
-        <div>
-          <span style={{ fontSize: '0.75rem', color: '#64748B' }}>Property Target</span>
-          <div style={{ fontWeight: 700, color: '#1E293B', marginTop: 4 }}>
-            {offer.propertyTitle || 'Palm Jumeirah Luxury Villa'}
-          </div>
+
+        <div className="wc-cg-actions wc-cg-actions--start">
+          <button
+            type="button"
+            className="wc-cg-btn wc-cg-btn-primary font-inter"
+            onClick={onGenerate}
+            disabled={isGenerating}
+            aria-busy={isGenerating}
+          >
+            {isGenerating ? <Loader2 size={16} className="wc-cg-spin" aria-hidden="true" /> : null}
+            <span>
+              {isGenerating ? CONTRACT_PAGE_COPY.GENERATING_CTA : CONTRACT_PAGE_COPY.GENERATE_CTA}
+            </span>
+          </button>
         </div>
-      </div>
+      </>
     ) : (
-      <p style={{ color: '#64748B', fontSize: '0.85rem' }}>
-        No active offer selected or viewing demo mode.
-      </p>
+      <EmptyState
+        icon={<FileText size={28} aria-hidden="true" />}
+        title={CONTRACT_PAGE_COPY.EMPTY_OFFER_TITLE}
+        description={CONTRACT_PAGE_COPY.EMPTY_OFFER_DESCRIPTION}
+      />
     )}
-    <button
-      onClick={onGenerate}
-      style={{
-        marginTop: 16,
-        padding: '10px 20px',
-        background: '#B03737',
-        color: '#FFFFFF',
-        border: 'none',
-        borderRadius: 6,
-        fontWeight: 800,
-        fontSize: '0.85rem',
-        cursor: 'pointer',
-      }}
-    >
-      Generate Official DLD Contract Form F
-    </button>
-  </div>
+  </section>
 );
 
-export const ContractPreviewPanel: React.FC<{ contract: GeneratedContract | null }> = ({
-  contract,
-}) => (
-  <div
-    style={{
-      background: '#FFFFFF',
-      padding: '1.5rem',
-      borderRadius: 8,
-      border: '1px solid #E2E8F0',
-    }}
-  >
-    <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '1.1rem', color: '#1E293B' }}>
-      Official DLD Contract Preview
-    </h3>
+export const ContractPreviewPanel: React.FC<{
+  contract: GeneratedContract | null;
+  copied: boolean;
+  onCopy: () => void;
+  onProceedToAddenda: () => void;
+}> = ({ contract, copied, onCopy, onProceedToAddenda }) => (
+  <section className="wc-cg-card" aria-labelledby="wc-cg-preview-heading">
+    <div className="wc-cg-card-header">
+      <h2 id="wc-cg-preview-heading" className="wc-cg-card-title font-playfair">
+        <ShieldCheck size={18} aria-hidden="true" />
+        <span>{CONTRACT_PAGE_COPY.CONTRACT_PREVIEW_TITLE}</span>
+      </h2>
+      {contract ? (
+        <div className="wc-cg-actions">
+          <button
+            type="button"
+            className="wc-cg-btn wc-cg-btn-secondary font-inter"
+            onClick={onCopy}
+          >
+            {copied ? (
+              <Check size={15} aria-hidden="true" />
+            ) : (
+              <Copy size={15} aria-hidden="true" />
+            )}
+            <span>
+              {copied ? CONTRACT_PAGE_COPY.COPIED_CLAUSES_CTA : CONTRACT_PAGE_COPY.COPY_CLAUSES_CTA}
+            </span>
+          </button>
+          {contract.downloadUrl ? (
+            <a
+              href={contract.downloadUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="wc-cg-btn wc-cg-btn-secondary font-inter"
+            >
+              <Download size={15} aria-hidden="true" />
+              <span>{CONTRACT_PAGE_COPY.DOWNLOAD_PDF_CTA}</span>
+            </a>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+
     {contract ? (
-      <div>
-        <div
-          style={{
-            padding: '8px 12px',
-            background: '#DCFCE7',
-            color: '#166534',
-            borderRadius: 4,
-            fontWeight: 700,
-            fontSize: '0.85rem',
-            marginBottom: 12,
-          }}
-        >
-          Contract {contract.contractNumber} successfully compiled ({contract.templateType})
+      <>
+        <div className="wc-cg-status-banner font-inter" role="status">
+          <span className="wc-cg-status-lead">
+            <CheckCircle2 size={17} aria-hidden="true" />
+            <span>
+              Contract {contract.contractNumber} compiled ({contract.templateType})
+            </span>
+          </span>
+          <span>Status: {contract.status}</span>
         </div>
-        <pre
-          style={{
-            background: '#F8FAFC',
-            padding: '1rem',
-            borderRadius: 6,
-            border: '1px solid #E2E8F0',
-            fontSize: '0.78rem',
-            whiteSpace: 'pre-wrap',
-            maxHeight: 350,
-            overflowY: 'auto',
-          }}
-        >
-          {contract.htmlContent || 'Dubai Land Department official tenancy / sales terms verified.'}
+
+        <pre className="wc-cg-contract-pre">
+          {contract.htmlContent || CONTRACT_PAGE_COPY.DEFAULT_CLAUSE_FALLBACK}
         </pre>
-      </div>
+
+        <div className="wc-cg-actions">
+          <button
+            type="button"
+            className="wc-cg-btn wc-cg-btn-primary font-inter"
+            onClick={onProceedToAddenda}
+          >
+            <span>{CONTRACT_PAGE_COPY.PROCEED_ADDENDA_CTA}</span>
+            <ArrowRight size={15} aria-hidden="true" />
+          </button>
+        </div>
+      </>
     ) : (
-      <div style={{ textAlign: 'center', padding: '2rem', color: '#94A3B8', fontSize: '0.85rem' }}>
-        Click &quot;Generate Official DLD Contract Form F&quot; above to preview clauses.
-      </div>
+      <EmptyState
+        icon={<ShieldCheck size={28} aria-hidden="true" />}
+        title={CONTRACT_PAGE_COPY.CONTRACT_PREVIEW_EMPTY_TITLE}
+        description={CONTRACT_PAGE_COPY.CONTRACT_PREVIEW_EMPTY_HINT}
+      />
     )}
-  </div>
+  </section>
 );
 
+export const ContractAddendaPanel: React.FC<{
+  customizations: ContractCustomizations;
+  onChangeField: (field: AddendaFieldKey, value: string) => void;
+  onBack: () => void;
+  onNext: () => void;
+}> = ({ customizations, onChangeField, onBack, onNext }) => (
+  <section className="wc-cg-card" aria-labelledby="wc-cg-addenda-heading">
+    <div className="wc-cg-card-header">
+      <h2 id="wc-cg-addenda-heading" className="wc-cg-card-title font-playfair">
+        <SlidersHorizontal size={18} aria-hidden="true" />
+        <span>{CONTRACT_PAGE_COPY.ADDENDA_TITLE}</span>
+      </h2>
+    </div>
+    <p className="wc-cg-card-description font-inter">{CONTRACT_PAGE_COPY.ADDENDA_SUBTITLE}</p>
+
+    <div className="wc-cg-form-grid font-inter">
+      {CONTRACT_ADDENDA_FIELDS.map(field => {
+        const inputId = `wc-cg-${field.key}`;
+        return (
+          <div key={field.key} className="wc-cg-field">
+            <label htmlFor={inputId} className="wc-cg-label">
+              {field.label}
+            </label>
+            {field.multiline ? (
+              <textarea
+                id={inputId}
+                className="wc-cg-textarea"
+                value={customizations[field.key]}
+                placeholder={field.placeholder}
+                onChange={e => onChangeField(field.key, e.target.value)}
+              />
+            ) : (
+              <input
+                id={inputId}
+                type="text"
+                className="wc-cg-input"
+                value={customizations[field.key]}
+                placeholder={field.placeholder}
+                onChange={e => onChangeField(field.key, e.target.value)}
+              />
+            )}
+            <span className="wc-cg-hint">{field.hint}</span>
+          </div>
+        );
+      })}
+    </div>
+
+    <div className="wc-cg-actions">
+      <button type="button" className="wc-cg-btn wc-cg-btn-secondary font-inter" onClick={onBack}>
+        <ArrowLeft size={15} aria-hidden="true" />
+        <span>{CONTRACT_PAGE_COPY.BACK_TO_PREVIEW_CTA}</span>
+      </button>
+      <button type="button" className="wc-cg-btn wc-cg-btn-primary font-inter" onClick={onNext}>
+        <span>{CONTRACT_PAGE_COPY.FINALIZE_READY_CTA}</span>
+        <ArrowRight size={15} aria-hidden="true" />
+      </button>
+    </div>
+  </section>
+);
+
+export const ContractReadyPanel: React.FC<{
+  contract: GeneratedContract;
+  customizations: ContractCustomizations;
+  isGenerating: boolean;
+  onEditAddenda: () => void;
+  onRegenerate: () => void;
+}> = ({ contract, customizations, isGenerating, onEditAddenda, onRegenerate }) => {
+  const addendaCount = countPopulatedAddenda(customizations);
+
+  return (
+    <section className="wc-cg-card" aria-labelledby="wc-cg-ready-heading">
+      <div className="wc-cg-card-header">
+        <h2 id="wc-cg-ready-heading" className="wc-cg-card-title font-playfair">
+          <CheckCircle2 size={18} aria-hidden="true" />
+          <span>{CONTRACT_PAGE_COPY.READY_TITLE}</span>
+        </h2>
+      </div>
+      <p className="wc-cg-card-description font-inter">{CONTRACT_PAGE_COPY.READY_SUBTITLE}</p>
+
+      <div className="wc-cg-offer-grid font-inter">
+        <div className="wc-cg-metric">
+          <span className="wc-cg-metric-label">Contract Number</span>
+          <span className="wc-cg-metric-value">{contract.contractNumber}</span>
+        </div>
+        <div className="wc-cg-metric">
+          <span className="wc-cg-metric-label">Template</span>
+          <span className="wc-cg-metric-value">{contract.templateType}</span>
+        </div>
+        <div className="wc-cg-metric">
+          <span className="wc-cg-metric-label">Custom Addenda Recorded</span>
+          <span className="wc-cg-metric-value">{addendaCount}</span>
+        </div>
+      </div>
+
+      <div className="wc-cg-actions">
+        <button
+          type="button"
+          className="wc-cg-btn wc-cg-btn-secondary font-inter"
+          onClick={onEditAddenda}
+        >
+          <ArrowLeft size={15} aria-hidden="true" />
+          <span>{CONTRACT_PAGE_COPY.BACK_TO_ADDENDA_CTA}</span>
+        </button>
+        <button
+          type="button"
+          className="wc-cg-btn wc-cg-btn-primary font-inter"
+          onClick={onRegenerate}
+          disabled={isGenerating}
+          aria-busy={isGenerating}
+        >
+          {isGenerating ? <Loader2 size={16} className="wc-cg-spin" aria-hidden="true" /> : null}
+          <span>
+            {isGenerating ? CONTRACT_PAGE_COPY.GENERATING_CTA : CONTRACT_PAGE_COPY.REGENERATE_CTA}
+          </span>
+        </button>
+      </div>
+    </section>
+  );
+};
