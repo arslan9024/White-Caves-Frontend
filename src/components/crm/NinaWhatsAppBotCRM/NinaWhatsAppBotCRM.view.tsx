@@ -13,6 +13,7 @@ import type { FeatureTabKey } from './NinaWhatsAppBotCRM.types';
 
 // Subcomponents
 import { NinaTopHeader } from './NinaTopHeader';
+import { NinaVoiceControls } from './NinaVoiceControls';
 import { NinaStage1PairingCard } from './NinaStage1PairingCard';
 import { ConversationsTab } from './tabs/ConversationsTab';
 import { AutoReplyPlannerTab } from './tabs/AutoReplyPlannerTab';
@@ -64,8 +65,8 @@ export const NinaWhatsAppBotCRMView: React.FC = () => {
   };
 
   return (
-    <div style={ninaStyles.container} data-testid="nina-whatsapp-bot-crm">
-      <div style={{ flex: 1, padding: '1.5rem', maxWidth: '1440px', margin: '0 auto' }}>
+    <div className="min-h-screen bg-slate-950 text-slate-100" data-testid="nina-whatsapp-bot-crm">
+      <div className="mx-auto max-w-[1440px] flex-1 p-6">
         <NinaTopHeader
           characterSprite={logic.characterSprite}
           gatewayStatus={logic.gatewayStatus}
@@ -77,6 +78,8 @@ export const NinaWhatsAppBotCRMView: React.FC = () => {
           setCurrentStage={logic.setCurrentStage as (stage: number) => void}
           isConnected={logic.isConnected}
         />
+
+        <NinaVoiceControls />
 
         <main>
           <AnimatePresence mode="wait">
@@ -99,15 +102,7 @@ export const NinaWhatsAppBotCRMView: React.FC = () => {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
               >
-                <div
-                  style={{
-                    display: 'flex',
-                    gap: '8px',
-                    marginBottom: '1.5rem',
-                    overflowX: 'auto',
-                    paddingBottom: '4px',
-                  }}
-                >
+                <div className="mb-6 flex gap-2 overflow-x-auto pb-1">
                   {(
                     [
                       'autoreply',
@@ -125,17 +120,11 @@ export const NinaWhatsAppBotCRMView: React.FC = () => {
                       key={tab}
                       type="button"
                       onClick={() => logic.setSelectedFeatureTab(tab)}
-                      style={{
-                        padding: '6px 14px',
-                        borderRadius: '6px',
-                        fontSize: '0.8rem',
-                        fontWeight: 700,
-                        cursor: 'pointer',
-                        border: 'none',
-                        background: logic.selectedFeatureTab === tab ? '#06B6D4' : '#1C2541',
-                        color: logic.selectedFeatureTab === tab ? '#FFFFFF' : '#94A3B8',
-                        textTransform: 'capitalize',
-                      }}
+                      className={`cursor-pointer rounded-md border-0 px-3.5 py-1.5 text-xs font-bold capitalize ${
+                        logic.selectedFeatureTab === tab
+                          ? 'bg-cyan-500 text-white'
+                          : 'bg-[#1C2541] text-slate-400'
+                      }`}
                     >
                       {tab}
                     </button>
