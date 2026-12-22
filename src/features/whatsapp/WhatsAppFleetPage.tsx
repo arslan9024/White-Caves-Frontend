@@ -21,7 +21,7 @@ import { FleetCommandHeader } from './components/FleetCommandHeader';
 import { FleetControlToolbar } from './components/FleetControlToolbar';
 import { FleetSimCrudTab } from './components/FleetSimCrudTab';
 import { FleetUnifiedTable } from './components/FleetUnifiedTable';
-import { TuiWhatsAppPairingModal } from '../../pages/serverStatus/TuiWhatsAppPairingModal';
+import { SimPairingModal } from '../../components/WhatsApp/pairing';
 import { selectFleetTelemetry, type FleetSimEntity } from './store/fleetStore.fp';
 
 export const WhatsAppFleetPage: React.FC = () => {
@@ -238,11 +238,13 @@ export const WhatsAppFleetPage: React.FC = () => {
         />
       )}
 
-      <TuiWhatsAppPairingModal
-        account={pairingAccount}
-        onClose={() => handleModalClose(true)}
-        onPaired={fetchFleetHealth}
-      />
+      {pairingAccount && (
+        <SimPairingModal
+          simId={pairingAccount.id}
+          phone={pairingAccount.phone ?? pairingAccount.id}
+          onClose={() => handleModalClose(true)}
+        />
+      )}
     </div>
   );
 };

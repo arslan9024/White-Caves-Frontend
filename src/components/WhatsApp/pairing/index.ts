@@ -10,4 +10,3 @@ export * from './recovery-check';
 export * from './method-tabs';
 export * from './instructions';
 export { SimPairingModal } from '../SimPairingModal';
-export { TuiWhatsAppPairingModal } from '../../../pages/serverStatus/TuiWhatsAppPairingModal';
