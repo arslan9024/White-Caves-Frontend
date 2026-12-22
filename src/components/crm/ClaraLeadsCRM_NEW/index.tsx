@@ -3,6 +3,7 @@ import { useLeadsData } from './hooks/useLeadsData';
 import SuspenseLoader from '../../common/SuspenseLoader';
 import { Tabs, Badge, ProgressBar } from '../../../components/ui';
 import AssistantLifecycleTab from '../shared/AssistantLifecycleTab';
+import { NinaVoiceControls } from '../NinaWhatsAppBotCRM/NinaVoiceControls';
 import './ClaraLeadsCRM.css';
 
 // Lazy-load all tabs
@@ -110,6 +111,9 @@ export default function ClaraLeadsCRM() {
       )}
 
       {/* Pipeline Metrics with ProgressBar */}
+      <div className="px-4 mb-4">
+        <NinaVoiceControls />
+      </div>
       <div style={{ marginBottom: '2rem', padding: '0 1rem' }}>
         <h3 style={{ marginBottom: '1rem' }}>Pipeline Progression</h3>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1.5rem' }}>

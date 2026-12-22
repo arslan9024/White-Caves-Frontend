@@ -5,6 +5,7 @@ import DealsTab from './tabs/DealsTab';
 import AgentsTab from './tabs/AgentsTab';
 import ForecastingTab from './tabs/ForecastingTab';
 import AssistantLifecycleTab from '../shared/AssistantLifecycleTab';
+import { NinaVoiceControls } from '../NinaWhatsAppBotCRM/NinaVoiceControls';
 import '../AssistantDashboard.css';
 import './SophiaSalesCRM.css';
 
@@ -42,6 +43,11 @@ const SophiaSalesCRM = () => {
           Active
         </div>
       </div>
+
+      <NinaVoiceControls
+        onDispatchTranscript={text => setSearchQuery(text)}
+        dispatchLabel="Filter Deals"
+      />
 
       <div className="quick-stats">
         <div className="stat-card">

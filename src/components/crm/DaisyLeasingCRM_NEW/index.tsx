@@ -23,6 +23,7 @@ import PipelineTab from './tabs/PipelineTab';
 import PDCPaymentsTab from './tabs/PDCPaymentsTab';
 import AnalyticsTab from './tabs/AnalyticsTab';
 import MdDailyLeasingCockpit from '../MdDailyLeasingCockpit';
+import { NinaVoiceControls } from '../NinaWhatsAppBotCRM/NinaVoiceControls';
 import {
   LeadSyncAndRenewalBar,
   type AgentFilter,
@@ -115,6 +116,11 @@ const DaisyLeasingCRM = () => {
         onSelectDh2Stage={setSelectedDh2Stage}
         onTriggerPeopleSync={handleTriggerPeopleSync}
         isSyncing={isSyncing}
+      />
+
+      <NinaVoiceControls
+        onDispatchTranscript={text => setSearchQuery(text)}
+        dispatchLabel="Filter Leases"
       />
 
       <div className="quick-stats">
