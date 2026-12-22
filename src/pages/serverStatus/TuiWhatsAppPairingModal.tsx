@@ -1,30 +1,41 @@
 // src/pages/serverStatus/TuiWhatsAppPairingModal.tsx (< 350 lines | AEG-042, AEG-043-P)
-import React from 'react';
-import { QrCode, KeyRound, RefreshCw, X, RotateCcw } from 'lucide-react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { X } from 'lucide-react';
 import type { WhatsAppFleetAccount } from './tuiCampaigns.fp';
 import { useWhatsAppPairing } from './useWhatsAppPairing';
-import { PairingCodeView } from '../../features/whatsapp/PairingCodeView';
+import { authFetch } from '../../utils/authFetch';
+import { toCanonicalSimId } from './primaryMasterCard.fp';
 import {
-  PairingLoadingView,
-  PairingErrorView,
-  PairingQrView,
-  PairingReadyView,
-} from './PairingStepViews';
+  resolvePairingModalState,
+  resolveModalFooterActions,
+  isPairingStageInFlight,
+  type PairingModalView,
+} from '../../utils/pairingModalResolver.fp';
+import { PairingOnboardingView } from '../../components/WhatsApp/pairing/PairingOnboardingView';
+import { PairingRecoveryView } from '../../components/WhatsApp/pairing/PairingRecoveryView';
+import { PairingHealthView } from '../../components/WhatsApp/pairing/PairingHealthView';
+import { PairingModalFooter } from '../../components/WhatsApp/pairing/PairingModalFooter';
 
 interface TuiWhatsAppPairingModalProps {
   readonly account: WhatsAppFleetAccount | null;
   readonly onClose: () => void;
   readonly onPaired?: () => void;
+  readonly onSimUpdated?: (sim: WhatsAppFleetAccount) => void;
 }
+
+const getCanonicalId = (acc: WhatsAppFleetAccount): string =>
+  acc.role === 'PRIMARY_MASTER' || acc.role === 'MASTER' || acc.id === '***0056'
+    ? 'sim-0'
+    : toCanonicalSimId(acc.id, false);
 
 export const TuiWhatsAppPairingModal: React.FC<TuiWhatsAppPairingModalProps> = ({
   account,
   onClose,
   onPaired,
+  onSimUpdated,
 }) => {
   const {
     phase,
-    mode,
     setMode,
     activeTab,
     setActiveTab,
@@ -41,18 +52,124 @@ export const TuiWhatsAppPairingModal: React.FC<TuiWhatsAppPairingModalProps> = (
     handleClose,
   } = useWhatsAppPairing(account, onClose, onPaired);
 
+  const [viewOverride, setViewOverride] = useState<PairingModalView | null>(null);
+  const [isActionBusy, setIsActionBusy] = useState(false);
+  const [pingStatus, setPingStatus] = useState<string | null>(null);
+
+  useEffect(() => {
+    setViewOverride(null);
+    setPingStatus(null);
+  }, [account?.id]);
+
+  const resolvedState = account
+    ? resolvePairingModalState({
+        status: account.status,
+        lastHeartbeatAt: account.lastHeartbeatMs ?? null,
+        sessionExists: account.status === 'ONLINE' || account.status === 'PAIRED',
+        deviceLinked: account.status === 'ONLINE',
+      })
+    : null;
+
+  const activeView: PairingModalView = viewOverride ?? resolvedState?.view ?? 'ONBOARDING';
+  const activeStage = stage ?? phase;
+  const isCompleted = phase === 'PAIRED';
+  const footerActions = resolveModalFooterActions(activeView, activeStage, isCompleted);
+
+  const handleAbortAndClose = useCallback(async () => {
+    if (!account) return;
+    if (isPairingStageInFlight(activeStage)) {
+      setIsActionBusy(true);
+      try {
+        const simId = getCanonicalId(account);
+        await authFetch(`/api/whatsapp/fleet/sims/${encodeURIComponent(simId)}/abort`, {
+          method: 'POST',
+        });
+      } catch {
+        // best-effort abort
+      } finally {
+        setIsActionBusy(false);
+      }
+    }
+    handleClose();
+  }, [account, activeStage, handleClose]);
+
+  const handleRejectUnlink = useCallback(async () => {
+    if (!account) return;
+    setIsActionBusy(true);
+    try {
+      const simId = getCanonicalId(account);
+      await authFetch(`/api/whatsapp/fleet/sims/${encodeURIComponent(simId)}/reject`, {
+        method: 'POST',
+      });
+      onSimUpdated?.({ ...account, status: 'OFFLINE' });
+      onPaired?.();
+      handleClose();
+    } finally {
+      setIsActionBusy(false);
+    }
+  }, [account, handleClose, onPaired, onSimUpdated]);
+
+  const handleConfirmSync = useCallback(() => {
+    if (account) {
+      onSimUpdated?.({ ...account, status: 'ONLINE' });
+    }
+    onPaired?.();
+    handleClose();
+  }, [account, handleClose, onPaired, onSimUpdated]);
+
+  const handleForceRepair = useCallback(() => {
+    setViewOverride('ONBOARDING');
+    setMode('pair');
+    retry();
+  }, [retry, setMode]);
+
+  const handleResumeSession = useCallback(() => {
+    setMode('recover');
+    retry();
+  }, [retry, setMode]);
+
+  const handleSendTestPing = useCallback(async () => {
+    if (!account) return;
+    setIsActionBusy(true);
+    try {
+      const simId = getCanonicalId(account);
+      const res = await authFetch(`/api/whatsapp/fleet/${encodeURIComponent(simId)}/sync-status`, {
+        method: 'POST',
+      });
+      setPingStatus(res.ok ? 'Ping OK — Session responsive' : 'Ping failed — Check connection');
+    } catch {
+      setPingStatus('Ping failed — Network error');
+    } finally {
+      setIsActionBusy(false);
+    }
+  }, [account]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') void handleAbortAndClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [handleAbortAndClose]);
+
   if (!account) return null;
 
-  const isPreparing = phase === 'PREPARING';
   const displayMaskedPhone = account.phone.includes('***') ? account.phone : maskedPhone;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
+      onClick={e => {
+        if (e.target === e.currentTarget) void handleAbortAndClose();
+      }}
+    >
       <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-7 text-slate-900 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
-        <div className="flex items-center justify-between border-b border-slate-200 pb-4 dark:border-slate-800">
+        <div className="mb-4 flex items-center justify-between border-b border-slate-200 pb-4 dark:border-slate-800">
           <div>
             <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              Pair WhatsApp Account
+              {activeView === 'ONBOARDING' && 'Pair WhatsApp Account'}
+              {activeView === 'RECOVERY' && 'Recover WhatsApp Session'}
+              {activeView === 'HEALTH' && 'WhatsApp Session Health'}
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
               {account.id} ({displayMaskedPhone})
@@ -60,7 +177,7 @@ export const TuiWhatsAppPairingModal: React.FC<TuiWhatsAppPairingModalProps> = (
           </div>
           <button
             type="button"
-            onClick={handleClose}
+            onClick={() => void handleAbortAndClose()}
             className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
             aria-label="Close pairing modal"
           >
@@ -68,157 +185,56 @@ export const TuiWhatsAppPairingModal: React.FC<TuiWhatsAppPairingModalProps> = (
           </button>
         </div>
 
-        <div className="mt-4 flex gap-2 rounded-xl bg-slate-100 p-1 dark:bg-slate-800/70">
-          <button
-            type="button"
-            onClick={() => setMode('pair')}
-            className={`flex flex-1 items-center justify-center gap-2 rounded-lg py-2 text-xs font-semibold transition ${
-              mode === 'pair'
-                ? 'bg-red-500 text-white'
-                : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
-            }`}
-          >
-            <KeyRound className="h-4 w-4" /> Pair Device
-          </button>
-          <button
-            type="button"
-            onClick={() => setMode('recover')}
-            className={`flex flex-1 items-center justify-center gap-2 rounded-lg py-2 text-xs font-semibold transition ${
-              mode === 'recover'
-                ? 'bg-red-500 text-white'
-                : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
-            }`}
-          >
-            <RotateCcw className="h-4 w-4" /> Recover Session
-          </button>
-        </div>
-
-        {mode === 'pair' && (
-          <div className="mt-2 flex gap-2 rounded-xl bg-slate-100 p-1 dark:bg-slate-800/70">
-            <button
-              type="button"
-              onClick={() => setActiveTab('code')}
-              className={`flex flex-1 items-center justify-center gap-2 rounded-lg py-1.5 text-xs font-semibold transition ${
-                activeTab === 'code'
-                  ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
-              }`}
-            >
-              <KeyRound className="h-3.5 w-3.5" /> 8-Digit Phone Code
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('qr')}
-              className={`flex flex-1 items-center justify-center gap-2 rounded-lg py-1.5 text-xs font-semibold transition ${
-                activeTab === 'qr'
-                  ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
-              }`}
-            >
-              <QrCode className="h-3.5 w-3.5" /> Live QR
-            </button>
-          </div>
+        {activeView === 'ONBOARDING' && (
+          <PairingOnboardingView
+            activeTab={activeTab}
+            onSelectTab={setActiveTab}
+            phase={phase}
+            code={code}
+            qrDataUrl={qrDataUrl}
+            qrCountdown={qrCountdown}
+            error={error}
+            retryAfterSeconds={retryAfterSeconds}
+            stage={stage}
+            stageMessage={stageMessage}
+            progressPct={progressPct}
+            maskedPhone={displayMaskedPhone}
+            onGenerateOrRefresh={retry}
+          />
         )}
 
-        <div className="mt-4 min-h-[280px] rounded-xl border border-slate-200 bg-slate-50 p-5 text-center dark:border-slate-800 dark:bg-slate-950/60">
-          {phase === 'PAIRED' ? (
-            <PairingReadyView />
-          ) : mode === 'recover' ? (
-            isPreparing ? (
-              <PairingLoadingView
-                message={stageMessage || 'Attempting to recover saved WhatsApp session...'}
-                stage={stage}
-                progressPct={progressPct}
-              />
-            ) : error ? (
-              <div className="flex flex-col items-center gap-2 py-2">
-                <p className="rounded-md bg-red-500/10 px-2.5 py-1 font-mono text-[11px] font-semibold text-red-600 dark:text-red-400">
-                  ERR_SESSION_UNRECOVERABLE
-                </p>
-                <p className="max-w-xs text-xs text-slate-600 dark:text-slate-300">
-                  Recovery from saved session is not possible because this number needs fresh
-                  pairing.
-                </p>
-                <p className="max-w-xs text-[11px] text-red-600 dark:text-red-400">{error}</p>
-                <button
-                  type="button"
-                  onClick={() => setMode('pair')}
-                  className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-red-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-600"
-                >
-                  <KeyRound className="h-3.5 w-3.5" /> Pair Again
-                </button>
-              </div>
-            ) : (
-              <div className="flex flex-col items-center gap-3 py-4">
-                <p className="max-w-xs text-xs text-slate-600 dark:text-slate-300">
-                  Attempt to restore the saved WhatsApp session for this device before starting a
-                  fresh pairing.
-                </p>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={retry}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900"
-                  >
-                    <RotateCcw className="h-3.5 w-3.5" /> Recover Saved Session
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setMode('pair')}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-                  >
-                    <KeyRound className="h-3.5 w-3.5" /> Pair Again
-                  </button>
-                </div>
-              </div>
-            )
-          ) : activeTab === 'code' ? (
-            <PairingCodeView
-              phase={phase}
-              code={code}
-              error={error}
-              retryAfterSeconds={retryAfterSeconds}
-              onRetry={retry}
-            />
-          ) : isPreparing ? (
-            <PairingLoadingView
-              message={stageMessage || 'Initializing WhatsApp Web QR handshake...'}
-              stage={stage}
-              progressPct={progressPct}
-            />
-          ) : error ? (
-            <PairingErrorView error={error} onRetry={retry} retryAfterSeconds={retryAfterSeconds} />
-          ) : qrDataUrl ? (
-            <PairingQrView qrDataUrl={qrDataUrl} qrCountdown={qrCountdown} />
-          ) : (
-            <p className="py-12 text-xs text-slate-400">
-              Click Refresh QR to generate a new session.
-            </p>
-          )}
-        </div>
+        {activeView === 'RECOVERY' && (
+          <PairingRecoveryView
+            status={account.status}
+            heartbeatAgeMs={resolvedState?.heartbeatAgeMs ?? null}
+            error={error}
+            isBusy={isActionBusy || phase === 'PREPARING'}
+            onResumeSession={handleResumeSession}
+            onForceRepair={handleForceRepair}
+          />
+        )}
 
-        <div className="mt-4 flex items-center justify-between">
-          <button
-            type="button"
-            onClick={retry}
-            disabled={Boolean(retryAfterSeconds && retryAfterSeconds > 0)}
-            className="inline-flex items-center gap-2 rounded-lg bg-red-500 px-4 py-2 text-xs font-semibold text-white hover:bg-red-600 disabled:opacity-50"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${isPreparing ? 'animate-spin' : ''}`} />
-            {mode === 'recover'
-              ? 'Retry Recovery'
-              : activeTab === 'code'
-                ? 'Generate New Code'
-                : 'Refresh QR'}
-          </button>
-          <button
-            type="button"
-            onClick={handleClose}
-            className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
-          >
-            Close
-          </button>
-        </div>
+        {activeView === 'HEALTH' && (
+          <PairingHealthView
+            status={account.status}
+            maskedPhone={displayMaskedPhone}
+            heartbeatAgeMs={resolvedState?.heartbeatAgeMs ?? null}
+            pingStatus={pingStatus}
+            isBusy={isActionBusy}
+            onSendTestPing={() => void handleSendTestPing()}
+            onDisconnectSession={() => void handleRejectUnlink()}
+            onRepairDevice={handleForceRepair}
+          />
+        )}
+
+        <PairingModalFooter
+          actions={footerActions}
+          isBusy={isActionBusy}
+          onCancelAbort={() => void handleAbortAndClose()}
+          onConfirmSync={handleConfirmSync}
+          onRejectUnlink={() => void handleRejectUnlink()}
+          onClose={() => void handleAbortAndClose()}
+        />
       </div>
     </div>
   );

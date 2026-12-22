@@ -1,0 +1,73 @@
+// ============================================================================
+// FILE: src/components/whatsapp/pairing/PairingModalFooter.tsx
+// AEGIS V6.0 | Lifecycle-Aware Dynamic Modal Footer (< 350 lines)
+// ============================================================================
+
+import React from 'react';
+import { Check, Trash2, XCircle, X } from 'lucide-react';
+import type { ModalFooterAction } from '../../../utils/pairingModalResolver.fp';
+
+export interface PairingModalFooterProps {
+  readonly actions: readonly ModalFooterAction[];
+  readonly isBusy: boolean;
+  readonly onCancelAbort: () => void;
+  readonly onConfirmSync: () => void;
+  readonly onRejectUnlink: () => void;
+  readonly onClose: () => void;
+}
+
+export const PairingModalFooter: React.FC<PairingModalFooterProps> = ({
+  actions,
+  isBusy,
+  onCancelAbort,
+  onConfirmSync,
+  onRejectUnlink,
+  onClose,
+}) => {
+  return (
+    <div className="mt-5 flex items-center justify-end gap-2 border-t border-slate-200 pt-4 dark:border-slate-800">
+      {actions.includes('CANCEL_ABORT') && (
+        <button
+          type="button"
+          disabled={isBusy}
+          onClick={onCancelAbort}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-red-300 bg-red-50 px-4 py-2 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
+        >
+          <XCircle className="h-4 w-4" /> Cancel & Abort
+        </button>
+      )}
+
+      {actions.includes('REJECT_UNLINK') && (
+        <button
+          type="button"
+          disabled={isBusy}
+          onClick={onRejectUnlink}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-red-300 bg-white px-4 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50 dark:border-red-800 dark:bg-slate-900 dark:text-red-400"
+        >
+          <Trash2 className="h-4 w-4" /> Reject / Wrong Account
+        </button>
+      )}
+
+      {actions.includes('CONFIRM_SYNC') && (
+        <button
+          type="button"
+          disabled={isBusy}
+          onClick={onConfirmSync}
+          className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+        >
+          <Check className="h-4 w-4" /> Confirm & Sync Row
+        </button>
+      )}
+
+      {actions.includes('CLOSE') && (
+        <button
+          type="button"
+          onClick={onClose}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+        >
+          <X className="h-4 w-4" /> Close
+        </button>
+      )}
+    </div>
+  );
+};
