@@ -12,6 +12,8 @@ const FILTER_OPTIONS: readonly { id: FleetFilterTab; label: string }[] = [
   { id: 'READY', label: 'Online' },
   { id: 'NEEDS_PAIRING', label: 'Needs Pairing' },
   { id: 'UNDER_REVIEW', label: 'Under Review' },
+  { id: 'COOLDOWN', label: 'Cooldown' },
+  { id: 'DISCONNECTED', label: 'Disconnected' },
 ];
 
 export interface FleetControlToolbarProps {

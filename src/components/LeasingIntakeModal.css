@@ -1,0 +1,321 @@
+/* White Caves Leasing Intake Modal — Brand Tokens: Slate #0F172A, Red #EF4444, White #FFFFFF */
+
+.leasing-intake-overlay {
+  --wc-slate: #0f172a;
+  --wc-slate-surface: #1e293b;
+  --wc-slate-border: #334155;
+  --wc-red: #ef4444;
+  --wc-red-hover: #dc2626;
+  --wc-white: #ffffff;
+  --wc-text-muted: #cbd5e1;
+  --wc-text-subtle: #94a3b8;
+
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(8px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+  z-index: 1000;
+}
+
+.leasing-intake-dialog {
+  background-color: var(--wc-slate);
+  border: 1px solid var(--wc-slate-border);
+  border-radius: 12px;
+  padding: 24px;
+  width: 100%;
+  max-width: 720px;
+  max-height: 90vh;
+  overflow-y: auto;
+  color: var(--wc-white);
+  box-shadow: 0 24px 48px rgba(15, 23, 42, 0.6);
+}
+
+.leasing-intake-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--wc-slate-border);
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+}
+
+.leasing-intake-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--wc-white);
+}
+
+.leasing-intake-close {
+  background: transparent;
+  border: none;
+  color: var(--wc-text-muted);
+  padding: 6px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.leasing-intake-close:hover {
+  color: var(--wc-white);
+  background-color: var(--wc-slate-surface);
+}
+
+.leasing-intake-close:focus-visible,
+.leasing-intake-btn:focus-visible,
+.leasing-intake-input:focus-visible {
+  outline: 2px solid var(--wc-red);
+  outline-offset: 2px;
+}
+
+.leasing-intake-stepper {
+  margin-bottom: 20px;
+}
+
+.leasing-intake-stepper-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.leasing-intake-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--wc-slate-border);
+  background-color: var(--wc-slate-surface);
+  color: var(--wc-text-subtle);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.leasing-intake-step--active {
+  border-color: var(--wc-red);
+  color: var(--wc-white);
+}
+
+.leasing-intake-step--completed {
+  border-color: var(--wc-slate-border);
+  color: var(--wc-text-muted);
+}
+
+.leasing-intake-step-badge {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background-color: var(--wc-slate);
+  color: var(--wc-text-muted);
+  flex-shrink: 0;
+}
+
+.leasing-intake-step--active .leasing-intake-step-badge,
+.leasing-intake-step--completed .leasing-intake-step-badge {
+  background-color: var(--wc-red);
+  color: var(--wc-white);
+}
+
+.leasing-intake-alert {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  border-radius: 8px;
+  background-color: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.55);
+  color: #fecaca;
+  font-size: 0.875rem;
+}
+
+.leasing-intake-step-heading {
+  color: var(--wc-red);
+  margin: 0 0 16px;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.leasing-intake-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+}
+
+.leasing-intake-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.leasing-intake-grid .leasing-intake-field {
+  margin-bottom: 0;
+}
+
+.leasing-intake-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--wc-text-muted);
+}
+
+.leasing-intake-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  background-color: var(--wc-slate-surface);
+  border: 1px solid var(--wc-slate-border);
+  border-radius: 6px;
+  color: var(--wc-white);
+  font-size: 0.9rem;
+  color-scheme: dark;
+}
+
+.leasing-intake-input::placeholder {
+  color: var(--wc-text-subtle);
+}
+
+.leasing-intake-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.leasing-intake-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.leasing-intake-btn--primary {
+  background-color: var(--wc-red);
+  color: var(--wc-white);
+}
+
+.leasing-intake-btn--primary:hover:not(:disabled) {
+  background-color: var(--wc-red-hover);
+}
+
+.leasing-intake-btn--secondary {
+  background-color: var(--wc-slate-surface);
+  color: var(--wc-white);
+  border-color: var(--wc-slate-border);
+}
+
+.leasing-intake-btn--secondary:hover:not(:disabled) {
+  background-color: var(--wc-slate-border);
+}
+
+.leasing-intake-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.leasing-intake-schedule-btn {
+  margin-bottom: 16px;
+}
+
+.leasing-intake-table-wrap {
+  overflow-x: auto;
+  margin-bottom: 16px;
+  border: 1px solid var(--wc-slate-border);
+  border-radius: 8px;
+}
+
+.leasing-intake-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--wc-white);
+  font-size: 0.85rem;
+}
+
+.leasing-intake-table th,
+.leasing-intake-table td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--wc-slate-border);
+}
+
+.leasing-intake-table th {
+  background-color: var(--wc-slate-surface);
+  color: var(--wc-text-muted);
+  font-weight: 600;
+}
+
+.leasing-intake-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.leasing-intake-summary-card {
+  background-color: var(--wc-slate-surface);
+  border: 1px solid var(--wc-slate-border);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.leasing-intake-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 20px;
+  margin: 0;
+}
+
+.leasing-intake-summary-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.leasing-intake-summary-term {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--wc-text-subtle);
+}
+
+.leasing-intake-summary-value {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--wc-white);
+}
+
+.leasing-intake-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--wc-white);
+  margin: 16px 0 0;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 600px) {
+  .leasing-intake-stepper-list,
+  .leasing-intake-grid,
+  .leasing-intake-summary-grid {
+    grid-template-columns: 1fr;
+  }
+}

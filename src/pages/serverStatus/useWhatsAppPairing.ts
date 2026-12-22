@@ -117,7 +117,11 @@ export function useWhatsAppPairing(
         const res = await authFetch(`/api/whatsapp/fleet/${encodeURIComponent(canonicalId)}/pair`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ method: tab, forceFreshPair: targetMode === 'pair' }),
+          body: JSON.stringify({
+            method: tab,
+            phone: account.phone,
+            forceFreshPair: targetMode === 'pair',
+          }),
           signal: controller.signal,
         });
 
@@ -228,9 +232,9 @@ export function useWhatsAppPairing(
     [clearHandshakeTimeout, onPaired]
   );
 
-  // Trigger pairing or hydrate existing job when modal opens or tab switches
+  const accountId = account?.id ?? null;
   useEffect(() => {
-    if (!account) {
+    if (!accountId || !account) {
       clearHandshakeTimeout();
       abortActiveRequest();
       dispatch({ type: 'RESET' });
@@ -242,7 +246,10 @@ export function useWhatsAppPairing(
 
     let cancelled = false;
     const initOrHydrate = async () => {
-      const canonicalId = toCanonicalSimId(account.id, account.role === 'PRIMARY_MASTER');
+      const canonicalId = toCanonicalSimId(
+        account.id,
+        account.role === 'PRIMARY_MASTER' || account.role === 'MASTER'
+      );
       try {
         const res = await authFetch(
           `/api/whatsapp/fleet/sims/${encodeURIComponent(canonicalId)}/pairing-status`
@@ -285,7 +292,7 @@ export function useWhatsAppPairing(
       abortActiveRequest();
     };
   }, [
-    account,
+    accountId,
     activeTab,
     mode,
     startPairing,

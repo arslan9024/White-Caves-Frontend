@@ -151,6 +151,7 @@ export function useWhatsAppPairingSocket({
     socket.on('whatsapp:session:stage', handleStageEvent);
     socket.on('connect', handleReconnectHydrate);
     socket.on('reconnect', handleReconnectHydrate);
+    socket.on('whatsapp:pairing:code', handlePairingCode);
     socket.on('whatsapp:pairing_code', handlePairingCode);
     socket.on('pairing_code', handlePairingCode);
     socket.on('whatsapp:fleet:pairing', handleFleetPairing);

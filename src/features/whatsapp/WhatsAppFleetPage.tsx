@@ -45,11 +45,13 @@ export const WhatsAppFleetPage: React.FC = () => {
 
   useEffect(() => {
     void fetchFleetHealth();
-    const s = io({ path: '/socket.io' });
+    const s = io({ path: '/socket.io', withCredentials: true });
     setSocket(s);
 
-    const handleLiveStatus = (payload: LiveFleetStatusPayload) => {
-      if (payload?.simId || payload?.sessionId) {
+    const handleLiveStatus = (payload: LiveFleetStatusPayload & { sims?: FleetSim[] }) => {
+      if (Array.isArray(payload?.sims)) {
+        setFleetMap(hydrateFleetMap(payload.sims));
+      } else if (payload?.simId || payload?.sessionId) {
         setFleetMap(prev => applyLiveStatusEventToMap(prev, payload));
       } else {
         void fetchFleetHealth();
@@ -85,6 +87,24 @@ export const WhatsAppFleetPage: React.FC = () => {
   );
   const allSimsSorted = useMemo(() => selectFilteredSortedSims(fleetMap, 'ALL', ''), [fleetMap]);
   const activePairingSim = pairingSimId ? (fleetMap.get(pairingSimId) ?? null) : null;
+  const pairingAccount = useMemo(
+    () =>
+      activePairingSim
+        ? {
+            id: activePairingSim.simId,
+            phone: activePairingSim.phoneNumber ?? '',
+            label: activePairingSim.label ?? activePairingSim.simId,
+            role: activePairingSim.role,
+            status: 'PAIRING' as const,
+          }
+        : null,
+    [
+      activePairingSim?.simId,
+      activePairingSim?.phoneNumber,
+      activePairingSim?.label,
+      activePairingSim?.role,
+    ]
+  );
 
   const telemetry = useMemo(() => {
     const entityMap = new Map<string, FleetSimEntity>();
@@ -119,7 +139,7 @@ export const WhatsAppFleetPage: React.FC = () => {
 
   const handleSyncVault = useCallback(
     async (simId: string) => {
-      await fetch(`/api/whatsapp/fleet/sims/${encodeURIComponent(simId)}/vault/sync`, {
+      await authFetch(`/api/whatsapp/fleet/${encodeURIComponent(simId)}/sync-status`, {
         method: 'POST',
       });
       await fetchFleetHealth();
@@ -129,7 +149,7 @@ export const WhatsAppFleetPage: React.FC = () => {
 
   const handleDisconnect = useCallback(
     async (simId: string) => {
-      await fetch(`/api/whatsapp/fleet/sims/${encodeURIComponent(simId)}/disconnect`, {
+      await authFetch(`/api/whatsapp/fleet/${encodeURIComponent(simId)}/reconnect`, {
         method: 'POST',
       });
       await fetchFleetHealth();
@@ -138,7 +158,7 @@ export const WhatsAppFleetPage: React.FC = () => {
   );
 
   const handleDelete = useCallback(async (simId: string) => {
-    const res = await fetch(`/api/whatsapp/fleet/sims/${encodeURIComponent(simId)}`, {
+    const res = await authFetch(`/api/whatsapp/fleet/sims/${encodeURIComponent(simId)}`, {
       method: 'DELETE',
     });
     if (res.ok) {
@@ -219,22 +239,7 @@ export const WhatsAppFleetPage: React.FC = () => {
       )}
 
       <TuiWhatsAppPairingModal
-        account={
-          activePairingSim
-            ? {
-                id: activePairingSim.simId,
-                phone: activePairingSim.phoneNumber ?? '',
-                label: activePairingSim.label ?? activePairingSim.simId,
-                role: activePairingSim.role,
-                status:
-                  activePairingSim.status === 'READY'
-                    ? 'ONLINE'
-                    : activePairingSim.status === 'PAIRING'
-                      ? 'PAIRING'
-                      : 'OFFLINE',
-              }
-            : null
-        }
+        account={pairingAccount}
         onClose={() => handleModalClose(true)}
         onPaired={fetchFleetHealth}
       />

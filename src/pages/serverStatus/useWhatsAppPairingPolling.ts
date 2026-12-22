@@ -89,10 +89,18 @@ export function useWhatsAppPairingPolling({
           };
         } | null;
         if (!raw || cancelled) return;
-        const json = { ...raw, ...(raw.data ?? {}), ...(raw.result ?? {}) };
+        const stageObj = (raw as { stage?: Record<string, unknown> | null }).stage ?? null;
+        const json = {
+          ...raw,
+          ...(raw.data ?? {}),
+          ...(raw.result ?? {}),
+          ...(stageObj ?? {}),
+        };
         const resolvedQr = json.qr ?? json.qrCode ?? json.qrDataUrl ?? null;
         const resolvedCode = json.code ?? json.pairingCode ?? null;
-        const nextStatus = String(json.status ?? json.state ?? '').toUpperCase();
+        const nextStatus = String(
+          (stageObj?.stage as string | undefined) ?? json.status ?? json.state ?? ''
+        ).toUpperCase();
         if (nextStatus === 'QR_FALLBACK' || (nextStatus === 'QR_READY' && resolvedQr)) {
           clearHandshakeTimeout();
           dispatch({ type: 'QR_RECEIVED', qr: resolvedQr ?? '' });

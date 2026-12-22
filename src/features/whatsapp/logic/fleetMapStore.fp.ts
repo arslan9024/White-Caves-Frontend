@@ -75,7 +75,19 @@ const resolveFleetSimKey = (
 
 const normalizeLiveStatus = (raw?: string | null): FleetSim['status'] | undefined => {
   if (!raw) return undefined;
-  if (raw === 'CONNECTED') return 'READY';
+  const upper = raw.toUpperCase();
+  if (upper === 'CONNECTED' || upper === 'ONLINE') return 'READY';
+  if (upper === 'CODE_READY' || upper === 'QR_READY') return 'PAIRING';
+  if (
+    upper === 'CLEANING_LOCKS' ||
+    upper === 'LAUNCHING_BROWSER' ||
+    upper === 'LOADING_WA_WEB' ||
+    upper === 'REQUESTING_CODE'
+  ) {
+    return 'INITIALIZING';
+  }
+  if (upper === 'AUTHENTICATED_SYNCING') return 'SYNCING';
+  if (upper === 'ERROR') return 'DISCONNECTED';
   return raw as FleetSim['status'];
 };
 
@@ -119,7 +131,7 @@ export const applyLiveStatusEventToMap = (
           ? false
           : existing.deviceLinked),
     threeWayVerified: payload.threeWayVerified ?? existing.threeWayVerified,
-    updatedAt: payload.updatedAt ?? payload.timestamp ?? '',
+    updatedAt: payload.updatedAt ?? payload.timestamp ?? existing.updatedAt,
   });
   return next;
 };
@@ -145,7 +157,7 @@ export const applyStageEventToMap = (
         : nextStatus === 'DISCONNECTED' || nextStatus === 'NEEDS_PAIRING'
           ? false
           : existing.deviceLinked,
-    updatedAt: event.updatedAt ?? '',
+    updatedAt: event.updatedAt ?? existing.updatedAt,
   });
   return next;
 };
