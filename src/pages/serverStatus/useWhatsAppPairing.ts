@@ -1,7 +1,6 @@
 // src/pages/serverStatus/useWhatsAppPairing.ts (< 350 lines | AEG-042, AEG-043-P, AEG-046)
 import { useState, useEffect, useCallback, useReducer, useRef } from 'react';
 import { authFetch } from '../../utils/authFetch';
-import { toCanonicalSimId } from './primaryMasterCard.fp';
 import type { WhatsAppFleetAccount } from './tuiCampaigns.fp';
 import {
   type PairingModalPhase,
@@ -23,16 +22,17 @@ import type {
 } from './useWhatsAppPairing.types';
 import { useWhatsAppPairingSocket } from './useWhatsAppPairingSocket';
 import { useWhatsAppPairingPolling } from './useWhatsAppPairingPolling';
+import {
+  useWaWebLoadTimer,
+  usePurgeCacheAndRetry,
+  useRateLimitTicker,
+  resolveCanonicalPairingSimId as resolveCanonicalSimId,
+} from './useWaWebLoadTimer';
 import { reconcileSimOnClose } from '../../features/whatsapp/fleetSelectors.fp';
 
 export type { PairingMode, UseWhatsAppPairingResult } from './useWhatsAppPairing.types';
 
 const HANDSHAKE_TIMEOUT_MS = 95_000;
-
-const resolveCanonicalSimId = (acc: WhatsAppFleetAccount): string =>
-  acc.role === 'PRIMARY_MASTER' || acc.role === 'MASTER' || acc.id === '***0056'
-    ? 'sim-0'
-    : toCanonicalSimId(acc.id, false);
 
 export function useWhatsAppPairing(
   account: WhatsAppFleetAccount | null,
@@ -51,14 +51,9 @@ export function useWhatsAppPairing(
   useEffect(() => {
     phaseRef.current = state.phase;
   }, [state.phase]);
-
-  useEffect(() => {
-    if (state.phase !== 'RATE_LIMITED' || !state.retryAfterSeconds || state.retryAfterSeconds <= 0)
-      return;
-    const timer = window.setInterval(() => dispatch({ type: 'TICK_RATE_LIMIT' }), 1000);
-    return () => window.clearInterval(timer);
-  }, [state.phase, state.retryAfterSeconds]);
-
+  useRateLimitTicker(state.phase, state.retryAfterSeconds, () =>
+    dispatch({ type: 'TICK_RATE_LIMIT' })
+  );
   const abortRef = useRef<AbortController | null>(null);
   const timeoutRef = useRef<number | null>(null);
 
@@ -246,10 +241,7 @@ export function useWhatsAppPairing(
 
     let cancelled = false;
     const initOrHydrate = async () => {
-      const canonicalId = toCanonicalSimId(
-        account.id,
-        account.role === 'PRIMARY_MASTER' || account.role === 'MASTER'
-      );
+      const canonicalId = resolveCanonicalSimId(account);
       try {
         const res = await authFetch(
           `/api/whatsapp/fleet/sims/${encodeURIComponent(canonicalId)}/pairing-status`
@@ -324,9 +316,16 @@ export function useWhatsAppPairing(
     return () => window.clearTimeout(closeTimer);
   }, [state.phase, handleClose]);
 
+  const liveStageMessage = useWaWebLoadTimer(stage, stageMessage);
+
   const retry = useCallback(
     () => void startPairing(activeTab, mode),
     [startPairing, activeTab, mode]
+  );
+
+  const purgeCacheAndRetry = usePurgeCacheAndRetry(
+    account ? resolveCanonicalSimId(account) : null,
+    retry
   );
 
   return {
@@ -341,10 +340,11 @@ export function useWhatsAppPairing(
     error: state.error,
     retryAfterSeconds: state.retryAfterSeconds,
     stage,
-    stageMessage,
+    stageMessage: liveStageMessage,
     progressPct,
     maskedPhone: maskPhoneDisplay(account?.phone ?? ''),
     retry,
+    purgeCacheAndRetry,
     handleClose,
   };
 }

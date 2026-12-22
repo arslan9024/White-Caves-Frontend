@@ -49,6 +49,7 @@ export const TuiWhatsAppPairingModal: React.FC<TuiWhatsAppPairingModalProps> = (
     progressPct,
     maskedPhone,
     retry,
+    purgeCacheAndRetry,
     handleClose,
   } = useWhatsAppPairing(account, onClose, onPaired);
 

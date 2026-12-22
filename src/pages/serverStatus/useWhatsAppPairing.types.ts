@@ -59,5 +59,6 @@ export interface UseWhatsAppPairingResult {
   readonly progressPct: number;
   readonly maskedPhone: string;
   readonly retry: () => void;
+  readonly purgeCacheAndRetry?: () => void;
   readonly handleClose: () => void;
 }
