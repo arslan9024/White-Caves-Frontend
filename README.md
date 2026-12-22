@@ -66,12 +66,9 @@ inventory, not proof of architecture compliance or test coverage. The separate
 - **HQ:** Office D-72, El Shaye - 4 Building, Dubai, UAE
 
 <!-- AEGIS:METRICS:START -->
-
-**AEGIS V6.1 Live Telemetry** (generated `2026-12-21T15:21:15.645Z`)
-
-- **Symbols Indexed:** 16643 across 6934 files
-- **Architecture:** 805 OOP classes | 1698 FP functions | 2445 React components | 143 Prisma models
+**AEGIS V6.1 Live Telemetry** (generated `2026-12-22T10:29:19.423Z`)
+- **Symbols Indexed:** 16645 across 6935 files
+- **Architecture:** 805 OOP classes | 1699 FP functions | 2446 React components | 143 Prisma models
 - **AI Actors:** 1683 total (12 Directors, 133 Subagents, 1538 Zoe Business Assistants)
 - **RUP Triads:** 499 actions | 0 domain objects | 499 linked symbols
-
 <!-- AEGIS:METRICS:END -->

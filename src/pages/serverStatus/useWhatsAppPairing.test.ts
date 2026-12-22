@@ -58,12 +58,12 @@ describe('useWhatsAppPairing', () => {
       json: async () => ({ success: true, inProgress: false, stage: null, result: null }),
     });
 
-  it('transitions to CODE_READY when REST returns code first', async () => {
+  it('transitions to QR_READY when REST returns qr first on default qr tab', async () => {
     mockEmptyStatus();
     mockAuthFetch.mockResolvedValueOnce({
       ok: true,
       status: 200,
-      json: async () => ({ success: true, data: { code: '12345678' } }),
+      json: async () => ({ success: true, data: { qr: 'mock-qr-payload' } }),
     });
 
     const { result } = renderHook(() => useWhatsAppPairing(MOCK_ACCOUNT, vi.fn()));
@@ -77,11 +77,11 @@ describe('useWhatsAppPairing', () => {
       '/api/whatsapp/fleet/sim-02-hunter/pair',
       expect.objectContaining({
         method: 'POST',
-        body: JSON.stringify({ method: 'code', forceFreshPair: true }),
+        body: JSON.stringify({ method: 'qr', forceFreshPair: true }),
       })
     );
-    expect(result.current.phase).toBe('CODE_READY');
-    expect(result.current.code).toBe('1234-5678');
+    expect(result.current.phase).toBe('QR_READY');
+    expect(result.current.qrDataUrl).toBe('mock-qr-payload');
     expect(result.current.maskedPhone).toBe('+971***4567');
   });
 
