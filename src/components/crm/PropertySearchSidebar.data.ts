@@ -3,14 +3,17 @@ import { mockProperties, Property } from '../../mocks/dubaiRealEstateMocks';
 /** Property record enriched with display-only fields added locally */
 export type EnrichedProperty = Property & { propType: string; imageUrl: string };
 
-export const RED = '#EF4444';
-export const WHITE = '#FFFFFF';
-export const SLATE = '#1E293B';
-export const BORDER = 'rgba(239, 68, 68, 0.2)';
-export const CARD_BG = '#F8FAFC';
-export const TEXT_MUTED = '#64748B';
-export const GREEN = '#10B981';
-export const ORANGE = '#F59E0B';
+import { RED, GREEN, ORANGE } from '../shared/crmPalette.constants';
+export {
+  RED,
+  WHITE,
+  SLATE,
+  BORDER,
+  CARD_BG,
+  TEXT_MUTED,
+  GREEN,
+  ORANGE,
+} from '../shared/crmPalette.constants';
 
 export type SortKey = 'priceAED' | 'sqft' | 'beds' | 'title';
 export type SortDir = 'asc' | 'desc';

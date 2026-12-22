@@ -1,10 +1,12 @@
-export const RED = '#EF4444';
-export const WHITE = '#FFFFFF';
-export const SLATE = '#1E293B';
-export const BORDER = 'rgba(239, 68, 68, 0.2)';
-export const CARD_BG = '#F8FAFC';
-export const TEXT_MUTED = '#64748B';
-export const GREEN = '#10B981';
+export {
+  RED,
+  WHITE,
+  SLATE,
+  BORDER,
+  CARD_BG,
+  TEXT_MUTED,
+  GREEN,
+} from '../../shared/crmPalette.constants';
 
 export const docTypeLabel: Record<string, string> = {
   TENANCY_CONTRACT: 'Tenancy',
