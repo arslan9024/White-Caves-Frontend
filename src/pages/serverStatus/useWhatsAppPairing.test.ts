@@ -77,7 +77,7 @@ describe('useWhatsAppPairing', () => {
       '/api/whatsapp/fleet/sim-02-hunter/pair',
       expect.objectContaining({
         method: 'POST',
-        body: JSON.stringify({ method: 'qr', forceFreshPair: true }),
+        body: JSON.stringify({ method: 'qr', phone: '+971501234567', forceFreshPair: true }),
       })
     );
     expect(result.current.phase).toBe('QR_READY');
