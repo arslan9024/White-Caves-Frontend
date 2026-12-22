@@ -11,10 +11,12 @@ import {
   isPairingStageInFlight,
   type PairingModalView,
 } from '../../utils/pairingModalResolver.fp';
-import { PairingOnboardingView } from '../../components/WhatsApp/pairing/PairingOnboardingView';
-import { PairingRecoveryView } from '../../components/WhatsApp/pairing/PairingRecoveryView';
-import { PairingHealthView } from '../../components/WhatsApp/pairing/PairingHealthView';
-import { PairingModalFooter } from '../../components/WhatsApp/pairing/PairingModalFooter';
+import {
+  PairingOnboardingView,
+  PairingRecoveryView,
+  PairingHealthView,
+  PairingModalFooter,
+} from '../../components/WhatsApp/pairing';
 
 interface TuiWhatsAppPairingModalProps {
   readonly account: WhatsAppFleetAccount | null;

@@ -3,6 +3,12 @@ import React, { useEffect, useState } from 'react';
 import { QrCode, RefreshCw, ShieldAlert, Smartphone } from 'lucide-react';
 import { executeApiFetch } from '../../hooks/api/apiFetchCore.fp';
 import { useSimPairing } from '../../features/whatsapp/useSimPairing';
+import {
+  PAIRING_CONTEXT_TIMEOUT_MS,
+  isPlaceholderSimPhone,
+  isRecoveredSimStatus,
+  type PairingContextResponse,
+} from './pairing';
 import { maskWhatsAppPhone } from '../../utils/whatsapp/pairingState.fp';
 import { PairingCodePanel } from './PairingCodePanel';
 
@@ -27,22 +33,20 @@ export const SimPairingModal: React.FC<SimPairingModalProps> = ({ simId, phone, 
   const [forceFreshPair, setForceFreshPair] = useState(true);
   const [method, setMethod] = useState<'code' | 'qr'>('code');
   const [isRecoveringSession, setIsRecoveringSession] = useState(true);
-  const digitsOnly = phone.replace(/\D/g, '');
-  const isPlaceholderPhone = digitsOnly.length < 8 || digitsOnly.endsWith('0000');
+  const isPlaceholderPhone = isPlaceholderSimPhone(phone);
 
   useEffect(() => {
     let active = true;
     const checkRecovery = async () => {
       try {
-        const res = await executeApiFetch<{ status?: string; sessionExists?: boolean }>({
+        const res = await executeApiFetch<PairingContextResponse>({
           url: `/api/whatsapp/fleet/sims/${encodeURIComponent(simId)}/pairing-context`,
           method: 'GET',
-          timeoutMs: 5_000,
+          timeoutMs: PAIRING_CONTEXT_TIMEOUT_MS,
           maxRetries: 0,
         });
         if (!active) return;
-        const status = res?.status?.toUpperCase();
-        if (status === 'CONNECTED' || status === 'READY' || status === 'ONLINE') {
+        if (isRecoveredSimStatus(res?.status)) {
           onClose();
           return;
         }
