@@ -301,50 +301,40 @@
     border-color 160ms ease,
     transform 120ms ease;
 }
-
 .wc-cg-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
-
 .wc-cg-btn-primary {
   background: var(--wc-red, #e31e24);
   color: #ffffff;
 }
-
 .wc-cg-btn-primary:not(:disabled):hover {
   background: var(--wc-red-hover, #c8191e);
 }
-
 .wc-cg-btn-secondary {
   background: var(--bg-surface, #f8fafc);
   border-color: var(--border-subtle, #cbd5e1);
   color: var(--text-primary, #0f172a);
 }
-
 .wc-cg-btn-secondary:not(:disabled):hover {
   border-color: var(--border-accent, rgba(227, 30, 36, 0.4));
 }
-
 .wc-cg-spin {
   animation: wc-cg-rotate 900ms linear infinite;
 }
-
 @keyframes wc-cg-rotate {
   to {
     transform: rotate(360deg);
   }
 }
-
 @media (max-width: 768px) {
   .wc-cg-page {
     padding: 1rem;
   }
-
   .wc-cg-stepper {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
   .wc-cg-actions {
     flex-direction: column;
     align-items: stretch;
