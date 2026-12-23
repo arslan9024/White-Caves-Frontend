@@ -31,6 +31,12 @@ describe('authRedirect.fp', () => {
     expect(
       resolveRoleDashboardUrl('employee', 'https://app.whitecaves.com/properties/123', true)
     ).toBe('https://app.whitecaves.com/properties/123');
+    expect(
+      resolveRoleDashboardUrl('captain', 'https://app.whitecaves.com/dashboard/profile', true)
+    ).toBe('https://captain.whitecaves.com');
+    expect(resolveRoleDashboardUrl('hunter', 'https://captain.whitecaves.com/leads', true)).toBe(
+      'https://captain.whitecaves.com/leads'
+    );
   });
 
   it('builds auth gateway redirect URL with encoded returnTo', () => {

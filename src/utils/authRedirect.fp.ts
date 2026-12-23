@@ -61,20 +61,34 @@ export function validateReturnToUrl(
   }
 }
 
+const CAPTAIN_ROLES = new Set(['captain', 'acting_captain', 'hunter', 'lead_hunter']);
+
 /**
  * Resolves the destination dashboard URL for a given role, honoring a validated `returnTo`.
+ * Captain/Hunter roles are strictly prevented from returning to `app.whitecaves.com`.
  */
 export function resolveRoleDashboardUrl(
   role: string | null | undefined,
   returnTo?: string | null,
   isProd: boolean = process.env.NODE_ENV === 'production'
 ): string {
+  const normalized = (role || 'employee').trim().toLowerCase();
   const validReturnTo = validateReturnToUrl(returnTo, isProd);
   if (validReturnTo) {
-    return validReturnTo;
+    if (CAPTAIN_ROLES.has(normalized)) {
+      try {
+        const host = new URL(validReturnTo).hostname.toLowerCase();
+        if (host === 'captain.whitecaves.com') {
+          return validReturnTo;
+        }
+      } catch {
+        // fall through to captain origin
+      }
+    } else {
+      return validReturnTo;
+    }
   }
 
-  const normalized = (role || 'employee').trim().toLowerCase();
   return ROLE_DASHBOARD_MAP[normalized] || DEFAULT_APP_ORIGIN;
 }
 
