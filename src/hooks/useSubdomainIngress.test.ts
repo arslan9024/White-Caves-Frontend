@@ -39,7 +39,9 @@ describe('useSubdomainIngress', () => {
     });
 
     renderHook(() => useSubdomainIngress());
-    expect(window.location.replace).toHaveBeenCalledWith('https://whitecaves.com/tenant');
+    expect(window.location.replace).toHaveBeenCalledWith(
+      'https://auth.whitecaves.com?redirect=https%3A%2F%2Ftenant.whitecaves.com%2F'
+    );
   });
 
   it('redirects authenticated user on auth.whitecaves.com via resolvePostLoginDestination', () => {
@@ -68,7 +70,7 @@ describe('useSubdomainIngress', () => {
     expect(window.location.replace).toHaveBeenCalledWith('https://buyer.whitecaves.com');
   });
 
-  it.each(['tenant', 'landlord', 'buyer', 'seller'] as const)(
+  it.each(['tenant', 'landlord', 'buyer', 'seller', 'captain'] as const)(
     'redirects unauthenticated user on %s.whitecaves.com to auth.whitecaves.com preserving return origin',
     role => {
       Object.defineProperty(window, 'location', {
@@ -89,7 +91,7 @@ describe('useSubdomainIngress', () => {
 
       renderHook(() => useSubdomainIngress());
       expect(window.location.replace).toHaveBeenCalledWith(
-        `https://whitecaves.com/${role}`
+        `https://auth.whitecaves.com?redirect=${encodeURIComponent(`https://${role}.whitecaves.com/`)}`
       );
     }
   );
