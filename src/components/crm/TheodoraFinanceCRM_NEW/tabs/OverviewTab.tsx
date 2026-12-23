@@ -1,5 +1,6 @@
 import React from 'react';
 import { TrendingUp, Clock, AlertCircle } from 'lucide-react';
+import { Floor10EbitdaCard } from '../../../../features/finance/components/Floor10EbitdaCard';
 
 interface FinanceStats {
   totalRevenue: number;
@@ -67,6 +68,10 @@ const OverviewTab: React.FC<OverviewTabProps> = ({ financeStats }) => {
             </span>
           </div>
         </div>
+      </div>
+
+      <div className="mt-6">
+        <Floor10EbitdaCard />
       </div>
     </div>
   );

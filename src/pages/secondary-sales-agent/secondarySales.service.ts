@@ -213,4 +213,25 @@ export const secondarySalesService = {
     const json = await parseJsonSafe<{ data: SecondarySaleDealDto }>(res);
     return json.data;
   },
+
+  async listOffPlanDeals(): Promise<unknown[]> {
+    const res = await authFetch('/api/off-plan-sales/deals');
+    if (!res.ok) {
+      throw new Error(await extractApiError(res, 'Failed to load off-plan deals'));
+    }
+    const json = await parseJsonSafe<{ deals?: unknown[] }>(res);
+    return Array.isArray(json.deals) ? json.deals : [];
+  },
+
+  async transitionOffPlanDeal(dealId: string, targetStage: string): Promise<unknown> {
+    const res = await authFetch(`/api/off-plan-sales/deals/${encodeURIComponent(dealId)}/transition`, {
+      method: 'POST',
+      body: JSON.stringify({ targetStage }),
+    });
+    if (!res.ok) {
+      throw new Error(await extractApiError(res, 'Failed to transition off-plan deal'));
+    }
+    const json = await parseJsonSafe<{ deal?: unknown }>(res);
+    return json.deal;
+  },
 };

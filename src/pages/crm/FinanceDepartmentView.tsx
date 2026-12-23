@@ -1,4 +1,5 @@
 import React, { FC, useState } from 'react';
+import { Floor10EbitdaCard } from '../../features/finance/components/Floor10EbitdaCard';
 
 // --- STYLING CONSTANTS (WHITE CAVES CORPORATE PALETTE) ---
 const RED = '#EF4444';
@@ -31,6 +32,9 @@ export const FinanceDepartmentView: FC = () => {
         <h2 style={{ color: SLATE, marginBottom: '4px' }}>Financial Accounting & VAT Compliance Engine</h2>
         <p style={{ color: TEXT_MUTED, marginTop: 0 }}>White Caves LLC - TRN: {COMPANY_TRN}</p>
       </div>
+
+      {/* FLOOR 10 EBITDA & PDC RECONCILIATION */}
+      <Floor10EbitdaCard />
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))', gap: '24px' }}>
         

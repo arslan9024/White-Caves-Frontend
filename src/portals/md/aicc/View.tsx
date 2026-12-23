@@ -8,6 +8,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Plus, Search, X } from 'lucide-react';
 import { useAiccSanctumLogic } from './Logic.logic';
 import { styles } from './Style.style';
+import { filterClassifiedData } from '../../../routing/routeTier.fp';
 import { buildSanctumMetrics } from './sanctumMetrics.data';
 import { SanctumDepartmentSidebar } from './SanctumDepartmentSidebar';
 import { SanctumAddManagerForm } from './SanctumAddManagerForm';
@@ -59,7 +60,7 @@ export const AiccSanctumView: React.FC = () => {
     roleTitle: string;
   } | null>(null);
 
-  const metrics = buildSanctumMetrics(standbyRoster.length);
+  const metrics = filterClassifiedData(buildSanctumMetrics(standbyRoster.length), 'MD');
   const memberParam = searchParams.get('member');
   const deptParam = searchParams.get('dept');
 
