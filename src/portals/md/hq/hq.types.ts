@@ -21,6 +21,7 @@ export interface HubRegistryCounts {
 export interface HubOverviewPayload {
   kpis: HubKpis;
   registries: HubRegistryCounts;
+  registryPreviews?: Partial<Record<RegistryTabId, MaskedRegistryRow[]>>;
   generatedAt: string;
 }
 

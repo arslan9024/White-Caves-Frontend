@@ -25,10 +25,13 @@ export function useWhiteCavesHq() {
     [selectedFloorNumber]
   );
 
-  const registryRows = useMemo(
-    () => buildMaskedRegistryRows(activeRegistryTab, revealSensitive),
-    [activeRegistryTab, revealSensitive]
-  );
+  const registryRows = useMemo(() => {
+    const liveRows = overview.registryPreviews?.[activeRegistryTab];
+    if (dataSource === 'LIVE' && liveRows && liveRows.length > 0) {
+      return liveRows;
+    }
+    return buildMaskedRegistryRows(activeRegistryTab, revealSensitive);
+  }, [overview.registryPreviews, dataSource, activeRegistryTab, revealSensitive]);
 
   return {
     overview,
