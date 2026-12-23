@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import { useSubdomainIngress } from './useSubdomainIngress';
+import { buildSsoHandoffUrl } from '../utils/routing/ssoHandoff.fp';
 
 const mockNavigate = vi.fn();
 const mockUseAppSelector = vi.fn();
@@ -11,6 +12,7 @@ vi.mock('react-router-dom', () => ({
 }));
 
 vi.mock('../store/store', () => ({
+  useAppDispatch: () => vi.fn(),
   useAppSelector: (selector: (s: unknown) => unknown) => mockUseAppSelector(selector),
 }));
 
@@ -199,5 +201,38 @@ describe('useSubdomainIngress', () => {
 
     renderHook(() => useSubdomainIngress());
     expect(window.location.replace).not.toHaveBeenCalled();
+  });
+
+  it('hydrates session from #wc_sso= hash on captain.whitecaves.com without redirecting back to auth', () => {
+    const handoffUrl = buildSsoHandoffUrl('https://captain.whitecaves.com/', 'tok-jerry-sso', {
+      id: 'jerry-1',
+      role: 'CAPTAIN',
+      roles: ['CAPTAIN'],
+    });
+    const hash = new URL(handoffUrl).hash;
+    const replaceStateSpy = vi.spyOn(window.history, 'replaceState').mockImplementation(() => {});
+
+    Object.defineProperty(window, 'location', {
+      value: {
+        hostname: 'captain.whitecaves.com',
+        origin: 'https://captain.whitecaves.com',
+        pathname: '/',
+        search: '',
+        hash,
+        href: handoffUrl,
+        replace: vi.fn(),
+      },
+      writable: true,
+    });
+
+    mockUseAppSelector.mockImplementation((selector: (s: unknown) => unknown) => {
+      const fakeState = { user: { currentUser: null, isLoading: false } };
+      return selector(fakeState);
+    });
+
+    renderHook(() => useSubdomainIngress());
+    expect(window.location.replace).not.toHaveBeenCalled();
+    expect(replaceStateSpy).toHaveBeenCalledWith(null, '', '/');
+    replaceStateSpy.mockRestore();
   });
 });

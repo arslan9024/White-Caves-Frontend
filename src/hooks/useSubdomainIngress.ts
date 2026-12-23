@@ -3,8 +3,11 @@
 
 import { useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { useAppSelector } from '../store/store';
+import { useAppDispatch, useAppSelector } from '../store/store';
 import { selectSessionUser } from '../store/selectors/sessionSelectors';
+import { finalizeAuthenticatedSession } from '../utils/authSession';
+import { safeStorage } from '../utils/safeStorage';
+import { buildSsoHandoffUrl, parseSsoHandoffHash } from '../utils/routing/ssoHandoff.fp';
 import { resolveSubdomainIngress } from '../utils/subdomainIngressResolver';
 import {
   buildAuthGatewayUrl,
@@ -59,6 +62,7 @@ function onIngressOutro(action: string, target?: string): void {
  * This hook is idempotent — it runs once per mount and guards against re-runs.
  */
 export function useSubdomainIngress(): void {
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const location = useLocation();
   const user = useAppSelector(selectSessionUser);
@@ -69,6 +73,23 @@ export function useSubdomainIngress(): void {
   useEffect(() => {
     if (!onIngressIntro()) return;
     if (isAuthLoading) return;
+
+    // Consume cross-subdomain SSO handoff (#wc_sso=...) before evaluating !user
+    if (typeof window !== 'undefined') {
+      const ssoPayload = parseSsoHandoffHash(window.location.hash);
+      if (ssoPayload) {
+        hasResolved.current = true;
+        finalizeAuthenticatedSession({
+          dispatch,
+          user: ssoPayload.user as never,
+          token: ssoPayload.token,
+          provider: 'sso',
+        });
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        onIngressOutro('sso-handoff-hydrated');
+        return;
+      }
+    }
 
     const portal = resolvePortalFromHost();
     const resolutionKey = `${portal}|${user?.id ?? 'anon'}|${location.pathname}|${location.search}`;
@@ -92,10 +113,11 @@ export function useSubdomainIngress(): void {
           defaultRole: user.role ?? null,
           redirectParam,
         });
-        if (typeof window !== 'undefined' && window.location.href !== dest) {
-          window.location.replace(dest);
+        const ssoDest = buildSsoHandoffUrl(dest, safeStorage.get('token'), user);
+        if (typeof window !== 'undefined' && window.location.href !== ssoDest) {
+          window.location.replace(ssoDest);
         }
-        onIngressOutro('auth-authenticated-redirect', dest);
+        onIngressOutro('auth-authenticated-redirect', ssoDest);
         return;
       }
       if (resolution.targetPath && location.pathname === '/') {
@@ -136,10 +158,11 @@ export function useSubdomainIngress(): void {
       isCaptainRole(user.role, (user as { roles?: string[] }).roles)
     ) {
       hasResolved.current = true;
+      const ssoCaptainUrl = buildSsoHandoffUrl(CAPTAIN_ORIGIN, safeStorage.get('token'), user);
       if (window.location.origin !== CAPTAIN_ORIGIN) {
-        window.location.replace(CAPTAIN_ORIGIN);
+        window.location.replace(ssoCaptainUrl);
       }
-      onIngressOutro('captain-hub-redirect', CAPTAIN_ORIGIN);
+      onIngressOutro('captain-hub-redirect', ssoCaptainUrl);
       return;
     }
 

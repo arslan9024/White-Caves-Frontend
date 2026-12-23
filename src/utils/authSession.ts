@@ -173,6 +173,13 @@ export const navigateToPostLoginDestination = (
   destination: string,
   replace = true
 ): void => {
+  if (
+    typeof window !== 'undefined' &&
+    (destination.startsWith('http://') || destination.startsWith('https://'))
+  ) {
+    window.location.replace(destination);
+    return;
+  }
   navigate(destination, { replace });
 };
 
