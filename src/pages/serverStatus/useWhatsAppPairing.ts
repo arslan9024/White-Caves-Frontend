@@ -11,12 +11,15 @@ import {
 import {
   HANDSHAKE_TIMEOUT_MS,
   QR_COUNTDOWN_SECONDS,
+  QR_TICK_INTERVAL_MS,
   PAIRED_AUTO_CLOSE_MS,
   resolvePairApiResponse,
   shouldSkipInitPairing,
+  isStaleConnectedStatus,
+  resolveStageEvent,
 } from './useWhatsAppPairing.fp';
 import { resolvePairingStageLiveStatus } from './pairingLifecycleSwitch.fp';
-import { type PairingTab, formatCodeForDisplay, isAbortError } from './pairingModalHelpers.fp';
+import { type PairingTab, isAbortError } from './pairingModalHelpers.fp';
 import type {
   FleetPairApiResponse,
   PairingMode,
@@ -42,16 +45,26 @@ export function useWhatsAppPairing(
 ): UseWhatsAppPairingResult {
   const [mode, setMode] = useState<PairingMode>('pair');
   const [activeTab, setActiveTab] = useState<PairingTab>('qr');
-  const [qrCountdown, setQrCountdown] = useState<number>(20);
-  const [stage, setStage] = useState<string | null>(null);
-  const [stageMessage, setStageMessage] = useState<string | null>(null);
-  const [progressPct, setProgressPct] = useState<number>(0);
+  const [qrCountdown, setQrCountdown] = useState<number>(QR_COUNTDOWN_SECONDS);
+  const [stageInfo, setStageInfo] = useState<{
+    stage: string | null;
+    message: string | null;
+    progressPct: number;
+  }>({ stage: null, message: null, progressPct: 0 });
   const [state, dispatch] = useReducer(pairingMachineReducer, INITIAL_PAIRING_MACHINE_STATE);
 
   const phaseRef = useRef<PairingModalPhase>(state.phase);
+  const onPairedRef = useRef(onPaired);
+  const accountRef = useRef(account);
   useEffect(() => {
     phaseRef.current = state.phase;
   }, [state.phase]);
+  useEffect(() => {
+    onPairedRef.current = onPaired;
+  }, [onPaired]);
+  useEffect(() => {
+    accountRef.current = account;
+  }, [account]);
   useRateLimitTicker(state.phase, state.retryAfterSeconds, () =>
     dispatch({ type: 'TICK_RATE_LIMIT' })
   );
@@ -83,10 +96,14 @@ export function useWhatsAppPairing(
   const handleClose = useCallback(() => {
     clearHandshakeTimeout();
     abortActiveRequest();
-    reconcileSimOnClose(account ? resolveCanonicalSimId(account) : null, authFetch, onPaired);
+    reconcileSimOnClose(
+      account ? resolveCanonicalSimId(account) : null,
+      authFetch,
+      onPairedRef.current
+    );
     dispatch({ type: 'RESET' });
     onClose();
-  }, [account, clearHandshakeTimeout, abortActiveRequest, onClose, onPaired]);
+  }, [account, clearHandshakeTimeout, abortActiveRequest, onClose]);
 
   const startPairing = useCallback(
     async (tab: PairingTab, targetMode: PairingMode) => {
@@ -103,7 +120,7 @@ export function useWhatsAppPairing(
           abortActiveRequest();
           dispatch({
             type: 'FAIL',
-            message: 'Handshake timed out after 95s. Please retry.',
+            message: `Handshake timed out after ${Math.round(HANDSHAKE_TIMEOUT_MS / 1000)}s. Please retry.`,
           });
         }
       }, HANDSHAKE_TIMEOUT_MS);
@@ -136,7 +153,7 @@ export function useWhatsAppPairing(
           case 'PAIRED':
             clearHandshakeTimeout();
             dispatch({ type: 'PAIRED' });
-            onPaired?.();
+            onPairedRef.current?.();
             return;
           case 'FAIL':
             clearHandshakeTimeout();
@@ -169,80 +186,80 @@ export function useWhatsAppPairing(
     (evt: PairingStagePayload) => {
       if (!evt?.stage) return;
       const stageMeta = resolvePairingStageLiveStatus(evt.stage);
-      setStage(evt.stage);
-      setProgressPct(typeof evt.progressPct === 'number' ? evt.progressPct : stageMeta.progressPct);
-      setStageMessage(evt.message || stageMeta.liveStatus);
+      const resolution = resolveStageEvent(evt);
+      setStageInfo({
+        stage: evt.stage,
+        progressPct: typeof evt.progressPct === 'number' ? evt.progressPct : stageMeta.progressPct,
+        message:
+          resolution.kind === 'SYNCING' ? resolution.message : evt.message || stageMeta.liveStatus,
+      });
 
-      if (typeof evt.retryAfterSeconds === 'number' && evt.retryAfterSeconds > 0) {
-        clearHandshakeTimeout();
-        dispatch({
-          type: 'RATE_LIMITED',
-          message:
-            evt.error || evt.message || `Rate limited. Retry after ${evt.retryAfterSeconds}s`,
-          retryAfterSeconds: evt.retryAfterSeconds,
-        });
-        return;
-      }
-
-      switch (evt.stage) {
-        case 'CONNECTED':
-        case 'READY':
+      switch (resolution.kind) {
+        case 'RATE_LIMITED':
+          clearHandshakeTimeout();
+          dispatch({
+            type: 'RATE_LIMITED',
+            message: resolution.message,
+            retryAfterSeconds: resolution.retryAfterSeconds,
+          });
+          return;
+        case 'PAIRED':
           clearHandshakeTimeout();
           dispatch({ type: 'PAIRED' });
-          onPaired?.();
-          break;
-        case 'AUTHENTICATED_SYNCING':
-          setStageMessage(evt.message || 'Linking device & syncing session...');
+          onPairedRef.current?.();
+          return;
+        case 'SYNCING':
           dispatch({ type: 'START_HANDSHAKE' });
-          break;
-        case 'CODE_READY':
-          if (evt.pairingCode) {
-            clearHandshakeTimeout();
-            dispatch({ type: 'CODE_RECEIVED', code: formatCodeForDisplay(evt.pairingCode) });
-          }
-          break;
-        case 'QR_READY':
-        case 'QR_FALLBACK':
-          if (evt.qrDataUrl) {
-            clearHandshakeTimeout();
-            setQrCountdown(QR_COUNTDOWN_SECONDS);
-            dispatch({ type: 'QR_RECEIVED', qr: evt.qrDataUrl });
-          }
-          break;
-        case 'ERROR':
+          return;
+        case 'CODE_RECEIVED':
           clearHandshakeTimeout();
-          dispatch({ type: 'FAIL', message: evt.error || evt.message || 'Pairing failed' });
-          break;
+          dispatch({ type: 'CODE_RECEIVED', code: resolution.code });
+          return;
+        case 'QR_RECEIVED':
+          clearHandshakeTimeout();
+          setQrCountdown(QR_COUNTDOWN_SECONDS);
+          dispatch({ type: 'QR_RECEIVED', qr: resolution.qr });
+          return;
+        case 'FAIL':
+          clearHandshakeTimeout();
+          dispatch({ type: 'FAIL', message: resolution.message });
+          return;
+        case 'NONE':
+          return;
       }
     },
-    [clearHandshakeTimeout, onPaired]
+    [clearHandshakeTimeout]
   );
 
   const accountId = account?.id ?? null;
   useEffect(() => {
-    if (!accountId || !account) {
+    const currentAccount = accountRef.current;
+    if (!accountId || !currentAccount) {
       clearHandshakeTimeout();
       abortActiveRequest();
       dispatch({ type: 'RESET' });
-      setStage(null);
-      setStageMessage(null);
-      setProgressPct(0);
+      setStageInfo({ stage: null, message: null, progressPct: 0 });
       return;
     }
 
     let cancelled = false;
     const initOrHydrate = async () => {
-      const canonicalId = resolveCanonicalSimId(account);
+      const canonicalId = resolveCanonicalSimId(currentAccount);
       try {
         const res = await authFetch(
           `/api/whatsapp/fleet/sims/${encodeURIComponent(canonicalId)}/pairing-status`
         );
         if (!cancelled && res.ok) {
           const statusJson = await res.json().catch(() => null);
-          if (statusJson?.stage) {
+          const staleConnected = isStaleConnectedStatus(
+            currentAccount.status,
+            statusJson?.stage?.stage
+          );
+
+          if (statusJson?.stage && !staleConnected) {
             applyStageEvent(statusJson.stage);
           }
-          if (shouldSkipInitPairing(statusJson)) {
+          if (!staleConnected && shouldSkipInitPairing(statusJson)) {
             if (statusJson?.inProgress && phaseRef.current === 'IDLE') {
               dispatch({ type: 'START_HANDSHAKE' });
             }
@@ -286,7 +303,7 @@ export function useWhatsAppPairing(
     if (state.phase !== 'QR_READY' || !state.qr) return;
     const timer = window.setInterval(() => {
       setQrCountdown(prev => (prev > 0 ? prev - 1 : 0));
-    }, 1000);
+    }, QR_TICK_INTERVAL_MS);
     return () => window.clearInterval(timer);
   }, [state.phase, state.qr]);
 
@@ -296,7 +313,7 @@ export function useWhatsAppPairing(
     return () => window.clearTimeout(closeTimer);
   }, [state.phase, handleClose]);
 
-  const liveStageMessage = useWaWebLoadTimer(stage, stageMessage);
+  const liveStageMessage = useWaWebLoadTimer(stageInfo.stage, stageInfo.message);
 
   const retry = useCallback(
     () => void startPairing(activeTab, mode),
@@ -319,9 +336,9 @@ export function useWhatsAppPairing(
     qrCountdown,
     error: state.error,
     retryAfterSeconds: state.retryAfterSeconds,
-    stage,
+    stage: stageInfo.stage,
     stageMessage: liveStageMessage,
-    progressPct,
+    progressPct: stageInfo.progressPct,
     maskedPhone: maskPhoneDisplay(account?.phone ?? ''),
     retry,
     purgeCacheAndRetry,
