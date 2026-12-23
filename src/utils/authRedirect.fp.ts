@@ -12,6 +12,10 @@ const ROLE_DASHBOARD_MAP: Record<string, string> = {
   agent: 'https://app.whitecaves.com',
   landlord: 'https://landlord.whitecaves.com',
   tenant: 'https://tenant.whitecaves.com',
+  captain: 'https://captain.whitecaves.com',
+  acting_captain: 'https://captain.whitecaves.com',
+  hunter: 'https://captain.whitecaves.com',
+  lead_hunter: 'https://captain.whitecaves.com',
   buyer: 'https://app.whitecaves.com',
   seller: 'https://app.whitecaves.com',
 };
