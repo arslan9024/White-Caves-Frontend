@@ -64,6 +64,7 @@ import {
   SidebarToggleButton,
 } from './styles';
 import { MainNavBarProps, NotificationItem_T, ProfileAction } from './types';
+import { PortalRoleSwitcherPill } from '../../navigation/PortalRoleSwitcherPill';
 import { ProfileActionDropdown } from '../../../features/profile';
 // ---------------------------------------------------------------------------
 
@@ -300,6 +301,8 @@ const MainNavBar: React.FC<MainNavBarProps> = ({
           )}
         </DropdownContainer>
 
+        <PortalRoleSwitcherPill />
+
         <DropdownContainer ref={profileRef}>
           <ProfileTrigger onClick={() => setShowProfileMenu(!showProfileMenu)}>
             <UserAvatar>
@@ -319,7 +322,7 @@ const MainNavBar: React.FC<MainNavBarProps> = ({
             <UserInfo>
               <UserName>{user?.displayName || 'Company Owner'}</UserName>
               <UserRole $isSuperUser={effectiveIsSuperUser}>
-                {effectiveIsSuperUser ? '👑 Super User' : 'Owner'}
+                {effectiveIsSuperUser ? '👑 Super User' : _userRole}
               </UserRole>
             </UserInfo>
             <ChevronIcon $open={showProfileMenu}>
