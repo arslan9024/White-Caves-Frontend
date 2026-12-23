@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { RouteTierGuard } from '../../routing/RouteTierGuard';
 import { Inbox2Page } from '../../features/inbox2/Inbox2Page';
 import { Inbox3Page } from '../../features/inbox3/Inbox3Page';
 import { WhatsAppFleetPage } from '../../features/whatsapp/WhatsAppFleetPage';
@@ -60,6 +61,7 @@ export function AppView() {
       <BackendStatusBanner />
       <CustomCursor />
       <FounderRedirectGuard />
+      <RouteTierGuard userRole={user?.role} />
       {/* Accessibility: skip-to-content link (WCAG 2.1 Level A) */}
       <a href="#main-content" className="skip-to-content">
         Skip to main content
