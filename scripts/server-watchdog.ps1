@@ -9,6 +9,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent $PSScriptRoot
+$serverRoot = Join-Path (Split-Path -Parent $repoRoot) 'White-Caves-Server'
 $child = $null
 
 function Test-BackendHealth {
@@ -26,6 +27,23 @@ if (Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyCon
 }
 
 $node = (Get-Command node -ErrorAction Stop).Source
+$secretsDir = Join-Path (Split-Path -Parent $repoRoot) 'secrets'
+$envFiles = @(
+  (Join-Path $secretsDir '.env'),
+  (Join-Path $secretsDir 'infra\auth-security.env'),
+  (Join-Path $secretsDir 'infra\server-runtime.env'),
+  (Join-Path $secretsDir 'infra\database.env')
+)
+foreach ($envPath in $envFiles) {
+  if (Test-Path $envPath) {
+    Get-Content $envPath | ForEach-Object {
+      if ($_ -match '^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$' -and -not [Environment]::GetEnvironmentVariable($matches[1])) {
+        $val = $matches[2].Trim().Trim('"').Trim("'")
+        [Environment]::SetEnvironmentVariable($matches[1], $val, 'Process')
+      }
+    }
+  }
+}
 $env:API_PORT = "$Port"
 $env:NODE_ENV = 'production'
 $env:DEV_AUTH_BYPASS = 'false'
@@ -35,7 +53,7 @@ try {
   while ($true) {
     # Run Node directly so the stored PID is the backend, not an npm/cmd wrapper.
     $child = Start-Process -FilePath $node -ArgumentList '--import', 'tsx', 'server/index.ts' `
-      -WorkingDirectory $repoRoot -NoNewWindow -PassThru
+      -WorkingDirectory $serverRoot -NoNewWindow -PassThru
     Write-Host "[watchdog] Started owned backend PID $($child.Id)"
     $deadline = (Get-Date).AddSeconds($BootGraceSec)
     $healthy = $false
