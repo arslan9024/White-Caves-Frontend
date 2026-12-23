@@ -1,5 +1,5 @@
-import type { WhatsAppState } from "./types";
-
+import type { WhatsAppState } from './types';
+import { resolvePairingStageLiveStatus } from '../../../pages/serverStatus/pairingLifecycleSwitch.fp';
 
 const initialState: WhatsAppState = {
   session: null,
@@ -27,6 +27,7 @@ const initialState: WhatsAppState = {
   qrCode: null,
   showModal: false,
   modalType: null,
+  pairingLiveStatus: resolvePairingStageLiveStatus('IDLE'),
 };
 
 // ================================
@@ -54,4 +55,3 @@ async function extractErrorMessage(response: Response): Promise<string> {
 // ================================
 
 export { initialState };
-

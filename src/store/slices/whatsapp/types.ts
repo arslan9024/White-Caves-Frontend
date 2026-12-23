@@ -1,3 +1,5 @@
+import type { PairingLifecycleLiveStatus } from '../../../pages/serverStatus/pairingLifecycleSwitch.fp';
+
 export interface WhatsAppSession {
   sessionId: string;
   ownerEmail: string;
@@ -52,9 +54,9 @@ export interface WhatsAppState {
   qrCode: string | null;
   showModal: boolean;
   modalType: 'qr' | 'messages' | 'queue' | 'settings' | null;
+  pairingLiveStatus: PairingLifecycleLiveStatus;
 }
 
 // ================================
 // Initial State
 // ================================
-

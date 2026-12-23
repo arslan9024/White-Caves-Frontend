@@ -1,7 +1,8 @@
-import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { logout } from "../authSlice";
-import { initialState } from "./whatsapp/initialState";
-import type { WhatsAppMessage, WhatsAppSession } from "./whatsapp/types";
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { logout } from '../authSlice';
+import { initialState } from './whatsapp/initialState';
+import type { WhatsAppMessage, WhatsAppSession } from './whatsapp/types';
+import { resolvePairingStageLiveStatus } from '../../pages/serverStatus/pairingLifecycleSwitch.fp';
 import {
   initializeWhatsAppSession,
   connectWhatsApp,
@@ -10,13 +11,12 @@ import {
   getQueueStatus,
   disconnectWhatsApp,
   getServiceHealth,
-} from "./whatsapp/thunks";
+} from './whatsapp/thunks';
 
 // ── Re-exports ──
-export type * from "./whatsapp/types";
-export * from "./whatsapp/thunks";
-export * from "./whatsapp/selectors";
-
+export type * from './whatsapp/types';
+export * from './whatsapp/thunks';
+export * from './whatsapp/selectors';
 
 const whatsappSlice = createSlice({
   name: 'whatsapp',
@@ -66,6 +66,9 @@ const whatsappSlice = createSlice({
     removeQueuedMessage: (state, action: PayloadAction<string>) => {
       state.queue.messages = state.queue.messages.filter(m => m.id !== action.payload);
       state.queue.size = state.queue.messages.length;
+    },
+    setPairingStageLiveStatus: (state, action: PayloadAction<string | null | undefined>) => {
+      state.pairingLiveStatus = resolvePairingStageLiveStatus(action.payload);
     },
   },
   extraReducers: builder => {
@@ -193,4 +196,3 @@ export const {
 // ================================
 
 export default whatsappSlice.reducer;
-
