@@ -40,6 +40,9 @@ export const CaptainWorkspacePage: React.FC = () => {
   }
 
   const { captain, progress, kpis, tasks } = data;
+  const filteredTasks = selectedAreaId
+    ? tasks.filter(t => (t as { dubaiAreaId?: string }).dubaiAreaId === selectedAreaId)
+    : tasks;
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 p-6">
@@ -58,10 +61,10 @@ export const CaptainWorkspacePage: React.FC = () => {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <CaptainFiveKeyUnlockCard
-          activeLeadId={tasks[0]?.id}
+          activeLeadId={filteredTasks[0]?.id}
           onWarmLeadConverted={() => void loadDashboard()}
         />
-        <CaptainTasksQueue tasks={tasks} />
+        <CaptainTasksQueue tasks={filteredTasks} />
       </div>
 
       <CaptainProfileCard captain={captain} onUpdated={setData} />

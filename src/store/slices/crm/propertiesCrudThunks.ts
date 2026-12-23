@@ -23,6 +23,7 @@ export const fetchPropertiesFromAPI = createAsyncThunk<
     beds?: number;
     baths?: number;
     area?: string;
+    areaId?: string;
     sortBy?: string;
     sortOrder?: 'asc' | 'desc';
   },
@@ -41,6 +42,7 @@ export const fetchPropertiesFromAPI = createAsyncThunk<
     if (typeof params.beds === 'number') query.set('beds', String(params.beds));
     if (typeof params.baths === 'number') query.set('baths', String(params.baths));
     if (params.area) query.set('area', params.area);
+    if (params.areaId) query.set('areaId', params.areaId);
     if (params.sortBy) query.set('sortBy', params.sortBy);
     if (params.sortOrder) query.set('sortOrder', params.sortOrder);
     const response = await authFetch(`/api/properties?${query.toString()}`);
@@ -131,4 +133,3 @@ export const fetchPropertyAgingAPI = createAsyncThunk<
 });
 
 /** Fetch agent performance comparison — GET /api/dashboard/agent-performance */
-

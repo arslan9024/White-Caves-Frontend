@@ -11,7 +11,7 @@ import type { CRMItem } from './crmTypes';
 
 export const fetchLeadsFromAPI = createAsyncThunk<
   CRMItem[],
-  { page?: number; pageSize?: number; status?: string; source?: string },
+  { page?: number; pageSize?: number; status?: string; source?: string; areaId?: string },
   { rejectValue: string }
 >('crmData/fetchLeads', async (params = {}, { rejectWithValue }) => {
   try {
@@ -20,6 +20,7 @@ export const fetchLeadsFromAPI = createAsyncThunk<
     if (params.pageSize) query.set('pageSize', String(params.pageSize));
     if (params.status) query.set('status', params.status);
     if (params.source) query.set('source', params.source);
+    if (params.areaId) query.set('areaId', params.areaId);
     const response = await authFetch(`/api/leads?${query.toString()}`);
     if (!response.ok) throw new Error(await extractApiError(response, 'Failed to fetch leads'));
     const data = await response.json();
