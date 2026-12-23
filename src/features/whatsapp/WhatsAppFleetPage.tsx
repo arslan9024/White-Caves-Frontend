@@ -95,7 +95,7 @@ export const WhatsAppFleetPage: React.FC = () => {
             phone: activePairingSim.phoneNumber ?? '',
             label: activePairingSim.label ?? activePairingSim.simId,
             role: activePairingSim.role,
-            status: 'PAIRING' as const,
+            status: activePairingSim.status,
           }
         : null,
     [
@@ -103,6 +103,7 @@ export const WhatsAppFleetPage: React.FC = () => {
       activePairingSim?.phoneNumber,
       activePairingSim?.label,
       activePairingSim?.role,
+      activePairingSim?.status,
     ]
   );
 
@@ -141,6 +142,8 @@ export const WhatsAppFleetPage: React.FC = () => {
     async (simId: string) => {
       await authFetch(`/api/whatsapp/fleet/${encodeURIComponent(simId)}/sync-status`, {
         method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}',
       });
       await fetchFleetHealth();
     },

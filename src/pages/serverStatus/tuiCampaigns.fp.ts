@@ -1,10 +1,12 @@
+import type { FleetSimStatus } from '../../features/whatsapp/types/fleet.types';
+
 // src/pages/serverStatus/tuiCampaigns.fp.ts
 export interface WhatsAppFleetAccount {
   id: string;
   label: string;
   phone: string;
   role: string;
-  status: 'ONLINE' | 'PAIRED' | 'PAIRING' | 'OFFLINE';
+  status: 'ONLINE' | 'PAIRED' | 'PAIRING' | 'OFFLINE' | FleetSimStatus;
   isCustom?: boolean;
   cooldownRemainingSeconds?: number;
   microBreakActive?: boolean;
