@@ -136,6 +136,18 @@ export function AppView() {
                 'founder',
                 'ceo',
                 'admin',
+                'lion',
+              ])}
+            />
+            <Route
+              path="/server-status/whatsapp-fleet"
+              element={renderProtectedAppPage(<WhatsAppFleetPage />, 'WhatsApp Fleet', [
+                'owner',
+                'managing_director',
+                'founder',
+                'ceo',
+                'admin',
+                'lion',
               ])}
             />
             <Route
