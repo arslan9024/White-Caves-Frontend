@@ -9,7 +9,7 @@ interface UsePairingModalActionsParams {
   readonly account: WhatsAppFleetAccount | null;
   readonly activeStage: string;
   readonly setMode: (mode: 'pair' | 'recover') => void;
-  readonly retry: () => void;
+  readonly retry: (overrideMode?: 'pair' | 'recover') => void;
   readonly handleClose: () => void;
   readonly onPaired?: () => void;
   readonly onSimUpdated?: (sim: WhatsAppFleetAccount) => void;
@@ -80,7 +80,7 @@ export function usePairingModalActions({
   const handleForceRepair = useCallback(() => {
     setViewOverride('ONBOARDING');
     setMode('pair');
-    retry();
+    retry('pair');
   }, [retry, setMode]);
 
   const handleResumeSession = useCallback(async () => {

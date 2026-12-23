@@ -41,7 +41,8 @@ export type { PairingMode, UseWhatsAppPairingResult } from './useWhatsAppPairing
 export function useWhatsAppPairing(
   account: WhatsAppFleetAccount | null,
   onClose: () => void,
-  onPaired?: () => void
+  onPaired?: () => void,
+  autoStart = true
 ): UseWhatsAppPairingResult {
   const [mode, setMode] = useState<PairingMode>('pair');
   const [activeTab, setActiveTab] = useState<PairingTab>('qr');
@@ -269,7 +270,7 @@ export function useWhatsAppPairing(
       } catch {
         // Fallback to POST /pair if status check fails
       }
-      if (!cancelled) {
+      if (!cancelled && autoStart) {
         void startPairing(activeTab, mode);
       }
     };
@@ -283,6 +284,7 @@ export function useWhatsAppPairing(
   }, [
     accountId,
     activeTab,
+    autoStart,
     mode,
     startPairing,
     applyStageEvent,
@@ -316,7 +318,7 @@ export function useWhatsAppPairing(
   const liveStageMessage = useWaWebLoadTimer(stageInfo.stage, stageInfo.message);
 
   const retry = useCallback(
-    () => void startPairing(activeTab, mode),
+    (overrideMode?: PairingMode) => void startPairing(activeTab, overrideMode ?? mode),
     [startPairing, activeTab, mode]
   );
 
