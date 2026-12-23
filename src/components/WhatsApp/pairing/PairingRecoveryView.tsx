@@ -16,7 +16,7 @@ export interface PairingRecoveryViewProps {
 }
 
 const formatHeartbeatAge = (ageMs: number | null): string => {
-  if (ageMs === null) return 'Unknown';
+  if (ageMs === null) return 'Not recorded';
   const sec = Math.floor(ageMs / 1000);
   if (sec < 60) return `${sec}s ago`;
   const min = Math.floor(sec / 60);
