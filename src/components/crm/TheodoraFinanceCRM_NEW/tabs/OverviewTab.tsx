@@ -24,39 +24,43 @@ const OverviewTab: React.FC<OverviewTabProps> = ({ financeStats }) => {
       <h3>Financial Overview</h3>
       <div className="quick-stats">
         <div className="stat-card">
-          <div className="stat-icon" style={{ background: 'rgba(16, 185, 129, 0.2)', color: 'var(--accent-green, #10B981)' }}>
+          <div className="stat-icon bg-emerald-500/20 text-emerald-500">
             <TrendingUp size={20} />
           </div>
           <div className="stat-content">
-            <span className="stat-value">AED {(financeStats.totalRevenue / 1000000).toFixed(1)}M</span>
+            <span className="stat-value">
+              AED {(financeStats.totalRevenue / 1000000).toFixed(1)}M
+            </span>
             <span className="stat-label">Revenue MTD</span>
           </div>
-          <span className="stat-change positive">
-            ↑ {financeStats.revenueTrend}%
-          </span>
+          <span className="stat-change positive">↑ {financeStats.revenueTrend}%</span>
         </div>
         <div className="stat-card">
-          <div className="stat-icon" style={{ background: 'rgba(245, 158, 11, 0.2)', color: 'var(--accent-gold, #F59E0B)' }}>
+          <div className="stat-icon bg-amber-500/20 text-amber-500">
             <Clock size={20} />
           </div>
           <div className="stat-content">
-            <span className="stat-value">AED {(financeStats.pendingAmount / 1000).toFixed(0)}K</span>
+            <span className="stat-value">
+              AED {(financeStats.pendingAmount / 1000).toFixed(0)}K
+            </span>
             <span className="stat-label">Pending</span>
           </div>
           <span className="stat-change">{financeStats.pendingCount} invoices</span>
         </div>
         <div className="stat-card">
-          <div className="stat-icon" style={{ background: 'rgba(239, 68, 68, 0.2)', color: 'var(--accent-red, #EF4444)' }}>
+          <div className="stat-icon bg-red-500/20 text-red-500">
             <AlertCircle size={20} />
           </div>
           <div className="stat-content">
-            <span className="stat-value">AED {(financeStats.overdueAmount / 1000).toFixed(0)}K</span>
+            <span className="stat-value">
+              AED {(financeStats.overdueAmount / 1000).toFixed(0)}K
+            </span>
             <span className="stat-label">Overdue</span>
           </div>
           <span className="stat-change negative">{financeStats.overdueCount} invoices</span>
         </div>
       </div>
-      
+
       <div className="overview-cards">
         <div className="overview-card">
           <h4>Total Expenses This Month</h4>
@@ -78,4 +82,3 @@ const OverviewTab: React.FC<OverviewTabProps> = ({ financeStats }) => {
 };
 
 export default OverviewTab;
-

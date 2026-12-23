@@ -1,15 +1,6 @@
 import React, { FC, useState } from 'react';
 import { Floor10EbitdaCard } from '../../features/finance/components/Floor10EbitdaCard';
 
-// --- STYLING CONSTANTS (WHITE CAVES CORPORATE PALETTE) ---
-const RED = '#EF4444';
-const WHITE = '#FFFFFF';
-const SLATE = '#1E293B';
-const BORDER_COLOR = 'rgba(239, 68, 68, 0.2)';
-const CARD_BG = '#F8FAFC';
-const GREEN = '#10B981';
-const TEXT_MUTED = '#64748B';
-
 // --- CONSTANTS ---
 const COMPANY_TRN = '10045892100003';
 const VAT_RATE_STANDARD = 0.05;
@@ -25,124 +16,129 @@ export const FinanceDepartmentView: FC = () => {
   const totalWithVat = vatAmount + calculatedVat;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', paddingBottom: '2rem' }}>
-      
+    <div className="flex flex-col gap-6 pb-8">
       {/* HEADER */}
       <div>
-        <h2 style={{ color: SLATE, marginBottom: '4px' }}>Financial Accounting & VAT Compliance Engine</h2>
-        <p style={{ color: TEXT_MUTED, marginTop: 0 }}>White Caves LLC - TRN: {COMPANY_TRN}</p>
+        <h2 className="mb-1 text-slate-800">Financial Accounting & VAT Compliance Engine</h2>
+        <p className="mt-0 text-slate-500">White Caves LLC - TRN: {COMPANY_TRN}</p>
       </div>
 
       {/* FLOOR 10 EBITDA & PDC RECONCILIATION */}
       <Floor10EbitdaCard />
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))', gap: '24px' }}>
-        
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(350px,1fr))] gap-6">
         {/* WIDGET 1: UAE FTA VAT ENGINE */}
-        <div style={{ background: CARD_BG, padding: '20px', borderRadius: '8px', border: `1px solid ${BORDER_COLOR}` }}>
-          <h3 style={{ color: RED, marginTop: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div className="rounded-lg border border-red-500/20 bg-slate-50 p-5">
+          <h3 className="mt-0 flex items-center gap-2 text-red-500">
             <span>🇦🇪</span> UAE FTA VAT Engine
           </h3>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <div className="flex flex-col gap-3">
             <div>
-              <label style={{ fontSize: '0.875rem', fontWeight: 600 }}>Transaction Amount (AED):</label>
+              <label className="text-sm font-semibold">Transaction Amount (AED):</label>
               <input
                 type="number"
                 value={vatAmount}
-                onChange={(e) => setVatAmount(Number(e.target.value))}
-                style={{ padding: '8px', border: `1px solid ${BORDER_COLOR}`, borderRadius: '4px', width: '100%', marginTop: '4px' }}
+                onChange={e => setVatAmount(Number(e.target.value))}
+                className="mt-1 w-full rounded border border-red-500/20 p-2"
               />
             </div>
             <div>
-              <label style={{ fontSize: '0.875rem', fontWeight: 600 }}>VAT Category:</label>
+              <label className="text-sm font-semibold">VAT Category:</label>
               <select
                 value={vatType}
-                onChange={(e) => setVatType(e.target.value as 'standard' | 'zero')}
-                style={{ padding: '8px', border: `1px solid ${BORDER_COLOR}`, borderRadius: '4px', width: '100%', marginTop: '4px' }}
+                onChange={e => setVatType(e.target.value as 'standard' | 'zero')}
+                className="mt-1 w-full rounded border border-red-500/20 p-2"
               >
                 <option value="standard">Standard Rated (5%) - Commercial / Commission</option>
                 <option value="zero">Zero Rated (0%) - First Supply Residential</option>
               </select>
             </div>
-            
-            <div style={{ padding: '12px', background: WHITE, borderRadius: '4px', borderLeft: `4px solid ${RED}`, marginTop: '8px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-                <span style={{ color: TEXT_MUTED }}>Subtotal:</span>
+
+            <div className="mt-2 rounded border-l-4 border-red-500 bg-white p-3">
+              <div className="mb-1 flex justify-between">
+                <span className="text-slate-500">Subtotal:</span>
                 <strong>AED {vatAmount.toLocaleString()}</strong>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                <span style={{ color: TEXT_MUTED }}>VAT ({vatType === 'standard' ? '5%' : '0%'}):</span>
-                <strong style={{ color: RED }}>AED {calculatedVat.toLocaleString()}</strong>
+              <div className="mb-2 flex justify-between">
+                <span className="text-slate-500">
+                  VAT ({vatType === 'standard' ? '5%' : '0%'}):
+                </span>
+                <strong className="text-red-500">AED {calculatedVat.toLocaleString()}</strong>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px dashed #ccc', paddingTop: '8px' }}>
+              <div className="flex justify-between border-t border-dashed border-slate-300 pt-2">
                 <span>Total Payable:</span>
-                <strong style={{ fontSize: '1.1rem' }}>AED {totalWithVat.toLocaleString()}</strong>
+                <strong className="text-lg">AED {totalWithVat.toLocaleString()}</strong>
               </div>
             </div>
           </div>
         </div>
 
         {/* WIDGET 2: TAX INVOICE GENERATOR */}
-        <div style={{ background: CARD_BG, padding: '20px', borderRadius: '8px', border: `1px solid ${BORDER_COLOR}` }}>
-          <h3 style={{ color: RED, marginTop: 0 }}>🧾 Tax Invoice Generator</h3>
-          <p style={{ fontSize: '0.875rem', color: TEXT_MUTED, marginBottom: '16px' }}>Live Preview (Compliant with FTA Article 59)</p>
-          
-          <div style={{ background: WHITE, padding: '16px', borderRadius: '4px', border: '1px solid #ddd', fontSize: '0.875rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '2px solid #eee', paddingBottom: '8px', marginBottom: '12px' }}>
+        <div className="rounded-lg border border-red-500/20 bg-slate-50 p-5">
+          <h3 className="mt-0 text-red-500">🧾 Tax Invoice Generator</h3>
+          <p className="mb-4 text-sm text-slate-500">
+            Live Preview (Compliant with FTA Article 59)
+          </p>
+
+          <div className="rounded border border-slate-300 bg-white p-4 text-sm">
+            <div className="mb-3 flex justify-between border-b-2 border-slate-200 pb-2">
               <div>
-                <strong>TAX INVOICE</strong><br/>
-                Invoice No: INV-2026-089<br/>
+                <strong>TAX INVOICE</strong>
+                <br />
+                Invoice No: INV-2026-089
+                <br />
                 Date: {new Date().toLocaleDateString()}
               </div>
-              <div style={{ textAlign: 'right' }}>
-                <strong>White Caves Real Estate</strong><br/>
+              <div className="text-right">
+                <strong>White Caves Real Estate</strong>
+                <br />
                 TRN: {COMPANY_TRN}
               </div>
             </div>
-            <table style={{ width: '100%', marginBottom: '12px', borderCollapse: 'collapse' }}>
+            <table className="mb-3 w-full border-collapse">
               <thead>
-                <tr style={{ borderBottom: '1px solid #eee', color: TEXT_MUTED }}>
-                  <th style={{ textAlign: 'left', paddingBottom: '4px' }}>Description</th>
-                  <th style={{ textAlign: 'right', paddingBottom: '4px' }}>Amount (AED)</th>
+                <tr className="border-b border-slate-200 text-slate-500">
+                  <th className="pb-1 text-left">Description</th>
+                  <th className="pb-1 text-right">Amount (AED)</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td style={{ paddingTop: '8px' }}>Agency Brokerage Fee</td>
-                  <td style={{ textAlign: 'right', paddingTop: '8px' }}>{vatAmount.toLocaleString()}</td>
+                  <td className="pt-2">Agency Brokerage Fee</td>
+                  <td className="pt-2 text-right">{vatAmount.toLocaleString()}</td>
                 </tr>
                 <tr>
-                  <td style={{ paddingTop: '4px', color: TEXT_MUTED }}>VAT @ 5%</td>
-                  <td style={{ textAlign: 'right', paddingTop: '4px' }}>{calculatedVat.toLocaleString()}</td>
+                  <td className="pt-1 text-slate-500">VAT @ 5%</td>
+                  <td className="pt-1 text-right">{calculatedVat.toLocaleString()}</td>
                 </tr>
               </tbody>
             </table>
-            <div style={{ textAlign: 'right', borderTop: '2px solid #eee', paddingTop: '8px', fontWeight: 'bold' }}>
+            <div className="border-t-2 border-slate-200 pt-2 text-right font-bold">
               Total Due: AED {totalWithVat.toLocaleString()}
             </div>
           </div>
         </div>
 
         {/* WIDGET 3: DOUBLE ENTRY LEDGER */}
-        <div style={{ background: CARD_BG, padding: '20px', borderRadius: '8px', border: `1px solid ${BORDER_COLOR}` }}>
-          <h3 style={{ color: RED, marginTop: 0 }}>⚖️ Double-Entry General Ledger</h3>
-          <p style={{ fontSize: '0.875rem', color: TEXT_MUTED, marginBottom: '16px' }}>Invariant: Assets = Liabilities + Equity</p>
-          
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.875rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px', background: WHITE, borderRadius: '4px' }}>
+        <div className="rounded-lg border border-red-500/20 bg-slate-50 p-5">
+          <h3 className="mt-0 text-red-500">⚖️ Double-Entry General Ledger</h3>
+          <p className="mb-4 text-sm text-slate-500">Invariant: Assets = Liabilities + Equity</p>
+
+          <div className="flex flex-col gap-2 text-sm">
+            <div className="flex justify-between rounded bg-white p-2">
               <strong>Assets (Bank)</strong>
-              <span style={{ color: GREEN }}>+ AED 105,000</span>
+              <span className="text-emerald-500">+ AED 105,000</span>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px', background: WHITE, borderRadius: '4px' }}>
+            <div className="flex justify-between rounded bg-white p-2">
               <strong>Liabilities (VAT Payable to FTA)</strong>
-              <span style={{ color: RED }}>+ AED 5,000</span>
+              <span className="text-red-500">+ AED 5,000</span>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px', background: WHITE, borderRadius: '4px' }}>
+            <div className="flex justify-between rounded bg-white p-2">
               <strong>Equity (Retained Earnings)</strong>
-              <span style={{ color: RED }}>+ AED 100,000</span>
+              <span className="text-red-500">+ AED 100,000</span>
             </div>
-            
-            <div style={{ marginTop: '8px', padding: '8px', background: '#1E293B', color: WHITE, borderRadius: '4px', display: 'flex', justifyContent: 'space-between' }}>
+
+            <div className="mt-2 flex justify-between rounded bg-slate-800 p-2 text-white">
               <span>Ledger Status:</span>
               <strong>BALANCED (105,000 = 5,000 + 100,000)</strong>
             </div>
@@ -150,36 +146,44 @@ export const FinanceDepartmentView: FC = () => {
         </div>
 
         {/* WIDGET 4: AGENT PAYROLL & COMMISSION */}
-        <div style={{ background: CARD_BG, padding: '20px', borderRadius: '8px', border: `1px solid ${BORDER_COLOR}` }}>
-          <h3 style={{ color: RED, marginTop: 0 }}>💼 Agent Payroll & WPS</h3>
-          <p style={{ fontSize: '0.875rem', color: TEXT_MUTED, marginBottom: '16px' }}>DIFC WPS / MOHRE Compliant</p>
-          
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ fontSize: '0.875rem' }}>Base Salary (AED):</span>
-              <input type="number" value={agentBase} onChange={e => setAgentBase(Number(e.target.value))} style={{ width: '100px', padding: '4px' }} />
+        <div className="rounded-lg border border-red-500/20 bg-slate-50 p-5">
+          <h3 className="mt-0 text-red-500">💼 Agent Payroll & WPS</h3>
+          <p className="mb-4 text-sm text-slate-500">DIFC WPS / MOHRE Compliant</p>
+
+          <div className="flex flex-col gap-3">
+            <div className="flex justify-between">
+              <span className="text-sm">Base Salary (AED):</span>
+              <input
+                type="number"
+                value={agentBase}
+                onChange={e => setAgentBase(Number(e.target.value))}
+                className="w-[100px] p-1"
+              />
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ fontSize: '0.875rem' }}>Monthly Commission (AED):</span>
-              <input type="number" value={agentCommission} onChange={e => setAgentCommission(Number(e.target.value))} style={{ width: '100px', padding: '4px' }} />
+            <div className="flex justify-between">
+              <span className="text-sm">Monthly Commission (AED):</span>
+              <input
+                type="number"
+                value={agentCommission}
+                onChange={e => setAgentCommission(Number(e.target.value))}
+                className="w-[100px] p-1"
+              />
             </div>
-            
-            <div style={{ padding: '12px', background: WHITE, borderRadius: '4px', borderLeft: `4px solid ${GREEN}`, marginTop: '8px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                <span style={{ fontSize: '0.875rem', color: TEXT_MUTED }}>Gross Pay:</span>
+
+            <div className="mt-2 rounded border-l-4 border-emerald-500 bg-white p-3">
+              <div className="mb-2 flex justify-between">
+                <span className="text-sm text-slate-500">Gross Pay:</span>
                 <strong>AED {(agentBase + agentCommission).toLocaleString()}</strong>
               </div>
-              <div style={{ fontSize: '0.75rem', color: GREEN, display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <div className="flex items-center gap-1 text-xs text-emerald-500">
                 <span>✓</span> WPS SIF File Ready for Export
               </div>
             </div>
           </div>
         </div>
-
       </div>
     </div>
   );
 };
 
 export default FinanceDepartmentView;
-
