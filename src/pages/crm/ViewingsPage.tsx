@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
 import { colors, spacing, borderRadius, typography, media } from '@/design-tokens';
 import { MobileViewingCard, Viewing } from '../../components/owner/tabs/MobileViewingCard';
@@ -6,6 +6,18 @@ import { FilterSelect } from '../../components/owner/tabs/TabStylesComponents';
 import PageMeta from '../../components/seo/PageMeta';
 import { TaskActionBar } from '../../components/common/UnsavedChangesModal';
 import { Calendar, Clock, X } from 'lucide-react';
+import {
+  EmptyEmoji,
+  ModalOverlay,
+  ModalCard,
+  ModalHeader,
+  ModalTitleGroup,
+  ModalTitle,
+  ModalCloseButton,
+  ModalMetaText,
+  ModalLabel,
+  ModalDateInput,
+} from './ViewingsPage.styles';
 
 const PageContainer = styled.div`
   max-width: 1200px;
@@ -57,38 +69,56 @@ const EmptyState = styled.div`
   color: ${colors.text.secondary};
 `;
 
-const MOCK_VIEWINGS: Viewing[] = [
-  {
-    id: 'v-1',
-    leadName: 'Amna Al Suwaidi',
-    propertyName: 'Signature Villa, Palm Jumeirah',
-    scheduledAt: new Date(Date.now() + 86400000).toISOString(), // Tomorrow
-    status: 'Pending',
-  },
-  {
-    id: 'v-2',
-    leadName: 'Michael Schumacher',
-    propertyName: 'Emirates Hills Mansion Sector E',
-    scheduledAt: new Date(Date.now() + 172800000).toISOString(), // Day after tomorrow
-    status: 'Confirmed',
-  },
-  {
-    id: 'v-3',
-    leadName: 'Alexander Petrov',
-    propertyName: 'Royal Penthouse, Downtown Dubai',
-    scheduledAt: new Date(Date.now() + 259200000).toISOString(),
-    status: 'Pending',
-  },
-];
-
 export const ViewingsPage: React.FC = () => {
   const [viewings, setViewings] = useState<Viewing[]>(MOCK_VIEWINGS);
   const [filter, setFilter] = useState<string>('all');
+  const [areaFilter, setAreaFilter] = useState<string>('all');
+  const [dubaiAreas, setDubaiAreas] = useState<DubaiAreaOption[]>([]);
   const [reschedulingViewingId, setReschedulingViewingId] = useState<string | null>(null);
   const [selectedDateTime, setSelectedDateTime] = useState<string>('');
 
+  useEffect(() => {
+    let active = true;
+    fetch('/api/dubai-areas')
+      .then(res => (res.ok ? res.json() : null))
+      .then(data => {
+        if (active && data && Array.isArray(data.areas)) {
+          setDubaiAreas(data.areas);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const params = new URLSearchParams();
+    if (filter !== 'all') params.set('status', filter);
+    if (areaFilter !== 'all') params.set('dubaiAreaId', areaFilter);
+    const qs = params.toString();
+
+    fetch(`/api/viewings${qs ? `?${qs}` : ''}`)
+      .then(res => (res.ok ? res.json() : null))
+      .then(data => {
+        if (active && data && Array.isArray(data.viewings)) {
+          setViewings(data.viewings);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [filter, areaFilter]);
+
   const handleConfirm = (id: string) => {
     setViewings(prev => prev.map(v => (v.id === id ? { ...v, status: 'Confirmed' } : v)));
+    void fetch(`/api/viewings/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: 'confirmed' }),
+    }).catch(() => undefined);
   };
 
   const handleReschedule = (id: string) => {
@@ -96,7 +126,9 @@ export const ViewingsPage: React.FC = () => {
     if (target) {
       setReschedulingViewingId(id);
       const d = new Date(target.scheduledAt);
-      const isoLocal = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      const isoLocal = new Date(d.getTime() - d.getTimezoneOffset() * 60000)
+        .toISOString()
+        .slice(0, 16);
       setSelectedDateTime(isoLocal);
     }
   };
@@ -147,12 +179,25 @@ export const ViewingsPage: React.FC = () => {
             <option value="pending">Pending</option>
             <option value="confirmed">Confirmed</option>
           </FilterSelect>
+          <FilterSelect
+            aria-label="Filter viewings by Dubai area"
+            value={areaFilter}
+            onChange={e => setAreaFilter(e.target.value)}
+            style={{ width: '100%' }}
+          >
+            <option value="all">All Dubai Areas</option>
+            {dubaiAreas.map(area => (
+              <option key={area.id} value={area.id}>
+                {area.name}
+              </option>
+            ))}
+          </FilterSelect>
         </FilterContainer>
       </Header>
 
       {filteredViewings.length === 0 ? (
         <EmptyState role="status">
-          <p style={{ fontSize: '2rem', margin: '0 0 0.5rem' }}>📅</p>
+          <EmptyEmoji>📅</EmptyEmoji>
           <p>No viewings found for status "{filter}"</p>
         </EmptyState>
       ) : (
@@ -170,80 +215,34 @@ export const ViewingsPage: React.FC = () => {
       )}
 
       {reschedulingViewingId && activeViewing && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="reschedule-viewing-title"
-          style={{
-            position: 'fixed',
-            inset: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.75)',
-            backdropFilter: 'blur(4px)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 9999,
-            padding: '1rem',
-          }}
-        >
-          <div
-            style={{
-              width: '100%',
-              maxWidth: 480,
-              backgroundColor: '#0F172A',
-              borderRadius: 16,
-              border: '1px solid rgba(255, 255, 255, 0.15)',
-              padding: '1.5rem',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '1.25rem',
-              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
+        <ModalOverlay role="dialog" aria-modal="true" aria-labelledby="reschedule-viewing-title">
+          <ModalCard>
+            <ModalHeader>
+              <ModalTitleGroup>
                 <Calendar size={20} color="#EF4444" />
-                <h3 id="reschedule-viewing-title" style={{ margin: 0, color: '#FFFFFF', fontSize: '1.125rem' }}>
-                  Reschedule Viewing
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={handleCancelReschedule}
-                style={{ background: 'transparent', border: 'none', color: '#94A3B8', cursor: 'pointer' }}
-              >
+                <ModalTitle id="reschedule-viewing-title">Reschedule Viewing</ModalTitle>
+              </ModalTitleGroup>
+              <ModalCloseButton type="button" onClick={handleCancelReschedule}>
                 <X size={18} />
-              </button>
+              </ModalCloseButton>
+            </ModalHeader>
+
+            <div>
+              <ModalMetaText>
+                Client: <strong>{activeViewing.leadName}</strong>
+              </ModalMetaText>
+              <ModalMetaText>
+                Property: <strong>{activeViewing.propertyName}</strong>
+              </ModalMetaText>
             </div>
 
             <div>
-              <p style={{ margin: 0, color: '#94A3B8', fontSize: '0.875rem' }}>
-                Client: <strong style={{ color: '#FFFFFF' }}>{activeViewing.leadName}</strong>
-              </p>
-              <p style={{ margin: '0.25rem 0 0', color: '#94A3B8', fontSize: '0.875rem' }}>
-                Property: <strong style={{ color: '#FFFFFF' }}>{activeViewing.propertyName}</strong>
-              </p>
-            </div>
-
-            <div>
-              <label style={{ display: 'block', color: '#CBD5E1', fontSize: '0.8125rem', marginBottom: '0.5rem', fontWeight: 600 }}>
-                Select New Date & Time
-              </label>
-              <input
+              <ModalLabel>Select New Date & Time</ModalLabel>
+              <ModalDateInput
                 type="datetime-local"
                 data-testid="reschedule-datetime-input"
                 value={selectedDateTime}
                 onChange={e => setSelectedDateTime(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '10px 12px',
-                  background: '#1E293B',
-                  border: '1px solid rgba(255, 255, 255, 0.2)',
-                  borderRadius: 8,
-                  color: '#FFFFFF',
-                  fontSize: '0.9rem',
-                  boxSizing: 'border-box',
-                }}
               />
             </div>
 
@@ -255,12 +254,11 @@ export const ViewingsPage: React.FC = () => {
               cancelLabel="Cancel"
               saveTestId="confirm-reschedule-btn"
             />
-          </div>
-        </div>
+          </ModalCard>
+        </ModalOverlay>
       )}
     </PageContainer>
   );
 };
 
 export default ViewingsPage;
-
