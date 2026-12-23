@@ -7,11 +7,13 @@ import { CaptainFiveKeyUnlockCard } from './CaptainFiveKeyUnlockCard';
 import { CaptainTasksQueue } from './CaptainTasksQueue';
 import { CaptainProfileCard } from './CaptainProfileCard';
 import { HunterLeaderboardCard } from '../../components/hunter/HunterLeaderboardCard';
+import { DubaiAreaSelect } from '../../components/common/DubaiAreaSelect';
 
 export const CaptainWorkspacePage: React.FC = () => {
   const [data, setData] = useState<CaptainDashboardResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [selectedAreaId, setSelectedAreaId] = useState<string>('');
 
   const loadDashboard = useCallback(async () => {
     try {
@@ -41,6 +43,17 @@ export const CaptainWorkspacePage: React.FC = () => {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <span className="text-xs font-medium uppercase tracking-wider text-slate-500">
+          Area Focus
+        </span>
+        <DubaiAreaSelect
+          value={selectedAreaId}
+          onChange={setSelectedAreaId}
+          className="w-full sm:w-72"
+        />
+      </div>
+
       <CaptainHeaderKpis captain={captain} progress={progress} kpis={kpis} />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
