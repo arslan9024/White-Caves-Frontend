@@ -1,51 +1,84 @@
 import React from 'react';
-import { HunterFourKeyUnlockCard } from './HunterFourKeyUnlockCard';
-import { HunterLeaderboardCard } from './HunterLeaderboardCard';
-import { HunterSquadLeaderboardCard } from './HunterSquadLeaderboardCard';
+import { CAPTAIN_TABS } from './captainPortal.constants';
+import { CaptainInventoryTab } from './CaptainInventoryTab';
+import { CaptainLeadsTab } from './CaptainLeadsTab';
+import { CaptainLookupTab } from './CaptainLookupTab';
+import { useCaptainPortal } from './useCaptainPortal';
 
 export const HunterPortalWorkspace: React.FC = () => {
+  const {
+    activeTab,
+    setActiveTab,
+    form,
+    updateFormField,
+    isSearching,
+    lookupError,
+    ownerResult,
+    lookupOwner,
+    claimOwnerAsLead,
+    leads,
+    updateLeadStatus,
+    rentInventory,
+    saleInventory,
+  } = useCaptainPortal();
+
   return (
     <div className="min-h-screen bg-slate-50 p-6 space-y-6 max-w-6xl mx-auto">
-      <header className="flex items-center justify-between border-b border-slate-200 pb-4">
+      <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-200 pb-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">
-            White Caves — Hunter &amp; Squad Portal
+            White Caves — Captain Portal (Mr. Jerry)
           </h1>
           <p className="text-sm text-slate-500">
-            AEG-047 Proof-of-Field • 70/30 Split • Dual-Supervisor Reporting (Leasing DH2 / Sales)
+            Landlord &amp; Seller Lead Intake • Leasing &amp; Sales Inventory
           </p>
         </div>
-        <span className="px-3 py-1 rounded-full text-xs font-semibold bg-red-500 text-white">
-          ROLE_HUNTER_TEAM_LEADER
+        <span className="px-3 py-1 rounded-full text-xs font-semibold bg-red-500 text-white self-start sm:self-auto">
+          CAPTAIN • DH2 &amp; SALES
         </span>
       </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <HunterFourKeyUnlockCard />
-        <HunterLeaderboardCard
-          currentHunter={{
-            hunterId: 'hunter-grant-ward',
-            name: 'Grant Ward (grant.ward@whitecaves.com)',
-            rank: 'HUNTER_SCOUT',
-            totalXP: 0,
-            monthlyGrossAED: 0,
-            annualGrossAED: 0,
-            hunterNetAED: 0,
-          }}
-        />
-      </div>
+      <nav className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+        {CAPTAIN_TABS.map(tab => {
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
+                isActive
+                  ? 'bg-red-500 text-white'
+                  : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </nav>
 
-      <HunterSquadLeaderboardCard
-        leaderName="Grant Ward"
-        rank="SQUAD_LEADER_PROBATION"
-        totalXP={0}
-        squadMultiplier={1.0}
-        activeMembers={[]}
-        personalNetAED={0}
-        leaderOverrideAED={0}
-        monthlyGrossAED={0}
-        annualGrossAED={0}
-      />
+      {activeTab === 'lookup' && (
+        <CaptainLookupTab
+          form={form}
+          isSearching={isSearching}
+          lookupError={lookupError}
+          ownerResult={ownerResult}
+          onFieldChange={updateFormField}
+          onSearch={() => void lookupOwner()}
+          onClaimLead={() => void claimOwnerAsLead()}
+        />
+      )}
+
+      {activeTab === 'leads' && <CaptainLeadsTab leads={leads} onUpdateStatus={updateLeadStatus} />}
+
+      {activeTab === 'rent-inventory' && (
+        <CaptainInventoryTab title="Available for Rent" items={rentInventory} />
+      )}
+
+      {activeTab === 'sale-inventory' && (
+        <CaptainInventoryTab title="Available for Sale" items={saleInventory} />
+      )}
     </div>
   );
 };
