@@ -6,6 +6,7 @@
 import React, { useState } from 'react';
 import { Crown, Lock, MoreHorizontal, RefreshCw, ShieldCheck, Trash2 } from 'lucide-react';
 import { useTheme } from '../../../context/ThemeContext';
+import { FleetSimQueueBadge } from './FleetSimQueueBadge';
 import type { FleetSim, FleetSimRole } from '../types/fleet.types';
 
 const ROLE_BADGE_STYLES: Record<FleetSimRole, string> = {
@@ -35,6 +36,7 @@ export const FleetSimRow: React.FC<FleetSimRowProps> = ({
 }) => {
   const { privacyBlur } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [isQueuedOrLaunching, setIsQueuedOrLaunching] = useState(false);
 
   const isReady = sim.status === 'READY';
   const isUnderReview = sim.status === 'UNDER_REVIEW';
@@ -84,24 +86,36 @@ export const FleetSimRow: React.FC<FleetSimRowProps> = ({
 
       {/* 2. Live Status & Heartbeat */}
       <td className="px-4 py-3">
-        {sim.status === 'DISCONNECTED' || sim.status === 'NEEDS_PAIRING' ? (
-          <button
-            type="button"
-            onClick={() => onPair(sim.simId)}
-            title="Click to recover session or pair device"
-            data-testid={`fleet-sim-status-${sim.simId}`}
-            className={`inline-flex cursor-pointer rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition hover:brightness-110 ${statusClass}`}
-          >
-            {statusLabel}
-          </button>
-        ) : (
-          <span
-            data-testid={`fleet-sim-status-${sim.simId}`}
-            className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${statusClass}`}
-          >
-            {statusLabel}
-          </span>
-        )}
+        <div className="flex flex-col items-start">
+          {sim.status === 'DISCONNECTED' || sim.status === 'NEEDS_PAIRING' ? (
+            <button
+              type="button"
+              disabled={isQueuedOrLaunching}
+              onClick={() => onPair(sim.simId)}
+              title={
+                isQueuedOrLaunching
+                  ? 'SIM is currently queued or launching'
+                  : 'Click to recover session or pair device'
+              }
+              data-testid={`fleet-sim-status-${sim.simId}`}
+              className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition ${
+                isQueuedOrLaunching
+                  ? 'cursor-not-allowed opacity-60'
+                  : 'cursor-pointer hover:brightness-110'
+              } ${statusClass}`}
+            >
+              {statusLabel}
+            </button>
+          ) : (
+            <span
+              data-testid={`fleet-sim-status-${sim.simId}`}
+              className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${statusClass}`}
+            >
+              {statusLabel}
+            </span>
+          )}
+          <FleetSimQueueBadge simId={sim.simId} onQueueStateChange={setIsQueuedOrLaunching} />
+        </div>
         <div className="mt-1 text-[11px] text-slate-500">
           {sim.updatedAt ? new Date(sim.updatedAt).toLocaleTimeString() : 'Just now'}
         </div>
