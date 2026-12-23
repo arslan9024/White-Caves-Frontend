@@ -39,9 +39,7 @@ describe('useSubdomainIngress', () => {
     });
 
     renderHook(() => useSubdomainIngress());
-    expect(window.location.replace).toHaveBeenCalledWith(
-      'https://auth.whitecaves.com?redirect=https%3A%2F%2Ftenant.whitecaves.com'
-    );
+    expect(window.location.replace).toHaveBeenCalledWith('https://whitecaves.com/tenant');
   });
 
   it('redirects authenticated user on auth.whitecaves.com via resolvePostLoginDestination', () => {
@@ -91,7 +89,7 @@ describe('useSubdomainIngress', () => {
 
       renderHook(() => useSubdomainIngress());
       expect(window.location.replace).toHaveBeenCalledWith(
-        `https://auth.whitecaves.com?redirect=${encodeURIComponent(`https://${role}.whitecaves.com`)}`
+        `https://whitecaves.com/${role}`
       );
     }
   );

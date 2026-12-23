@@ -1,13 +1,60 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useLeadsData } from '../hooks/useLeadsData';
+import { authFetch } from '../../../../utils/authFetch';
+
+interface LeadTaskItem {
+  id: string;
+  leadId: string;
+  leadName: string;
+  title: string;
+  priority: string;
+  dueDate: Date;
+  completed: boolean;
+}
 
 export default function TasksTab() {
   const { leads } = useLeadsData();
   const [showCompleted, setShowCompleted] = useState(false);
   const [taskFilter, setTaskFilter] = useState('all'); // all, high, medium, low
+  const [liveTasks, setLiveTasks] = useState<LeadTaskItem[] | null>(null);
 
-  // Generate mock tasks from leads
-  const tasks = leads.flatMap(lead => [
+  useEffect(() => {
+    let active = true;
+    authFetch('/api/tasks?pageSize=100')
+      .then(res => (res.ok ? res.json() : null))
+      .then(payload => {
+        if (!active || !payload) return;
+        const rows = Array.isArray(payload)
+          ? payload
+          : Array.isArray(payload?.data)
+            ? payload.data
+            : Array.isArray(payload?.tasks)
+              ? payload.tasks
+              : [];
+        if (rows.length > 0) {
+          setLiveTasks(
+            rows.map((t: Record<string, unknown>, idx: number) => ({
+              id: String(t.id ?? `task-${idx}`),
+              leadId: String(t.leadId ?? t.entityId ?? ''),
+              leadName: String(t.leadName ?? t.assigneeName ?? 'CRM Lead'),
+              title: String(t.title ?? 'Follow up'),
+              priority: String(t.priority ?? 'medium').toLowerCase(),
+              dueDate: t.dueDate ? new Date(String(t.dueDate)) : new Date(Date.now() + 2 * 24 * 60 * 60 * 1000),
+              completed: Boolean(t.completed ?? (t.status === 'DONE' || t.status === 'COMPLETED')),
+            }))
+          );
+        }
+      })
+      .catch(() => {
+        // Keep lead-derived fallback if server is unreachable
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Fallback tasks derived from leads when /api/tasks is empty/unavailable
+  const fallbackTasks: LeadTaskItem[] = leads.flatMap(lead => [
     {
       id: `task_${lead.id}_1`,
       leadId: lead.id,
@@ -36,6 +83,8 @@ export default function TasksTab() {
       completed: lead.stage === 'closed_won'
     }
   ]);
+
+  const tasks = liveTasks ?? fallbackTasks;
 
   // Filter and sort tasks
   let filteredTasks = tasks;

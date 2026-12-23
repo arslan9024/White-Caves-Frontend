@@ -1,5 +1,6 @@
-import React, { FC, useState, useMemo, useCallback } from 'react';
+import React, { FC, useState, useMemo, useCallback, useEffect } from 'react';
 import type { Property } from '../../mocks/dubaiRealEstateMocks';
+import { authFetch } from '../../utils/authFetch';
 import {
   type EnrichedProperty,
   type SortKey,
@@ -51,10 +52,54 @@ export const PropertySearchPanel: FC = () => {
     setToasts(prev => [...prev, { id, message, color }]);
     setTimeout(() => setToasts(prev => prev.filter(t => t.id !== id)), 3200);
   }, []);
+  const [properties, setProperties] = useState<EnrichedProperty[]>(enrichedProperties);
+
+  useEffect(() => {
+    let active = true;
+    authFetch('/api/properties?pageSize=100')
+      .then(res => (res.ok ? res.json() : null))
+      .then(payload => {
+        if (!active || !payload) return;
+        const rows = Array.isArray(payload)
+          ? payload
+          : Array.isArray(payload?.data)
+            ? payload.data
+            : Array.isArray(payload?.properties)
+              ? payload.properties
+              : [];
+        if (rows.length > 0) {
+          setProperties(
+            rows.map((p: Record<string, unknown>, i: number) => ({
+              ...(p as unknown as EnrichedProperty),
+              id: String(p.id ?? `prop-${i}`),
+              title: String(p.title ?? 'Dubai Residence'),
+              community: String(p.community ?? p.location ?? 'Dubai'),
+              developer: String(p.developer ?? 'White Caves'),
+              status: String(p.status ?? 'Available'),
+              priceAED: Number(p.priceAED ?? p.price ?? p.annualRent ?? 0),
+              priceUSD: Number(p.priceUSD ?? Math.round(Number(p.price ?? p.annualRent ?? 0) / 3.6725)),
+              priceEUR: Number(p.priceEUR ?? Math.round(Number(p.price ?? p.annualRent ?? 0) / 4.0)),
+              priceGBP: Number(p.priceGBP ?? Math.round(Number(p.price ?? p.annualRent ?? 0) / 4.65)),
+              beds: Number(p.beds ?? p.bedrooms ?? 0),
+              sqft: Number(p.sqft ?? p.areaSqft ?? 0),
+              propType: String(p.propType ?? p.propertyType ?? 'Villa'),
+              imageUrl: String(p.imageUrl ?? enrichedProperties[i % enrichedProperties.length]?.imageUrl ?? ''),
+            }))
+          );
+        }
+      })
+      .catch(() => {
+        // Keep fallback inventory if server is unreachable
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const PAGE_SIZE = viewMode === 'grid' ? 12 : 20;
 
   const filtered = useMemo(() => {
-    return enrichedProperties
+    return properties
       .filter(p => {
         const q = filters.query.toLowerCase();
         const matchQuery =
@@ -137,7 +182,7 @@ export const PropertySearchPanel: FC = () => {
             🏠 Advanced Property Search
           </h2>
           <p style={{ margin: '6px 0 0 0', color: TEXT_MUTED, fontSize: '0.875rem' }}>
-            {filtered.length} of {enrichedProperties.length} properties · Multi-filter ·
+            {filtered.length} of {properties.length} properties · Multi-filter ·
             Multi-currency
           </p>
         </div>

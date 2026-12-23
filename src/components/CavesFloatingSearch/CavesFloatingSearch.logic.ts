@@ -2,12 +2,32 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { QUICK_SEARCH_CATEGORIES } from './CavesFloatingSearch.data';
 import { MASTER_35_AI_ASSISTANTS } from '../../data/assistants35Registry.data';
+import { authFetch } from '../../utils/authFetch';
+
+interface SearchResultItem {
+  id: string;
+  title: string;
+  sub: string;
+  badge: string;
+  path: string;
+}
+
+interface ApiPropertySummary {
+  id: string;
+  title?: string;
+  community?: string;
+  location?: string;
+  bedrooms?: number;
+  price?: number;
+  annualRent?: number;
+}
 
 export const useFloatingSearchLogic = () => {
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('all');
+  const [liveProperties, setLiveProperties] = useState<SearchResultItem[]>([]);
 
   const toggleSearch = useCallback(() => {
     setIsOpen(prev => !prev);
@@ -31,6 +51,54 @@ export const useFloatingSearchLogic = () => {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen]);
+
+  useEffect(() => {
+    const q = query.trim();
+    if (!isOpen || q.length < 2) {
+      setLiveProperties([]);
+      return;
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const res = await authFetch(`/api/properties?search=${encodeURIComponent(q)}&pageSize=5`, {
+          signal: controller.signal,
+        });
+        if (!res.ok) return;
+        const payload = await res.json();
+        const rows: ApiPropertySummary[] = Array.isArray(payload)
+          ? payload
+          : Array.isArray(payload?.data)
+            ? payload.data
+            : Array.isArray(payload?.properties)
+              ? payload.properties
+              : [];
+        setLiveProperties(
+          rows.slice(0, 5).map(p => {
+            const amount = p.price ?? p.annualRent;
+            const priceLabel = typeof amount === 'number' ? `AED ${amount.toLocaleString('en-US')}` : 'Price on request';
+            const bedsLabel = typeof p.bedrooms === 'number' ? `${p.bedrooms} BR` : 'Unit';
+            const areaLabel = p.community || p.location || 'Dubai';
+            return {
+              id: `PROP-${p.id}`,
+              title: p.title || `${areaLabel} Residence`,
+              sub: `${areaLabel} · ${bedsLabel} · ${priceLabel}`,
+              badge: p.community || 'Property',
+              path: `/properties/${encodeURIComponent(p.id)}`,
+            };
+          })
+        );
+      } catch {
+        // Ignore aborted or network-unavailable search requests
+      }
+    }, 200);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [isOpen, query]);
 
   const searchResults = useMemo(() => {
     const q = query.toLowerCase().trim();
@@ -58,14 +126,8 @@ export const useFloatingSearchLogic = () => {
       path: '/crm',
     }));
 
-    const mockPropertyResults = [
-      { id: 'PROP-1', title: `DAMAC Hills 2 Villa matching "${query}"`, sub: 'Water Town · 4 BR · AED 1,850,000', badge: 'DAMAC Hills 2', path: '/properties' },
-      { id: 'PROP-2', title: `Palm Jumeirah Mansion matching "${query}"`, sub: 'Frond N · 6 BR · AED 42,000,000', badge: 'Palm Jumeirah', path: '/properties' },
-      { id: 'PROP-3', title: `Downtown Luxury Penthouse matching "${query}"`, sub: 'Boulevard Point · 3 BR · AED 8,500,000', badge: 'Downtown Dubai', path: '/properties' },
-    ];
-
-    return [...matchedAssistants, ...mockPropertyResults];
-  }, [query]);
+    return [...matchedAssistants, ...liveProperties];
+  }, [query, liveProperties]);
 
   const handleResultClick = useCallback((path: string) => {
     setIsOpen(false);

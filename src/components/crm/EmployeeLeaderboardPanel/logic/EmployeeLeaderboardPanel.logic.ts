@@ -2,8 +2,9 @@
  * EmployeeLeaderboardPanel.logic.ts — Hook & Logic Layer
  */
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import companyLedger from '../../../../mocks/companyMasterLedger';
+import { authFetch } from '../../../../utils/authFetch';
 
 import { CORPORATE_DEPARTMENTS_12 } from '../../../../data/assistants35Registry.data';
 

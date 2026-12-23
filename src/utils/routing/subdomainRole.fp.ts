@@ -20,6 +20,23 @@ export type ClientPortalRole =
 export const AUTH_GATEWAY_ORIGIN = 'https://auth.whitecaves.com';
 export const HUB_ORIGIN = 'https://app.whitecaves.com';
 export const CAPTAIN_ORIGIN = 'https://captain.whitecaves.com';
+export const PUBLIC_SITE_ORIGIN = 'https://whitecaves.com';
+
+export const ROLE_PUBLIC_CATEGORY_MAP: Record<ClientPortalRole, string> = {
+  tenant: 'tenant',
+  landlord: 'landlord',
+  buyer: 'buyer',
+  seller: 'seller',
+  captain: 'captain',
+  agent: 'agent',
+  employee: 'careers',
+  md: 'about',
+};
+
+export function resolvePublicCategoryUrl(role: PortalRole): string {
+  const category = (ROLE_PUBLIC_CATEGORY_MAP as Record<string, string>)[role];
+  return category ? `${PUBLIC_SITE_ORIGIN}/${category}` : PUBLIC_SITE_ORIGIN;
+}
 
 const CLIENT_ROLE_ORIGINS: Record<ClientPortalRole, string> = {
   tenant: 'https://tenant.whitecaves.com',

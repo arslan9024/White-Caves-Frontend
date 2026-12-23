@@ -16,6 +16,7 @@ import {
   isLocalDevHost,
   resolvePortalFromHost,
   resolvePostLoginDestination,
+  resolvePublicCategoryUrl,
 } from '../utils/routing/subdomainRole.fp';
 import { isSuperUserAliasRole, normalizeRoleToken } from '../utils/superUserAccess';
 import { createLogger } from '../utils/logger';
@@ -128,23 +129,23 @@ export function useSubdomainIngress(): void {
       return;
     }
 
-    // Client portal subdomains (tenant, landlord, buyer, seller, captain) — if unauthenticated, redirect to auth.whitecaves.com
+    // Client/role portal subdomains — if unauthenticated, redirect to public category page on whitecaves.com/<category>
     if (
       (portal === 'tenant' ||
         portal === 'landlord' ||
         portal === 'buyer' ||
         portal === 'seller' ||
-        portal === 'captain') &&
+        portal === 'captain' ||
+        portal === 'agent' ||
+        portal === 'employee') &&
       !user
     ) {
       hasResolved.current = true;
-      const gatewayUrl = buildAuthGatewayUrl(
-        typeof window !== 'undefined' ? window.location.origin : portal
-      );
+      const publicCategoryUrl = resolvePublicCategoryUrl(portal);
       if (typeof window !== 'undefined') {
-        window.location.replace(gatewayUrl);
+        window.location.replace(publicCategoryUrl);
       }
-      onIngressOutro('portal-auth-gateway-redirect', gatewayUrl);
+      onIngressOutro('portal-public-category-redirect', publicCategoryUrl);
       return;
     }
 
