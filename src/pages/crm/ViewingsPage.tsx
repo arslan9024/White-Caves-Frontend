@@ -19,6 +19,28 @@ import {
   ModalDateInput,
 } from './ViewingsPage.styles';
 
+interface DubaiAreaOption {
+  id: string;
+  name: string;
+}
+
+const MOCK_VIEWINGS: Viewing[] = [
+  {
+    id: 'v-1',
+    leadName: 'Amna Al Suwaidi',
+    propertyName: 'Signature Villa, Palm Jumeirah',
+    scheduledAt: new Date(Date.now() + 86400000).toISOString(),
+    status: 'Pending',
+  },
+  {
+    id: 'v-2',
+    leadName: 'Michael Schumacher',
+    propertyName: 'Emirates Hills Mansion Sector E',
+    scheduledAt: new Date(Date.now() + 172800000).toISOString(),
+    status: 'Confirmed',
+  },
+];
+
 const PageContainer = styled.div`
   max-width: 1200px;
   margin: 0 auto;
