@@ -52,6 +52,14 @@ export function useDashboardEntryRoute(): RouteDecision {
     return { kind: 'redirect', to: '/landlord-portal' };
   }
   if (effectiveRole === 'tenant') return { kind: 'redirect', to: '/tenant-portal' };
+  if (
+    effectiveRole === 'captain' ||
+    effectiveRole === 'acting_captain' ||
+    effectiveRole === 'squad_captain' ||
+    effectiveRole === 'hunter' ||
+    effectiveRole === 'lead_hunter'
+  ) {
+    return { kind: 'redirect', to: '/captain-portal' };
+  }
   return { kind: 'allow' };
 }
-

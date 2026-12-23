@@ -1,16 +1,7 @@
-import { type ReactNode, useEffect } from 'react';
+import { type ReactNode } from 'react';
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useAppSelector } from '../../store/store';
-import { selectSessionUser } from '../../store/selectors/sessionSelectors';
-import {
-  HUB_ORIGIN,
-  resolvePortalFromHost,
-  resolvePostLoginDestination,
-} from '../../utils/routing/subdomainRole.fp';
-import { WelcomePortalHubPage } from '../../pages/WelcomePortalHubPage';
-import { HomePage } from './App.pages';
-import { GoalsGalleryPage } from './App.pages';
+export { HubRootRoute } from './HubRootRoute';
+export { ownerCrmRedirectRoutes, ownerUtilityRoutes, publicRoutes } from './App.publicRoutes';
 import { MortgageCalculatorPage } from './App.pages';
 import { DLDFeesPage } from './App.pages';
 import { TitleDeedRegistrationPage } from './App.pages';
@@ -22,6 +13,7 @@ import { LandlordPortalPage } from './App.pages';
 import { TenantPortalPage } from './App.pages';
 import { BuyerPortalPage } from './App.pages';
 import { SellerPortalPage } from './App.pages';
+import { CaptainWorkspacePage } from './App.pages';
 import { TenantScreeningPage } from './App.pages';
 import { ContractManagementPage } from './App.pages';
 import { SalesPipelinePage } from './App.pages';
@@ -115,6 +107,36 @@ export const roleSpecificAppRoutes: Array<{
   page: ReactNode;
   allowedRoles: string[];
 }> = [
+  {
+    path: '/captain-portal',
+    section: 'Captain Portal',
+    page: <CaptainWorkspacePage />,
+    allowedRoles: [
+      'captain',
+      'acting_captain',
+      'squad_captain',
+      'hunter',
+      'lead_hunter',
+      'owner',
+      'admin',
+      'managing_director',
+    ],
+  },
+  {
+    path: '/captain/*',
+    section: 'Captain Workspace',
+    page: <CaptainWorkspacePage />,
+    allowedRoles: [
+      'captain',
+      'acting_captain',
+      'squad_captain',
+      'hunter',
+      'lead_hunter',
+      'owner',
+      'admin',
+      'managing_director',
+    ],
+  },
   {
     path: '/buyer/mortgage-calculator',
     section: 'Mortgage Calculator',
@@ -231,99 +253,5 @@ export const roleSpecificAppRoutes: Array<{
     section: 'Lead Deduplication',
     page: <LeadDedupeReviewPage />,
     allowedRoles: ['owner', 'admin', 'manager', 'managing_director'],
-  },
-];
-export const ownerCrmRedirectRoutes: Array<{ path: string; to: string }> = [
-  { path: '/owner/crm', to: '/crm?tab=overview&cockpit=md' },
-  { path: '/owner/crm/leads', to: '/crm?tab=leads&cockpit=md' },
-  { path: '/owner/crm/properties', to: '/crm?tab=properties&cockpit=md' },
-  { path: '/owner/crm/agents', to: '/crm?tab=agents&cockpit=md' },
-  { path: '/aicc-sanctum', to: '/crm?tab=aicc-sanctum&cockpit=md' },
-  { path: '/white-caves-hq', to: '/crm?tab=white-caves-hq&cockpit=md' },
-];
-export const ownerUtilityRoutes: Array<{
-  path: string;
-  section: string;
-  page: ReactNode;
-  allowedRoles: string[];
-}> = [
-  {
-    path: '/owner/system-health',
-    section: 'System Health',
-    page: <SystemHealthPage />,
-    allowedRoles: ['owner'],
-  },
-  {
-    path: '/owner/login-security',
-    section: 'Login Security',
-    page: <LoginSecurityPage />,
-    allowedRoles: ['owner', 'admin'],
-  },
-  {
-    path: '/owner/governance',
-    section: 'Governance Dashboard',
-    page: <GovernanceDashboard />,
-    allowedRoles: ['owner'],
-  },
-];
-export const HubRootRoute: React.FC = () => {
-  const navigate = useNavigate();
-  const user = useAppSelector(selectSessionUser);
-  const isAuthLoading = useAppSelector(state => state.user.isLoading);
-  const portal = resolvePortalFromHost();
-
-  useEffect(() => {
-    if (portal !== 'hub' || isAuthLoading || !user) return;
-    const roles = Array.isArray((user as { roles?: string[] }).roles)
-      ? ((user as { roles?: string[] }).roles as string[])
-      : user.role
-        ? [user.role]
-        : [];
-    const dest = resolvePostLoginDestination({
-      userRoles: roles,
-      defaultRole: user.role ?? null,
-    });
-    if (dest === HUB_ORIGIN) {
-      navigate('/dashboard', { replace: true });
-      return;
-    }
-    if (typeof window !== 'undefined' && window.location.origin !== dest) {
-      window.location.replace(dest);
-    }
-  }, [portal, isAuthLoading, user, navigate]);
-
-  if (portal === 'hub' && !user) {
-    return <WelcomePortalHubPage />;
-  }
-  return <HomePage />;
-};
-
-export const publicRoutes: Array<{ path: string; section: string; page: ReactNode }> = [
-  { path: '/', section: 'Home', page: <HubRootRoute /> },
-  { path: '/goals', section: 'Goals Gallery', page: <GoalsGalleryPage /> },
-  {
-    path: '/ai-intelligence',
-    section: 'AI Intelligence',
-    page: <AIIntelligencePage />,
-  },
-  {
-    path: '/valuation',
-    section: 'Property Valuation',
-    page: <ValuationPage />,
-  },
-  {
-    path: '/market',
-    section: 'Market Intelligence',
-    page: <MarketIntelligencePage />,
-  },
-  {
-    path: '/auth/uaepass-success',
-    section: 'UAE Pass',
-    page: <UAEPassSuccessPage />,
-  },
-  {
-    path: '/sign/:token',
-    section: 'Contract Signing',
-    page: <SignContractPage />,
   },
 ];

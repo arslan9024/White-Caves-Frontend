@@ -57,7 +57,7 @@ export function resolveSubdomainIngress(host?: string): SubdomainResolution {
     result = {
       hostname: cleanHost,
       subdomain: 'tenant',
-      targetPath: '/tenant-portal',
+      targetPath: '/dashboard',
       requiresAuth: true,
       expectedRole: 'tenant',
     };
@@ -65,7 +65,7 @@ export function resolveSubdomainIngress(host?: string): SubdomainResolution {
     result = {
       hostname: cleanHost,
       subdomain: 'landlord',
-      targetPath: '/landlord-portal',
+      targetPath: '/dashboard',
       requiresAuth: true,
       expectedRole: 'landlord',
     };
@@ -73,7 +73,7 @@ export function resolveSubdomainIngress(host?: string): SubdomainResolution {
     result = {
       hostname: cleanHost,
       subdomain: 'buyer',
-      targetPath: '/buyer-portal',
+      targetPath: '/dashboard',
       requiresAuth: true,
       expectedRole: 'buyer',
     };
@@ -81,7 +81,7 @@ export function resolveSubdomainIngress(host?: string): SubdomainResolution {
     result = {
       hostname: cleanHost,
       subdomain: 'seller',
-      targetPath: '/seller-portal',
+      targetPath: '/dashboard',
       requiresAuth: true,
       expectedRole: 'seller',
     };
@@ -89,7 +89,7 @@ export function resolveSubdomainIngress(host?: string): SubdomainResolution {
     result = {
       hostname: cleanHost,
       subdomain: 'captain',
-      targetPath: '/captain-portal',
+      targetPath: '/dashboard',
       requiresAuth: true,
       expectedRole: 'captain',
     };

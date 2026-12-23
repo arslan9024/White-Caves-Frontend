@@ -41,7 +41,12 @@ export function createRouteRenderers(user: ReturnType<typeof useAppRuntime>['use
       roleKey === 'guest' ||
       roleKey === 'landlord' ||
       roleKey === 'tenant' ||
-      roleKey === 'agent';
+      roleKey === 'agent' ||
+      roleKey === 'captain' ||
+      roleKey === 'acting_captain' ||
+      roleKey === 'squad_captain' ||
+      roleKey === 'hunter' ||
+      roleKey === 'lead_hunter';
     return <Navigate to={goDashboard ? '/dashboard' : '/profile'} replace />;
   };
   const renderProtectedPortalPage = (
@@ -72,4 +77,3 @@ export function createRouteRenderers(user: ReturnType<typeof useAppRuntime>['use
     renderProtectedRedirect,
   };
 }
-

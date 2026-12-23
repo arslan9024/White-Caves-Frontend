@@ -40,5 +40,15 @@ export function getRoleLandingPath(role: string | null | undefined, email?: stri
     return '/tenant-portal';
   }
 
+  if (
+    normalizedRole === 'captain' ||
+    normalizedRole === 'acting_captain' ||
+    normalizedRole === 'squad_captain' ||
+    normalizedRole === 'hunter' ||
+    normalizedRole === 'lead_hunter'
+  ) {
+    return '/captain-portal';
+  }
+
   return '/crm';
 }

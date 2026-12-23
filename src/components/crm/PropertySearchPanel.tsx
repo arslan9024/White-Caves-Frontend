@@ -1,6 +1,6 @@
-import React, { FC, useState, useMemo, useCallback, useEffect } from 'react';
+import React, { FC, useState, useMemo, useCallback } from 'react';
 import type { Property } from '../../mocks/dubaiRealEstateMocks';
-import { authFetch } from '../../utils/authFetch';
+import { usePropertySearchInventory } from './usePropertySearchInventory';
 import {
   type EnrichedProperty,
   type SortKey,
@@ -52,49 +52,7 @@ export const PropertySearchPanel: FC = () => {
     setToasts(prev => [...prev, { id, message, color }]);
     setTimeout(() => setToasts(prev => prev.filter(t => t.id !== id)), 3200);
   }, []);
-  const [properties, setProperties] = useState<EnrichedProperty[]>(enrichedProperties);
-
-  useEffect(() => {
-    let active = true;
-    authFetch('/api/properties?pageSize=100')
-      .then(res => (res.ok ? res.json() : null))
-      .then(payload => {
-        if (!active || !payload) return;
-        const rows = Array.isArray(payload)
-          ? payload
-          : Array.isArray(payload?.data)
-            ? payload.data
-            : Array.isArray(payload?.properties)
-              ? payload.properties
-              : [];
-        if (rows.length > 0) {
-          setProperties(
-            rows.map((p: Record<string, unknown>, i: number) => ({
-              ...(p as unknown as EnrichedProperty),
-              id: String(p.id ?? `prop-${i}`),
-              title: String(p.title ?? 'Dubai Residence'),
-              community: String(p.community ?? p.location ?? 'Dubai'),
-              developer: String(p.developer ?? 'White Caves'),
-              status: String(p.status ?? 'Available'),
-              priceAED: Number(p.priceAED ?? p.price ?? p.annualRent ?? 0),
-              priceUSD: Number(p.priceUSD ?? Math.round(Number(p.price ?? p.annualRent ?? 0) / 3.6725)),
-              priceEUR: Number(p.priceEUR ?? Math.round(Number(p.price ?? p.annualRent ?? 0) / 4.0)),
-              priceGBP: Number(p.priceGBP ?? Math.round(Number(p.price ?? p.annualRent ?? 0) / 4.65)),
-              beds: Number(p.beds ?? p.bedrooms ?? 0),
-              sqft: Number(p.sqft ?? p.areaSqft ?? 0),
-              propType: String(p.propType ?? p.propertyType ?? 'Villa'),
-              imageUrl: String(p.imageUrl ?? enrichedProperties[i % enrichedProperties.length]?.imageUrl ?? ''),
-            }))
-          );
-        }
-      })
-      .catch(() => {
-        // Keep fallback inventory if server is unreachable
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+  const { properties } = usePropertySearchInventory();
 
   const PAGE_SIZE = viewMode === 'grid' ? 12 : 20;
 
@@ -116,13 +74,7 @@ export const PropertySearchPanel: FC = () => {
         const matchBeds = p.beds >= filters.minBeds;
         const matchSqft = p.sqft >= filters.minSqft;
         return (
-          matchQuery &&
-          matchCom &&
-          matchDev &&
-          matchStatus &&
-          matchPrice &&
-          matchBeds &&
-          matchSqft
+          matchQuery && matchCom && matchDev && matchStatus && matchPrice && matchBeds && matchSqft
         );
       })
       .sort((a, b) => {
@@ -168,61 +120,33 @@ export const PropertySearchPanel: FC = () => {
   };
 
   return (
-    <div style={{ padding: '24px', background: WHITE, minHeight: '80vh' }}>
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'flex-start',
-          marginBottom: '20px',
-        }}
-      >
+    <div className="min-h-[80vh] bg-white p-6">
+      <div className="mb-5 flex items-start justify-between">
         <div>
-          <h2 style={{ margin: 0, fontSize: '1.6rem', fontWeight: 800, color: SLATE }}>
+          <h2 className="m-0 text-2xl font-extrabold text-slate-900">
             🏠 Advanced Property Search
           </h2>
-          <p style={{ margin: '6px 0 0 0', color: TEXT_MUTED, fontSize: '0.875rem' }}>
-            {filtered.length} of {properties.length} properties · Multi-filter ·
-            Multi-currency
+          <p className="mt-1.5 text-sm text-slate-500">
+            {filtered.length} of {properties.length} properties · Multi-filter · Multi-currency
           </p>
         </div>
-        <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-          <div
-            style={{
-              display: 'flex',
-              background: CARD_BG,
-              borderRadius: '8px',
-              border: `1px solid ${BORDER}`,
-              overflow: 'hidden',
-            }}
-          >
+        <div className="flex items-center gap-2">
+          <div className="flex overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
             {(['AED', 'USD', 'EUR', 'GBP'] as const).map(cur => (
               <button
                 key={cur}
                 onClick={() => setFilters(f => ({ ...f, currency: cur }))}
-                style={{
-                  padding: '6px 10px',
-                  background: filters.currency === cur ? SLATE : 'transparent',
-                  color: filters.currency === cur ? WHITE : SLATE,
-                  border: 'none',
-                  cursor: 'pointer',
-                  fontSize: '0.75rem',
-                  fontWeight: 700,
-                }}
+                className={`cursor-pointer border-0 px-2.5 py-1.5 text-xs font-bold ${
+                  filters.currency === cur
+                    ? 'bg-slate-900 text-white'
+                    : 'bg-transparent text-slate-900'
+                }`}
               >
                 {cur}
               </button>
             ))}
           </div>
-          <div
-            style={{
-              display: 'flex',
-              background: CARD_BG,
-              borderRadius: '8px',
-              border: `1px solid ${BORDER}`,
-              overflow: 'hidden',
-            }}
-          >
+          <div className="flex overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
             {(['grid', 'table'] as const).map(mode => (
               <button
                 key={mode}
@@ -230,15 +154,9 @@ export const PropertySearchPanel: FC = () => {
                   setViewMode(mode);
                   setPage(1);
                 }}
-                style={{
-                  padding: '6px 12px',
-                  background: viewMode === mode ? RED : 'transparent',
-                  color: viewMode === mode ? WHITE : SLATE,
-                  border: 'none',
-                  cursor: 'pointer',
-                  fontSize: '0.75rem',
-                  fontWeight: 700,
-                }}
+                className={`cursor-pointer border-0 px-3 py-1.5 text-xs font-bold ${
+                  viewMode === mode ? 'bg-red-500 text-white' : 'bg-transparent text-slate-900'
+                }`}
               >
                 {mode === 'grid' ? '⊞ Grid' : '☰ Table'}
               </button>
@@ -247,7 +165,7 @@ export const PropertySearchPanel: FC = () => {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '260px 1fr', gap: '20px' }}>
+      <div className="grid grid-cols-[260px_1fr] gap-5">
         <PropertySearchSidebar
           filters={filters}
           setFilters={setFilters}
@@ -257,32 +175,20 @@ export const PropertySearchPanel: FC = () => {
         />
 
         <div>
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              marginBottom: '16px',
-            }}
-          >
-            <div style={{ fontSize: '0.85rem', color: TEXT_MUTED }}>
+          <div className="mb-4 flex items-center justify-between">
+            <div className="text-sm text-slate-500">
               Showing{' '}
               <strong>
                 {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, filtered.length)}
               </strong>{' '}
               of <strong>{filtered.length}</strong>
             </div>
-            <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-              <span style={{ fontSize: '0.8rem', color: TEXT_MUTED }}>Sort by:</span>
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-slate-500">Sort by:</span>
               <select
                 value={sortKey}
                 onChange={e => setSortKey(e.target.value as SortKey)}
-                style={{
-                  padding: '5px 8px',
-                  border: `1px solid ${BORDER}`,
-                  borderRadius: '6px',
-                  fontSize: '0.8rem',
-                }}
+                className="rounded-md border border-slate-200 px-2 py-1 text-xs"
               >
                 <option value="priceAED">Price</option>
                 <option value="sqft">Area (sqft)</option>
@@ -291,15 +197,7 @@ export const PropertySearchPanel: FC = () => {
               </select>
               <button
                 onClick={() => setSortDir(d => (d === 'asc' ? 'desc' : 'asc'))}
-                style={{
-                  padding: '5px 10px',
-                  border: `1px solid ${BORDER}`,
-                  borderRadius: '6px',
-                  background: WHITE,
-                  cursor: 'pointer',
-                  fontWeight: 700,
-                  fontSize: '0.8rem',
-                }}
+                className="cursor-pointer rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-bold"
               >
                 {sortDir === 'asc' ? '↑ Asc' : '↓ Desc'}
               </button>
@@ -331,31 +229,11 @@ export const PropertySearchPanel: FC = () => {
         </div>
       </div>
       {toasts.length > 0 && (
-        <div
-          style={{
-            position: 'fixed',
-            bottom: '24px',
-            right: '24px',
-            zIndex: 9999,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '10px',
-            pointerEvents: 'none',
-          }}
-        >
+        <div className="pointer-events-none fixed right-6 bottom-6 z-[9999] flex flex-col gap-2.5">
           {toasts.map(t => (
             <div
               key={t.id}
-              style={{
-                background: t.color,
-                color: WHITE,
-                padding: '12px 18px',
-                borderRadius: '10px',
-                fontWeight: 600,
-                fontSize: '0.85rem',
-                boxShadow: '0 4px 20px rgba(0,0,0,0.18)',
-                maxWidth: '360px',
-              }}
+              className="max-w-[360px] rounded-[10px] bg-slate-900 px-[18px] py-3 text-sm font-semibold text-white shadow-lg"
             >
               {t.message}
             </div>

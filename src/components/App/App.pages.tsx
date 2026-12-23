@@ -28,6 +28,11 @@ export const LandlordPortalPage = lazy(() => import('../../pages/landlord/Landlo
 export const TenantPortalPage = lazy(() => import('../../pages/tenant/TenantPortalPage'));
 export const BuyerPortalPage = lazy(() => import('../../pages/buyer/BuyerPortalPage'));
 export const SellerPortalPage = lazy(() => import('../../pages/seller/SellerPortalPage'));
+export const CaptainWorkspacePage = lazy(() =>
+  import('../../features/captain/CaptainWorkspacePage').then(m => ({
+    default: m.CaptainWorkspacePage,
+  }))
+);
 export const TenantScreeningPage = lazy(
   () => import('../../pages/leasing-agent/TenantScreeningPage')
 );
