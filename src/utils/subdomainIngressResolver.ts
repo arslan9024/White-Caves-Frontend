@@ -3,10 +3,22 @@
 
 export interface SubdomainResolution {
   hostname: string;
-  subdomain: 'tenant' | 'landlord' | 'md' | 'auth' | 'app' | 'default';
+  subdomain:
+    | 'tenant'
+    | 'landlord'
+    | 'buyer'
+    | 'seller'
+    | 'captain'
+    | 'agent'
+    | 'employee'
+    | 'md'
+    | 'auth'
+    | 'app'
+    | 'default';
   targetPath: string | null;
   requiresAuth: boolean;
-  expectedRole?: 'tenant' | 'landlord' | 'superadmin';
+  expectedRole?:
+    'tenant' | 'landlord' | 'buyer' | 'seller' | 'captain' | 'agent' | 'employee' | 'superadmin';
 }
 
 /**
@@ -56,6 +68,46 @@ export function resolveSubdomainIngress(host?: string): SubdomainResolution {
       targetPath: '/landlord-portal',
       requiresAuth: true,
       expectedRole: 'landlord',
+    };
+  } else if (cleanHost.startsWith('buyer.') || cleanHost === 'buyer.whitecaves.com') {
+    result = {
+      hostname: cleanHost,
+      subdomain: 'buyer',
+      targetPath: '/buyer-portal',
+      requiresAuth: true,
+      expectedRole: 'buyer',
+    };
+  } else if (cleanHost.startsWith('seller.') || cleanHost === 'seller.whitecaves.com') {
+    result = {
+      hostname: cleanHost,
+      subdomain: 'seller',
+      targetPath: '/seller-portal',
+      requiresAuth: true,
+      expectedRole: 'seller',
+    };
+  } else if (cleanHost.startsWith('captain.') || cleanHost === 'captain.whitecaves.com') {
+    result = {
+      hostname: cleanHost,
+      subdomain: 'captain',
+      targetPath: '/captain-portal',
+      requiresAuth: true,
+      expectedRole: 'captain',
+    };
+  } else if (cleanHost.startsWith('agent.') || cleanHost === 'agent.whitecaves.com') {
+    result = {
+      hostname: cleanHost,
+      subdomain: 'agent',
+      targetPath: '/dashboard',
+      requiresAuth: true,
+      expectedRole: 'agent',
+    };
+  } else if (cleanHost.startsWith('employee.') || cleanHost === 'employee.whitecaves.com') {
+    result = {
+      hostname: cleanHost,
+      subdomain: 'employee',
+      targetPath: '/dashboard',
+      requiresAuth: true,
+      expectedRole: 'employee',
     };
   } else if (cleanHost.startsWith('md.') || cleanHost === 'md.whitecaves.com') {
     result = {

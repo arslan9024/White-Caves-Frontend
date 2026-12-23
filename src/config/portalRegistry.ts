@@ -40,6 +40,7 @@ export const PORTAL_REGISTRY: Record<PortalId, PortalConfig> = {
     defaultRoute: '/md/command-center',
     allowedRoles: ['MANAGING_DIRECTOR', 'SUPER_ADMIN'],
     accentColor: '#EF4444',
+    // Nested routes on md.whitecaves.com: /aicc-sanctum, /white-caves-hq
   },
   employee: {
     id: 'employee',

@@ -17,6 +17,9 @@ const PORTAL_LABELS: Record<PortalRole, string> = {
   buyer: 'Buyer',
   seller: 'Seller',
   captain: 'Captain',
+  agent: 'Agent',
+  employee: 'Employee',
+  md: 'MD',
 };
 
 const SWITCHABLE_ROLES: ReadonlySet<string> = new Set(['tenant', 'landlord', 'buyer', 'seller']);

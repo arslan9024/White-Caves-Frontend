@@ -3,8 +3,19 @@
  * Compliant with AEGIS V6.0 (AEG-042 <350 lines, AEG-046 OOP/FP split).
  */
 
-export type PortalRole = 'hub' | 'auth' | 'tenant' | 'landlord' | 'buyer' | 'seller' | 'captain';
-export type ClientPortalRole = 'tenant' | 'landlord' | 'buyer' | 'seller' | 'captain';
+export type PortalRole =
+  | 'hub'
+  | 'auth'
+  | 'tenant'
+  | 'landlord'
+  | 'buyer'
+  | 'seller'
+  | 'captain'
+  | 'agent'
+  | 'employee'
+  | 'md';
+export type ClientPortalRole =
+  'tenant' | 'landlord' | 'buyer' | 'seller' | 'captain' | 'agent' | 'employee' | 'md';
 
 export const AUTH_GATEWAY_ORIGIN = 'https://auth.whitecaves.com';
 export const HUB_ORIGIN = 'https://app.whitecaves.com';
@@ -16,6 +27,9 @@ const CLIENT_ROLE_ORIGINS: Record<ClientPortalRole, string> = {
   buyer: 'https://buyer.whitecaves.com',
   seller: 'https://seller.whitecaves.com',
   captain: CAPTAIN_ORIGIN,
+  agent: 'https://agent.whitecaves.com',
+  employee: 'https://employee.whitecaves.com',
+  md: 'https://md.whitecaves.com',
 };
 
 const VALID_PORTAL_ROLES: ReadonlySet<string> = new Set<PortalRole>([
@@ -26,6 +40,9 @@ const VALID_PORTAL_ROLES: ReadonlySet<string> = new Set<PortalRole>([
   'buyer',
   'seller',
   'captain',
+  'agent',
+  'employee',
+  'md',
 ]);
 
 const CLIENT_ROLES: ReadonlySet<string> = new Set<ClientPortalRole>([
@@ -34,6 +51,9 @@ const CLIENT_ROLES: ReadonlySet<string> = new Set<ClientPortalRole>([
   'buyer',
   'seller',
   'captain',
+  'agent',
+  'employee',
+  'md',
 ]);
 
 const CAPTAIN_ROLE_ALIASES: ReadonlySet<string> = new Set([
@@ -245,6 +265,9 @@ export function getPortalPathForRole(role: ClientPortalRole): string {
     buyer: '/buyer-portal',
     seller: '/seller-portal',
     captain: '/captain',
+    agent: '/dashboard',
+    employee: '/dashboard',
+    md: '/md/command-center',
   };
   return map[role];
 }

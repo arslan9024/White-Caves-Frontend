@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
 import AppShell from './components/layout/AppShell';
 import AppLayout from './components/layout/AppLayout/AppLayout';
+import MainNavBar from './components/layout/MainNavBar/MainNavBar';
 import { PageLoader } from './components/layout/PageLoader';
 import { detectPortalSubdomain } from './utils/hunterPortal';
 
@@ -34,11 +35,14 @@ export const AppRouter: FC = () => {
   if (isCaptainSubdomain) {
     return (
       <BrowserRouter>
-        <AppLayout userRole="CAPTAIN">
-          <Suspense fallback={<PageLoader />}>
-            <CaptainWorkspacePage />
-          </Suspense>
-        </AppLayout>
+        <div className="dashboard-app-wrapper">
+          <MainNavBar />
+          <main className="dashboard-main-grid-area">
+            <Suspense fallback={<PageLoader />}>
+              <CaptainWorkspacePage />
+            </Suspense>
+          </main>
+        </div>
       </BrowserRouter>
     );
   }

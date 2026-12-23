@@ -27,7 +27,7 @@ describe('authRedirect.fp', () => {
     expect(resolveRoleDashboardUrl('md')).toBe('https://md.whitecaves.com');
     expect(resolveRoleDashboardUrl('landlord')).toBe('https://landlord.whitecaves.com');
     expect(resolveRoleDashboardUrl('tenant')).toBe('https://tenant.whitecaves.com');
-    expect(resolveRoleDashboardUrl('employee')).toBe('https://app.whitecaves.com');
+    expect(resolveRoleDashboardUrl('employee')).toBe('https://employee.whitecaves.com');
     expect(
       resolveRoleDashboardUrl('employee', 'https://app.whitecaves.com/properties/123', true)
     ).toBe('https://app.whitecaves.com/properties/123');

@@ -64,7 +64,7 @@ describe('subdomainRole.fp', () => {
         defaultRole: 'agent',
         isProd: true,
       })
-    ).toBe('https://app.whitecaves.com');
+    ).toBe('https://agent.whitecaves.com');
 
     // Rejects untrusted external redirect URLs
     expect(
