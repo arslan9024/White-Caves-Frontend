@@ -129,12 +129,22 @@ export function AppView() {
               path="/server-status/tui-console/tui-campaigns/whatsapp-fleet"
               element={renderProtectedAppPage(<WhatsAppFleetPage />, 'WhatsApp Fleet', [
                 CANONICAL_SUPERUSER_ROLE,
+                'owner',
+                'managing_director',
+                'founder',
+                'ceo',
+                'admin',
               ])}
             />
             <Route
               path="/server-status/whatsapp-fleet"
               element={renderProtectedAppPage(<WhatsAppFleetPage />, 'WhatsApp Fleet', [
                 CANONICAL_SUPERUSER_ROLE,
+                'owner',
+                'managing_director',
+                'founder',
+                'ceo',
+                'admin',
               ])}
             />
             <Route
