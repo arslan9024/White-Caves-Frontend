@@ -1,3 +1,5 @@
+import type { ClassifiedData } from '../../routing/routeTier.types';
+
 export const SERVICES = [
   {
     id: 'RES-SALE-001',
@@ -244,3 +246,9 @@ export const SERVICES = [
     successMetrics: ['Processing time', 'First-time approval rate'],
   },
 ];
+
+export const CLASSIFIED_SERVICES: readonly ClassifiedData<(typeof SERVICES)[number]>[] =
+  SERVICES.map(service => ({
+    classification: 'PUBLIC',
+    payload: service,
+  }));
