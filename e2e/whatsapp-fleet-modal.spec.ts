@@ -7,6 +7,22 @@ import { test, expect } from '@playwright/test';
 
 const FLEET_ROUTE = '/server-status/tui-console/tui-campaigns/whatsapp-fleet';
 
+async function gotoFleetAuthenticated(page: import('@playwright/test').Page) {
+  await page.goto(FLEET_ROUTE);
+  const quickAccessBtn = page.getByRole('button', {
+    name: /Quick Access: Sign in as Arslan Malik/i,
+  });
+  const fleetHeading = page.getByRole('button', { name: 'Add & Manage SIMs (CRUD)' });
+
+  await expect(quickAccessBtn.or(fleetHeading)).toBeVisible({ timeout: 15000 });
+
+  if (await quickAccessBtn.isVisible()) {
+    await quickAccessBtn.click();
+    await expect(quickAccessBtn).toBeHidden({ timeout: 15000 });
+    await page.goto(FLEET_ROUTE, { waitUntil: 'domcontentloaded' });
+  }
+}
+
 test.describe('WhatsApp Fleet Unified Architecture & Multi-Stage Modal', () => {
   test('rejects 00000 ghost rows, deduplicates filter toolbar, and syncs row on modal close', async ({
     page,
@@ -66,7 +82,7 @@ test.describe('WhatsApp Fleet Unified Architecture & Multi-Stage Modal', () => {
       });
     });
 
-    await page.goto(FLEET_ROUTE);
+    await gotoFleetAuthenticated(page);
 
     await expect(page.getByText('sim-00-ghost')).toHaveCount(0);
     await expect(page.getByText('***0056')).toBeVisible();
@@ -120,7 +136,7 @@ test.describe('WhatsApp Fleet Unified Architecture & Multi-Stage Modal', () => {
       }
     });
 
-    await page.goto(FLEET_ROUTE);
+    await gotoFleetAuthenticated(page);
     await page.getByRole('button', { name: 'Add & Manage SIMs (CRUD)' }).click();
 
     await expect(page.getByLabel('Auto-generated SIM ID')).toHaveValue('sim-02-agent');

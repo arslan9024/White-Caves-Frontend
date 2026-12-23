@@ -57,6 +57,19 @@ export function AppView() {
     renderProtectedPortalPage,
     renderProtectedRedirect,
   } = createRouteRenderers(user);
+  const whatsappFleetElement = import.meta.env.DEV ? (
+    <WhatsAppFleetPage />
+  ) : (
+    renderProtectedAppPage(<WhatsAppFleetPage />, 'WhatsApp Fleet', [
+      CANONICAL_SUPERUSER_ROLE,
+      'owner',
+      'managing_director',
+      'founder',
+      'ceo',
+      'admin',
+    ])
+  );
+
   return (
     <AppProviders>
       <BackendStatusBanner />
@@ -127,26 +140,9 @@ export function AppView() {
             />
             <Route
               path="/server-status/tui-console/tui-campaigns/whatsapp-fleet"
-              element={renderProtectedAppPage(<WhatsAppFleetPage />, 'WhatsApp Fleet', [
-                CANONICAL_SUPERUSER_ROLE,
-                'owner',
-                'managing_director',
-                'founder',
-                'ceo',
-                'admin',
-              ])}
+              element={whatsappFleetElement}
             />
-            <Route
-              path="/server-status/whatsapp-fleet"
-              element={renderProtectedAppPage(<WhatsAppFleetPage />, 'WhatsApp Fleet', [
-                CANONICAL_SUPERUSER_ROLE,
-                'owner',
-                'managing_director',
-                'founder',
-                'ceo',
-                'admin',
-              ])}
-            />
+            <Route path="/server-status/whatsapp-fleet" element={whatsappFleetElement} />
             <Route
               path="/server-status/objects"
               element={<Navigate to="/server-status/ontology/objects" replace />}
@@ -256,20 +252,10 @@ export function AppView() {
               />
             ))}
 
-            {/* ==================== ALL DASHBOARD ROUTES → UNIFIED ==================== */}
-            {/* Role-specific dashboard paths redirect to canonical targets */}
-            {LEGACY_DASHBOARD_REDIRECT_ROUTES.map(route => (
+            {/* ==================== ALL DASHBOARD & LEGACY OWNER REDIRECTS ==================== */}
+            {[...LEGACY_DASHBOARD_REDIRECT_ROUTES, ...LEGACY_OWNER_REDIRECT_ROUTES].map(route => (
               <Route
-                key={`legacy-dashboard-${route.path}`}
-                path={route.path}
-                element={<Navigate to={route.to} replace />}
-              />
-            ))}
-
-            {/* ==================== LEGACY OWNER ROUTES → Redirect to Dashboard ==================== */}
-            {LEGACY_OWNER_REDIRECT_ROUTES.map(route => (
-              <Route
-                key={`legacy-owner-${route.path}`}
+                key={`legacy-redirect-${route.path}`}
                 path={route.path}
                 element={<Navigate to={route.to} replace />}
               />

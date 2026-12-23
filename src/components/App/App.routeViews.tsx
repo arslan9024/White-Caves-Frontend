@@ -1,5 +1,5 @@
 import { Suspense, type ReactNode } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { UnifiedWorkspaceLayout } from '../../layouts/UnifiedWorkspaceLayout';
 import PortalLayout from '../../components/portal/PortalLayout';
 import type { PortalType } from '../../components/portal/PortalNavbar';
@@ -32,22 +32,7 @@ export function createRouteRenderers(user: ReturnType<typeof useAppRuntime>['use
     user ? renderPublicPage(page, section) : <Navigate to="/signin" replace />;
   const renderGuestOnlyPage = (page: ReactNode, section: string): ReactNode => {
     if (!user) return renderPublicPage(page, section);
-    const roleKey = (user.role || '').toLowerCase().trim();
-    const goDashboard =
-      isCreatorSuperUserEmail(user.email) ||
-      roleKey === 'managing_director' ||
-      roleKey === 'lion' ||
-      roleKey === 'owner' ||
-      roleKey === 'guest' ||
-      roleKey === 'landlord' ||
-      roleKey === 'tenant' ||
-      roleKey === 'agent' ||
-      roleKey === 'captain' ||
-      roleKey === 'acting_captain' ||
-      roleKey === 'squad_captain' ||
-      roleKey === 'hunter' ||
-      roleKey === 'lead_hunter';
-    return <Navigate to={goDashboard ? '/dashboard' : '/profile'} replace />;
+    return <GuestOnlyRedirect user={user} />;
   };
   const renderProtectedPortalPage = (
     page: ReactNode,
@@ -76,4 +61,32 @@ export function createRouteRenderers(user: ReturnType<typeof useAppRuntime>['use
     renderProtectedPortalPage,
     renderProtectedRedirect,
   };
+}
+
+function GuestOnlyRedirect({
+  user,
+}: {
+  user: NonNullable<ReturnType<typeof useAppRuntime>['user']>;
+}) {
+  const location = useLocation();
+  const from = (location.state as { from?: string } | null)?.from;
+  if (typeof from === 'string' && from.startsWith('/') && !from.startsWith('/signin')) {
+    return <Navigate to={from} replace />;
+  }
+  const roleKey = (user.role || '').toLowerCase().trim();
+  const goDashboard =
+    isCreatorSuperUserEmail(user.email) ||
+    roleKey === 'managing_director' ||
+    roleKey === 'lion' ||
+    roleKey === 'owner' ||
+    roleKey === 'guest' ||
+    roleKey === 'landlord' ||
+    roleKey === 'tenant' ||
+    roleKey === 'agent' ||
+    roleKey === 'captain' ||
+    roleKey === 'acting_captain' ||
+    roleKey === 'squad_captain' ||
+    roleKey === 'hunter' ||
+    roleKey === 'lead_hunter';
+  return <Navigate to={goDashboard ? '/dashboard' : '/profile'} replace />;
 }

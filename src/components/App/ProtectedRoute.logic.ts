@@ -4,7 +4,11 @@ import { useAppSelector } from '../../store/store';
 import { selectSessionUser } from '../../store/selectors/sessionSelectors';
 import { safeStorage } from '../../utils/safeStorage';
 import { getCurrentPathWithQuery } from '../../utils/authSession';
-import { normalizeRoleForUserContext } from '../../utils/superUserAccess';
+import {
+  CANONICAL_SUPERUSER_ROLE,
+  isCreatorSuperUserEmail,
+  normalizeRoleForUserContext,
+} from '../../utils/superUserAccess';
 import type { RouteDecision, UserRoleData } from './App.config';
 import { getRoleLandingPath, resolveEffectiveRole } from './App.access.logic';
 
@@ -18,16 +22,15 @@ export function useProtectedRoute(allowedRoles?: string[]): RouteDecision {
 
   useEffect(() => {
     if (isAuthLoading) return;
-    if (!user && !hasLocalToken) {
-      setUserData(null);
-      setIsLoading(false);
-      return;
-    }
-    if (!user && hasLocalToken) {
-      // If auth check finished and user is still null even with a token,
-      // the token is invalid/unauthorized or server is down. Stop spinner.
-      setIsLoading(false);
-      return;
+    if (!user) {
+      const timer = setTimeout(
+        () => {
+          setUserData(null);
+          setIsLoading(false);
+        },
+        hasLocalToken ? 150 : 300
+      );
+      return () => clearTimeout(timer);
     }
     const stored = safeStorage.getJSON<UserRoleData>('userRole');
     const effectiveRole = resolveEffectiveRole(user, stored);
@@ -56,7 +59,12 @@ export function useProtectedRoute(allowedRoles?: string[]): RouteDecision {
         .map(value => normalizeRoleForUserContext(value, user?.email))
         .filter((value): value is string => Boolean(value))
     );
-    if (!role || !normalizedAllowedRoles.has(role)) {
+    if (
+      !(
+        isCreatorSuperUserEmail(user?.email) && normalizedAllowedRoles.has(CANONICAL_SUPERUSER_ROLE)
+      ) &&
+      (!role || !normalizedAllowedRoles.has(role))
+    ) {
       return { kind: 'redirect', to: getRoleLandingPath(userData.role, user?.email) };
     }
   }
