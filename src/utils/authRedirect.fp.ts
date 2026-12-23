@@ -14,6 +14,7 @@ const ROLE_DASHBOARD_MAP: Record<string, string> = {
   tenant: 'https://tenant.whitecaves.com',
   captain: 'https://captain.whitecaves.com',
   acting_captain: 'https://captain.whitecaves.com',
+  squad_captain: 'https://captain.whitecaves.com',
   hunter: 'https://captain.whitecaves.com',
   lead_hunter: 'https://captain.whitecaves.com',
   buyer: 'https://buyer.whitecaves.com',
@@ -61,7 +62,13 @@ export function validateReturnToUrl(
   }
 }
 
-const CAPTAIN_ROLES = new Set(['captain', 'acting_captain', 'hunter', 'lead_hunter']);
+const CAPTAIN_ROLES = new Set([
+  'captain',
+  'acting_captain',
+  'squad_captain',
+  'hunter',
+  'lead_hunter',
+]);
 
 /**
  * Resolves the destination dashboard URL for a given role, honoring a validated `returnTo`.

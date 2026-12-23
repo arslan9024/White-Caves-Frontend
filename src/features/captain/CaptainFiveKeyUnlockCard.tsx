@@ -20,6 +20,7 @@ export const CaptainFiveKeyUnlockCard: React.FC<CaptainFiveKeyUnlockCardProps> =
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<FiveKeyUnlockResponse | null>(null);
   const [availabilityStatus, setAvailabilityStatus] = useState<string | null>(null);
+  const [leadType, setLeadType] = useState<'LANDLORD' | 'SELLER'>('LANDLORD');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -155,50 +156,87 @@ export const CaptainFiveKeyUnlockCard: React.FC<CaptainFiveKeyUnlockCardProps> =
             )}
           </div>
 
-          <div className="border-t border-emerald-200 pt-3">
-            <p className="mb-2 text-xs font-medium text-slate-700">
-              Mark Availability (COLD -&gt; WARM):
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => handleMarkAvailability('VACANT')}
-                className="rounded-md bg-white px-3 py-1.5 text-xs font-medium text-emerald-800 ring-1 ring-emerald-300 hover:bg-emerald-50"
-              >
-                Vacant
-              </button>
-              <button
-                type="button"
-                onClick={() => handleMarkAvailability('AVAILABLE_FOR_RENT')}
-                className="rounded-md bg-white px-3 py-1.5 text-xs font-medium text-slate-900 ring-1 ring-slate-300 hover:bg-slate-50"
-              >
-                Available for Rent (Daisy)
-              </button>
-              <button
-                type="button"
-                onClick={() => handleMarkAvailability('AVAILABLE_FOR_SALE')}
-                className="rounded-md bg-white px-3 py-1.5 text-xs font-medium text-slate-900 ring-1 ring-slate-300 hover:bg-slate-50"
-              >
-                Available for Sale (Sales Sup)
-              </button>
-              <button
-                type="button"
-                onClick={() => handleMarkAvailability('AVAILABLE_IN_FUTURE')}
-                className="rounded-md bg-white px-3 py-1.5 text-xs font-medium text-amber-800 ring-1 ring-amber-300 hover:bg-amber-50"
-              >
-                Available in Future
-              </button>
-              <button
-                type="button"
-                onClick={() => handleMarkAvailability('NOT_AVAILABLE')}
-                className="rounded-md bg-white px-3 py-1.5 text-xs font-medium text-slate-600 ring-1 ring-slate-300 hover:bg-slate-50"
-              >
-                Occupied / Not Available
-              </button>
+          <div className="border-t border-emerald-200 pt-3 space-y-3">
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-slate-700">Lead Type:</p>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => setLeadType('LANDLORD')}
+                  className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    leadType === 'LANDLORD'
+                      ? 'bg-red-500 text-white'
+                      : 'bg-white text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50'
+                  }`}
+                >
+                  Landlord (Leasing)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLeadType('SELLER')}
+                  className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    leadType === 'SELLER'
+                      ? 'bg-red-500 text-white'
+                      : 'bg-white text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50'
+                  }`}
+                >
+                  Seller (Sales)
+                </button>
+              </div>
             </div>
-            {availabilityStatus && (
-              <p className="mt-2 text-xs font-medium text-emerald-700">{availabilityStatus}</p>
-            )}
+
+            <div>
+              <p className="mb-2 text-xs font-medium text-slate-700">
+                Property Status Update (COLD -&gt; WARM):
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleMarkAvailability('VACANT')}
+                  className="rounded-md bg-white px-3 py-1.5 text-xs font-medium text-emerald-800 ring-1 ring-emerald-300 hover:bg-emerald-50"
+                >
+                  Vacant
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleMarkAvailability('AVAILABLE_FOR_RENT')}
+                  className="rounded-md bg-white px-3 py-1.5 text-xs font-medium text-slate-900 ring-1 ring-slate-300 hover:bg-slate-50"
+                >
+                  Available for Rent (Daisy)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleMarkAvailability('AVAILABLE_FOR_SALE')}
+                  className="rounded-md bg-white px-3 py-1.5 text-xs font-medium text-slate-900 ring-1 ring-slate-300 hover:bg-slate-50"
+                >
+                  Available for Sale — Secondary (Deborah L. Jones)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleMarkAvailability('AVAILABLE_FOR_SALE')}
+                  className="rounded-md bg-white px-3 py-1.5 text-xs font-medium text-slate-900 ring-1 ring-slate-300 hover:bg-slate-50"
+                >
+                  Available for Sale — Off-Plan (Emma Weston)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleMarkAvailability('AVAILABLE_IN_FUTURE')}
+                  className="rounded-md bg-white px-3 py-1.5 text-xs font-medium text-amber-800 ring-1 ring-amber-300 hover:bg-amber-50"
+                >
+                  Available in Future
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleMarkAvailability('NOT_AVAILABLE')}
+                  className="rounded-md bg-white px-3 py-1.5 text-xs font-medium text-slate-600 ring-1 ring-slate-300 hover:bg-slate-50"
+                >
+                  Occupied / Not Available
+                </button>
+              </div>
+              {availabilityStatus && (
+                <p className="mt-2 text-xs font-medium text-emerald-700">{availabilityStatus}</p>
+              )}
+            </div>
           </div>
         </div>
       )}
