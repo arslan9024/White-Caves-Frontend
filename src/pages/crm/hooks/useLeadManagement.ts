@@ -3,7 +3,7 @@
  * Decomposed under AEGIS V5.1 AEG-042 (< 350 lines).
  * Acts as backwards-compatible entry point and unified orchestrator.
  */
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { formatCurrency as formatCurrencyUtil, formatDate as formatDateUtil } from '../../../utils';
@@ -42,13 +42,15 @@ export function useLeadManagement() {
   const loading = useSelector(selectLeadsLoading);
   const error = useSelector(selectLeadsError);
 
-  // Fetch leads on mount
+  const [areaFilter, setAreaFilter] = useState('');
+
+  // Fetch leads on mount & when areaFilter changes
   useEffect(() => {
-    const promise = dispatch(fetchLeadsFromAPI({}));
+    const promise = dispatch(fetchLeadsFromAPI(areaFilter ? { areaId: areaFilter } : {}));
     return () => {
       promise.abort?.();
     };
-  }, [dispatch]);
+  }, [dispatch, areaFilter]);
 
   const state = useLeadState(allLeads);
   const {
@@ -268,8 +270,16 @@ export function useLeadManagement() {
   const formatDate = useCallback((dateStr: string | undefined) => formatDateUtil(dateStr), []);
 
   const retryFetch = useCallback(() => {
-    dispatch(fetchLeadsFromAPI({}));
-  }, [dispatch]);
+    dispatch(fetchLeadsFromAPI(areaFilter ? { areaId: areaFilter } : {}));
+  }, [dispatch, areaFilter]);
+
+  const handleAreaFilterChange = useCallback(
+    (value: string) => {
+      setAreaFilter(value);
+      state.setCurrentPage(1);
+    },
+    [state]
+  );
 
   const goBack = useCallback(() => {
     navigate('/owner/crm');
@@ -286,6 +296,7 @@ export function useLeadManagement() {
     search: state.search,
     statusFilter: state.statusFilter,
     sourceFilter: state.sourceFilter,
+    areaFilter,
     currentPage: state.currentPage,
     showCreateModal,
     showEditModal,
@@ -308,6 +319,7 @@ export function useLeadManagement() {
     handleSearchChange: state.handleSearchChange,
     handleStatusFilterChange: state.handleStatusFilterChange,
     handleSourceFilterChange: state.handleSourceFilterChange,
+    handleAreaFilterChange,
     setCurrentPage: state.setCurrentPage,
     retryFetch,
     goBack,

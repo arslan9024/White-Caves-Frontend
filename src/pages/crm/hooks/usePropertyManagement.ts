@@ -41,32 +41,29 @@ export function usePropertyManagement() {
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
   const allProperties = useSelector(selectAllProperties) as unknown as Property[];
+  const properties = allProperties;
   const loading = useSelector(selectPropertiesLoading);
   const error = useSelector(selectPropertiesError);
-
-  // Fetch on mount
-  useEffect(() => {
-    const promise = dispatch(fetchPropertiesFromAPI({}));
-    return () => {
-      promise.abort?.();
-    };
-  }, [dispatch]);
-
-  // Use API data exclusively — no hardcoded fallback
-  const properties = allProperties;
-
-  // ─── Local state ────────────────────────────────────────────────
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [typeFilter, setTypeFilter] = useState('all');
+  const [areaFilter, setAreaFilter] = useState('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [currentPage, setCurrentPage] = useState(1);
+
+  // Fetch on mount & when areaFilter changes
+  useEffect(() => {
+    const promise = dispatch(fetchPropertiesFromAPI(areaFilter ? { areaId: areaFilter } : {}));
+    return () => {
+      promise.abort?.();
+    };
+  }, [dispatch, areaFilter]);
 
   // Reset pagination when filters change
   useEffect(() => {
     setCurrentPage(1);
-  }, [search, statusFilter, typeFilter]);
+  }, [search, statusFilter, typeFilter, areaFilter]);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -273,9 +270,14 @@ export function usePropertyManagement() {
     setCurrentPage(1);
   }, []);
 
+  const handleAreaFilterChange = useCallback((value: string) => {
+    setAreaFilter(value);
+    setCurrentPage(1);
+  }, []);
+
   const retryFetch = useCallback(() => {
-    dispatch(fetchPropertiesFromAPI({}));
-  }, [dispatch]);
+    dispatch(fetchPropertiesFromAPI(areaFilter ? { areaId: areaFilter } : {}));
+  }, [dispatch, areaFilter]);
 
   const goBack = useCallback(() => {
     navigate('/owner/crm');
@@ -294,6 +296,7 @@ export function usePropertyManagement() {
     search,
     statusFilter,
     typeFilter,
+    areaFilter,
     viewMode,
     currentPage,
     showCreateModal,
@@ -320,6 +323,7 @@ export function usePropertyManagement() {
     handleSearchChange,
     handleStatusFilterChange,
     handleTypeFilterChange,
+    handleAreaFilterChange,
     setCurrentPage,
     retryFetch,
     goBack,
@@ -327,4 +331,3 @@ export function usePropertyManagement() {
     formatCurrency,
   };
 }
-

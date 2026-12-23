@@ -22,6 +22,7 @@ import {
   ErrorBanner,
 } from './styles/CrmPageStyles';
 import { useLeadManagement, SOURCE_LABELS } from './hooks/useLeadManagement';
+import { DubaiAreaSelect } from '../../components/common/DubaiAreaSelect';
 import { useIsTablet } from '../../hooks/useMediaQuery';
 import FloatingActionButton from '../../components/mobile/FloatingActionButton';
 import {
@@ -47,6 +48,7 @@ const LeadManagementPage: FC = () => {
     search,
     statusFilter,
     sourceFilter,
+    areaFilter,
     currentPage,
     showCreateModal,
     showEditModal,
@@ -69,6 +71,7 @@ const LeadManagementPage: FC = () => {
     handleSearchChange,
     handleStatusFilterChange,
     handleSourceFilterChange,
+    handleAreaFilterChange,
     setCurrentPage,
     retryFetch,
     goBack,
@@ -97,7 +100,7 @@ const LeadManagementPage: FC = () => {
 
       {/* Loading & Error States */}
       {loading && (
-        <div style={{ marginTop: '1rem' }}>
+        <div className="mt-4">
           <SkeletonTable rows={5} />
         </div>
       )}
@@ -138,7 +141,12 @@ const LeadManagementPage: FC = () => {
             </option>
           ))}
         </FilterSelect>
-        <span style={{ fontSize: '0.8rem', color: 'var(--color-888, #888)' }}>
+        <DubaiAreaSelect
+          value={areaFilter}
+          onChange={handleAreaFilterChange}
+          placeholder="All Areas"
+        />
+        <span className="text-[0.8rem] text-[var(--color-888,#888)]">
           {filteredLeads.length} lead{filteredLeads.length !== 1 ? 's' : ''} found
         </span>
       </ActionBar>

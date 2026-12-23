@@ -25,6 +25,7 @@ import {
   ErrorBanner,
 } from './styles/CrmPageStyles';
 import { usePropertyManagement, STATUS_MAP, TYPE_MAP } from './hooks/usePropertyManagement';
+import { DubaiAreaSelect } from '../../components/common/DubaiAreaSelect';
 import {
   PropertyStatsRow,
   PropertyCardGrid,
@@ -49,6 +50,7 @@ const PropertyManagementPage: FC = () => {
     search,
     statusFilter,
     typeFilter,
+    areaFilter,
     viewMode,
     currentPage,
     showCreateModal,
@@ -71,6 +73,7 @@ const PropertyManagementPage: FC = () => {
     handleSearchChange,
     handleStatusFilterChange,
     handleTypeFilterChange,
+    handleAreaFilterChange,
     setCurrentPage,
     retryFetch,
     goBack,
@@ -124,6 +127,11 @@ const PropertyManagementPage: FC = () => {
             </option>
           ))}
         </FilterSelect>
+        <DubaiAreaSelect
+          value={areaFilter}
+          onChange={handleAreaFilterChange}
+          placeholder="All Areas"
+        />
         <ViewToggle>
           <ToggleButton $active={viewMode === 'grid'} onClick={() => setViewMode('grid')}>
             Grid
@@ -132,7 +140,7 @@ const PropertyManagementPage: FC = () => {
             List
           </ToggleButton>
         </ViewToggle>
-        <span style={{ fontSize: '0.8rem', color: 'var(--color-888, #888)', marginLeft: 'auto' }}>
+        <span className="ml-auto text-[0.8rem] text-[var(--color-888,#888)]">
           {filteredProperties.length} propert{filteredProperties.length !== 1 ? 'ies' : 'y'}
         </span>
       </ActionBar>
