@@ -11,6 +11,11 @@ export interface RouteTierEntry {
   readonly description: string;
 }
 
+export interface ClassifiedData<T> {
+  readonly classification: DataClassification;
+  readonly payload: T;
+}
+
 export interface RouteResolutionResult {
   readonly ok: boolean;
   readonly status: 'ALLOW' | 'REDIRECT_WEB' | 'REDIRECT_FRONTEND' | 'FORBIDDEN_CONFIDENTIAL';

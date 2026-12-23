@@ -1,6 +1,12 @@
 import { DEFAULT_APP_ORIGINS, MD_APEX_ROLE } from './routeTier.constants';
 import { ROUTE_TIER_MANIFEST } from './routeTier.data';
-import type { RouteResolutionResult, RouteTierEntry, TargetApp } from './routeTier.types';
+import type {
+  ClassifiedData,
+  DataClassification,
+  RouteResolutionResult,
+  RouteTierEntry,
+  TargetApp,
+} from './routeTier.types';
 
 export function findRouteTierEntry(pathname: string): RouteTierEntry | undefined {
   const normalized = pathname.trim().toLowerCase();
@@ -11,6 +17,24 @@ export function findRouteTierEntry(pathname: string): RouteTierEntry | undefined
 
 export function canAccessConfidentialRoute(userRole?: string): boolean {
   return userRole?.toUpperCase() === MD_APEX_ROLE;
+}
+
+export function canViewClassification(
+  classification: DataClassification,
+  userRole?: string
+): boolean {
+  if (classification === 'PUBLIC') return true;
+  if (classification === 'INTERNAL') return Boolean(userRole && userRole.trim().length > 0);
+  return canAccessConfidentialRoute(userRole);
+}
+
+export function filterClassifiedData<T>(
+  items: readonly ClassifiedData<T>[],
+  userRole?: string
+): readonly T[] {
+  return items
+    .filter(item => canViewClassification(item.classification, userRole))
+    .map(item => item.payload);
 }
 
 export function buildCrossAppRedirectUrl(
