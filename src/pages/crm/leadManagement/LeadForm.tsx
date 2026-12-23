@@ -11,6 +11,7 @@ import {
 } from '../styles/CrmPageStyles';
 import { STATUS_CONFIG, SOURCE_LABELS } from '../hooks/useLeadManagement';
 import type { LeadFormData } from '../hooks/useLeadManagement';
+import { DubaiAreaSelect } from '../../../components/common/DubaiAreaSelect';
 
 export interface LeadFormProps {
   formData: LeadFormData;
@@ -117,6 +118,14 @@ export const LeadForm: FC<LeadFormProps> = ({
           value={formData.budget}
           onChange={e => setFormData({ ...formData, budget: e.target.value })}
           placeholder="e.g. 2000000"
+        />
+      </FormGroup>
+      <FormGroup>
+        <FormLabel>Dubai Area</FormLabel>
+        <DubaiAreaSelect
+          value={formData.dubaiAreaId ?? ''}
+          onChange={areaId => setFormData({ ...formData, dubaiAreaId: areaId })}
+          placeholder="Select Dubai Area"
         />
       </FormGroup>
       <FormGroup>

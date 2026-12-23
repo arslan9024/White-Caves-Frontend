@@ -9,6 +9,7 @@ import {
 } from '../styles/CrmPageStyles';
 import { STATUS_MAP, TYPE_MAP } from '../hooks/usePropertyManagement';
 import type { PropertyFormData } from '../hooks/usePropertyManagement';
+import { DubaiAreaSelect } from '../../../components/common/DubaiAreaSelect';
 
 export interface PropertyFormFieldsProps {
   formData: PropertyFormData;
@@ -62,6 +63,14 @@ export const PropertyFormFields: FC<PropertyFormFieldsProps> = ({ formData, setF
           value={formData.location}
           onChange={e => setFormData({ ...formData, location: e.target.value })}
           placeholder="e.g. Palm Jumeirah, Dubai"
+        />
+      </FormGroup>
+      <FormGroup>
+        <FormLabel>Dubai Area</FormLabel>
+        <DubaiAreaSelect
+          value={formData.dubaiAreaId ?? ''}
+          onChange={areaId => setFormData({ ...formData, dubaiAreaId: areaId })}
+          placeholder="Select Dubai Area"
         />
       </FormGroup>
       <FormRow>

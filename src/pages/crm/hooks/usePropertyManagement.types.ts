@@ -5,6 +5,7 @@ export interface Property {
   status: string;
   location: string;
   area?: string;
+  dubaiAreaId?: string;
   price: number;
   bedrooms?: number;
   bathrooms?: number;
@@ -24,6 +25,7 @@ export interface PropertyFormData {
   type: string;
   status: string;
   location: string;
+  dubaiAreaId?: string;
   price: string;
   bedrooms: string;
   bathrooms: string;
@@ -59,6 +61,7 @@ export const EMPTY_FORM: PropertyFormData = {
   type: 'apartment',
   status: 'available',
   location: '',
+  dubaiAreaId: '',
   price: '',
   bedrooms: '',
   bathrooms: '',
@@ -67,4 +70,3 @@ export const EMPTY_FORM: PropertyFormData = {
   agent_name: '',
   featured: false,
 };
-

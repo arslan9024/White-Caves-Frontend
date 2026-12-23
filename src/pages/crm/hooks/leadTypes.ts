@@ -12,6 +12,7 @@ export interface Lead {
   assigned_to?: string;
   agent_id?: string | number;
   notes?: string;
+  dubaiAreaId?: string;
   created_at?: string;
   last_activity?: string;
   [key: string]: unknown;
@@ -26,6 +27,7 @@ export interface LeadFormData {
   source: string;
   budget: string;
   notes: string;
+  dubaiAreaId?: string;
 }
 
 export type LeadBadgeVariant = 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'info';
