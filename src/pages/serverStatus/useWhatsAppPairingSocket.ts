@@ -2,7 +2,7 @@
 import { useEffect } from 'react';
 import { io, type Socket } from 'socket.io-client';
 import { authFetch } from '../../utils/authFetch';
-import { toCanonicalSimId } from './primaryMasterCard.fp';
+import { resolveCanonicalPairingSimId } from './useWaWebLoadTimer';
 import type { WhatsAppFleetAccount } from './tuiCampaigns.fp';
 import type { PairingMachineAction } from '../../features/whatsapp/pairingMachine.fp';
 import { formatCodeForDisplay } from './pairingModalHelpers.fp';
@@ -17,6 +17,13 @@ interface UseWhatsAppPairingSocketParams {
   onPaired?: () => void;
 }
 
+const INTERMEDIATE_STAGE_MAP: Record<string, { message: string; progressPct: number }> = {
+  PAIRING: { message: 'Device scanned — pairing in progress...', progressPct: 65 },
+  AUTHENTICATING: { message: 'Logging in on WhatsApp...', progressPct: 75 },
+  LOGGING_IN: { message: 'Logging in on WhatsApp...', progressPct: 80 },
+  SYNCING: { message: 'Connected — syncing session...', progressPct: 90 },
+};
+
 export function useWhatsAppPairingSocket({
   account,
   clearHandshakeTimeout,
@@ -28,9 +35,7 @@ export function useWhatsAppPairingSocket({
   useEffect(() => {
     if (!account) return;
     const socket: Socket = io({ withCredentials: true, transports: ['websocket', 'polling'] });
-    const isMaster =
-      account.role === 'PRIMARY_MASTER' || account.role === 'MASTER' || account.id === '***0056';
-    const canonicalId = isMaster ? 'sim-0' : toCanonicalSimId(account.id, false);
+    const canonicalId = resolveCanonicalPairingSimId(account);
 
     const matchesSimId = (incomingId?: string, maskedMsisdn?: string): boolean => {
       if (maskedMsisdn && (maskedMsisdn === account.id || maskedMsisdn === account.phone)) {
@@ -47,13 +52,7 @@ export function useWhatsAppPairingSocket({
     };
 
     const applyIntermediateStage = (nextStatus: string, simId: string) => {
-      const stageMap: Record<string, { message: string; progressPct: number }> = {
-        PAIRING: { message: 'Device scanned — pairing in progress...', progressPct: 65 },
-        AUTHENTICATING: { message: 'Logging in on WhatsApp...', progressPct: 75 },
-        LOGGING_IN: { message: 'Logging in on WhatsApp...', progressPct: 80 },
-        SYNCING: { message: 'Connected — syncing session...', progressPct: 90 },
-      };
-      const info = stageMap[nextStatus];
+      const info = INTERMEDIATE_STAGE_MAP[nextStatus];
       if (!info) return false;
       clearHandshakeTimeout();
       dispatch({ type: 'START_HANDSHAKE' });

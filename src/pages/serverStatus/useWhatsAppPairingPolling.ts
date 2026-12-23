@@ -1,7 +1,7 @@
 // src/pages/serverStatus/useWhatsAppPairingPolling.ts (< 350 lines | AEG-042)
 import { useEffect } from 'react';
 import { authFetch } from '../../utils/authFetch';
-import { toCanonicalSimId } from './primaryMasterCard.fp';
+import { resolveCanonicalPairingSimId } from './useWaWebLoadTimer';
 import type { WhatsAppFleetAccount } from './tuiCampaigns.fp';
 import type {
   PairingMachineAction,
@@ -30,9 +30,7 @@ export function useWhatsAppPairingPolling({
     if (!account || (phase !== 'CODE_READY' && phase !== 'QR_READY' && phase !== 'PREPARING')) {
       return;
     }
-    const isMaster =
-      account.role === 'PRIMARY_MASTER' || account.role === 'MASTER' || account.id === '***0056';
-    const canonicalId = isMaster ? 'sim-0' : toCanonicalSimId(account.id, false);
+    const canonicalId = resolveCanonicalPairingSimId(account);
     let cancelled = false;
     let intervalId: number | null = null;
 
