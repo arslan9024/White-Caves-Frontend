@@ -1,3 +1,5 @@
+export type CaptainMarketSegment = 'LEASING' | 'SECONDARY' | 'OFF_PLAN';
+
 export type CaptainLeadAvailability =
   | 'VACANT'
   | 'AVAILABLE_FOR_RENT'
@@ -66,11 +68,39 @@ export interface FiveKeyUnlockResponse {
   message?: string;
   payload: {
     propertyId: string;
+    area?: string;
     unitNumber: string | null;
     clusterName: string | null;
     clusterNumber: string | null;
     occupancyStatus: string | null;
+    ownerName?: string;
     ownerMobile: string | null;
+    dewaPremiseNumber?: string | null;
+    municipalityNumber?: string | null;
+    registrationNumber?: string | null;
     xpAwarded: number;
   } | null;
+}
+
+export interface ClaimCaptainLeadOwnerPayload {
+  propertyId: string;
+  area: string;
+  cluster: string;
+  unitNumber: string;
+  ownerName: string;
+  ownerMobile: string;
+  dewaPremiseNumber: string | null;
+  municipalityNumber: string | null;
+  registrationNumber: string | null;
+}
+
+export interface ClaimCaptainLeadResponse {
+  ok: boolean;
+  status: string;
+  data?: {
+    id: string;
+    status: string;
+    assignedTo: string;
+  };
+  error?: string;
 }

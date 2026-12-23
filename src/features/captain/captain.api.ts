@@ -1,6 +1,10 @@
+import { CAPTAIN_API_ENDPOINTS } from '../../components/hunter/captainPortal.constants';
 import type {
   CaptainDashboardResponse,
   CaptainLeadAvailability,
+  CaptainMarketSegment,
+  ClaimCaptainLeadOwnerPayload,
+  ClaimCaptainLeadResponse,
   FiveKeyUnlockRequest,
   FiveKeyUnlockResponse,
 } from './captain.types';
@@ -29,13 +33,31 @@ export function verifyFiveKeyUnlock(payload: FiveKeyUnlockRequest): Promise<Five
   });
 }
 
+export function claimCaptainLead(
+  owner: ClaimCaptainLeadOwnerPayload,
+  assignedTo = 'Mr. Jerry'
+): Promise<ClaimCaptainLeadResponse> {
+  return requestJson<ClaimCaptainLeadResponse>(CAPTAIN_API_ENDPOINTS.CLAIM_LEAD, {
+    method: 'POST',
+    body: JSON.stringify({ owner, assignedTo }),
+  });
+}
+
 export function updateCaptainLeadAvailability(
   leadId: string,
-  availability: CaptainLeadAvailability
-): Promise<{ lead: { id: string; status: string }; routing: { supervisorName: string | null } }> {
+  availability: CaptainLeadAvailability,
+  marketSegment?: CaptainMarketSegment
+): Promise<{
+  ok?: boolean;
+  lead: { id: string; status: string; leadType?: string; marketSegment?: string };
+  routing: { supervisorName: string | null; supervisorCode?: string | null };
+}> {
   return requestJson(`/api/captain/leads/${encodeURIComponent(leadId)}/availability`, {
     method: 'PATCH',
-    body: JSON.stringify({ availability }),
+    body: JSON.stringify({
+      availability,
+      ...(marketSegment ? { marketSegment } : {}),
+    }),
   });
 }
 

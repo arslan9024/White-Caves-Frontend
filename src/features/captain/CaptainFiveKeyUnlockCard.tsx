@@ -1,7 +1,15 @@
 import React, { useState } from 'react';
 import { KeyRound, Phone, MessageCircle, CheckCircle2, AlertTriangle } from 'lucide-react';
-import { updateCaptainLeadAvailability, verifyFiveKeyUnlock } from './captain.api';
-import type { CaptainLeadAvailability, FiveKeyUnlockResponse } from './captain.types';
+import {
+  claimCaptainLead,
+  updateCaptainLeadAvailability,
+  verifyFiveKeyUnlock,
+} from './captain.api';
+import type {
+  CaptainLeadAvailability,
+  CaptainMarketSegment,
+  FiveKeyUnlockResponse,
+} from './captain.types';
 
 interface CaptainFiveKeyUnlockCardProps {
   activeLeadId?: string;
@@ -19,12 +27,17 @@ export const CaptainFiveKeyUnlockCard: React.FC<CaptainFiveKeyUnlockCardProps> =
   const [municipalityOrRegNo, setMunicipalityOrRegNo] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<FiveKeyUnlockResponse | null>(null);
+  const [claimedLeadId, setClaimedLeadId] = useState<string | null>(null);
+  const [claiming, setClaiming] = useState(false);
+  const [claimStatus, setClaimStatus] = useState<string | null>(null);
   const [availabilityStatus, setAvailabilityStatus] = useState<string | null>(null);
   const [leadType, setLeadType] = useState<'LANDLORD' | 'SELLER'>('LANDLORD');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
+    setClaimedLeadId(null);
+    setClaimStatus(null);
     setAvailabilityStatus(null);
     try {
       const res = await verifyFiveKeyUnlock({
@@ -47,14 +60,52 @@ export const CaptainFiveKeyUnlockCard: React.FC<CaptainFiveKeyUnlockCardProps> =
     }
   };
 
-  const handleMarkAvailability = async (availability: CaptainLeadAvailability) => {
-    const targetLeadId = activeLeadId ?? result?.payload?.propertyId;
+  const handleClaimLead = async () => {
+    if (!result?.verified || !result.payload) return;
+    setClaiming(true);
+    setClaimStatus(null);
+    try {
+      const p = result.payload;
+      const res = await claimCaptainLead({
+        propertyId: p.propertyId,
+        area: p.area ?? 'Damac Hills 2',
+        cluster: p.clusterName ?? clusterName,
+        unitNumber: p.unitNumber ?? unitNumber,
+        ownerName: p.ownerName ?? 'Verified Owner',
+        ownerMobile: p.ownerMobile ?? '',
+        dewaPremiseNumber: p.dewaPremiseNumber ?? (dewaPremiseNo || null),
+        municipalityNumber: p.municipalityNumber ?? (municipalityOrRegNo || null),
+        registrationNumber: p.registrationNumber ?? (municipalityOrRegNo || null),
+      });
+      if (res.ok && res.data?.id) {
+        setClaimedLeadId(res.data.id);
+        setClaimStatus(`Lead claimed (${res.data.id}) for Mr. Jerry.`);
+        onWarmLeadConverted?.();
+      } else {
+        setClaimStatus(res.error ?? 'Failed to claim lead.');
+      }
+    } catch (err) {
+      setClaimStatus(err instanceof Error ? err.message : 'Failed to claim lead.');
+    } finally {
+      setClaiming(false);
+    }
+  };
+
+  const handleMarkAvailability = async (
+    availability: CaptainLeadAvailability,
+    marketSegment?: CaptainMarketSegment
+  ) => {
+    const targetLeadId = claimedLeadId ?? activeLeadId ?? result?.payload?.propertyId;
     if (!targetLeadId) return;
-    const res = await updateCaptainLeadAvailability(targetLeadId, availability);
-    setAvailabilityStatus(
-      `Marked ${availability} (${res.lead.status})${res.routing.supervisorName ? ` -> Routed to ${res.routing.supervisorName}` : ''}`
-    );
-    onWarmLeadConverted?.();
+    try {
+      const res = await updateCaptainLeadAvailability(targetLeadId, availability, marketSegment);
+      setAvailabilityStatus(
+        `Marked ${availability} (${res.lead.status})${res.routing.supervisorName ? ` -> Routed to ${res.routing.supervisorName}` : ''}`
+      );
+      onWarmLeadConverted?.();
+    } catch (err) {
+      setAvailabilityStatus(err instanceof Error ? err.message : 'Failed to update availability.');
+    }
   };
 
   const ownerMobile = result?.payload?.ownerMobile ?? '';
@@ -156,6 +207,24 @@ export const CaptainFiveKeyUnlockCard: React.FC<CaptainFiveKeyUnlockCardProps> =
             )}
           </div>
 
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-emerald-200 pt-3">
+            <button
+              type="button"
+              disabled={claiming || Boolean(claimedLeadId)}
+              onClick={() => void handleClaimLead()}
+              className="rounded-md bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+            >
+              {claimedLeadId
+                ? 'Lead Claimed'
+                : claiming
+                  ? 'Claiming Lead...'
+                  : 'Claim Lead (Mr. Jerry)'}
+            </button>
+            {claimStatus && (
+              <span className="text-xs font-medium text-emerald-800">{claimStatus}</span>
+            )}
+          </div>
+
           <div className="border-t border-emerald-200 pt-3 space-y-3">
             <div>
               <p className="mb-1.5 text-xs font-medium text-slate-700">Lead Type:</p>
@@ -199,21 +268,21 @@ export const CaptainFiveKeyUnlockCard: React.FC<CaptainFiveKeyUnlockCardProps> =
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleMarkAvailability('AVAILABLE_FOR_RENT')}
+                  onClick={() => handleMarkAvailability('AVAILABLE_FOR_RENT', 'LEASING')}
                   className="rounded-md bg-white px-3 py-1.5 text-xs font-medium text-slate-900 ring-1 ring-slate-300 hover:bg-slate-50"
                 >
                   Available for Rent (Daisy)
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleMarkAvailability('AVAILABLE_FOR_SALE')}
+                  onClick={() => handleMarkAvailability('AVAILABLE_FOR_SALE', 'SECONDARY')}
                   className="rounded-md bg-white px-3 py-1.5 text-xs font-medium text-slate-900 ring-1 ring-slate-300 hover:bg-slate-50"
                 >
                   Available for Sale — Secondary (Deborah L. Jones)
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleMarkAvailability('AVAILABLE_FOR_SALE')}
+                  onClick={() => handleMarkAvailability('AVAILABLE_FOR_SALE', 'OFF_PLAN')}
                   className="rounded-md bg-white px-3 py-1.5 text-xs font-medium text-slate-900 ring-1 ring-slate-300 hover:bg-slate-50"
                 >
                   Available for Sale — Off-Plan (Emma Weston)
