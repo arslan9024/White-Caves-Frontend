@@ -9,11 +9,13 @@ import {
   maskPhoneDisplay,
 } from '../../features/whatsapp/pairingMachine.fp';
 import {
-  type PairingTab,
-  extractQrFromPairResponse,
-  formatCodeForDisplay,
-  isAbortError,
-} from './pairingModalHelpers.fp';
+  HANDSHAKE_TIMEOUT_MS,
+  QR_COUNTDOWN_SECONDS,
+  PAIRED_AUTO_CLOSE_MS,
+  resolvePairApiResponse,
+  shouldSkipInitPairing,
+} from './useWhatsAppPairing.fp';
+import { type PairingTab, formatCodeForDisplay, isAbortError } from './pairingModalHelpers.fp';
 import type {
   FleetPairApiResponse,
   PairingMode,
@@ -31,8 +33,6 @@ import {
 import { reconcileSimOnClose } from '../../features/whatsapp/fleetSelectors.fp';
 
 export type { PairingMode, UseWhatsAppPairingResult } from './useWhatsAppPairing.types';
-
-const HANDSHAKE_TIMEOUT_MS = 95_000;
 
 export function useWhatsAppPairing(
   account: WhatsAppFleetAccount | null,
@@ -121,58 +121,35 @@ export function useWhatsAppPairing(
         });
 
         const json = (await res.json().catch(() => null)) as FleetPairApiResponse | null;
+        const resolution = resolvePairApiResponse(res.status, res.ok, json, tab, targetMode);
 
-        if (
-          res.status === 429 ||
-          json?.error === 'PairingRateLimitError' ||
-          typeof json?.retryAfterSeconds === 'number'
-        ) {
+        if (resolution.kind === 'RATE_LIMITED') {
           clearHandshakeTimeout();
           dispatch({
             type: 'RATE_LIMITED',
-            message:
-              json?.message ||
-              json?.error ||
-              'Rate limited by WhatsApp. Please wait before retrying.',
-            retryAfterSeconds: json?.retryAfterSeconds ?? 60,
+            message: resolution.message,
+            retryAfterSeconds: resolution.retryAfterSeconds,
           });
           return;
         }
-
-        if (!res.ok) {
-          throw new Error(json?.message || json?.error || `Pairing failed (HTTP ${res.status})`);
-        }
-
-        const rawCode =
-          json?.data?.code ?? json?.data?.pairingCode ?? json?.code ?? json?.pairingCode;
-        const rawQr = extractQrFromPairResponse(json as Record<string, unknown> | null);
-        const resolvedStatus = String(json?.data?.status ?? '').toUpperCase();
-
-        if (resolvedStatus === 'READY' || resolvedStatus === 'CONNECTED') {
+        if (resolution.kind === 'PAIRED') {
           clearHandshakeTimeout();
           dispatch({ type: 'PAIRED' });
           onPaired?.();
           return;
         }
-
-        if (targetMode === 'recover') {
+        if (resolution.kind === 'FAIL') {
           clearHandshakeTimeout();
-          dispatch({
-            type: 'FAIL',
-            message:
-              json?.message ||
-              'Saved session could not be recovered. Switch to Pair Device to pair again.',
-          });
+          dispatch({ type: 'FAIL', message: resolution.message });
           return;
         }
-
-        if (tab === 'code' && rawCode) {
+        if (resolution.kind === 'CODE_RECEIVED') {
           clearHandshakeTimeout();
-          dispatch({ type: 'CODE_RECEIVED', code: formatCodeForDisplay(rawCode) });
-        } else if (tab === 'qr' && rawQr) {
+          dispatch({ type: 'CODE_RECEIVED', code: resolution.code });
+        } else if (resolution.kind === 'QR_RECEIVED') {
           clearHandshakeTimeout();
-          setQrCountdown(20);
-          dispatch({ type: 'QR_RECEIVED', qr: rawQr });
+          setQrCountdown(QR_COUNTDOWN_SECONDS);
+          dispatch({ type: 'QR_RECEIVED', qr: resolution.qr });
         }
       } catch (err) {
         if (!isAbortError(err)) {
@@ -217,7 +194,7 @@ export function useWhatsAppPairing(
         dispatch({ type: 'CODE_RECEIVED', code: formatCodeForDisplay(evt.pairingCode) });
       } else if ((evt.stage === 'QR_READY' || evt.stage === 'QR_FALLBACK') && evt.qrDataUrl) {
         clearHandshakeTimeout();
-        setQrCountdown(20);
+        setQrCountdown(QR_COUNTDOWN_SECONDS);
         dispatch({ type: 'QR_RECEIVED', qr: evt.qrDataUrl });
       } else if (evt.stage === 'ERROR') {
         clearHandshakeTimeout();
@@ -251,18 +228,7 @@ export function useWhatsAppPairing(
           if (statusJson?.stage) {
             applyStageEvent(statusJson.stage);
           }
-          const st = String(
-            statusJson?.stage?.stage ?? statusJson?.result?.status ?? ''
-          ).toUpperCase();
-          if (
-            statusJson?.inProgress ||
-            st === 'CODE_READY' ||
-            st === 'QR_READY' ||
-            st === 'CONNECTED' ||
-            st === 'READY' ||
-            (typeof statusJson?.stage?.retryAfterSeconds === 'number' &&
-              statusJson.stage.retryAfterSeconds > 0)
-          ) {
+          if (shouldSkipInitPairing(statusJson)) {
             if (statusJson?.inProgress && phaseRef.current === 'IDLE') {
               dispatch({ type: 'START_HANDSHAKE' });
             }
@@ -312,7 +278,7 @@ export function useWhatsAppPairing(
 
   useEffect(() => {
     if (state.phase !== 'PAIRED') return;
-    const closeTimer = window.setTimeout(() => handleClose(), 1500);
+    const closeTimer = window.setTimeout(() => handleClose(), PAIRED_AUTO_CLOSE_MS);
     return () => window.clearTimeout(closeTimer);
   }, [state.phase, handleClose]);
 
