@@ -124,33 +124,33 @@ export function useWhatsAppPairing(
         const json = (await res.json().catch(() => null)) as FleetPairApiResponse | null;
         const resolution = resolvePairApiResponse(res.status, res.ok, json, tab, targetMode);
 
-        if (resolution.kind === 'RATE_LIMITED') {
-          clearHandshakeTimeout();
-          dispatch({
-            type: 'RATE_LIMITED',
-            message: resolution.message,
-            retryAfterSeconds: resolution.retryAfterSeconds,
-          });
-          return;
-        }
-        if (resolution.kind === 'PAIRED') {
-          clearHandshakeTimeout();
-          dispatch({ type: 'PAIRED' });
-          onPaired?.();
-          return;
-        }
-        if (resolution.kind === 'FAIL') {
-          clearHandshakeTimeout();
-          dispatch({ type: 'FAIL', message: resolution.message });
-          return;
-        }
-        if (resolution.kind === 'CODE_RECEIVED') {
-          clearHandshakeTimeout();
-          dispatch({ type: 'CODE_RECEIVED', code: resolution.code });
-        } else if (resolution.kind === 'QR_RECEIVED') {
-          clearHandshakeTimeout();
-          setQrCountdown(QR_COUNTDOWN_SECONDS);
-          dispatch({ type: 'QR_RECEIVED', qr: resolution.qr });
+        switch (resolution.kind) {
+          case 'RATE_LIMITED':
+            clearHandshakeTimeout();
+            dispatch({
+              type: 'RATE_LIMITED',
+              message: resolution.message,
+              retryAfterSeconds: resolution.retryAfterSeconds,
+            });
+            return;
+          case 'PAIRED':
+            clearHandshakeTimeout();
+            dispatch({ type: 'PAIRED' });
+            onPaired?.();
+            return;
+          case 'FAIL':
+            clearHandshakeTimeout();
+            dispatch({ type: 'FAIL', message: resolution.message });
+            return;
+          case 'CODE_RECEIVED':
+            clearHandshakeTimeout();
+            dispatch({ type: 'CODE_RECEIVED', code: resolution.code });
+            return;
+          case 'QR_RECEIVED':
+            clearHandshakeTimeout();
+            setQrCountdown(QR_COUNTDOWN_SECONDS);
+            dispatch({ type: 'QR_RECEIVED', qr: resolution.qr });
+            return;
         }
       } catch (err) {
         if (!isAbortError(err)) {
@@ -184,23 +184,35 @@ export function useWhatsAppPairing(
         return;
       }
 
-      if (evt.stage === 'CONNECTED' || evt.stage === 'READY') {
-        clearHandshakeTimeout();
-        dispatch({ type: 'PAIRED' });
-        onPaired?.();
-      } else if (evt.stage === 'AUTHENTICATED_SYNCING') {
-        setStageMessage(evt.message || 'Linking device & syncing session...');
-        dispatch({ type: 'START_HANDSHAKE' });
-      } else if (evt.stage === 'CODE_READY' && evt.pairingCode) {
-        clearHandshakeTimeout();
-        dispatch({ type: 'CODE_RECEIVED', code: formatCodeForDisplay(evt.pairingCode) });
-      } else if ((evt.stage === 'QR_READY' || evt.stage === 'QR_FALLBACK') && evt.qrDataUrl) {
-        clearHandshakeTimeout();
-        setQrCountdown(QR_COUNTDOWN_SECONDS);
-        dispatch({ type: 'QR_RECEIVED', qr: evt.qrDataUrl });
-      } else if (evt.stage === 'ERROR') {
-        clearHandshakeTimeout();
-        dispatch({ type: 'FAIL', message: evt.error || evt.message || 'Pairing failed' });
+      switch (evt.stage) {
+        case 'CONNECTED':
+        case 'READY':
+          clearHandshakeTimeout();
+          dispatch({ type: 'PAIRED' });
+          onPaired?.();
+          break;
+        case 'AUTHENTICATED_SYNCING':
+          setStageMessage(evt.message || 'Linking device & syncing session...');
+          dispatch({ type: 'START_HANDSHAKE' });
+          break;
+        case 'CODE_READY':
+          if (evt.pairingCode) {
+            clearHandshakeTimeout();
+            dispatch({ type: 'CODE_RECEIVED', code: formatCodeForDisplay(evt.pairingCode) });
+          }
+          break;
+        case 'QR_READY':
+        case 'QR_FALLBACK':
+          if (evt.qrDataUrl) {
+            clearHandshakeTimeout();
+            setQrCountdown(QR_COUNTDOWN_SECONDS);
+            dispatch({ type: 'QR_RECEIVED', qr: evt.qrDataUrl });
+          }
+          break;
+        case 'ERROR':
+          clearHandshakeTimeout();
+          dispatch({ type: 'FAIL', message: evt.error || evt.message || 'Pairing failed' });
+          break;
       }
     },
     [clearHandshakeTimeout, onPaired]
