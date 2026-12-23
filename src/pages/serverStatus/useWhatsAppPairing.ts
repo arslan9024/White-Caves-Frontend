@@ -15,6 +15,7 @@ import {
   resolvePairApiResponse,
   shouldSkipInitPairing,
 } from './useWhatsAppPairing.fp';
+import { resolvePairingStageLiveStatus } from './pairingLifecycleSwitch.fp';
 import { type PairingTab, formatCodeForDisplay, isAbortError } from './pairingModalHelpers.fp';
 import type {
   FleetPairApiResponse,
@@ -167,9 +168,10 @@ export function useWhatsAppPairing(
   const applyStageEvent = useCallback(
     (evt: PairingStagePayload) => {
       if (!evt?.stage) return;
+      const stageMeta = resolvePairingStageLiveStatus(evt.stage);
       setStage(evt.stage);
-      if (typeof evt.progressPct === 'number') setProgressPct(evt.progressPct);
-      if (evt.message) setStageMessage(evt.message);
+      setProgressPct(typeof evt.progressPct === 'number' ? evt.progressPct : stageMeta.progressPct);
+      setStageMessage(evt.message || stageMeta.liveStatus);
 
       if (typeof evt.retryAfterSeconds === 'number' && evt.retryAfterSeconds > 0) {
         clearHandshakeTimeout();
