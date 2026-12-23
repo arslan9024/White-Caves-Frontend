@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { CANONICAL_SUPERUSER_ROLE } from '../../utils/superUserAccess';
 import { RouteTierGuard } from '../../routing/RouteTierGuard';
 import { Inbox2Page } from '../../features/inbox2/Inbox2Page';
 import { Inbox3Page } from '../../features/inbox3/Inbox3Page';
@@ -121,33 +122,19 @@ export function AppView() {
             <Route
               path="/status"
               element={renderProtectedAppPage(<ServerStatusPage />, 'Server Status', [
-                'owner',
-                'managing_director',
-                'founder',
-                'ceo',
-                'admin',
+                CANONICAL_SUPERUSER_ROLE,
               ])}
             />
             <Route
               path="/server-status/tui-console/tui-campaigns/whatsapp-fleet"
               element={renderProtectedAppPage(<WhatsAppFleetPage />, 'WhatsApp Fleet', [
-                'owner',
-                'managing_director',
-                'founder',
-                'ceo',
-                'admin',
-                'lion',
+                CANONICAL_SUPERUSER_ROLE,
               ])}
             />
             <Route
               path="/server-status/whatsapp-fleet"
               element={renderProtectedAppPage(<WhatsAppFleetPage />, 'WhatsApp Fleet', [
-                'owner',
-                'managing_director',
-                'founder',
-                'ceo',
-                'admin',
-                'lion',
+                CANONICAL_SUPERUSER_ROLE,
               ])}
             />
             <Route

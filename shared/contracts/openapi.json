@@ -620,19 +620,6 @@
         "security": [{ "Bearer": [] }]
       }
     },
-    "/api/whatsapp/fleet/sims": {
-      "post": {
-        "summary": "Register Dynamic Fleet SIM (API alias)",
-        "tags": ["WhatsAppFleet"],
-        "operationId": "registerApiWhatsAppFleetSim",
-        "responses": {
-          "201": { "description": "SIM registered" },
-          "401": { "description": "Unauthorized" },
-          "403": { "description": "RBAC rejection" }
-        },
-        "security": [{ "Bearer": [] }]
-      }
-    },
     "/whatsapp/fleet/{simId}/pair": {
       "post": {
         "summary": "Request 8-Digit Pairing Code for SIM",

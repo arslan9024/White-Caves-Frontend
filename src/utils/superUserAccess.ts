@@ -15,6 +15,9 @@ const FOUNDER_BYPASS_EMAILS = new Set([
 const SUPERUSER_ROLE_ALIASES = new Set([
   'lion',
   'owner',
+  'founder',
+  'ceo',
+  'admin',
   'super_admin',
   'super_user',
   'superuser',
@@ -64,4 +67,3 @@ export function normalizeRoleForUserContext(
 
   return normalizedRole;
 }
-

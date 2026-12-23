@@ -13,7 +13,7 @@ test.describe('WhatsApp Fleet Master Live Duo Verification', () => {
     const quickAccessBtn = page.getByRole('button', {
       name: /Quick Access: Sign in as Arslan Malik/i,
     });
-    const fleetContent = page.getByText('***0056').first();
+    const fleetContent = page.getByText(/(\*\*\*0056|\+971505760056)/).first();
 
     await expect(quickAccessBtn.or(fleetContent)).toBeVisible({ timeout: 15000 });
 
@@ -26,7 +26,12 @@ test.describe('WhatsApp Fleet Master Live Duo Verification', () => {
     }
 
     await expect(fleetContent).toBeVisible({ timeout: 15000 });
-    await expect(page.getByText(/ONLINE|READY/i).first()).toBeVisible();
+    await expect(
+      page
+        .getByText(/\b(ONLINE|READY)\b/i)
+        .locator('visible=true')
+        .first()
+    ).toBeVisible();
     await expect(page.getByText('ERR_SESSION_UNRECOVERABLE')).toHaveCount(0);
     await expect(page.getByText(/429|Rate limited/i)).toHaveCount(0);
   });
