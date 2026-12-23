@@ -97,6 +97,7 @@ export function usePairingModalActions({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: '{}',
+        timeout: 90_000,
       });
       const json = (await res.json().catch(() => null)) as {
         success?: boolean;
@@ -115,8 +116,14 @@ export function usePairingModalActions({
           `Recovery not possible (HTTP ${res.status}) — needs pairing again.`
       );
     } catch (err) {
+      const msg = err instanceof Error ? err.message : '';
+      const isTimeoutOrAbort =
+        (err instanceof DOMException && err.name === 'AbortError') ||
+        msg.toLowerCase().includes('abort');
       setRecoveryError(
-        err instanceof Error ? err.message : 'Recovery not possible — needs pairing again.'
+        isTimeoutOrAbort
+          ? 'Session recovery timed out — WhatsApp Web took too long to respond. Try again or force unlink.'
+          : msg || 'Recovery not possible — needs pairing again.'
       );
     } finally {
       setIsActionBusy(false);

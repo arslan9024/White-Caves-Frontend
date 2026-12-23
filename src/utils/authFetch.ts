@@ -175,7 +175,13 @@ export async function authFetch(
     // ── Timeout guard (default 30s) ─────────────────────────────────────
     const timeout = init?.timeout ?? 30_000;
     const controller = new AbortController();
-    const timeoutId = timeout > 0 ? setTimeout(() => controller.abort(), timeout) : null;
+    const timeoutId =
+      timeout > 0
+        ? setTimeout(
+            () => controller.abort(new DOMException('Request timed out', 'TimeoutError')),
+            timeout
+          )
+        : null;
     // Respect caller-supplied signal (e.g. from AbortController in useEffect)
     const merged = init?.signal ? mergeAbortSignals(init.signal, controller.signal) : undefined;
     const signal = merged?.signal ?? controller.signal;
