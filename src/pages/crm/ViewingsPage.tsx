@@ -24,23 +24,6 @@ interface DubaiAreaOption {
   name: string;
 }
 
-const MOCK_VIEWINGS: Viewing[] = [
-  {
-    id: 'v-1',
-    leadName: 'Amna Al Suwaidi',
-    propertyName: 'Signature Villa, Palm Jumeirah',
-    scheduledAt: new Date(Date.now() + 86400000).toISOString(),
-    status: 'Pending',
-  },
-  {
-    id: 'v-2',
-    leadName: 'Michael Schumacher',
-    propertyName: 'Emirates Hills Mansion Sector E',
-    scheduledAt: new Date(Date.now() + 172800000).toISOString(),
-    status: 'Confirmed',
-  },
-];
-
 const PageContainer = styled.div`
   max-width: 1200px;
   margin: 0 auto;
@@ -92,7 +75,7 @@ const EmptyState = styled.div`
 `;
 
 export const ViewingsPage: React.FC = () => {
-  const [viewings, setViewings] = useState<Viewing[]>(MOCK_VIEWINGS);
+  const [viewings, setViewings] = useState<Viewing[]>([]);
   const [filter, setFilter] = useState<string>('all');
   const [areaFilter, setAreaFilter] = useState<string>('all');
   const [dubaiAreas, setDubaiAreas] = useState<DubaiAreaOption[]>([]);
