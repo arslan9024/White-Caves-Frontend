@@ -17,13 +17,25 @@ export interface ProfileActionDropdownProps {
   user: UserProp | null;
   isSuperUser: boolean;
   userInitials: string;
+  userRole?: string;
   onAction: (action: ProfileAction) => void;
 }
+
+const STANDARD_ITEMS: ReadonlyArray<{
+  action: ProfileAction;
+  label: string;
+  icon: React.ReactNode;
+}> = [
+  { action: 'profile', label: 'My Profile', icon: <User size={18} /> },
+  { action: 'settings', label: 'Settings', icon: <Settings size={18} /> },
+  { action: 'billing', label: 'Billing', icon: <CreditCard size={18} /> },
+];
 
 export const ProfileActionDropdown: React.FC<ProfileActionDropdownProps> = ({
   user,
   isSuperUser,
   userInitials,
+  userRole,
   onAction,
 }) => {
   return (
@@ -43,8 +55,8 @@ export const ProfileActionDropdown: React.FC<ProfileActionDropdownProps> = ({
           )}
         </ProfileAvatar>
         <ProfileInfo>
-          <ProfileName>{user?.displayName || 'Company Owner'}</ProfileName>
-          <ProfileEmail>{user?.email || 'owner@whitecaves.ae'}</ProfileEmail>
+          <ProfileName>{user?.displayName || 'User'}</ProfileName>
+          <ProfileEmail>{user?.email || userRole || ''}</ProfileEmail>
         </ProfileInfo>
       </ProfileHeader>
       <DropdownDivider />
@@ -58,18 +70,12 @@ export const ProfileActionDropdown: React.FC<ProfileActionDropdownProps> = ({
             <DropdownDivider />
           </>
         )}
-        <DropdownItem onClick={() => onAction('profile')}>
-          <User size={18} />
-          <span>My Profile</span>
-        </DropdownItem>
-        <DropdownItem onClick={() => onAction('settings')}>
-          <Settings size={18} />
-          <span>Settings</span>
-        </DropdownItem>
-        <DropdownItem onClick={() => onAction('billing')}>
-          <CreditCard size={18} />
-          <span>Billing</span>
-        </DropdownItem>
+        {STANDARD_ITEMS.map(({ action, label, icon }) => (
+          <DropdownItem key={action} onClick={() => onAction(action)}>
+            {icon}
+            <span>{label}</span>
+          </DropdownItem>
+        ))}
         <DropdownDivider />
         <DropdownItem onClick={() => onAction('help')}>
           <HelpCircle size={18} />

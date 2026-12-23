@@ -37,7 +37,7 @@ export function useEmployeeLeaderboardPanelLogic() {
     }));
   }, []);
 
-  const personnel: LedgerPersonnel[] = useMemo(() => {
+  const fallbackPersonnel: LedgerPersonnel[] = useMemo(() => {
     const raw = Array.isArray(companyLedger)
       ? companyLedger
       : (companyLedger as unknown as { personnel?: LedgerPersonnel[] }).personnel || [];
@@ -61,6 +61,50 @@ export function useEmployeeLeaderboardPanelLogic() {
             : 1,
     }));
   }, []);
+
+  const [livePersonnel, setLivePersonnel] = useState<LedgerPersonnel[] | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    authFetch('/api/users?pageSize=100')
+      .then(res => (res.ok ? res.json() : null))
+      .then(payload => {
+        if (!active || !payload) return;
+        const rows = Array.isArray(payload)
+          ? payload
+          : Array.isArray(payload?.data)
+            ? payload.data
+            : Array.isArray(payload?.users)
+              ? payload.users
+              : [];
+        if (rows.length > 0) {
+          setLivePersonnel(
+            rows.map((p: Record<string, unknown>) => ({
+              id: String(p.id || 'EMP-UNKNOWN'),
+              name: String(p.name || p.fullName || 'Staff Member'),
+              email: typeof p.email === 'string' ? p.email : undefined,
+              roleTitle:
+                typeof p.roleTitle === 'string'
+                  ? p.roleTitle
+                  : typeof p.role === 'string'
+                    ? p.role
+                    : undefined,
+              assignedDepartment:
+                typeof p.assignedDepartment === 'string' ? p.assignedDepartment : 'dept-06',
+              accessLevel: typeof p.accessLevel === 'number' ? p.accessLevel : 1,
+            }))
+          );
+        }
+      })
+      .catch(() => {
+        // Keep fallback ledger if server is unreachable
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const personnel: LedgerPersonnel[] = livePersonnel ?? fallbackPersonnel;
 
   const [activeDeptId, setActiveDeptId] = useState<string>(departments[0]?.id || 'dept-06');
   const [viewMode, setViewMode] = useState<'department' | 'global'>('department');
@@ -104,4 +148,3 @@ export function useEmployeeLeaderboardPanelLogic() {
     globalTopManagers,
   };
 }
-

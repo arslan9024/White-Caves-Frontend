@@ -320,7 +320,7 @@ const MainNavBar: React.FC<MainNavBarProps> = ({
               {effectiveIsSuperUser && <SuperUserBadge title="Super User" />}
             </UserAvatar>
             <UserInfo>
-              <UserName>{user?.displayName || 'Company Owner'}</UserName>
+              <UserName>{user?.displayName || 'User'}</UserName>
               <UserRole $isSuperUser={effectiveIsSuperUser}>
                 {effectiveIsSuperUser ? '👑 Super User' : _userRole}
               </UserRole>
@@ -335,6 +335,7 @@ const MainNavBar: React.FC<MainNavBarProps> = ({
               user={user}
               isSuperUser={effectiveIsSuperUser}
               userInitials={getUserInitials()}
+              userRole={_userRole}
               onAction={handleProfileAction}
             />
           )}

@@ -419,9 +419,9 @@ describe('MainNavBar', () => {
       expect(initials.length).toBeGreaterThanOrEqual(1);
     });
 
-    it('should show default name "Company Owner" when user has no name', () => {
+    it('should show default name "User" when user has no name', () => {
       renderNavBar({ user: null });
-      const names = screen.getAllByText('Company Owner');
+      const names = screen.getAllByText('User');
       expect(names.length).toBeGreaterThanOrEqual(1);
     });
   });
@@ -508,4 +508,3 @@ describe('MainNavBar', () => {
     });
   });
 });
-
