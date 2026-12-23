@@ -2,15 +2,28 @@
 import React, { useState } from 'react';
 import { Radio, Shield } from 'lucide-react';
 import { WhatsAppFleetPage } from '../../../features/whatsapp/WhatsAppFleetPage';
+import { FleetFaultDiagnosticDrawer } from '../../../features/whatsapp/faults/FleetFaultDiagnosticDrawer';
+import {
+  useFleetFaultStream,
+  type FleetSocketLike,
+} from '../../../features/whatsapp/faults/useFleetFaultStream';
 import { FleetRolesAdminTab } from './FleetRolesAdminTab';
 import { WHATSAPP_FLEET_VIEW_TABS } from './fleetRoles.constants';
 import { resolveInitialFleetViewTab } from './fleetRoles.fp';
 import type { WhatsAppFleetViewTab } from './fleetRoles.types';
 
-export const WhatsAppFleetView: React.FC = () => {
+export interface WhatsAppFleetViewProps {
+  socket?: FleetSocketLike | null;
+}
+
+export const WhatsAppFleetView: React.FC<WhatsAppFleetViewProps> = ({ socket = null }) => {
   const [activeTab, setActiveTab] = useState<WhatsAppFleetViewTab>(() =>
     resolveInitialFleetViewTab(typeof window !== 'undefined' ? window.location.search : '')
   );
+  const [dismissedSimId, setDismissedSimId] = useState<string | null>(null);
+  const { faultsBySim } = useFleetFaultStream(socket);
+  const activeFault =
+    Array.from(faultsBySim.values()).find(f => f.simId !== dismissedSimId) ?? null;
 
   return (
     <div className="space-y-4">
@@ -47,6 +60,14 @@ export const WhatsAppFleetView: React.FC = () => {
       </div>
 
       {activeTab === 'ADMIN_ROLES' ? <FleetRolesAdminTab /> : <WhatsAppFleetPage />}
+
+      <FleetFaultDiagnosticDrawer
+        fault={activeFault}
+        onClose={() => setDismissedSimId(activeFault?.simId ?? null)}
+        onRefreshRows={() => setDismissedSimId(null)}
+        onGeneratePairingCode={() => setDismissedSimId(null)}
+        onForceRelaunch={() => setDismissedSimId(null)}
+      />
     </div>
   );
 };
