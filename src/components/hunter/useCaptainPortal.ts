@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CAPTAIN_API_ENDPOINTS, INITIAL_CAPTAIN_LOOKUP_FORM } from './captainPortal.constants';
 import {
   createLeadFromOwner,
@@ -74,8 +74,63 @@ export function useCaptainPortal() {
     }
   }, [form]);
 
-  const claimOwnerAsLead = useCallback(() => {
+  const getMyLeads = useCallback(async () => {
+    try {
+      const res = await fetch(`${CAPTAIN_API_ENDPOINTS.MY_LEADS}?assignedTo=Mr.%20Jerry`);
+      if (!res.ok) return { ok: false, status: 'ERROR' };
+      const payload = (await res.json()) as { ok?: boolean; data?: CaptainLeadItem[] };
+      if (payload.ok && Array.isArray(payload.data)) {
+        setLeads(payload.data);
+        return { ok: true, status: 'OK', data: payload.data };
+      }
+      return { ok: false, status: 'ERROR' };
+    } catch {
+      return { ok: false, status: 'ERROR' };
+    }
+  }, []);
+
+  const fetchInventory = useCallback(async (purpose: 'RENT' | 'SALE') => {
+    try {
+      const res = await fetch(`${CAPTAIN_API_ENDPOINTS.INVENTORY}?type=${purpose}`);
+      if (!res.ok) return { ok: false, status: 'ERROR' };
+      const payload = (await res.json()) as { ok?: boolean; data?: CaptainInventoryItem[] };
+      if (payload.ok && Array.isArray(payload.data)) {
+        setInventory(prev => [...prev.filter(item => item.purpose !== purpose), ...payload.data!]);
+        return { ok: true, status: 'OK', data: payload.data };
+      }
+      return { ok: false, status: 'ERROR' };
+    } catch {
+      return { ok: false, status: 'ERROR' };
+    }
+  }, []);
+
+  useEffect(() => {
+    void getMyLeads();
+    void fetchInventory('RENT');
+    void fetchInventory('SALE');
+  }, [getMyLeads, fetchInventory]);
+
+  const claimOwnerAsLead = useCallback(async () => {
     if (!ownerResult) return { ok: false, status: 'NO_OWNER' };
+    try {
+      const res = await fetch(CAPTAIN_API_ENDPOINTS.CLAIM_LEAD, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ owner: ownerResult, assignedTo: 'Mr. Jerry' }),
+      });
+      if (res.ok) {
+        const payload = (await res.json()) as { ok?: boolean; data?: CaptainLeadItem };
+        if (payload.ok && payload.data) {
+          setLeads(prev => [payload.data!, ...prev]);
+          setOwnerResult(null);
+          setForm(prev => ({ ...INITIAL_CAPTAIN_LOOKUP_FORM, area: prev.area }));
+          setActiveTab('leads');
+          return { ok: true, status: 'CLAIMED', data: payload.data };
+        }
+      }
+    } catch {
+      // Fallback to local state if offline
+    }
     const newLead = createLeadFromOwner(ownerResult, 'Mr. Jerry');
     setLeads(prev => [newLead, ...prev]);
     setOwnerResult(null);
@@ -84,7 +139,27 @@ export function useCaptainPortal() {
     return { ok: true, status: 'CLAIMED', data: newLead };
   }, [ownerResult]);
 
-  const updateLeadStatus = useCallback((leadId: string, status: CaptainLeadStatus) => {
+  const updateLeadStatus = useCallback(async (leadId: string, status: CaptainLeadStatus) => {
+    try {
+      const res = await fetch(`${CAPTAIN_API_ENDPOINTS.MY_LEADS}/${leadId}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status }),
+      });
+      if (res.ok) {
+        const payload = (await res.json()) as {
+          ok?: boolean;
+          data?: { lead: CaptainLeadItem; inventory: CaptainInventoryItem | null };
+        };
+        if (payload.ok && payload.data) {
+          setLeads(prev => prev.map(lead => (lead.id === leadId ? payload.data!.lead : lead)));
+          setInventory(invPrev => syncInventoryFromLead(payload.data!.lead, invPrev));
+          return { ok: true, status: 'UPDATED', data: payload.data };
+        }
+      }
+    } catch {
+      // Fallback to local state if offline
+    }
     setLeads(prev =>
       prev.map(lead => {
         if (lead.id !== leadId) return lead;
@@ -113,6 +188,8 @@ export function useCaptainPortal() {
     ownerResult,
     lookupOwner,
     claimOwnerAsLead,
+    getMyLeads,
+    fetchInventory,
     leads,
     updateLeadStatus,
     rentInventory,
