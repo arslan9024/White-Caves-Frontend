@@ -17,8 +17,6 @@ export const ownerCrmRedirectRoutes: Array<{ path: string; to: string }> = [
   { path: '/owner/crm/leads', to: '/crm?tab=leads&cockpit=md' },
   { path: '/owner/crm/properties', to: '/crm?tab=properties&cockpit=md' },
   { path: '/owner/crm/agents', to: '/crm?tab=agents&cockpit=md' },
-  { path: '/aicc-sanctum', to: '/crm?tab=aicc-sanctum&cockpit=md' },
-  { path: '/white-caves-hq', to: '/crm?tab=white-caves-hq&cockpit=md' },
 ];
 
 export const ownerUtilityRoutes: Array<{

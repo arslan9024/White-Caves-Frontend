@@ -90,15 +90,21 @@
         "summary": "List AEG-112 Zoe -> AEGIS Feature Bridge tickets",
         "tags": ["AEGIS"],
         "responses": {
-          "200": { "description": "Queued and active feature bridge tickets" }
+          "200": {
+            "description": "Queued and active feature bridge tickets"
+          }
         }
       },
       "post": {
         "summary": "Submit an AEG-112 Zoe -> AEGIS Feature Bridge bottleneck ticket",
         "tags": ["AEGIS"],
         "responses": {
-          "201": { "description": "Created and auto-routed feature bridge ticket" },
-          "400": { "description": "Validation error" }
+          "201": {
+            "description": "Created and auto-routed feature bridge ticket"
+          },
+          "400": {
+            "description": "Validation error"
+          }
         }
       }
     },
@@ -107,9 +113,15 @@
         "summary": "Update AEG-112 Feature Bridge ticket triage status (QUEUED -> IN_PROGRESS -> SHIPPED)",
         "tags": ["AEGIS"],
         "responses": {
-          "200": { "description": "Updated feature bridge ticket" },
-          "400": { "description": "Invalid ticket id or status" },
-          "404": { "description": "Ticket not found" }
+          "200": {
+            "description": "Updated feature bridge ticket"
+          },
+          "400": {
+            "description": "Invalid ticket id or status"
+          },
+          "404": {
+            "description": "Ticket not found"
+          }
         }
       }
     },
@@ -399,10 +411,18 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "period": { "type": "string" },
-                    "averagePrices": { "type": "object" },
-                    "trends": { "type": "object" },
-                    "topLocations": { "type": "array" }
+                    "period": {
+                      "type": "string"
+                    },
+                    "averagePrices": {
+                      "type": "object"
+                    },
+                    "trends": {
+                      "type": "object"
+                    },
+                    "topLocations": {
+                      "type": "array"
+                    }
                   }
                 }
               }
@@ -425,9 +445,16 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "status": { "type": "string" },
-                    "timestamp": { "type": "string", "format": "date-time" },
-                    "version": { "type": "string" }
+                    "status": {
+                      "type": "string"
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "version": {
+                      "type": "string"
+                    }
                   }
                 }
               }
@@ -450,24 +477,40 @@
                 "type": "object",
                 "required": ["employeeId", "action", "targetObjectId"],
                 "properties": {
-                  "employeeId": { "type": "string" },
+                  "employeeId": {
+                    "type": "string"
+                  },
                   "action": {
                     "type": "string",
                     "enum": ["PROMOTE_ACTOR", "DEMOTE_ACTOR", "TRANSFER_ACTOR"]
                   },
-                  "targetObjectId": { "type": "string" }
+                  "targetObjectId": {
+                    "type": "string"
+                  }
                 }
               }
             }
           }
         },
         "responses": {
-          "200": { "description": "Mobility transition persisted and ontology cache invalidated" },
-          "400": { "description": "Invalid request payload" },
-          "403": { "description": "AEG-002 Sovereign Guardrail or RBAC rejection" },
-          "409": { "description": "1-12-9-12-9 capacity overflow or invalid rank transition" }
+          "200": {
+            "description": "Mobility transition persisted and ontology cache invalidated"
+          },
+          "400": {
+            "description": "Invalid request payload"
+          },
+          "403": {
+            "description": "AEG-002 Sovereign Guardrail or RBAC rejection"
+          },
+          "409": {
+            "description": "1-12-9-12-9 capacity overflow or invalid rank transition"
+          }
         },
-        "security": [{ "Bearer": [] }]
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/leads/dedupe-queue": {
@@ -481,21 +524,40 @@
             "name": "limit",
             "in": "query",
             "required": false,
-            "schema": { "type": "integer", "minimum": 1, "maximum": 200, "default": 50 }
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
           },
           {
             "name": "offset",
             "in": "query",
             "required": false,
-            "schema": { "type": "integer", "minimum": 0, "default": 0 }
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
           }
         ],
         "responses": {
-          "200": { "description": "Masked dedupe collision clusters and quarantine items" },
-          "400": { "description": "Invalid pagination parameters" },
-          "403": { "description": "RBAC rejection (owner, admin, or manager required)" }
+          "200": {
+            "description": "Masked dedupe collision clusters and quarantine items"
+          },
+          "400": {
+            "description": "Invalid pagination parameters"
+          },
+          "403": {
+            "description": "RBAC rejection (owner, admin, or manager required)"
+          }
         },
-        "security": [{ "Bearer": [] }]
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/leads/dedupe-queue/merge": {
@@ -512,11 +574,17 @@
                 "type": "object",
                 "required": ["survivorId", "duplicateIds"],
                 "properties": {
-                  "survivorId": { "type": "string", "pattern": "^[a-fA-F0-9]{24}$" },
+                  "survivorId": {
+                    "type": "string",
+                    "pattern": "^[a-fA-F0-9]{24}$"
+                  },
                   "duplicateIds": {
                     "type": "array",
                     "minItems": 1,
-                    "items": { "type": "string", "pattern": "^[a-fA-F0-9]{24}$" }
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-fA-F0-9]{24}$"
+                    }
                   }
                 }
               }
@@ -524,11 +592,21 @@
           }
         },
         "responses": {
-          "200": { "description": "Duplicate cluster merged into canonical survivor" },
-          "400": { "description": "Invalid merge payload" },
-          "403": { "description": "RBAC rejection" }
+          "200": {
+            "description": "Duplicate cluster merged into canonical survivor"
+          },
+          "400": {
+            "description": "Invalid merge payload"
+          },
+          "403": {
+            "description": "RBAC rejection"
+          }
         },
-        "security": [{ "Bearer": [] }]
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/leads/quarantine/resolve": {
@@ -545,20 +623,38 @@
                 "type": "object",
                 "required": ["leadId", "action"],
                 "properties": {
-                  "leadId": { "type": "string", "pattern": "^[a-fA-F0-9]{24}$" },
-                  "action": { "type": "string", "enum": ["RECOVER", "ARCHIVE"] },
-                  "overridePhone": { "type": "string" }
+                  "leadId": {
+                    "type": "string",
+                    "pattern": "^[a-fA-F0-9]{24}$"
+                  },
+                  "action": {
+                    "type": "string",
+                    "enum": ["RECOVER", "ARCHIVE"]
+                  },
+                  "overridePhone": {
+                    "type": "string"
+                  }
                 }
               }
             }
           }
         },
         "responses": {
-          "200": { "description": "Quarantined lead resolved" },
-          "400": { "description": "Invalid quarantine resolution payload" },
-          "403": { "description": "RBAC rejection" }
+          "200": {
+            "description": "Quarantined lead resolved"
+          },
+          "400": {
+            "description": "Invalid quarantine resolution payload"
+          },
+          "403": {
+            "description": "RBAC rejection"
+          }
         },
-        "security": [{ "Bearer": [] }]
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/whatsapp/fleet/snapshot": {
@@ -571,14 +667,24 @@
             "description": "Authoritative fleet snapshot (INTERNAL, AEG-043-P masked)",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/FleetSnapshotDTO" }
+                "schema": {
+                  "$ref": "#/components/schemas/FleetSnapshotDTO"
+                }
               }
             }
           },
-          "401": { "description": "Unauthorized" },
-          "403": { "description": "RBAC rejection (owner/admin required)" }
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "RBAC rejection (owner/admin required)"
+          }
         },
-        "security": [{ "Bearer": [] }]
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/whatsapp/fleet/health": {
@@ -587,11 +693,21 @@
         "tags": ["WhatsAppFleet"],
         "operationId": "getWhatsAppFleetHealth",
         "responses": {
-          "200": { "description": "Fleet health summary" },
-          "401": { "description": "Unauthorized" },
-          "403": { "description": "RBAC rejection" }
+          "200": {
+            "description": "Fleet health summary"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "RBAC rejection"
+          }
         },
-        "security": [{ "Bearer": [] }]
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/whatsapp/fleet/master/recover": {
@@ -600,11 +716,21 @@
         "tags": ["WhatsAppFleet"],
         "operationId": "recoverWhatsAppMaster",
         "responses": {
-          "200": { "description": "Recovery initiated or completed" },
-          "401": { "description": "Unauthorized" },
-          "403": { "description": "RBAC rejection" }
+          "200": {
+            "description": "Recovery initiated or completed"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "RBAC rejection"
+          }
         },
-        "security": [{ "Bearer": [] }]
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/whatsapp/fleet/sims": {
@@ -613,11 +739,21 @@
         "tags": ["WhatsAppFleet"],
         "operationId": "registerWhatsAppFleetSim",
         "responses": {
-          "201": { "description": "SIM registered" },
-          "401": { "description": "Unauthorized" },
-          "403": { "description": "RBAC rejection" }
+          "201": {
+            "description": "SIM registered"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "RBAC rejection"
+          }
         },
-        "security": [{ "Bearer": [] }]
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/whatsapp/fleet/{simId}/pair": {
@@ -626,14 +762,31 @@
         "tags": ["WhatsAppFleet"],
         "operationId": "pairWhatsAppFleetSim",
         "parameters": [
-          { "name": "simId", "in": "path", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "simId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Pairing code generated" },
-          "401": { "description": "Unauthorized" },
-          "403": { "description": "RBAC rejection" }
+          "200": {
+            "description": "Pairing code generated"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "RBAC rejection"
+          }
         },
-        "security": [{ "Bearer": [] }]
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/whatsapp/fleet/{simId}/reconnect": {
@@ -642,14 +795,31 @@
         "tags": ["WhatsAppFleet"],
         "operationId": "reconnectWhatsAppFleetSim",
         "parameters": [
-          { "name": "simId", "in": "path", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "simId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Reconnect queued" },
-          "401": { "description": "Unauthorized" },
-          "403": { "description": "RBAC rejection" }
+          "200": {
+            "description": "Reconnect queued"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "RBAC rejection"
+          }
         },
-        "security": [{ "Bearer": [] }]
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/whatsapp/fleet/roles": {
@@ -658,11 +828,21 @@
         "tags": ["WhatsAppFleet"],
         "operationId": "listWhatsAppFleetRoles",
         "responses": {
-          "200": { "description": "Fleet role policies" },
-          "401": { "description": "Unauthorized" },
-          "403": { "description": "RBAC rejection" }
+          "200": {
+            "description": "Fleet role policies"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "RBAC rejection"
+          }
         },
-        "security": [{ "Bearer": [] }]
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/ai/agents/dispatch": {
@@ -670,8 +850,16 @@
         "summary": "Dispatch Zoe Agent Task",
         "tags": ["AI"],
         "operationId": "dispatchZoeAgentTaskApi",
-        "responses": { "200": { "description": "Task dispatched" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "Task dispatched"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/ai/agents/telemetry": {
@@ -679,8 +867,16 @@
         "summary": "Get Zoe Agent Telemetry",
         "tags": ["AI"],
         "operationId": "getZoeAgentTelemetryApi",
-        "responses": { "200": { "description": "Agent telemetry" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "Agent telemetry"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/aurora/monitoring/health": {
@@ -688,8 +884,16 @@
         "summary": "Get Aurora Technical Health Telemetry",
         "tags": ["Aurora"],
         "operationId": "getAuroraMonitoringHealth",
-        "responses": { "200": { "description": "Aurora health telemetry" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "Aurora health telemetry"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/auth/linkedin/init": {
@@ -697,7 +901,11 @@
         "summary": "Initialize LinkedIn OAuth Login Flow",
         "tags": ["Auth"],
         "operationId": "initLinkedInAuth",
-        "responses": { "200": { "description": "OAuth redirect URL" } }
+        "responses": {
+          "200": {
+            "description": "OAuth redirect URL"
+          }
+        }
       }
     },
     "/api/auth/uaepass/initiate": {
@@ -705,7 +913,11 @@
         "summary": "Initiate UAE Pass OAuth Flow",
         "tags": ["Auth"],
         "operationId": "initiateUaePassAuth",
-        "responses": { "200": { "description": "UAE Pass redirect payload" } }
+        "responses": {
+          "200": {
+            "description": "UAE Pass redirect payload"
+          }
+        }
       }
     },
     "/api/captain/dashboard": {
@@ -713,8 +925,16 @@
         "summary": "Get Captain Agent Dashboard",
         "tags": ["Captain"],
         "operationId": "getCaptainDashboard",
-        "responses": { "200": { "description": "Captain dashboard snapshot" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "Captain dashboard snapshot"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/captain/verify-unlock": {
@@ -722,8 +942,16 @@
         "summary": "Verify Captain Unlock Code",
         "tags": ["Captain"],
         "operationId": "verifyCaptainUnlock",
-        "responses": { "200": { "description": "Unlock verified" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "Unlock verified"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/captain/leads/{leadId}/availability": {
@@ -732,10 +960,25 @@
         "tags": ["Captain"],
         "operationId": "updateCaptainLeadAvailability",
         "parameters": [
-          { "name": "leadId", "in": "path", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "leadId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
-        "responses": { "200": { "description": "Availability updated" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "Availability updated"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/captain/profile": {
@@ -743,8 +986,16 @@
         "summary": "Update Captain Profile",
         "tags": ["Captain"],
         "operationId": "updateCaptainProfile",
-        "responses": { "200": { "description": "Profile updated" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "Profile updated"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/henry/ocr/emirates-id": {
@@ -752,8 +1003,16 @@
         "summary": "OCR Extract Emirates ID",
         "tags": ["Henry"],
         "operationId": "henryOcrEmiratesId",
-        "responses": { "200": { "description": "Extracted Emirates ID fields" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "Extracted Emirates ID fields"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/henry/records": {
@@ -761,15 +1020,31 @@
         "summary": "List Henry Document Records",
         "tags": ["Henry"],
         "operationId": "listHenryRecords",
-        "responses": { "200": { "description": "Henry records list" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "Henry records list"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       },
       "post": {
         "summary": "Create Henry Document Record",
         "tags": ["Henry"],
         "operationId": "createHenryRecord",
-        "responses": { "201": { "description": "Henry record created" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "201": {
+            "description": "Henry record created"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/henry/records/{id}": {
@@ -778,10 +1053,25 @@
         "tags": ["Henry"],
         "operationId": "deleteHenryRecord",
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
-        "responses": { "200": { "description": "Henry record deleted" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "Henry record deleted"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/henry/records/{id}/sign": {
@@ -790,10 +1080,25 @@
         "tags": ["Henry"],
         "operationId": "signHenryRecord",
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
-        "responses": { "200": { "description": "Henry record signed" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "Henry record signed"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/henry/compliance/check": {
@@ -801,8 +1106,16 @@
         "summary": "Run Henry Compliance Check",
         "tags": ["Henry"],
         "operationId": "runHenryComplianceCheck",
-        "responses": { "200": { "description": "Compliance check result" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "Compliance check result"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/henry/ai/extract": {
@@ -810,8 +1123,16 @@
         "summary": "AI Extract Document Fields",
         "tags": ["Henry"],
         "operationId": "henryAiExtract",
-        "responses": { "200": { "description": "Extracted fields" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "Extracted fields"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/hr/offers": {
@@ -819,15 +1140,31 @@
         "summary": "List HR Job Offers",
         "tags": ["HR"],
         "operationId": "listHrOffers",
-        "responses": { "200": { "description": "Job offers list" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "Job offers list"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       },
       "post": {
         "summary": "Create HR Job Offer",
         "tags": ["HR"],
         "operationId": "createHrOffer",
-        "responses": { "201": { "description": "Job offer created" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "201": {
+            "description": "Job offer created"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/hr/offers/{id}/transition": {
@@ -836,10 +1173,25 @@
         "tags": ["HR"],
         "operationId": "transitionHrOffer",
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
-        "responses": { "200": { "description": "Offer transitioned" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "Offer transitioned"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/hr/offers/render-preview": {
@@ -847,8 +1199,16 @@
         "summary": "Render HR Offer Letter Preview",
         "tags": ["HR"],
         "operationId": "renderHrOfferPreview",
-        "responses": { "200": { "description": "Rendered HTML preview" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "Rendered HTML preview"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/hr/offers/{id}/pdf": {
@@ -857,10 +1217,25 @@
         "tags": ["HR"],
         "operationId": "getHrOfferPdf",
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
-        "responses": { "200": { "description": "PDF binary stream" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "PDF binary stream"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/public/hr-offers": {
@@ -868,7 +1243,11 @@
         "summary": "Public HR Offers Base Route",
         "tags": ["HR"],
         "operationId": "getPublicHrOffersBase",
-        "responses": { "200": { "description": "Public HR offers base" } }
+        "responses": {
+          "200": {
+            "description": "Public HR offers base"
+          }
+        }
       }
     },
     "/api/public/hr-offers/{token}": {
@@ -877,9 +1256,20 @@
         "tags": ["HR"],
         "operationId": "getPublicHrOffer",
         "parameters": [
-          { "name": "token", "in": "path", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
-        "responses": { "200": { "description": "Public offer details" } }
+        "responses": {
+          "200": {
+            "description": "Public offer details"
+          }
+        }
       }
     },
     "/api/public/hr-offers/{token}/respond": {
@@ -888,9 +1278,20 @@
         "tags": ["HR"],
         "operationId": "respondPublicHrOffer",
         "parameters": [
-          { "name": "token", "in": "path", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
-        "responses": { "200": { "description": "Offer response recorded" } }
+        "responses": {
+          "200": {
+            "description": "Offer response recorded"
+          }
+        }
       }
     },
     "/api/leads": {
@@ -898,8 +1299,16 @@
         "summary": "Leads API Base Route",
         "tags": ["Leads"],
         "operationId": "listLeadsBase",
-        "responses": { "200": { "description": "Leads list" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "Leads list"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/profile/me": {
@@ -907,15 +1316,31 @@
         "summary": "Get Current User Profile",
         "tags": ["Profile"],
         "operationId": "getMyProfile",
-        "responses": { "200": { "description": "User profile" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "User profile"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       },
       "patch": {
         "summary": "Update Current User Profile",
         "tags": ["Profile"],
         "operationId": "updateMyProfile",
-        "responses": { "200": { "description": "Profile updated" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "Profile updated"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/profile/me/avatar": {
@@ -923,15 +1348,31 @@
         "summary": "Upload Current User Avatar",
         "tags": ["Profile"],
         "operationId": "uploadMyAvatar",
-        "responses": { "200": { "description": "Avatar uploaded" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "Avatar uploaded"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       },
       "delete": {
         "summary": "Delete Current User Avatar",
         "tags": ["Profile"],
         "operationId": "deleteMyAvatar",
-        "responses": { "200": { "description": "Avatar deleted" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "Avatar deleted"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/aegis/ontology/actors": {
@@ -939,8 +1380,16 @@
         "summary": "Ontology Actors Base Route",
         "tags": ["Ontology"],
         "operationId": "listOntologyActors",
-        "responses": { "200": { "description": "Ontology actors list" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "Ontology actors list"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/aegis/ontology/actors/mobility": {
@@ -948,8 +1397,16 @@
         "summary": "Execute Actor Rank Mobility",
         "tags": ["Ontology"],
         "operationId": "executeActorMobilityApi",
-        "responses": { "200": { "description": "Mobility transition persisted" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "Mobility transition persisted"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/aegis/ontology/actors/{actorId}/mobility-history": {
@@ -958,10 +1415,25 @@
         "tags": ["Ontology"],
         "operationId": "getActorMobilityHistory",
         "parameters": [
-          { "name": "actorId", "in": "path", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "actorId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
-        "responses": { "200": { "description": "Mobility audit entries" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "Mobility audit entries"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/ontology/nodes": {
@@ -969,8 +1441,16 @@
         "summary": "List Ontology Nodes",
         "tags": ["Ontology"],
         "operationId": "listOntologyNodes",
-        "responses": { "200": { "description": "Ontology nodes list" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "Ontology nodes list"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/whatsapp/fleet/health": {
@@ -978,8 +1458,16 @@
         "summary": "Get WhatsApp Fleet Health Telemetry",
         "tags": ["WhatsAppFleet"],
         "operationId": "getWhatsAppFleetHealthApi",
-        "responses": { "200": { "description": "Fleet health summary" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "Fleet health summary"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/whatsapp/fleet/{id}/pair": {
@@ -988,10 +1476,25 @@
         "tags": ["WhatsAppFleet"],
         "operationId": "pairWhatsAppFleetSimApi",
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
-        "responses": { "200": { "description": "Pairing initiated" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "Pairing initiated"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/whatsapp/master/status": {
@@ -999,8 +1502,16 @@
         "summary": "Get WhatsApp Master Status",
         "tags": ["Inbox3"],
         "operationId": "getWhatsAppMasterStatus",
-        "responses": { "200": { "description": "Master status" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "Master status"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/whatsapp/master/chats": {
@@ -1008,8 +1519,16 @@
         "summary": "List WhatsApp Master Chats",
         "tags": ["Inbox3"],
         "operationId": "listWhatsAppMasterChats",
-        "responses": { "200": { "description": "Master chats" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "Master chats"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/whatsapp/master/chats/{id}/messages": {
@@ -1018,20 +1537,50 @@
         "tags": ["Inbox3"],
         "operationId": "listWhatsAppChatMessages",
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
-        "responses": { "200": { "description": "Chat messages" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "Chat messages"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       },
       "post": {
         "summary": "Send Message to WhatsApp Chat",
         "tags": ["Inbox3"],
         "operationId": "sendWhatsAppChatMessage",
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
-        "responses": { "200": { "description": "Message sent" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "Message sent"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/whatsapp/master/send": {
@@ -1039,8 +1588,16 @@
         "summary": "Send WhatsApp Master Message",
         "tags": ["Inbox3"],
         "operationId": "sendWhatsAppMasterMessage",
-        "responses": { "200": { "description": "Message sent" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "Message sent"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/whatsapp/master/react": {
@@ -1048,8 +1605,16 @@
         "summary": "React to WhatsApp Master Message",
         "tags": ["Inbox3"],
         "operationId": "reactWhatsAppMasterMessage",
-        "responses": { "200": { "description": "Reaction sent" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "Reaction sent"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/whatsapp/master/media/{id}": {
@@ -1058,10 +1623,25 @@
         "tags": ["Inbox3"],
         "operationId": "getWhatsAppMasterMedia",
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
-        "responses": { "200": { "description": "Media payload" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "Media payload"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/whatsapp/master/messages/{id}/react": {
@@ -1070,10 +1650,25 @@
         "tags": ["Inbox3"],
         "operationId": "reactSpecificWhatsAppMessage",
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
-        "responses": { "200": { "description": "Reaction recorded" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "Reaction recorded"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/whatsapp/master/messages/{id}/forward": {
@@ -1082,10 +1677,25 @@
         "tags": ["Inbox3"],
         "operationId": "forwardSpecificWhatsAppMessage",
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
-        "responses": { "200": { "description": "Message forwarded" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "Message forwarded"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/inbox3/drafts": {
@@ -1093,8 +1703,16 @@
         "summary": "List Inbox3 AI Drafts",
         "tags": ["Inbox3"],
         "operationId": "listInbox3Drafts",
-        "responses": { "200": { "description": "AI drafts list" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "AI drafts list"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/inbox3/drafts/{id}/approve": {
@@ -1103,10 +1721,25 @@
         "tags": ["Inbox3"],
         "operationId": "approveInbox3Draft",
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
-        "responses": { "200": { "description": "Draft approved" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "Draft approved"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/inbox3/drafts/{id}/reject": {
@@ -1115,10 +1748,25 @@
         "tags": ["Inbox3"],
         "operationId": "rejectInbox3Draft",
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
-        "responses": { "200": { "description": "Draft rejected" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "Draft rejected"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/whatsapp/fleet": {
@@ -1126,8 +1774,16 @@
         "summary": "WhatsApp Fleet API Base Route",
         "tags": ["WhatsAppFleet"],
         "operationId": "getWhatsAppFleetBase",
-        "responses": { "200": { "description": "WhatsApp fleet base" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "WhatsApp fleet base"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/whatsapp/master/media": {
@@ -1135,8 +1791,16 @@
         "summary": "WhatsApp Master Media Base Route",
         "tags": ["Inbox3"],
         "operationId": "getWhatsAppMasterMediaBase",
-        "responses": { "200": { "description": "WhatsApp master media base" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "WhatsApp master media base"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/whatsapp/master/messages": {
@@ -1144,8 +1808,16 @@
         "summary": "WhatsApp Master Messages Base Route",
         "tags": ["Inbox3"],
         "operationId": "getWhatsAppMasterMessagesBase",
-        "responses": { "200": { "description": "WhatsApp master messages base" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "WhatsApp master messages base"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/linda/inbound/route-viewing": {
@@ -1153,8 +1825,36 @@
         "summary": "Route Inbound Viewing Request via Linda",
         "tags": ["Inbox3"],
         "operationId": "routeLindaInboundViewing",
-        "responses": { "200": { "description": "Viewing routed" } },
-        "security": [{ "Bearer": [] }]
+        "responses": {
+          "200": {
+            "description": "Viewing routed"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/md/hub-overview": {
+      "get": {
+        "summary": "MD Hub Overview",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/md/sanctum-telemetry": {
+      "get": {
+        "summary": "AICC Sanctum Telemetry",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
       }
     }
   },
@@ -1163,27 +1863,47 @@
       "WhatsAppFleetSimDTO": {
         "type": "object",
         "properties": {
-          "simId": { "type": "string" },
-          "maskedPhone": { "type": "string" },
-          "role": { "type": "string" },
+          "simId": {
+            "type": "string"
+          },
+          "maskedPhone": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
           "roleTier": {
             "type": "string",
             "enum": ["SOVEREIGN_MASTER", "MASTER_HELPER", "SERVANT", "HUNTER"]
           },
-          "status": { "type": "string" },
-          "dailyQuota": { "type": "integer" },
-          "sentToday": { "type": "integer" }
+          "status": {
+            "type": "string"
+          },
+          "dailyQuota": {
+            "type": "integer"
+          },
+          "sentToday": {
+            "type": "integer"
+          }
         }
       },
       "FleetSnapshotDTO": {
         "type": "object",
         "properties": {
-          "seq": { "type": "integer" },
-          "readyCount": { "type": "integer" },
-          "totalSims": { "type": "integer" },
+          "seq": {
+            "type": "integer"
+          },
+          "readyCount": {
+            "type": "integer"
+          },
+          "totalSims": {
+            "type": "integer"
+          },
           "sims": {
             "type": "array",
-            "items": { "$ref": "#/components/schemas/WhatsAppFleetSimDTO" }
+            "items": {
+              "$ref": "#/components/schemas/WhatsAppFleetSimDTO"
+            }
           }
         }
       },
@@ -1299,11 +2019,15 @@
             "properties": {
               "propertyTypes": {
                 "type": "array",
-                "items": { "type": "string" }
+                "items": {
+                  "type": "string"
+                }
               },
               "locations": {
                 "type": "array",
-                "items": { "type": "string" }
+                "items": {
+                  "type": "string"
+                }
               }
             }
           },

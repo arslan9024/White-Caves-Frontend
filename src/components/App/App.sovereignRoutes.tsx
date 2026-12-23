@@ -5,10 +5,16 @@ import RouteErrorBoundary from '../RouteErrorBoundary';
 import { ProtectedRoute } from './ProtectedRoute';
 import { AiccSanctumView } from '../../portals/md/aicc';
 import { AegisCommandView } from '../../portals/md/aegis';
+import { WhiteCavesHqView } from '../../portals/md/hq';
 
 const MD_SOVEREIGN_ROLES = ['owner', 'managing_director', 'founder', 'ceo', 'admin'];
 
 const MD_SOVEREIGN_ROUTES = [
+  {
+    path: '/white-caves-hq',
+    section: 'White Caves HQ — 13-Floor Human Tower',
+    view: WhiteCavesHqView,
+  },
   { path: '/aicc-sanctum', section: 'AICC-Sanctum Executive Command Hub', view: AiccSanctumView },
   {
     path: '/dashboard/aicc-sanctum',

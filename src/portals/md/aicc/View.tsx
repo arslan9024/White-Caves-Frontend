@@ -24,6 +24,12 @@ import { DirectorResponsibilitiesPanel } from './DirectorResponsibilitiesPanel';
 import { resolveSanctumMemberProfile } from './sanctumMemberDetail.fp';
 import { SanctumMemberDetailDrawer } from './SanctumMemberDetailDrawer';
 import type { OperationalAiSupervisorChain } from './formulas/aiAssistantSupervisorHierarchy.formula';
+import { sanctumApiService } from './sanctumApi.oop';
+import { SANCTUM_FALLBACK_TELEMETRY } from './sanctumSelectors.fp';
+import type { SanctumTelemetryPayload } from './sanctumTelemetry.types';
+import { SovereignCouncilBar } from './SovereignCouncilBar';
+import { MeshTopologyMatrix } from './MeshTopologyMatrix';
+import { OpsTelemetryDock } from './OpsTelemetryDock';
 
 export const AiccSanctumView: React.FC = () => {
   const navigate = useNavigate();
@@ -52,6 +58,8 @@ export const AiccSanctumView: React.FC = () => {
     null
   );
   const [showAdd, setShowAdd] = useState(false);
+  const [telemetry, setTelemetry] = useState<SanctumTelemetryPayload>(SANCTUM_FALLBACK_TELEMETRY);
+  const [telemetrySource, setTelemetrySource] = useState<'LIVE' | 'FALLBACK'>('FALLBACK');
   const [selectedFractalMgr, setSelectedFractalMgr] = useState<{
     deptSlot: number;
     managerSlot: number;
@@ -68,6 +76,15 @@ export const AiccSanctumView: React.FC = () => {
     () => resolveSanctumMemberProfile(memberParam, liveDelegations),
     [memberParam, liveDelegations]
   );
+
+  useEffect(() => {
+    const controller = new AbortController();
+    sanctumApiService.fetchTelemetry(controller.signal).then(res => {
+      setTelemetry(res.data);
+      setTelemetrySource(res.source);
+    });
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     const targetDept = deptParam || selectedMemberProfile?.employee.departmentCode;
@@ -113,6 +130,12 @@ export const AiccSanctumView: React.FC = () => {
           <span className={styles.execPill}>ONLINE • 15M SLA</span>
         </div>
       </header>
+
+      <div className="space-y-4 mb-5">
+        <SovereignCouncilBar nodes={telemetry.council} source={telemetrySource} />
+        <MeshTopologyMatrix />
+        <OpsTelemetryDock ops={telemetry.opsTelemetry} />
+      </div>
       {governanceNotice && (
         <div className="mb-3 px-4 py-2 rounded-lg bg-red-500/15 border border-red-500/40 text-xs text-red-200">
           {governanceNotice}
