@@ -1,14 +1,12 @@
 // src/pages/serverStatus/TuiWhatsAppPairingModal.tsx (< 350 lines | AEG-042, AEG-043-P)
-import React, { useState, useEffect, useCallback } from 'react';
+import React from 'react';
 import { X } from 'lucide-react';
 import type { WhatsAppFleetAccount } from './tuiCampaigns.fp';
 import { useWhatsAppPairing } from './useWhatsAppPairing';
-import { authFetch } from '../../utils/authFetch';
-import { toCanonicalSimId } from './primaryMasterCard.fp';
+import { usePairingModalActions } from './usePairingModalActions';
 import {
   resolvePairingModalState,
   resolveModalFooterActions,
-  isPairingStageInFlight,
   type PairingModalView,
 } from '../../utils/pairingModalResolver.fp';
 import { PairingOnboardingView } from '../../components/WhatsApp/pairing/PairingOnboardingView';
@@ -22,11 +20,6 @@ interface TuiWhatsAppPairingModalProps {
   readonly onPaired?: () => void;
   readonly onSimUpdated?: (sim: WhatsAppFleetAccount) => void;
 }
-
-const getCanonicalId = (acc: WhatsAppFleetAccount): string =>
-  acc.role === 'PRIMARY_MASTER' || acc.role === 'MASTER' || acc.id === '***0056'
-    ? 'sim-0'
-    : toCanonicalSimId(acc.id, false);
 
 export const TuiWhatsAppPairingModal: React.FC<TuiWhatsAppPairingModalProps> = ({
   account,
@@ -49,20 +42,30 @@ export const TuiWhatsAppPairingModal: React.FC<TuiWhatsAppPairingModalProps> = (
     progressPct,
     maskedPhone,
     retry,
-    purgeCacheAndRetry,
     handleClose,
   } = useWhatsAppPairing(account, onClose, onPaired);
 
-  const [viewOverride, setViewOverride] = useState<PairingModalView | null>(null);
-  const [isActionBusy, setIsActionBusy] = useState(false);
-  const [recoveryError, setRecoveryError] = useState<string | null>(null);
-  const [pingStatus, setPingStatus] = useState<string | null>(null);
-
-  useEffect(() => {
-    setViewOverride(null);
-    setPingStatus(null);
-    setRecoveryError(null);
-  }, [account?.id]);
+  const activeStage = stage ?? phase;
+  const {
+    viewOverride,
+    isActionBusy,
+    recoveryError,
+    pingStatus,
+    handleAbortAndClose,
+    handleRejectUnlink,
+    handleConfirmSync,
+    handleForceRepair,
+    handleResumeSession,
+    handleSendTestPing,
+  } = usePairingModalActions({
+    account,
+    activeStage,
+    setMode,
+    retry,
+    handleClose,
+    onPaired,
+    onSimUpdated,
+  });
 
   const resolvedState = account
     ? resolvePairingModalState({
@@ -77,123 +80,8 @@ export const TuiWhatsAppPairingModal: React.FC<TuiWhatsAppPairingModalProps> = (
     : null;
 
   const activeView: PairingModalView = viewOverride ?? resolvedState?.view ?? 'ONBOARDING';
-  const activeStage = stage ?? phase;
   const isCompleted = phase === 'PAIRED';
   const footerActions = resolveModalFooterActions(activeView, activeStage, isCompleted);
-
-  const handleAbortAndClose = useCallback(async () => {
-    if (!account) return;
-    if (isPairingStageInFlight(activeStage)) {
-      setIsActionBusy(true);
-      try {
-        const simId = getCanonicalId(account);
-        await authFetch(`/api/whatsapp/fleet/sims/${encodeURIComponent(simId)}/abort`, {
-          method: 'POST',
-        });
-      } catch {
-        // best-effort abort
-      } finally {
-        setIsActionBusy(false);
-      }
-    }
-    handleClose();
-  }, [account, activeStage, handleClose]);
-
-  const handleRejectUnlink = useCallback(async () => {
-    if (!account) return;
-    setIsActionBusy(true);
-    try {
-      const simId = getCanonicalId(account);
-      await authFetch(`/api/whatsapp/fleet/sims/${encodeURIComponent(simId)}/reject`, {
-        method: 'POST',
-      });
-      onSimUpdated?.({ ...account, status: 'OFFLINE' });
-      onPaired?.();
-      handleClose();
-    } finally {
-      setIsActionBusy(false);
-    }
-  }, [account, handleClose, onPaired, onSimUpdated]);
-
-  const handleConfirmSync = useCallback(() => {
-    if (account) {
-      onSimUpdated?.({ ...account, status: 'ONLINE' });
-    }
-    onPaired?.();
-    handleClose();
-  }, [account, handleClose, onPaired, onSimUpdated]);
-
-  const handleForceRepair = useCallback(() => {
-    setViewOverride('ONBOARDING');
-    setMode('pair');
-    retry();
-  }, [retry, setMode]);
-
-  const handleResumeSession = useCallback(async () => {
-    if (!account) return;
-    const isMaster =
-      account.role === 'PRIMARY_MASTER' || account.role === 'MASTER' || account.id === '***0056';
-    const simId = getCanonicalId(account);
-    const endpoint = isMaster
-      ? '/api/whatsapp/fleet/master/recover'
-      : `/api/whatsapp/fleet/${encodeURIComponent(simId)}/reconnect`;
-
-    setIsActionBusy(true);
-    setRecoveryError(null);
-    try {
-      const res = await authFetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: '{}',
-      });
-      const json = (await res.json().catch(() => null)) as {
-        success?: boolean;
-        error?: string;
-        message?: string;
-      } | null;
-      if (res.ok && json?.success !== false) {
-        onSimUpdated?.({ ...account, status: 'ONLINE' });
-        onPaired?.();
-        handleClose();
-        return;
-      }
-      setRecoveryError(
-        json?.message ||
-          json?.error ||
-          `Recovery not possible (HTTP ${res.status}) — needs pairing again.`
-      );
-    } catch (err) {
-      setRecoveryError(
-        err instanceof Error ? err.message : 'Recovery not possible — needs pairing again.'
-      );
-    } finally {
-      setIsActionBusy(false);
-    }
-  }, [account, handleClose, onPaired, onSimUpdated]);
-
-  const handleSendTestPing = useCallback(async () => {
-    if (!account) return;
-    setIsActionBusy(true);
-    try {
-      const simId = getCanonicalId(account);
-      const res = await authFetch(`/api/whatsapp/fleet/${encodeURIComponent(simId)}/sync-status`, {
-        method: 'POST',
-      });
-      setPingStatus(res.ok ? 'Ping OK — Session responsive' : 'Ping failed — Check connection');
-    } catch {
-      setPingStatus('Ping failed — Network error');
-    } finally {
-      setIsActionBusy(false);
-    }
-  }, [account]);
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') void handleAbortAndClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleAbortAndClose]);
 
   if (!account) return null;
 

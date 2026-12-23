@@ -47,35 +47,36 @@ describe('TuiWhatsAppPairingModal', () => {
     mockHookState.error = null;
   });
 
-  it('switches between Pair Device and Recover Session tabs and renders expected controls', () => {
+  it('renders ONBOARDING view and switches between 8-Digit Phone Code and QR Code tabs', () => {
     render(<TuiWhatsAppPairingModal account={sampleAccount} onClose={vi.fn()} />);
 
-    expect(screen.getByText('Pair Device')).toBeInTheDocument();
-    expect(screen.getByText('Recover Session')).toBeInTheDocument();
+    expect(screen.getByText('Pair WhatsApp Account')).toBeInTheDocument();
     expect(screen.getByText('8-Digit Phone Code')).toBeInTheDocument();
     expect(screen.getByText('Live QR')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByText('Recover Session'));
-    expect(mockSetMode).toHaveBeenCalledWith('recover');
-
-    fireEvent.click(screen.getByText('Pair Device'));
-    expect(mockSetMode).toHaveBeenCalledWith('pair');
+    fireEvent.click(screen.getByText('Live QR'));
+    expect(mockSetActiveTab).toHaveBeenCalledWith('qr');
   });
 
-  it('renders fail-fast recovery error state and triggers Pair Again fallback action', () => {
-    mockHookState.mode = 'recover';
+  it('renders RECOVERY view for DISCONNECTED account and triggers Pair Again fallback action', () => {
     mockHookState.phase = 'ERROR';
     mockHookState.error = 'Session backup missing or corrupted';
+    const disconnectedAccount: WhatsAppFleetAccount = {
+      ...sampleAccount,
+      status: 'DISCONNECTED',
+    };
 
-    render(<TuiWhatsAppPairingModal account={sampleAccount} onClose={vi.fn()} />);
+    render(<TuiWhatsAppPairingModal account={disconnectedAccount} onClose={vi.fn()} />);
 
+    expect(screen.getByText('Recover WhatsApp Session')).toBeInTheDocument();
     expect(screen.getByText('Session backup missing or corrupted')).toBeInTheDocument();
-    const pairAgainBtn = screen.getByRole('button', { name: /Pair Again/i });
+    const pairAgainBtn = screen.getByRole('button', { name: /Force Unlink & Generate New Code/i });
     fireEvent.click(pairAgainBtn);
     expect(mockSetMode).toHaveBeenCalledWith('pair');
+    expect(mockRetry).toHaveBeenCalled();
   });
 
-  it('includes light and dark theme classes across modal container, tabs, and content surface', () => {
+  it('includes light and dark theme classes across modal container and tabs', () => {
     const { container } = render(
       <TuiWhatsAppPairingModal account={sampleAccount} onClose={vi.fn()} />
     );
@@ -84,12 +85,8 @@ describe('TuiWhatsAppPairingModal', () => {
     expect(modalCard?.className).toContain('bg-white');
     expect(modalCard?.className).toContain('dark:bg-slate-900');
 
-    const tabsContainer = screen.getByText('Pair Device').closest('div');
+    const tabsContainer = screen.getByText('8-Digit Phone Code').closest('div');
     expect(tabsContainer?.className).toContain('bg-slate-100');
     expect(tabsContainer?.className).toContain('dark:bg-slate-800/70');
-
-    const contentSurface = container.querySelector('.min-h-\\[280px\\]');
-    expect(contentSurface?.className).toContain('bg-slate-50');
-    expect(contentSurface?.className).toContain('dark:bg-slate-950/60');
   });
 });

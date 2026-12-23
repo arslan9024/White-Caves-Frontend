@@ -1,6 +1,17 @@
+import type { WhatsAppFleetAccount } from './tuiCampaigns.fp';
+import { toCanonicalSimId } from './primaryMasterCard.fp';
+
 /**
  * Pure FP helpers for TuiWhatsAppPairingModal (AEG-046 / AEG-042).
  */
+
+export function isMasterFleetAccount(acc: WhatsAppFleetAccount): boolean {
+  return acc.role === 'PRIMARY_MASTER' || acc.role === 'MASTER' || acc.id === '***0056';
+}
+
+export function getCanonicalPairingSimId(acc: WhatsAppFleetAccount): string {
+  return isMasterFleetAccount(acc) ? 'sim-0' : toCanonicalSimId(acc.id, false);
+}
 
 export type PairingTab = 'code' | 'qr';
 
