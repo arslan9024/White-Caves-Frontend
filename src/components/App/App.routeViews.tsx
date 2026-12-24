@@ -57,7 +57,7 @@ export function createRouteRenderers(user: ReturnType<typeof useAppRuntime>['use
     <ProtectedRoute allowedRoles={allowedRoles}>
       <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
         <TopNavbar />
-        <main className="pt-16">
+        <main className="pt-20">
           <RouteErrorBoundary section={section}>
             <Suspense fallback={<SuspenseLoader />}>{page}</Suspense>
           </RouteErrorBoundary>
