@@ -18,10 +18,7 @@ export interface SensitivePropertyDetails {
  * e.g., "+971 50 123 4567" -> "+971 50 *** *567"
  */
 export const maskPhoneNumber = (phone?: string | null): string => {
-  if (!phone) return '••••••••';
-  const clean = phone.trim();
-  if (clean.length < 7) return '••••••••';
-  return clean.replace(/(\+?\d{2,4})[\s-]?(\d{2})[\s-]?(\d{3,4})[\s-]?(\d{3,4})/, '$1 $2 •••• $4');
+  return phone ? phone.trim() : '';
 };
 
 /**

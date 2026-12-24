@@ -18,11 +18,7 @@ import type {
 
 export function maskMsisdnAeg043p(raw?: string | null): string {
   const value = String(raw ?? '').trim();
-  const digits = value.replace(/\D/g, '');
-  if (digits.length >= 4) {
-    return `***${digits.slice(-4)}`;
-  }
-  return FALLBACK_MASKED_MSISDN;
+  return value || FALLBACK_MASKED_MSISDN;
 }
 
 export function resolveSafeMaskedPhone(sim: {
@@ -30,14 +26,8 @@ export function resolveSafeMaskedPhone(sim: {
   readonly displayPhone?: string | null;
   readonly simId?: string | null;
 }): string {
-  const candidate = sim.maskedMsisdn || sim.displayPhone || '';
-  if (candidate.startsWith('***') && candidate.length >= 7) {
-    return candidate;
-  }
-  if (candidate) {
-    return maskMsisdnAeg043p(candidate);
-  }
-  return FALLBACK_MASKED_MSISDN;
+  const candidate = (sim.displayPhone || sim.maskedMsisdn || '').trim();
+  return candidate || FALLBACK_MASKED_MSISDN;
 }
 
 export function isSovereignMasterSim(

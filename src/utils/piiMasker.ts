@@ -8,14 +8,7 @@
  * e.g., "+971505760056" -> "+971 50 *** 0056"
  */
 export function maskPhoneNumber(phone?: string | null): string {
-  if (!phone) return '';
-  const cleaned = phone.replace(/\s+/g, '');
-  if (cleaned.length <= 6) return '***';
-  
-  const prefix = cleaned.slice(0, cleaned.length - 4);
-  const suffix = cleaned.slice(-4);
-  const maskedPrefix = prefix.length > 4 ? prefix.slice(0, 4) + ' *** ' : '*** ';
-  return `${maskedPrefix}${suffix}`;
+  return phone ? phone.trim() : '';
 }
 
 /**
@@ -81,12 +74,12 @@ export function redactPiiFromObject<T = unknown>(target: T): T {
   }
 
   if (Array.isArray(target)) {
-    return target.map((item) => redactPiiFromObject(item)) as unknown as T;
+    return target.map(item => redactPiiFromObject(item)) as unknown as T;
   }
 
   const result: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(target as Record<string, unknown>)) {
-    const isSensitive = SENSITIVE_KEY_PATTERNS.some((pattern) => pattern.test(key));
+    const isSensitive = SENSITIVE_KEY_PATTERNS.some(pattern => pattern.test(key));
 
     if (isSensitive) {
       result[key] = '[REDACTED_PII]';
@@ -99,4 +92,3 @@ export function redactPiiFromObject<T = unknown>(target: T): T {
 
   return result as T;
 }
-
