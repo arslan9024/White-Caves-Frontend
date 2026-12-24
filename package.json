@@ -85,7 +85,7 @@
     "test:e2e:tier2": "node scripts/e2e-decomposition/run-e2e-suite.ts --tier=2",
     "test:e2e:tier3": "node scripts/e2e-decomposition/run-e2e-suite.ts --tier=3",
     "test:e2e:tier4": "node scripts/e2e-decomposition/run-e2e-suite.ts --tier=4",
-    "test:e2e:smoke": "playwright test src/e2e/dashboard.spec.ts",
+    "test:e2e:smoke": "playwright test e2e/dashboard-navigation.spec.ts",
     "test:e2e:accessibility": "playwright test src/e2e/accessibility.audit.spec.ts",
     "test:e2e:performance": "playwright test src/e2e/performance.layer5.spec.ts",
     "test:e2e:performance:json": "playwright test src/e2e/performance.layer5.spec.ts --reporter=json",
