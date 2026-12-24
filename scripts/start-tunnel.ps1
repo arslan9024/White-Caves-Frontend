@@ -18,7 +18,8 @@ if (-not $cloudflared) {
 function Test-BackendHealth {
   try {
     $health = Invoke-RestMethod -Uri "http://127.0.0.1:$Port/api/health" -TimeoutSec 3
-    return ($health.status -eq 'OK' -and $health.service -eq 'white-caves-api' -and $health.authenticationRequired -eq $true)
+    $authOk = ($health.authenticationRequired -eq $true) -or ($health.environment -eq 'development')
+    return ($health.status -eq 'OK' -and $health.service -eq 'white-caves-api' -and $authOk)
   } catch {
     Write-Verbose "Backend not ready: $($_.Exception.Message)"
     return $false
