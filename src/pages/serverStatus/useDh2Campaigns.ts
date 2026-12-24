@@ -47,7 +47,8 @@ export function useDh2Campaigns() {
         saveDh2Parts(next);
         return next;
       });
-    } catch {
+    } catch (err) {
+      console.warn('[useDh2Campaigns]', err);
       // ignore if endpoint unavailable
     }
   }, []);
@@ -71,7 +72,8 @@ export function useDh2Campaigns() {
             }))
           );
         }
-      } catch {
+      } catch (err) {
+        console.warn('[useDh2Campaigns]', err);
         // ignore if endpoint unavailable
       }
     })();
@@ -121,7 +123,8 @@ export function useDh2Campaigns() {
               `Part ${part.partNumber} ${nextStatus.toLowerCase()} failed (${res.status}).`
             );
           }
-        } catch {
+        } catch (err) {
+          console.warn('[useDh2Campaigns]', err);
           setActionFeedback(`Network error updating Part ${part.partNumber}.`);
         } finally {
           setBusyPartId(null);
@@ -154,7 +157,8 @@ export function useDh2Campaigns() {
         } else {
           setActionFeedback(`Part 7 Imran Sync failed (${res.status}).`);
         }
-      } catch {
+      } catch (err) {
+        console.warn('[useDh2Campaigns]', err);
         setActionFeedback('Network error running Part 7 Imran Sync.');
       } finally {
         setBusyPartId(null);
@@ -179,7 +183,8 @@ export function useDh2Campaigns() {
         } else {
           setActionFeedback(`Part ${partNumber} retry failed (${res.status}).`);
         }
-      } catch {
+      } catch (err) {
+        console.warn('[useDh2Campaigns]', err);
         setActionFeedback(`Network error retrying Part ${partNumber}.`);
       } finally {
         setBusyPartId(null);
@@ -224,7 +229,8 @@ export function useDh2Campaigns() {
             ? `Part ${payload.partNumber} ${editingId ? 'updated' : 'created'} and synced.`
             : `Part ${payload.partNumber} saved locally (backend returned ${res.status}).`
         );
-      } catch {
+      } catch (err) {
+        console.warn('[useDh2Campaigns]', err);
         setActionFeedback(`Part ${payload.partNumber} saved locally (offline).`);
       }
     },
@@ -243,7 +249,8 @@ export function useDh2Campaigns() {
             ? 'Campaign part deleted.'
             : `Part removed locally (backend returned ${res.status}).`
         );
-      } catch {
+      } catch (err) {
+        console.warn('[useDh2Campaigns]', err);
         setActionFeedback('Part removed locally (offline).');
       }
     },

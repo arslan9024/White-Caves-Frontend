@@ -44,8 +44,8 @@ export function usePairingModalActions({
         await authFetch(`/api/whatsapp/fleet/sims/${encodeURIComponent(simId)}/abort`, {
           method: 'POST',
         });
-      } catch {
-        // best-effort abort
+      } catch (err) {
+        console.warn('[usePairingModalActions] Abort failed', err);
       } finally {
         setIsActionBusy(false);
       }
@@ -139,7 +139,8 @@ export function usePairingModalActions({
         method: 'POST',
       });
       setPingStatus(res.ok ? 'Ping OK — Session responsive' : 'Ping failed — Check connection');
-    } catch {
+    } catch (err) {
+      console.warn('[usePairingModalActions] Test ping failed', err);
       setPingStatus('Ping failed — Network error');
     } finally {
       setIsActionBusy(false);

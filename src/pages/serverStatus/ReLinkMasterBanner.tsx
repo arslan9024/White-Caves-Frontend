@@ -34,7 +34,8 @@ export const ReLinkMasterBanner: React.FC<ReLinkMasterBannerProps> = ({ visible,
       const code = res.code ?? res.data?.pairingCode ?? null;
       setPairingCode(code);
       onPaired?.();
-    } catch {
+    } catch (err) {
+      console.warn('[ReLinkMasterBanner] Failed to request pairing code', err);
       setError('Failed to request pairing code for ***0056');
     } finally {
       setRequesting(false);

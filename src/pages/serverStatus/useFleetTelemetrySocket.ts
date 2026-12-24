@@ -58,8 +58,8 @@ export function useFleetTelemetrySocket() {
         lastSnapshotGenRef.current = json.data.generation;
         setSnapshot(json.data);
       }
-    } catch {
-      // Non-fatal initial sync error
+    } catch (err) {
+      console.warn('[useFleetTelemetrySocket] Initial snapshot sync failed', err);
     }
   }, []);
 

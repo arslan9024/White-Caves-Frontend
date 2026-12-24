@@ -34,7 +34,8 @@ export const WhatsAppVaultControls: React.FC = () => {
       if (json?.success && Array.isArray(json.data?.sessions)) {
         setSessions(json.data.sessions);
       }
-    } catch {
+    } catch (err) {
+      console.warn('[WhatsAppVaultControls] Failed to load vault status', err);
       setFeedback('Failed to load vault status');
     } finally {
       setLoading(false);
@@ -67,7 +68,8 @@ export const WhatsAppVaultControls: React.FC = () => {
       } else {
         setFeedback(json?.error ?? `Failed to ${action}`);
       }
-    } catch {
+    } catch (err) {
+      console.warn('[WhatsAppVaultControls] Network error during vault action', err);
       setFeedback(`Network error during ${action}`);
     } finally {
       setBusyId(null);

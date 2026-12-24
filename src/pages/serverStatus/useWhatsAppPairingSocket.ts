@@ -2,6 +2,9 @@
 import { useEffect } from 'react';
 import { io, type Socket } from 'socket.io-client';
 import { authFetch } from '../../utils/authFetch';
+import { resolveSocketUrl } from '../../config/socketConfig';
+import { getActiveSocketAuthToken } from '../../services/socketAuthSync';
+import { FLEET_SOCKET_PATH } from './whatsappFleet/fleetRoles.constants';
 import { resolveCanonicalPairingSimId } from './useWaWebLoadTimer';
 import type { WhatsAppFleetAccount } from './tuiCampaigns.fp';
 import type { PairingMachineAction } from '../../features/whatsapp/pairingMachine.fp';
@@ -34,7 +37,13 @@ export function useWhatsAppPairingSocket({
 }: UseWhatsAppPairingSocketParams): void {
   useEffect(() => {
     if (!account) return;
-    const socket: Socket = io({ withCredentials: true, transports: ['websocket', 'polling'] });
+    const token = getActiveSocketAuthToken();
+    const socket: Socket = io(resolveSocketUrl(), {
+      path: FLEET_SOCKET_PATH,
+      withCredentials: true,
+      transports: ['websocket', 'polling'],
+      ...(token ? { auth: { token } } : {}),
+    });
     const canonicalId = resolveCanonicalPairingSimId(account);
 
     const matchesSimId = (incomingId?: string, maskedMsisdn?: string): boolean => {

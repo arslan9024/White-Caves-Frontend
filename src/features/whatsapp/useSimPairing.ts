@@ -44,8 +44,8 @@ export function useSimPairing(simId: string, phone: string) {
         if (res?.paired || s === 'ONLINE' || s === 'CONNECTED' || s === 'READY' || s === 'PAIRED') {
           setIsLinked(true);
         }
-      } catch {
-        // Keep polling until linked or modal closes
+      } catch (err) {
+        console.warn('[useSimPairing] Pairing status poll failed', err);
       }
     };
     const interval = setInterval(poll, PAIRING_STATUS_POLL_MS);
