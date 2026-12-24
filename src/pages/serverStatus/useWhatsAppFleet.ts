@@ -98,7 +98,7 @@ export function useWhatsAppFleet() {
         const res = await authFetch(FLEET_API_ENDPOINTS.reconnectOne(acc.id), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({}),
+          body: JSON.stringify({ generation: 'LATEST' }),
         });
         if (!res.ok) throw new Error(`Reconnect failed (HTTP ${res.status})`);
         const json = (await res.json().catch(() => ({}))) as {
@@ -109,10 +109,14 @@ export function useWhatsAppFleet() {
         if (json.success === false) {
           throw new Error(json.error || 'Reconnect failed');
         }
-        if (json.data?.mode === 'FALLBACK_PAIRING' || json.data?.orphanedDeviceWarning) {
+        if (
+          json.data?.mode === 'FALLBACK_PAIRING' ||
+          json.data?.mode === 'NEEDS_PAIRING' ||
+          json.data?.orphanedDeviceWarning
+        ) {
           setErrorMsg(
             json.data.orphanedDeviceWarning ||
-              'Session desynced — please use Pair Now (QR / Pairing Code).'
+              'Saved vault session could not be restored — please use Pair Now (QR / Pairing Code).'
           );
         }
         await refreshFleet();
