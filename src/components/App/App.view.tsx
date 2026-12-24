@@ -55,9 +55,10 @@ export function AppView() {
     renderSignedInPage,
     renderGuestOnlyPage,
     renderProtectedPortalPage,
+    renderProtectedTopNavPage,
     renderProtectedRedirect,
   } = createRouteRenderers(user);
-  const whatsappFleetElement = renderProtectedAppPage(<WhatsAppFleetPage />, 'WhatsApp Fleet', [
+  const whatsappFleetElement = renderProtectedTopNavPage(<WhatsAppFleetPage />, 'WhatsApp Fleet', [
     CANONICAL_SUPERUSER_ROLE,
     'owner',
     'managing_director',

@@ -1,6 +1,7 @@
 import { Suspense, type ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { UnifiedWorkspaceLayout } from '../../layouts/UnifiedWorkspaceLayout';
+import TopNavbar from '../../components/TopNavbar/TopNavbar';
 import PortalLayout from '../../components/portal/PortalLayout';
 import type { PortalType } from '../../components/portal/PortalNavbar';
 import SuspenseLoader from '../../components/common/SuspenseLoader';
@@ -48,6 +49,22 @@ export function createRouteRenderers(user: ReturnType<typeof useAppRuntime>['use
       </PortalLayout>
     </ProtectedRoute>
   );
+  const renderProtectedTopNavPage = (
+    page: ReactNode,
+    section: string,
+    allowedRoles?: string[]
+  ): ReactNode => (
+    <ProtectedRoute allowedRoles={allowedRoles}>
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+        <TopNavbar />
+        <main className="pt-16">
+          <RouteErrorBoundary section={section}>
+            <Suspense fallback={<SuspenseLoader />}>{page}</Suspense>
+          </RouteErrorBoundary>
+        </main>
+      </div>
+    </ProtectedRoute>
+  );
   const renderProtectedRedirect = (to: string, allowedRoles?: string[]): ReactNode => (
     <ProtectedRoute allowedRoles={allowedRoles}>
       <Navigate to={to} replace />
@@ -59,6 +76,7 @@ export function createRouteRenderers(user: ReturnType<typeof useAppRuntime>['use
     renderSignedInPage,
     renderGuestOnlyPage,
     renderProtectedPortalPage,
+    renderProtectedTopNavPage,
     renderProtectedRedirect,
   };
 }
