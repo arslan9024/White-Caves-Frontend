@@ -32,6 +32,7 @@ export interface FleetSimRowProps {
   readonly sim: FleetSim;
   readonly isPinnedMaster?: boolean;
   readonly onPair: (simId: string) => void;
+  readonly onEdit: (sim: FleetSim) => void;
   readonly onSyncVault: (simId: string) => void;
   readonly onDisconnect: (simId: string) => void;
   readonly onDelete: (simId: string) => void;
@@ -41,6 +42,7 @@ export const FleetSimRow: React.FC<FleetSimRowProps> = ({
   sim,
   isPinnedMaster = false,
   onPair,
+  onEdit,
   onSyncVault,
   onDisconnect,
   onDelete,
@@ -275,6 +277,14 @@ export const FleetSimRow: React.FC<FleetSimRowProps> = ({
               </button>
               <button
                 type="button"
+                onClick={() => onEdit(sim)}
+                aria-label={`Edit ${sim.label}`}
+                className="rounded-md border border-slate-300 p-1 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              >
+                <Pencil className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
                 onClick={() => onDelete(sim.simId)}
                 aria-label={`Delete ${sim.label}`}
                 className="rounded-md border border-red-200 p-1 text-red-600 hover:bg-red-50 dark:border-red-900/60 dark:hover:bg-red-950/40"
@@ -303,6 +313,16 @@ export const FleetSimRow: React.FC<FleetSimRowProps> = ({
 
         {menuOpen && isReady && (
           <div className="absolute right-4 top-11 z-20 w-36 rounded-lg border border-slate-200 bg-white py-1 text-left shadow-lg dark:border-slate-800 dark:bg-slate-950">
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                onEdit(sim);
+              }}
+              className="block w-full px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-900"
+            >
+              Edit SIM
+            </button>
             <button
               type="button"
               onClick={() => {

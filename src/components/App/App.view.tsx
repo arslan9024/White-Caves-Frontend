@@ -57,18 +57,14 @@ export function AppView() {
     renderProtectedPortalPage,
     renderProtectedRedirect,
   } = createRouteRenderers(user);
-  const whatsappFleetElement = import.meta.env.DEV ? (
-    <WhatsAppFleetPage />
-  ) : (
-    renderProtectedAppPage(<WhatsAppFleetPage />, 'WhatsApp Fleet', [
-      CANONICAL_SUPERUSER_ROLE,
-      'owner',
-      'managing_director',
-      'founder',
-      'ceo',
-      'admin',
-    ])
-  );
+  const whatsappFleetElement = renderProtectedAppPage(<WhatsAppFleetPage />, 'WhatsApp Fleet', [
+    CANONICAL_SUPERUSER_ROLE,
+    'owner',
+    'managing_director',
+    'founder',
+    'ceo',
+    'admin',
+  ]);
 
   return (
     <AppProviders>

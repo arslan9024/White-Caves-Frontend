@@ -11,6 +11,7 @@ import { AEGIS_TABLE } from '../../../styles/aegisTokens.styles';
 export interface FleetUnifiedTableProps {
   readonly sims: readonly FleetSim[];
   readonly onPair: (simId: string) => void;
+  readonly onEdit: (sim: FleetSim) => void;
   readonly onSyncVault: (simId: string) => void;
   readonly onDisconnect: (simId: string) => void;
   readonly onDelete: (simId: string) => void;
@@ -19,6 +20,7 @@ export interface FleetUnifiedTableProps {
 export const FleetUnifiedTable: React.FC<FleetUnifiedTableProps> = ({
   sims,
   onPair,
+  onEdit,
   onSyncVault,
   onDisconnect,
   onDelete,
@@ -49,6 +51,7 @@ export const FleetUnifiedTable: React.FC<FleetUnifiedTableProps> = ({
                 sim={sim}
                 isPinnedMaster={idx === 0 && sim.role === 'MASTER' && sim.status === 'READY'}
                 onPair={onPair}
+                onEdit={onEdit}
                 onSyncVault={onSyncVault}
                 onDisconnect={onDisconnect}
                 onDelete={onDelete}

@@ -19,14 +19,16 @@ import {
 } from './logic/fleetMapStore.fp';
 import { FleetCommandHeader } from './components/FleetCommandHeader';
 import { FleetControlToolbar } from './components/FleetControlToolbar';
-import { FleetSimCrudTab } from './components/FleetSimCrudTab';
+import { FleetSimCrudModal } from './components/FleetSimCrudModal';
 import { FleetUnifiedTable } from './components/FleetUnifiedTable';
 import { TuiWhatsAppPairingModal } from '../../pages/serverStatus/TuiWhatsAppPairingModal';
 import { selectFleetTelemetry, type FleetSimEntity } from './store/fleetStore.fp';
 
 export const WhatsAppFleetPage: React.FC = () => {
   const [fleetMap, setFleetMap] = useState<FleetSimMap>(() => new Map());
-  const [showCrudPanel, setShowCrudPanel] = useState<boolean>(false);
+  const [crudModal, setCrudModal] = useState<{ mode: 'create' | 'edit'; sim?: FleetSim } | null>(
+    null
+  );
   const [statusFilter, setStatusFilter] = useState<FleetFilterTab>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [pairingSimId, setPairingSimId] = useState<string | null>(null);
@@ -185,23 +187,9 @@ export const WhatsAppFleetPage: React.FC = () => {
           socketConnected={socketConnected}
           isReconciling={isReconciling}
           onReconcile={handleReconcile}
-          onAddSim={() => setShowCrudPanel(prev => !prev)}
+          onAddSim={() => setCrudModal({ mode: 'create' })}
         />
       </div>
-
-      {showCrudPanel && (
-        <FleetSimCrudTab
-          sims={allSimsSorted}
-          onSimUpserted={sim => {
-            setFleetMap(prev => upsertFleetSim(prev, sim));
-            void fetchFleetHealth();
-          }}
-          onSimDeleted={id => {
-            setFleetMap(prev => removeFleetSim(prev, id));
-            void fetchFleetHealth();
-          }}
-        />
-      )}
 
       <div className="space-y-3">
         <FleetControlToolbar
@@ -214,11 +202,24 @@ export const WhatsAppFleetPage: React.FC = () => {
         <FleetUnifiedTable
           sims={visibleSims}
           onPair={setPairingSimId}
+          onEdit={sim => setCrudModal({ mode: 'edit', sim })}
           onSyncVault={handleSyncVault}
           onDisconnect={handleDisconnect}
           onDelete={handleDelete}
         />
       </div>
+
+      <FleetSimCrudModal
+        isOpen={crudModal !== null}
+        mode={crudModal?.mode ?? 'create'}
+        initialSim={crudModal?.sim ?? null}
+        simCount={allSimsSorted.length}
+        onClose={() => setCrudModal(null)}
+        onSimUpserted={sim => {
+          setFleetMap(prev => upsertFleetSim(prev, sim));
+          void fetchFleetHealth();
+        }}
+      />
 
       <TuiWhatsAppPairingModal
         account={pairingAccount}
