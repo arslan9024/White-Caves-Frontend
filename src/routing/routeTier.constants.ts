@@ -1,4 +1,13 @@
 export const MD_APEX_ROLE = 'MD' as const;
+export const MD_APEX_ROLES = new Set([
+  'MD',
+  'MANAGING_DIRECTOR',
+  'OWNER',
+  'FOUNDER',
+  'CEO',
+  'ADMIN',
+  'SUPERUSER',
+]);
 export const MD_APEX_ACTOR_ID = 'MD-01' as const;
 
 export const APP_ORIGIN_ENV_KEYS = {

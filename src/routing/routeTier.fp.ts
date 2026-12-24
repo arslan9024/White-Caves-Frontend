@@ -1,4 +1,4 @@
-import { DEFAULT_APP_ORIGINS, MD_APEX_ROLE } from './routeTier.constants';
+import { DEFAULT_APP_ORIGINS, MD_APEX_ROLES } from './routeTier.constants';
 import { ROUTE_TIER_MANIFEST } from './routeTier.data';
 import type {
   ClassifiedData,
@@ -16,7 +16,8 @@ export function findRouteTierEntry(pathname: string): RouteTierEntry | undefined
 }
 
 export function canAccessConfidentialRoute(userRole?: string): boolean {
-  return userRole?.toUpperCase() === MD_APEX_ROLE;
+  if (!userRole) return false;
+  return MD_APEX_ROLES.has(userRole.trim().toUpperCase());
 }
 
 export function canViewClassification(
