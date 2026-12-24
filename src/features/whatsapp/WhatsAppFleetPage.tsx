@@ -236,8 +236,14 @@ export const WhatsAppFleetPage: React.FC = () => {
       ) : (
         <FleetSimCrudTab
           sims={allSimsSorted}
-          onSimUpserted={sim => setFleetMap(prev => upsertFleetSim(prev, sim))}
-          onSimDeleted={id => setFleetMap(prev => removeFleetSim(prev, id))}
+          onSimUpserted={sim => {
+            setFleetMap(prev => upsertFleetSim(prev, sim));
+            void fetchFleetHealth();
+          }}
+          onSimDeleted={id => {
+            setFleetMap(prev => removeFleetSim(prev, id));
+            void fetchFleetHealth();
+          }}
         />
       )}
 

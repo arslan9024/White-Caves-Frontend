@@ -4,6 +4,7 @@
 // ============================================================================
 
 import React, { useState } from 'react';
+import { authFetch } from '../../../utils/authFetch';
 import type { CreateFleetSimInput, FleetSim, FleetSimRole } from '../types/fleet.types';
 
 const ROLES: readonly FleetSimRole[] = ['MASTER', 'CAPTAIN', 'HUNTER', 'AGENT'];
@@ -40,7 +41,7 @@ export const FleetSimCrudTab: React.FC<FleetSimCrudTabProps> = ({
         ...form,
         simId: form.simId.trim() || nextSimId,
       };
-      const res = await fetch('/api/whatsapp/fleet/sims', {
+      const res = await authFetch('/api/whatsapp/fleet/sims', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -48,9 +49,12 @@ export const FleetSimCrudTab: React.FC<FleetSimCrudTabProps> = ({
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error || 'Failed to register SIM');
 
-      onSimUpserted(data.sim);
+      const createdSim: FleetSim | undefined = data?.sim ?? data?.data;
+      if (!createdSim?.simId) throw new Error('Invalid server response: missing SIM payload');
+
+      onSimUpserted(createdSim);
       setForm({ simId: '', phoneNumber: '', role: 'AGENT', label: '' });
-      setFeedback(`Registered ${data.sim.simId} into Fleet Map.`);
+      setFeedback(`Registered ${createdSim.simId} into Fleet Map.`);
     } catch (err) {
       setFeedback(err instanceof Error ? err.message : 'Error adding SIM');
     } finally {
@@ -59,19 +63,20 @@ export const FleetSimCrudTab: React.FC<FleetSimCrudTabProps> = ({
   };
 
   const handleRoleChange = async (simId: string, role: FleetSimRole) => {
-    const res = await fetch(`/api/whatsapp/fleet/sims/${encodeURIComponent(simId)}`, {
+    const res = await authFetch(`/api/whatsapp/fleet/sims/${encodeURIComponent(simId)}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ role }),
     });
     if (res.ok) {
       const data = await res.json();
-      onSimUpserted(data.sim);
+      const updatedSim: FleetSim | undefined = data?.sim ?? data?.data;
+      if (updatedSim?.simId) onSimUpserted(updatedSim);
     }
   };
 
   const handleDelete = async (simId: string) => {
-    const res = await fetch(`/api/whatsapp/fleet/sims/${encodeURIComponent(simId)}`, {
+    const res = await authFetch(`/api/whatsapp/fleet/sims/${encodeURIComponent(simId)}`, {
       method: 'DELETE',
     });
     if (res.ok) onSimDeleted(simId);
