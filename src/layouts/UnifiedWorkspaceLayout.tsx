@@ -105,6 +105,7 @@ export const UnifiedWorkspaceLayout: React.FC<UnifiedWorkspaceLayoutProps> = ({
     <div className={`uwl-root ${AEGIS_SHELL.root}`}>
       {/* ── FIXED TOP NAVBAR ────────────────────────────────────────────────── */}
       <TopNavbar
+        sticky
         isMDMode={isLevel5}
         activeWorkspace={navState.activeWorkspace}
         isLeftSidebarOpen={navState.isLeftSidebarOpen}
