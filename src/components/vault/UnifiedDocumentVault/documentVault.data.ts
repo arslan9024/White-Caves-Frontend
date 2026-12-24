@@ -1,0 +1,48 @@
+import type { VaultDocument } from './documentVault.types';
+
+export const INITIAL_VAULT_DOCUMENTS: readonly VaultDocument[] = [
+  {
+    id: 'doc-01',
+    title: 'Sales & Purchase Agreement (SPA)',
+    category: 'spa',
+    status: 'verified',
+    fileType: 'PDF',
+    sizeLabel: '14.2 MB',
+    uploadedAt: '2026-12-20',
+    referenceCode: 'DLD-SPA-99412',
+    propertyName: 'Palm Jebel Ali Villa #14',
+  },
+  {
+    id: 'doc-02',
+    title: 'Ejari Tenancy Contract #4410',
+    category: 'ejari',
+    status: 'verified',
+    fileType: 'PDF',
+    sizeLabel: '1.8 MB',
+    uploadedAt: '2026-12-21',
+    referenceCode: 'EJARI-2026-4410',
+    propertyName: 'Marina Gate II #2405',
+  },
+  {
+    id: 'doc-03',
+    title: 'Oqood Pre-Registration Certificate',
+    category: 'oqood',
+    status: 'pending_review',
+    fileType: 'PDF',
+    sizeLabel: '2.1 MB',
+    uploadedAt: '2026-12-22',
+    referenceCode: 'OQOOD-77821',
+    propertyName: 'Boulevard Point PH-02',
+  },
+  {
+    id: 'doc-04',
+    title: 'Escrow Payment Receipts Bundle',
+    category: 'receipt',
+    status: 'verified',
+    fileType: 'ZIP',
+    sizeLabel: '6.4 MB',
+    uploadedAt: '2026-12-23',
+    referenceCode: 'RCPT-2026-088',
+    propertyName: 'Palm Jebel Ali Villa #14',
+  },
+];
