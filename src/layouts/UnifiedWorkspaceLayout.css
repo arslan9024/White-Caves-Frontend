@@ -22,4 +22,5 @@
 
 .uwl-content-body {
   overscroll-behavior: contain;
+  scroll-padding-top: 1.25rem;
 }

@@ -8,52 +8,52 @@
 :root,
 [data-theme='light'] {
   /* Brand Accents — Luxury Crimson Red */
-  --color-primary: #EF4444;
-  --color-primary-dark: #DC2626;
+  --color-primary: #ef4444;
+  --color-primary-dark: #dc2626;
   --color-primary-light: rgba(239, 68, 68, 0.12);
-  --primary-color: #EF4444;
-  --accent-gold: #EF4444;
-  --color-gold: #EF4444;
+  --primary-color: #ef4444;
+  --accent-gold: #ef4444;
+  --color-gold: #ef4444;
 
   /* Neutral Base Palette */
-  --color-white: #FFFFFF;
-  --color-off-white: #FAFAFA;
-  --color-black: #0F172A;
+  --color-white: #ffffff;
+  --color-off-white: #fafafa;
+  --color-black: #0f172a;
   --color-dark-gray: #334155;
-  --color-medium-gray: #64748B;
-  --color-light-gray: #F1F5F9;
+  --color-medium-gray: #64748b;
+  --color-light-gray: #f1f5f9;
 
   /* Functional Status Colors */
-  --color-success: #10B981;
-  --color-warning: #F59E0B;
-  --color-error: #EF4444;
-  --color-info: #3B82F6;
+  --color-success: #10b981;
+  --color-warning: #f59e0b;
+  --color-error: #ef4444;
+  --color-info: #3b82f6;
 
   /* Light Theme Surfaces & Backgrounds */
-  --bg-primary: #FFFFFF;
-  --bg-secondary: #F8FAFC;
-  --bg-tertiary: #F1F5F9;
-  --bg-dark: #0F172A;
+  --bg-primary: #ffffff;
+  --bg-secondary: #f8fafc;
+  --bg-tertiary: #f1f5f9;
+  --bg-dark: #0f172a;
   --bg-overlay: rgba(15, 23, 42, 0.6);
   --bg-glass: rgba(255, 255, 255, 0.88);
-  --bg-card: #FFFFFF;
-  --bg-input: #FFFFFF;
-  --bg-hover: #F8FAFC;
-  --surface-primary: #FFFFFF;
-  --surface-secondary: #F8FAFC;
+  --bg-card: #ffffff;
+  --bg-input: #ffffff;
+  --bg-hover: #f8fafc;
+  --surface-primary: #ffffff;
+  --surface-secondary: #f8fafc;
 
   /* High-Contrast Light Mode Typography */
-  --text-primary: #0F172A;
+  --text-primary: #0f172a;
   --text-secondary: #334155;
-  --text-muted: #64748B;
-  --text-inverse: #FFFFFF;
-  --text-link: #EF4444;
-  --text-link-hover: #DC2626;
+  --text-muted: #64748b;
+  --text-inverse: #ffffff;
+  --text-link: #ef4444;
+  --text-link-hover: #dc2626;
 
   /* Light Theme Borders */
-  --border-color: #E2E8F0;
-  --border-light: #F1F5F9;
-  --border-input: #CBD5E1;
+  --border-color: #e2e8f0;
+  --border-light: #f1f5f9;
+  --border-input: #cbd5e1;
   --border-radius: 8px;
   --border-radius-sm: 4px;
   --border-radius-lg: 12px;
@@ -94,9 +94,16 @@
   --z-navbar: 1000;
 
   /* Navigation */
-  --nav-bg: #FFFFFF;
-  --nav-text: #0F172A;
-  --nav-text-muted: #64748B;
+  --topbar-height: 68px;
+  --nav-bg: #ffffff;
+  --nav-text: #0f172a;
+  --nav-text-muted: #64748b;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --topbar-height: 60px;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -105,47 +112,47 @@
 [data-theme='dark'],
 .dark-mode {
   /* Brand Accents — Bright Crimson */
-  --color-primary: #EF4444;
-  --color-primary-dark: #DC2626;
+  --color-primary: #ef4444;
+  --color-primary-dark: #dc2626;
   --color-primary-light: rgba(239, 68, 68, 0.2);
-  --primary-color: #EF4444;
-  --accent-gold: #EF4444;
-  --color-gold: #EF4444;
+  --primary-color: #ef4444;
+  --accent-gold: #ef4444;
+  --color-gold: #ef4444;
 
   /* Neutral Base Palette */
-  --color-white: #FFFFFF;
+  --color-white: #ffffff;
   --color-off-white: #111827;
-  --color-black: #0B0F17;
-  --color-dark-gray: #1F2937;
-  --color-medium-gray: #94A3B8;
+  --color-black: #0b0f17;
+  --color-dark-gray: #1f2937;
+  --color-medium-gray: #94a3b8;
   --color-light-gray: #334155;
 
   /* Functional Status Colors */
-  --color-success: #34D399;
-  --color-warning: #FBBF24;
-  --color-error: #F87171;
-  --color-info: #60A5FA;
+  --color-success: #34d399;
+  --color-warning: #fbbf24;
+  --color-error: #f87171;
+  --color-info: #60a5fa;
 
   /* Dark Theme Surfaces & Backgrounds */
-  --bg-primary: #0B0F17;
+  --bg-primary: #0b0f17;
   --bg-secondary: #111827;
-  --bg-tertiary: #1F2937;
-  --bg-dark: #0B0F17;
+  --bg-tertiary: #1f2937;
+  --bg-dark: #0b0f17;
   --bg-overlay: rgba(0, 0, 0, 0.85);
   --bg-glass: rgba(17, 24, 39, 0.9);
   --bg-card: #111827;
-  --bg-input: #1F2937;
+  --bg-input: #1f2937;
   --bg-hover: rgba(239, 68, 68, 0.12);
-  --surface-primary: #0B0F17;
+  --surface-primary: #0b0f17;
   --surface-secondary: #111827;
 
   /* Crisp High-Contrast Dark Mode Typography */
-  --text-primary: #F8FAFC;
-  --text-secondary: #E2E8F0;
-  --text-muted: #94A3B8;
-  --text-inverse: #0B0F17;
-  --text-link: #EF4444;
-  --text-link-hover: #F87171;
+  --text-primary: #f8fafc;
+  --text-secondary: #e2e8f0;
+  --text-muted: #94a3b8;
+  --text-inverse: #0b0f17;
+  --text-link: #ef4444;
+  --text-link-hover: #f87171;
 
   /* Dark Theme Borders */
   --border-color: rgba(255, 255, 255, 0.1);
@@ -161,9 +168,9 @@
   --shadow-card: 0 4px 20px -2px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.05);
 
   /* Navigation in Dark Mode */
-  --nav-bg: #0B0F17;
-  --nav-text: #F8FAFC;
-  --nav-text-muted: #94A3B8;
+  --nav-bg: #0b0f17;
+  --nav-text: #f8fafc;
+  --nav-text-muted: #94a3b8;
 }
 
 /* --------------------------------------------------------------------------
@@ -264,7 +271,7 @@ body {
 
 .btn-primary {
   background: var(--color-primary);
-  color: #FFFFFF;
+  color: #ffffff;
 }
 
 .btn-primary:hover {
@@ -291,7 +298,7 @@ body {
 
 .btn-outline:hover {
   background: var(--color-primary);
-  color: #FFFFFF;
+  color: #ffffff;
 }
 
 /* Form Controls */
@@ -669,7 +676,7 @@ textarea::placeholder {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #FFFFFF;
+  color: #ffffff;
   font-weight: 600;
   font-size: 0.9rem;
   overflow: hidden;
