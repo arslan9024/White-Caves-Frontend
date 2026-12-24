@@ -2,7 +2,7 @@ import styled from 'styled-components';
 import { motion } from 'framer-motion';
 
 export const NavbarContainer = styled(motion.nav)<{ $sticky?: boolean }>`
-  position: ${({ $sticky }) => ($sticky ? 'sticky' : 'fixed')};
+  position: ${({ $sticky = true }) => ($sticky ? 'sticky' : 'fixed')};
   top: 0;
   left: 0;
   width: 100%;

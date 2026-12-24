@@ -1,0 +1,24 @@
+/* ============================================================================
+ * FILE: White-Caves-Frontend/src/features/whatsapp/WhatsAppFleetPage.css
+ * AEGIS V6.0 | 12-Way Category #7 (styles) — Dedicated Fleet Page CSS
+ * ============================================================================ */
+
+.wc-fleet-page {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  overflow-x: hidden;
+}
+
+.wc-fleet-header-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.wc-fleet-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}

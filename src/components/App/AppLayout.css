@@ -1,0 +1,21 @@
+/* ============================================================================
+ * FILE: White-Caves-Frontend/src/components/App/AppLayout.css
+ * AEGIS V6.0 | 12-Way Category #7 (styles) — Dedicated App Shell Layout CSS
+ * ============================================================================ */
+
+.wc-topnav-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: #f8fafc;
+}
+
+[data-theme='dark'] .wc-topnav-shell {
+  background-color: #020617;
+}
+
+.wc-topnav-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-top: 1.25rem;
+}

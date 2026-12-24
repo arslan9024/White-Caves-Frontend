@@ -23,6 +23,7 @@ import { FleetSimCrudModal } from './components/FleetSimCrudModal';
 import { FleetUnifiedTable } from './components/FleetUnifiedTable';
 import { TuiWhatsAppPairingModal } from '../../pages/serverStatus/TuiWhatsAppPairingModal';
 import { selectFleetTelemetry, type FleetSimEntity } from './store/fleetStore.fp';
+import './WhatsAppFleetPage.css';
 
 export const WhatsAppFleetPage: React.FC = () => {
   const [fleetMap, setFleetMap] = useState<FleetSimMap>(() => new Map());
@@ -184,8 +185,8 @@ export const WhatsAppFleetPage: React.FC = () => {
   );
 
   return (
-    <div className="space-y-3 overflow-x-hidden">
-      <div className="space-y-3 mb-4">
+    <div className="wc-fleet-page">
+      <div className="wc-fleet-header-wrap">
         <FleetCommandHeader
           telemetry={telemetry}
           socketConnected={socketConnected}
@@ -195,7 +196,7 @@ export const WhatsAppFleetPage: React.FC = () => {
         />
       </div>
 
-      <div className="space-y-3">
+      <div className="wc-fleet-body">
         <FleetControlToolbar
           statusFilter={statusFilter}
           counts={counts}
