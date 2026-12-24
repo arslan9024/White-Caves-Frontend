@@ -26,7 +26,7 @@ import { selectFleetTelemetry, type FleetSimEntity } from './store/fleetStore.fp
 
 export const WhatsAppFleetPage: React.FC = () => {
   const [fleetMap, setFleetMap] = useState<FleetSimMap>(() => new Map());
-  const [activeTab, setActiveTab] = useState<'FLEET' | 'CRUD'>('FLEET');
+  const [showCrudPanel, setShowCrudPanel] = useState<boolean>(false);
   const [statusFilter, setStatusFilter] = useState<FleetFilterTab>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [pairingSimId, setPairingSimId] = useState<string | null>(null);
@@ -185,55 +185,11 @@ export const WhatsAppFleetPage: React.FC = () => {
           socketConnected={socketConnected}
           isReconciling={isReconciling}
           onReconcile={handleReconcile}
-          onAddSim={() => setActiveTab('CRUD')}
+          onAddSim={() => setShowCrudPanel(prev => !prev)}
         />
-
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-2.5 dark:border-slate-800">
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => setActiveTab('FLEET')}
-              className={`rounded-md px-3.5 py-1.5 text-xs font-semibold ${
-                activeTab === 'FLEET'
-                  ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-950'
-                  : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-900'
-              }`}
-            >
-              Fleet Management ({counts.ALL})
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('CRUD')}
-              className={`rounded-md px-3.5 py-1.5 text-xs font-semibold ${
-                activeTab === 'CRUD'
-                  ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-950'
-                  : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-900'
-              }`}
-            >
-              Add &amp; Manage SIMs (CRUD)
-            </button>
-          </div>
-        </div>
       </div>
 
-      {activeTab === 'FLEET' ? (
-        <div className="space-y-3">
-          <FleetControlToolbar
-            statusFilter={statusFilter}
-            counts={counts}
-            searchQuery={searchQuery}
-            onFilterChange={setStatusFilter}
-            onSearchChange={setSearchQuery}
-          />
-          <FleetUnifiedTable
-            sims={visibleSims}
-            onPair={setPairingSimId}
-            onSyncVault={handleSyncVault}
-            onDisconnect={handleDisconnect}
-            onDelete={handleDelete}
-          />
-        </div>
-      ) : (
+      {showCrudPanel && (
         <FleetSimCrudTab
           sims={allSimsSorted}
           onSimUpserted={sim => {
@@ -246,6 +202,23 @@ export const WhatsAppFleetPage: React.FC = () => {
           }}
         />
       )}
+
+      <div className="space-y-3">
+        <FleetControlToolbar
+          statusFilter={statusFilter}
+          counts={counts}
+          searchQuery={searchQuery}
+          onFilterChange={setStatusFilter}
+          onSearchChange={setSearchQuery}
+        />
+        <FleetUnifiedTable
+          sims={visibleSims}
+          onPair={setPairingSimId}
+          onSyncVault={handleSyncVault}
+          onDisconnect={handleDisconnect}
+          onDelete={handleDelete}
+        />
+      </div>
 
       <TuiWhatsAppPairingModal
         account={pairingAccount}

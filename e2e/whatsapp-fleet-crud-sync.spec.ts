@@ -27,14 +27,19 @@ async function gotoFleetAuthenticated(page: Page) {
     name: /Quick Access: Sign in as Arslan Malik/i,
   });
   const crudTabBtn = page.getByRole('button', { name: 'Add & Manage SIMs (CRUD)' });
+  const sidebarFleetBtn = page.getByRole('button', { name: 'WhatsApp Fleet' });
 
-  await expect(quickAccessBtn.or(crudTabBtn)).toBeVisible({ timeout: 15000 });
+  await expect(quickAccessBtn.or(crudTabBtn).or(sidebarFleetBtn)).toBeVisible({ timeout: 15000 });
 
   if (await quickAccessBtn.isVisible()) {
     await quickAccessBtn.click();
     await expect(quickAccessBtn).toBeHidden({ timeout: 15000 });
     await page.goto(FLEET_ROUTE, { waitUntil: 'domcontentloaded' });
+  } else if (!(await crudTabBtn.isVisible()) && (await sidebarFleetBtn.isVisible())) {
+    await sidebarFleetBtn.click();
   }
+
+  await expect(crudTabBtn).toBeVisible({ timeout: 15000 });
 }
 
 test.describe('WhatsApp Fleet CRUD-to-Pairing & Teardown Sync', () => {

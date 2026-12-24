@@ -9,13 +9,16 @@ test.describe('WhatsApp Fleet Master Live Duo Verification', () => {
   }) => {
     await page.goto(FLEET_URL);
 
-    // Wait for either the protected route content or the login screen to finish mounting
+    // Wait for either the protected route content, sidebar nav, or the login screen to finish mounting
     const quickAccessBtn = page.getByRole('button', {
       name: /Quick Access: Sign in as Arslan Malik/i,
     });
     const fleetContent = page.getByText(/(\*\*\*0056|\+971505760056)/).first();
+    const sidebarFleetBtn = page.getByRole('button', { name: 'WhatsApp Fleet' });
 
-    await expect(quickAccessBtn.or(fleetContent)).toBeVisible({ timeout: 15000 });
+    await expect(quickAccessBtn.or(fleetContent).or(sidebarFleetBtn)).toBeVisible({
+      timeout: 15000,
+    });
 
     if (await quickAccessBtn.isVisible()) {
       await quickAccessBtn.click();
@@ -23,6 +26,8 @@ test.describe('WhatsApp Fleet Master Live Duo Verification', () => {
       await expect(quickAccessBtn).toBeHidden({ timeout: 15000 });
       await page.waitForLoadState('networkidle');
       await page.goto(FLEET_URL);
+    } else if (!(await fleetContent.isVisible()) && (await sidebarFleetBtn.isVisible())) {
+      await sidebarFleetBtn.click();
     }
 
     await expect(fleetContent).toBeVisible({ timeout: 15000 });
