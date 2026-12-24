@@ -89,5 +89,18 @@ describe('useWhatsAppFleetSync', () => {
       handlers['whatsapp:fleet:snapshot']?.({ ...initialSnapshot, seq: 6, readyCount: 1 });
     });
     expect(result.current.snapshot?.seq).toBe(6);
+
+    // Simulate server restart: socket reconnects, localSeq resets, and post-restart seq=1 is accepted
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ success: true, data: { ...initialSnapshot, seq: 1 } }),
+      })
+    );
+    await act(async () => {
+      handlers['connect']?.();
+    });
+    expect(result.current.snapshot?.seq).toBe(1);
   });
 });

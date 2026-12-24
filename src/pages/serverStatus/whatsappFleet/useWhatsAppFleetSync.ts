@@ -66,7 +66,11 @@ export function useWhatsAppFleetSync(): UseWhatsAppFleetSyncResult {
       transports: ['websocket', 'polling'],
       ...(token ? { auth: { token } } : {}),
     });
-    socket.on('connect', () => setConnected(true));
+    socket.on('connect', () => {
+      setConnected(true);
+      localSeqRef.current = 0;
+      void refresh();
+    });
     socket.on('disconnect', () => setConnected(false));
     socket.on(FLEET_SOCKET_EVENTS.SNAPSHOT, (payload: FleetSnapshotDTO) => {
       applySnapshot(payload);
