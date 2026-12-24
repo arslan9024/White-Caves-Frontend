@@ -20,6 +20,7 @@ import {
 import { FleetCommandHeader } from './components/FleetCommandHeader';
 import { FleetControlToolbar } from './components/FleetControlToolbar';
 import { FleetSimCrudModal } from './components/FleetSimCrudModal';
+import { FleetReconnectModal } from './components/FleetReconnectModal';
 import { FleetUnifiedTable } from './components/FleetUnifiedTable';
 import { TuiWhatsAppPairingModal } from '../../pages/serverStatus/TuiWhatsAppPairingModal';
 import { selectFleetTelemetry, type FleetSimEntity } from './store/fleetStore.fp';
@@ -33,6 +34,7 @@ export const WhatsAppFleetPage: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<FleetFilterTab>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [pairingSimId, setPairingSimId] = useState<string | null>(null);
+  const [reconnectSimId, setReconnectSimId] = useState<string | null>(null);
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
   const [socket, setSocket] = useState<Socket | null>(null);
   const [socketConnected, setSocketConnected] = useState<boolean>(false);
@@ -91,6 +93,7 @@ export const WhatsAppFleetPage: React.FC = () => {
   );
   const allSimsSorted = useMemo(() => selectFilteredSortedSims(fleetMap, 'ALL', ''), [fleetMap]);
   const activePairingSim = pairingSimId ? (fleetMap.get(pairingSimId) ?? null) : null;
+  const activeReconnectSim = reconnectSimId ? (fleetMap.get(reconnectSimId) ?? null) : null;
   const pairingAccount = useMemo(
     () =>
       activePairingSim
@@ -142,14 +145,24 @@ export const WhatsAppFleetPage: React.FC = () => {
     }
   }, [fetchFleetHealth]);
 
-  const handleSyncVault = useCallback(
-    async (simId: string) => {
-      await authFetch(`/api/whatsapp/fleet/${encodeURIComponent(simId)}/sync-status`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: '{}',
-      });
-      await fetchFleetHealth();
+  const handleSyncVault = useCallback((simId: string) => {
+    setReconnectSimId(simId);
+  }, []);
+
+  const handleExecuteReconnect = useCallback(
+    async (simId: string): Promise<{ ok: boolean; status?: string; error?: string }> => {
+      try {
+        const res = await authFetch(`/api/whatsapp/fleet/${encodeURIComponent(simId)}/reconnect`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: '{}',
+        });
+        const body = (await res.json().catch(() => ({}))) as { status?: string; error?: string };
+        await fetchFleetHealth();
+        return { ok: res.ok && body.status === 'READY', status: body.status, error: body.error };
+      } catch (err) {
+        return { ok: false, error: err instanceof Error ? err.message : 'Reconnect failed' };
+      }
     },
     [fetchFleetHealth]
   );
@@ -230,6 +243,13 @@ export const WhatsAppFleetPage: React.FC = () => {
         account={pairingAccount}
         onClose={() => handleModalClose(true)}
         onPaired={fetchFleetHealth}
+      />
+
+      <FleetReconnectModal
+        sim={activeReconnectSim}
+        onClose={() => setReconnectSimId(null)}
+        onReconnect={handleExecuteReconnect}
+        onOpenPairing={simId => setPairingSimId(simId)}
       />
 
       {deleteTargetId && (

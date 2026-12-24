@@ -28,25 +28,82 @@ const PAIRING_STAGES = [
   'REQUESTING_CODE',
 ] as const;
 
+const PAIRING_STAGE_META: Record<
+  (typeof PAIRING_STAGES)[number],
+  { label: string; detail: string; phase: 'PRE' | 'DURING' }
+> = {
+  CLEANING_LOCKS: {
+    label: 'Cleaning Locks',
+    detail: 'Removing stale Chromium lockfiles before launch',
+    phase: 'PRE',
+  },
+  LAUNCHING_BROWSER: {
+    label: 'Launching Browser',
+    detail: 'Starting isolated headless WhatsApp Web session',
+    phase: 'PRE',
+  },
+  LOADING_WA_WEB: {
+    label: 'Loading WhatsApp Web',
+    detail: 'Connecting to WhatsApp Web & initializing handshake',
+    phase: 'PRE',
+  },
+  REQUESTING_CODE: {
+    label: 'Requesting Code / QR',
+    detail: 'Generating link code or QR for your phone',
+    phase: 'DURING',
+  },
+};
+
 export const PairingLoadingView: React.FC<{
   message: string | null;
   stage?: string | null;
   progressPct?: number;
 }> = ({ message, stage, progressPct }) => {
   const activeIdx = stage ? PAIRING_STAGES.indexOf(stage as (typeof PAIRING_STAGES)[number]) : -1;
+  const activeMeta = activeIdx >= 0 ? PAIRING_STAGE_META[PAIRING_STAGES[activeIdx]] : null;
+  const currentLifecycle = activeMeta?.phase ?? 'PRE';
+
   return (
-    <div className="flex flex-col items-center justify-center py-8 text-slate-600 dark:text-slate-300">
+    <div className="flex flex-col items-center justify-center py-6 text-slate-600 dark:text-slate-300">
+      <div className="mb-4 flex w-full max-w-sm items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-[11px] font-medium dark:border-slate-800 dark:bg-slate-900/60">
+        <span
+          className={
+            currentLifecycle === 'PRE'
+              ? 'font-semibold text-red-600 dark:text-red-400'
+              : 'text-emerald-600 dark:text-emerald-400'
+          }
+        >
+          1. Pre-Pairing
+        </span>
+        <span className="text-slate-400">→</span>
+        <span
+          className={
+            currentLifecycle === 'DURING'
+              ? 'font-semibold text-red-600 dark:text-red-400'
+              : 'text-slate-400'
+          }
+        >
+          2. During Pairing
+        </span>
+        <span className="text-slate-400">→</span>
+        <span className="text-slate-400">3. Post-Pairing (Sync &amp; Save)</span>
+      </div>
+
       <RefreshCw className="h-9 w-9 animate-spin text-red-500" />
-      <p className="mt-3 text-xs font-medium">
-        {message || 'Initializing fresh handshake...'}
+      <p className="mt-3 text-xs font-semibold text-slate-800 dark:text-slate-100">
+        {activeMeta ? activeMeta.label : message || 'Initializing fresh handshake...'}
         {typeof progressPct === 'number' && progressPct > 0 ? ` (${progressPct}%)` : ''}
       </p>
+      <p className="mt-1 max-w-xs text-center text-[11px] text-slate-500 dark:text-slate-400">
+        {activeMeta ? activeMeta.detail : message || 'Preparing WhatsApp Web session...'}
+      </p>
+
       {activeIdx >= 0 && (
         <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5">
           {PAIRING_STAGES.map((step, idx) => (
             <span
               key={step}
-              className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold ${
+              className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
                 idx < activeIdx
                   ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
                   : idx === activeIdx
@@ -54,7 +111,7 @@ export const PairingLoadingView: React.FC<{
                     : 'bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
               }`}
             >
-              {step}
+              {PAIRING_STAGE_META[step].label}
             </span>
           ))}
         </div>
