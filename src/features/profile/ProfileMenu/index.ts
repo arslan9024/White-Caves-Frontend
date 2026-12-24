@@ -6,5 +6,4 @@ export { UserProfileMenu } from './UserProfileMenu';
 export type { UserProfileMenuProps } from './UserProfileMenu';
 export { ProfileHeader } from './ProfileHeader';
 export type { ProfileHeaderProps } from './ProfileHeader';
-export { ProfileMenuItems } from './ProfileMenuItems';
 export { getProfileInitials, maskEmailAddress, formatRoleLabel } from './profileDisplay.fp';

@@ -4,7 +4,6 @@ export {
   ProfileActionDropdown,
   UserProfileMenu,
   ProfileHeader,
-  ProfileMenuItems,
   getProfileInitials,
   maskEmailAddress,
   formatRoleLabel,
