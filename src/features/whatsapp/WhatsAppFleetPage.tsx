@@ -32,6 +32,7 @@ export const WhatsAppFleetPage: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<FleetFilterTab>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [pairingSimId, setPairingSimId] = useState<string | null>(null);
+  const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
   const [socket, setSocket] = useState<Socket | null>(null);
   const [socketConnected, setSocketConnected] = useState<boolean>(false);
   const [isReconciling, setIsReconciling] = useState<boolean>(false);
@@ -162,14 +163,17 @@ export const WhatsAppFleetPage: React.FC = () => {
     [fetchFleetHealth]
   );
 
-  const handleDelete = useCallback(async (simId: string) => {
+  const confirmDelete = useCallback(async () => {
+    if (!deleteTargetId) return;
+    const simId = deleteTargetId;
+    setDeleteTargetId(null);
     const res = await authFetch(`/api/whatsapp/fleet/sims/${encodeURIComponent(simId)}`, {
       method: 'DELETE',
     });
     if (res.ok) {
       setFleetMap(prev => removeFleetSim(prev, simId));
     }
-  }, []);
+  }, [deleteTargetId]);
 
   const handleModalClose = useCallback(
     (shouldReconcile: boolean) => {
@@ -205,7 +209,7 @@ export const WhatsAppFleetPage: React.FC = () => {
           onEdit={sim => setCrudModal({ mode: 'edit', sim })}
           onSyncVault={handleSyncVault}
           onDisconnect={handleDisconnect}
-          onDelete={handleDelete}
+          onDelete={setDeleteTargetId}
         />
       </div>
 
@@ -226,6 +230,44 @@ export const WhatsAppFleetPage: React.FC = () => {
         onClose={() => handleModalClose(true)}
         onPaired={fetchFleetHealth}
       />
+
+      {deleteTargetId && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="fleet-delete-confirm-title"
+        >
+          <div className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-5 shadow-xl dark:border-slate-800 dark:bg-slate-950">
+            <h2
+              id="fleet-delete-confirm-title"
+              className="text-sm font-semibold text-slate-900 dark:text-white"
+            >
+              Remove SIM Slot?
+            </h2>
+            <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-400">
+              This will permanently remove{' '}
+              <span className="font-mono font-semibold">{deleteTargetId}</span> from the fleet.
+            </p>
+            <div className="mt-4 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setDeleteTargetId(null)}
+                className="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => void confirmDelete()}
+                className="rounded-md bg-red-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-700"
+              >
+                Delete SIM
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
