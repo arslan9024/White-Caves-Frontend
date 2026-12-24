@@ -1,13 +1,7 @@
 import React, { FC } from 'react';
+import { motion } from 'framer-motion';
 import { Bell, ChevronDown, PanelLeft, PanelRight } from 'lucide-react';
-import {
-  NavbarContainer,
-  NavWing,
-  OverhangingLogoWrapper,
-  QuickActionBtn,
-  ProfileMenuWrapper,
-  ProfileTrigger,
-} from './TopNavbar.style';
+import styles from './TopNavbar.module.css';
 import { useTopNavbarLogic, TopNavbarProps } from './TopNavbar.logic';
 import { ProfileDropdownMenu } from '../../features/profile';
 import { NotificationsDropdown } from './NotificationsDropdown';
@@ -83,56 +77,57 @@ export const TopNavbar: FC<TopNavbarProps> = props => {
           <ClearancePill />
 
           <div className="relative">
-            <QuickActionBtn
+            <button
+              type="button"
               onClick={toggleNotifications}
               title="Notifications & Escalations"
               aria-label="Notifications"
-              className="!w-7 !h-7"
+              className={`${styles.quickActionBtn} !w-7 !h-7`}
             >
               <Bell size={13} />
               <div className="alert-pip" />
-            </QuickActionBtn>
+            </button>
             <NotificationsDropdown
               isOpen={isNotificationsOpen}
               onClose={() => setIsNotificationsOpen(false)}
             />
           </div>
 
-          <ProfileMenuWrapper>
-            <ProfileTrigger
+          <div className={styles.profileWrapper}>
+            <button
+              type="button"
               onClick={toggleProfile}
               aria-expanded={isProfileOpen}
               aria-label="User profile and preferences"
               data-testid="profile-trigger"
-              className="!px-2 !py-0.5 !h-7"
+              className={`${styles.profileTrigger} !px-2 !py-0.5 !h-7`}
             >
               <div className="avatar !w-[22px] !h-[22px] !text-[0.65rem]">
                 {photoURL ? <img src={photoURL} alt={displayName} /> : initial}
               </div>
               <ChevronDown size={11} color="#EF4444" />
-            </ProfileTrigger>
+            </button>
             {isProfileOpen && (
               <ProfileDropdownMenu user={user} onClose={() => setIsProfileOpen(false)} />
             )}
-          </ProfileMenuWrapper>
+          </div>
         </div>
       </header>
     );
   }
 
   return (
-    <NavbarContainer
-      $sticky={props.sticky}
+    <motion.nav
+      className={`${styles.navbar} ${props.sticky === false ? styles.navbarFixed : ''} ${
+        scrolled ? styles.navbarScrolled : ''
+      }`}
       initial={{ y: -100 }}
       animate={{ y: 0 }}
       transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-      style={{
-        boxShadow: scrolled ? '0 4px 24px rgba(0, 0, 0, 0.12)' : '0 4px 20px rgba(0, 0, 0, 0.04)',
-      }}
       data-testid="top-navbar"
     >
       {/* ── Left Wing: Left Sidebar Toggle + Team Member Search ── */}
-      <NavWing $align="left">
+      <div className={`${styles.wing} ${styles.wingLeft}`}>
         <button
           type="button"
           onClick={props.onToggleLeftSidebar ?? props.onToggleSidebar}
@@ -146,10 +141,11 @@ export const TopNavbar: FC<TopNavbarProps> = props => {
         </button>
 
         <TeamMemberSearch onSelectMember={member => handleNavigate(member.route)} />
-      </NavWing>
+      </div>
 
       {/* ── Central Overhanging Logo (64px, 50% overhang, Dead Center) ──── */}
-      <OverhangingLogoWrapper
+      <motion.div
+        className={styles.logoWrapper}
         whileHover={{ scale: 1.08 }}
         whileTap={{ scale: 0.95 }}
         onClick={() => {
@@ -168,23 +164,25 @@ export const TopNavbar: FC<TopNavbarProps> = props => {
         data-testid="navbar-logo-home"
       >
         <img src="/company-logo.jpg" alt="White Caves Logo" />
-      </OverhangingLogoWrapper>
+      </motion.div>
 
       {/* ── Right Wing: Notifications & Centralized Profile Menu ── */}
-      <NavWing $align="right">
+      <div className={`${styles.wing} ${styles.wingRight}`}>
         {/* Clearance Pill (Theme switcher lives inside ProfileDropdownMenu) */}
         <ClearancePill />
 
         {/* Notifications & Escalations */}
         <div className="relative">
-          <QuickActionBtn
+          <button
+            type="button"
+            className={styles.quickActionBtn}
             onClick={toggleNotifications}
             title="Notifications & Escalations"
             aria-label="Notifications"
           >
             <Bell size={16} />
             <div className="alert-pip" />
-          </QuickActionBtn>
+          </button>
           <NotificationsDropdown
             isOpen={isNotificationsOpen}
             onClose={() => setIsNotificationsOpen(false)}
@@ -192,8 +190,10 @@ export const TopNavbar: FC<TopNavbarProps> = props => {
         </div>
 
         {/* Centralized Profile Component (with telemetry, role badge, theme, and full suite) */}
-        <ProfileMenuWrapper>
-          <ProfileTrigger
+        <div className={styles.profileWrapper}>
+          <button
+            type="button"
+            className={styles.profileTrigger}
             onClick={toggleProfile}
             aria-expanded={isProfileOpen}
             aria-label="User profile and preferences"
@@ -206,12 +206,12 @@ export const TopNavbar: FC<TopNavbarProps> = props => {
               <span className="name">{displayName}</span>
             </div>
             <ChevronDown size={14} color="#EF4444" />
-          </ProfileTrigger>
+          </button>
 
           {isProfileOpen && (
             <ProfileDropdownMenu user={user} onClose={() => setIsProfileOpen(false)} />
           )}
-        </ProfileMenuWrapper>
+        </div>
 
         <button
           type="button"
@@ -224,8 +224,8 @@ export const TopNavbar: FC<TopNavbarProps> = props => {
         >
           <PanelRight size={18} />
         </button>
-      </NavWing>
-    </NavbarContainer>
+      </div>
+    </motion.nav>
   );
 };
 

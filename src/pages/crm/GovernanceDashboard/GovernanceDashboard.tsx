@@ -1,48 +1,44 @@
 import React from 'react';
 import { useGovernanceDashboardLogic } from './GovernanceDashboard.logic';
-import {
-  Container,
-  Title,
-  Grid,
-  Card,
-  CardTitle,
-  StatusBadge,
-  DetailRow
-} from './GovernanceDashboard.style';
+import './GovernanceDashboard.css';
 
 export const GovernanceDashboard: React.FC = () => {
   const { statuses } = useGovernanceDashboardLogic();
 
   return (
-    <Container>
-      <Title>Governance & Credentials Pipeline</Title>
-      <Grid>
-        {statuses.map((license) => (
-          <Card key={license.name} $status={license.status}>
-            <CardTitle>
+    <div className="governance-dashboard">
+      <h1 className="governance-dashboard__title">Governance & Credentials Pipeline</h1>
+      <div className="governance-dashboard__grid">
+        {statuses.map(license => (
+          <div
+            key={license.name}
+            className={`governance-dashboard__card governance-dashboard__card--${license.status}`}
+          >
+            <h3 className="governance-dashboard__card-title">
               {license.name} License
-              <StatusBadge $status={license.status}>
+              <span
+                className={`governance-dashboard__status-badge governance-dashboard__status-badge--${license.status}`}
+              >
                 {license.status.replace('_', ' ')}
-              </StatusBadge>
-            </CardTitle>
-            <DetailRow>
+              </span>
+            </h3>
+            <div className="governance-dashboard__detail-row">
               <span>ID Number:</span>
               <strong>{license.idNumber}</strong>
-            </DetailRow>
-            <DetailRow>
+            </div>
+            <div className="governance-dashboard__detail-row">
               <span>Expiry Date:</span>
               <strong>{license.expiryDate}</strong>
-            </DetailRow>
-            <DetailRow>
+            </div>
+            <div className="governance-dashboard__detail-row">
               <span>Days Remaining:</span>
               <strong>{license.daysRemaining} days</strong>
-            </DetailRow>
-          </Card>
+            </div>
+          </div>
         ))}
-      </Grid>
-    </Container>
+      </div>
+    </div>
   );
 };
 
 export default GovernanceDashboard;
-

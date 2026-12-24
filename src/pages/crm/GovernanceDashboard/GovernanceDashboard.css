@@ -1,0 +1,82 @@
+.governance-dashboard {
+  padding: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.governance-dashboard__title {
+  color: #1e293b;
+  font-size: 24px;
+  margin-bottom: 24px;
+  font-weight: 800;
+  border-bottom: 2px solid #ef4444;
+  padding-bottom: 12px;
+  display: inline-block;
+}
+
+.governance-dashboard__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+}
+
+.governance-dashboard__card {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  border-top: 4px solid #10b981;
+}
+
+.governance-dashboard__card--EXPIRED {
+  border-top-color: #991b1b;
+}
+
+.governance-dashboard__card--WARNING_30 {
+  border-top-color: #ef4444;
+}
+
+.governance-dashboard__card--WARNING_90 {
+  border-top-color: #f59e0b;
+}
+
+.governance-dashboard__card-title {
+  font-size: 18px;
+  color: #1e293b;
+  margin: 0 0 16px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.governance-dashboard__status-badge {
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: 700;
+  background: #d1fae5;
+  color: #059669;
+}
+
+.governance-dashboard__status-badge--EXPIRED {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.governance-dashboard__status-badge--WARNING_30 {
+  background: #fef2f2;
+  color: #ef4444;
+}
+
+.governance-dashboard__status-badge--WARNING_90 {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.governance-dashboard__detail-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-size: 14px;
+  color: #475569;
+}
