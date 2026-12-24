@@ -19,8 +19,8 @@ export const API_ENDPOINTS = {
 } as const;
 
 export const FRONTEND_ROUTES = {
-  serverStatus: '/server-status',
-  whatsappFleet: '/server-status/whatsapp-fleet',
+  serverStatus: '/dashboard/server-status',
+  whatsappFleet: '/dashboard/server-status/whatsapp-fleet',
   aiams: '/dashboard/aiams',
 } as const;
 

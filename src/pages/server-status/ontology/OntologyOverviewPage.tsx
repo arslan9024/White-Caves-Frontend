@@ -29,7 +29,7 @@ export const OntologyOverviewPage: React.FC = () => {
     {
       id: 'objects',
       title: 'Objects',
-      to: '/server-status/ontology/objects',
+      to: '/dashboard/server-status/ontology/objects',
       count: summary?.objectCount ?? 0,
       icon: Boxes,
       definition:
@@ -38,7 +38,7 @@ export const OntologyOverviewPage: React.FC = () => {
     {
       id: 'actors',
       title: 'Actors',
-      to: '/server-status/ontology/actors',
+      to: '/dashboard/server-status/ontology/actors',
       count: summary?.actorCount ?? 0,
       icon: Users,
       definition:
@@ -47,7 +47,7 @@ export const OntologyOverviewPage: React.FC = () => {
     {
       id: 'actions',
       title: 'Actions',
-      to: '/server-status/ontology/actions',
+      to: '/dashboard/server-status/ontology/actions',
       count: summary?.actionCount ?? 0,
       icon: Zap,
       definition:

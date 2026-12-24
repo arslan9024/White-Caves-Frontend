@@ -49,7 +49,7 @@ export const TuiWorkbenchView: React.FC<TuiWorkbenchViewProps> = React.memo(
         return;
       }
       if (trimmed === '00') {
-        navigate('/server-status/overview');
+        navigate('/dashboard/server-status/overview');
         return;
       }
       onExecuteCommand(trimmed);

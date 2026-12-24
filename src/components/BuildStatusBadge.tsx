@@ -33,7 +33,7 @@ export const BuildStatusBadge: React.FC = () => {
 
   return (
     <Link
-      to="/server-status"
+      to="/dashboard/server-status"
       title={`Build v${version} (${sha})`}
       className="fixed bottom-2 right-2 z-40 hidden sm:inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 dark:border-slate-700/80 bg-white/85 dark:bg-slate-900/85 backdrop-blur px-2.5 py-1 text-[11px] font-mono text-slate-600 dark:text-slate-300 shadow-sm hover:border-red-400 transition-colors"
     >

@@ -124,11 +124,18 @@ export const ROUTE_TIER_MANIFEST: readonly RouteTierEntry[] = [
     description: 'Owner strategic goals',
   },
   {
-    path: '/server-status',
+    path: '/dashboard/server-status',
     classification: 'CONFIDENTIAL',
     targetApp: 'white-caves-frontend',
     mdOnly: true,
     description: 'System & fleet telemetry',
+  },
+  {
+    path: '/server-status',
+    classification: 'CONFIDENTIAL',
+    targetApp: 'white-caves-frontend',
+    mdOnly: true,
+    description: 'System & fleet telemetry (legacy redirect)',
   },
   {
     path: '/dashboard/architecture-tree',

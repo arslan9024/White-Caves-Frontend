@@ -21,27 +21,28 @@ export function resolveServerStatusTab(section: string): ServerStatusActiveTab {
 }
 
 export function resolveServerStatusRoute(id: string): string {
+  const base = '/dashboard/server-status';
   if (id === 'aicc-sanctum') return '/aicc-sanctum';
-  if (id === 'tui') return '/server-status/tui-console';
-  if (id === 'stream') return '/server-status/stream';
-  if (id === 'role-approvals') return '/server-status/role-approvals';
-  if (id === 'whatsapp-fleet') return '/server-status/whatsapp-fleet';
-  if (id === 'objects') return '/server-status/ontology/objects';
-  if (id === 'ontology') return '/server-status/ontology';
-  if (id === 'ontology-objects') return '/server-status/ontology/objects';
-  if (id === 'ontology-actors') return '/server-status/ontology/actors';
-  if (id === 'ontology-actions') return '/server-status/ontology/actions';
-  if (id === 'action-queues') return '/server-status/action-queues';
-  if (id === 'linda-nina') return '/server-status/linda-nina/inbox';
+  if (id === 'tui') return `${base}/tui-console`;
+  if (id === 'stream') return `${base}/stream`;
+  if (id === 'role-approvals') return `${base}/role-approvals`;
+  if (id === 'whatsapp-fleet') return `${base}/whatsapp-fleet`;
+  if (id === 'objects') return `${base}/ontology/objects`;
+  if (id === 'ontology') return `${base}/ontology`;
+  if (id === 'ontology-objects') return `${base}/ontology/objects`;
+  if (id === 'ontology-actors') return `${base}/ontology/actors`;
+  if (id === 'ontology-actions') return `${base}/ontology/actions`;
+  if (id === 'action-queues') return `${base}/action-queues`;
+  if (id === 'linda-nina') return `${base}/linda-nina/inbox`;
   if (id.startsWith('linda-nina-')) {
-    return `/server-status/linda-nina/${id.replace('linda-nina-', '')}`;
+    return `${base}/linda-nina/${id.replace('linda-nina-', '')}`;
   }
   if (id === 'linda-campaigns' || id === 'live-campaign-monitor' || id === 'campaign-results') {
-    return `/server-status/tui-console/tui-campaigns/${id}`;
+    return `${base}/tui-console/tui-campaigns/${id}`;
   }
-  if (id.startsWith('tui-')) return `/server-status/tui-console/${id}`;
-  if (id === 'overview') return '/server-status/overview';
-  return `/server-status/overview/${id}`;
+  if (id.startsWith('tui-')) return `${base}/tui-console/${id}`;
+  if (id === 'overview') return `${base}/overview`;
+  return `${base}/overview/${id}`;
 }
 
 export function resolveActivePublicItemId(

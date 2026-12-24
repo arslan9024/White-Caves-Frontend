@@ -4,8 +4,12 @@ import { AnimatePresence } from 'framer-motion';
 import { PageTransitionProps } from './App.config';
 import { PageTransition } from './PageTransition';
 function getShellTransitionKey(pathname: string): string {
-  if (pathname.startsWith('/server-status') || pathname.startsWith('/status-server')) {
-    return '/server-status';
+  if (
+    pathname.startsWith('/dashboard/server-status') ||
+    pathname.startsWith('/server-status') ||
+    pathname.startsWith('/status-server')
+  ) {
+    return '/dashboard/server-status';
   }
   if (pathname.startsWith('/dashboard')) {
     return '/dashboard';

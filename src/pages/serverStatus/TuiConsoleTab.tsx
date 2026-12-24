@@ -4,6 +4,7 @@ import { ShieldCheck } from 'lucide-react';
 import { getApiUrl } from '../../config/constants';
 import { useAppSelector } from '../../store/hooks';
 import { useTheme } from '../../context/ThemeContext';
+import { isSuperUserAliasRole } from '../../utils/superUserAccess';
 import type { AegisHealthSnapshot, TelemetryLogEntry } from './serverStatus.fp';
 import { TuiCampaignsView } from './TuiCampaignsView';
 import { TuiCommandBar } from './TuiCommandBar';
@@ -37,9 +38,7 @@ export const TuiConsoleTab: React.FC<TuiConsoleTabProps> = ({
 }) => {
   const { dataClassification } = useTheme();
   const userRole = useAppSelector(state => state.auth?.user?.role);
-  const normalizedRole = typeof userRole === 'string' ? userRole.toUpperCase() : '';
-  const isMdRole =
-    normalizedRole === 'MANAGING_DIRECTOR' || normalizedRole === 'MD' || normalizedRole === 'ADMIN';
+  const isMdRole = isSuperUserAliasRole(userRole);
   const isConfidential =
     dataClassification === 'CONFIDENTIAL' ||
     isMdRole ||

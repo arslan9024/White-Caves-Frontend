@@ -139,16 +139,23 @@ export function AppView() {
               ])}
             />
             <Route
-              path="/server-status/tui-console/tui-campaigns/whatsapp-fleet"
+              path="/dashboard/server-status/tui-console/tui-campaigns/whatsapp-fleet"
               element={whatsappFleetElement}
             />
-            <Route path="/server-status/whatsapp-fleet" element={whatsappFleetElement} />
+            <Route path="/dashboard/server-status/whatsapp-fleet" element={whatsappFleetElement} />
             <Route
-              path="/server-status/objects"
-              element={<Navigate to="/server-status/ontology/objects" replace />}
+              path="/dashboard/server-status/objects"
+              element={<Navigate to="/dashboard/server-status/ontology/objects" replace />}
             />
-            <Route path="/server-status/*" element={<ServerStatusPage />} />
-            <Route path="/status-server" element={<ServerStatusPage />} />
+            <Route path="/dashboard/server-status/*" element={<ServerStatusPage />} />
+            <Route
+              path="/server-status/*"
+              element={<Navigate to="/dashboard/server-status" replace />}
+            />
+            <Route
+              path="/status-server"
+              element={<Navigate to="/dashboard/server-status" replace />}
+            />
 
             <Route path="/dashboard/architecture-tree" element={<ArchitectureTreePage />} />
 

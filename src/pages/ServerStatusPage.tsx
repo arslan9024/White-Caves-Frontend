@@ -60,7 +60,7 @@ const ServerStatusPage: React.FC = () => {
   const navigate = useNavigate();
 
   const segments = location.pathname
-    .replace(/^\/(server-status|status-server)\/?/, '')
+    .replace(/^\/(?:dashboard\/)?(server-status|status-server)\/?/, '')
     .split('/')
     .filter(Boolean);
   const section = segments[0] ?? 'overview';
