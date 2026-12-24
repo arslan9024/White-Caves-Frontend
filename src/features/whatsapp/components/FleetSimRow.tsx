@@ -4,7 +4,18 @@
 // ============================================================================
 
 import React, { useState } from 'react';
-import { Crown, Lock, MoreHorizontal, RefreshCw, ShieldCheck, Trash2 } from 'lucide-react';
+import {
+  Check,
+  Crown,
+  Lock,
+  MoreHorizontal,
+  Pencil,
+  RefreshCw,
+  ShieldCheck,
+  Trash2,
+  X,
+} from 'lucide-react';
+import { authFetch } from '../../../utils/authFetch';
 import { useTheme } from '../../../context/ThemeContext';
 import { FleetSimQueueBadge } from './FleetSimQueueBadge';
 import type { FleetSim, FleetSimRole } from '../types/fleet.types';
@@ -37,6 +48,28 @@ export const FleetSimRow: React.FC<FleetSimRowProps> = ({
   const { privacyBlur } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const [isQueuedOrLaunching, setIsQueuedOrLaunching] = useState(false);
+  const [editingPhone, setEditingPhone] = useState(false);
+  const [phoneDraft, setPhoneDraft] = useState(sim.phoneNumber);
+  const [savingPhone, setSavingPhone] = useState(false);
+
+  const handleSavePhone = async () => {
+    const trimmed = phoneDraft.trim();
+    if (!trimmed || trimmed === sim.phoneNumber) {
+      setEditingPhone(false);
+      return;
+    }
+    setSavingPhone(true);
+    try {
+      const res = await authFetch(`/api/whatsapp/fleet/sims/${encodeURIComponent(sim.simId)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phoneNumber: trimmed }),
+      });
+      if (res.ok) setEditingPhone(false);
+    } finally {
+      setSavingPhone(false);
+    }
+  };
 
   const isReady = sim.status === 'READY';
   const isUnderReview = sim.status === 'UNDER_REVIEW';
@@ -77,8 +110,56 @@ export const FleetSimRow: React.FC<FleetSimRowProps> = ({
                 {sim.role}
               </span>
             </div>
-            <div className="mt-0.5 font-mono text-[11px] text-slate-500">
-              {sim.simId} · {privacyBlur ? sim.maskedPhone : sim.phoneNumber}
+            <div className="mt-0.5 flex items-center gap-1.5 font-mono text-[11px] text-slate-500">
+              <span>{sim.simId} ·</span>
+              {editingPhone ? (
+                <span className="inline-flex items-center gap-1">
+                  <input
+                    type="text"
+                    aria-label={`Edit phone for ${sim.simId}`}
+                    value={phoneDraft}
+                    onChange={e => setPhoneDraft(e.target.value)}
+                    className="w-32 rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[11px] text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                  />
+                  <button
+                    type="button"
+                    aria-label="Save phone"
+                    disabled={savingPhone}
+                    onClick={() => void handleSavePhone()}
+                    className="rounded p-0.5 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
+                  >
+                    <Check className="h-3 w-3" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Cancel phone edit"
+                    onClick={() => {
+                      setPhoneDraft(sim.phoneNumber);
+                      setEditingPhone(false);
+                    }}
+                    className="rounded p-0.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1">
+                  <span>{privacyBlur ? sim.maskedPhone : sim.phoneNumber}</span>
+                  {!isPinnedMaster && !privacyBlur && (
+                    <button
+                      type="button"
+                      aria-label={`Edit phone for ${sim.simId}`}
+                      onClick={() => {
+                        setPhoneDraft(sim.phoneNumber);
+                        setEditingPhone(true);
+                      }}
+                      className="rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800"
+                    >
+                      <Pencil className="h-3 w-3" />
+                    </button>
+                  )}
+                </span>
+              )}
             </div>
           </div>
         </div>

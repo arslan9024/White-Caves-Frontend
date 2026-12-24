@@ -58,15 +58,30 @@ export const FleetControlToolbar: React.FC<FleetControlToolbarProps> = ({
         })}
       </div>
 
-      <div className="relative w-full sm:w-72">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-        <input
-          type="search"
-          placeholder="Search SIM label, role, or ***digits..."
-          value={searchQuery}
-          onChange={e => onSearchChange(e.target.value)}
-          className="w-full rounded-lg border border-slate-300 bg-white py-1.5 pl-8 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-slate-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white"
-        />
+      <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+        <select
+          aria-label="Filter by SIM status"
+          value={statusFilter}
+          onChange={e => onFilterChange(e.target.value as FleetFilterTab)}
+          className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-900 focus:border-slate-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+        >
+          {FILTER_OPTIONS.map(option => (
+            <option key={option.id} value={option.id}>
+              {option.label} ({counts[option.id] ?? 0})
+            </option>
+          ))}
+        </select>
+
+        <div className="relative w-full sm:w-64">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+          <input
+            type="search"
+            placeholder="Search SIM label, role, or ***digits..."
+            value={searchQuery}
+            onChange={e => onSearchChange(e.target.value)}
+            className="w-full rounded-lg border border-slate-300 bg-white py-1.5 pl-8 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-slate-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+          />
+        </div>
       </div>
     </div>
   );
