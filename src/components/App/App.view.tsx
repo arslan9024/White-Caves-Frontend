@@ -4,6 +4,7 @@ import { RouteTierGuard } from '../../routing/RouteTierGuard';
 import { Inbox2Page } from '../../features/inbox2/Inbox2Page';
 import { Inbox3Page } from '../../features/inbox3/Inbox3Page';
 import { WhatsAppFleetPage } from '../../features/whatsapp/WhatsAppFleetPage';
+import { WhatsAppFleetControlPlaneRoute } from '../../pages/WhatsAppFleetControlPlaneRoute';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { UnifiedWorkspaceLayout } from '../../layouts/UnifiedWorkspaceLayout';
@@ -66,6 +67,11 @@ export function AppView() {
     'ceo',
     'admin',
   ]);
+  const whatsappFleetControlPlaneElement = renderProtectedTopNavPage(
+    <WhatsAppFleetControlPlaneRoute />,
+    'WhatsApp Fleet Control Plane',
+    [CANONICAL_SUPERUSER_ROLE, 'owner', 'managing_director', 'founder', 'ceo', 'admin']
+  );
 
   return (
     <AppProviders>
@@ -140,6 +146,10 @@ export function AppView() {
               element={whatsappFleetElement}
             />
             <Route path="/dashboard/server-status/whatsapp-fleet" element={whatsappFleetElement} />
+            <Route
+              path="/dashboard/server-status/whatsapp-fleet/control-plane"
+              element={whatsappFleetControlPlaneElement}
+            />
             <Route
               path="/dashboard/server-status/objects"
               element={<Navigate to="/dashboard/server-status/ontology/objects" replace />}
