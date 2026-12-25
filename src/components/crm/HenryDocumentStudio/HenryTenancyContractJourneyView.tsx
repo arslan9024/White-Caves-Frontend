@@ -25,26 +25,14 @@ import { Stage1PropertyLandlord } from './tenancyJourney/Stage1PropertyLandlord'
 import { Stage2TenantKyc } from './tenancyJourney/Stage2TenantKyc';
 import { Stage3TermsForm, Stage4SignaturesForm } from './tenancyJourney/Stage3TermsAndStage4Sign';
 import { DldContractPreviewPane } from './tenancyJourney/DldContractPreviewPane';
+import './tenancyJourney/TenancyJourney.css';
 
 export const HenryTenancyContractJourneyView: FC = () => {
   const j = useHenryTenancyJourney();
 
   return (
     <ViewContainer>
-      {j.statusMsg && (
-        <div
-          style={{
-            background: 'var(--color-0f172a, #0F172A)',
-            color: 'var(--color-38bdf8, #38BDF8)',
-            padding: '8px 16px',
-            borderRadius: '8px',
-            fontSize: '0.82rem',
-            fontWeight: 700,
-          }}
-        >
-          ⚡ {j.statusMsg}
-        </div>
-      )}
+      {j.statusMsg && <div className="tenancy-journey-status-banner">⚡ {j.statusMsg}</div>}
 
       <StepperNav>
         <StepBtn

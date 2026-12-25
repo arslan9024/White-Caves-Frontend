@@ -1,0 +1,254 @@
+.service-demo-mode {
+  padding: 1.5rem;
+  max-width: 100%;
+  min-height: 100%;
+}
+
+.demo-header {
+  margin-bottom: 1.5rem;
+}
+
+.demo-title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.demo-title h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.demo-title svg {
+  color: var(--primary-color, #d32f2f);
+}
+
+.demo-description {
+  color: var(--text-secondary, #666);
+  margin: 0;
+}
+
+.demo-content {
+  display: grid;
+  grid-template-columns: 280px 1fr 300px;
+  gap: 1.5rem;
+  min-height: calc(100vh - 200px);
+}
+
+@media (max-width: 1200px) {
+  .demo-content {
+    grid-template-columns: 250px 1fr;
+  }
+
+  .demo-log {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .demo-content {
+    grid-template-columns: 1fr;
+  }
+
+  .service-selector {
+    max-height: 300px;
+    overflow-y: auto;
+  }
+}
+
+.service-selector {
+  background: var(--card-bg, #fff);
+  border-radius: 12px;
+  padding: 1rem;
+  border: 1px solid var(--border-color, #e5e7eb);
+  overflow-y: auto;
+  max-height: calc(100vh - 200px);
+}
+
+.service-selector h3 {
+  margin: 0 0 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary, #111);
+}
+
+.category-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.category-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.category-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: none;
+  background: var(--hover-bg, #f9fafb);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  width: 100%;
+  text-align: left;
+}
+
+.category-header:hover {
+  background: var(--hover-bg-dark, #f3f4f6);
+}
+
+.category-header.active {
+  background: color-mix(in srgb, var(--category-color) 15%, transparent);
+  border-left: 3px solid var(--category-color);
+}
+
+.category-icon {
+  font-size: 1.25rem;
+}
+
+.category-name {
+  flex: 1;
+  font-weight: 500;
+  font-size: 0.875rem;
+}
+
+.category-count {
+  font-size: 0.75rem;
+  background: var(--badge-bg, #e5e7eb);
+  padding: 0.125rem 0.5rem;
+  border-radius: 12px;
+  color: var(--text-secondary, #666);
+}
+
+.service-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.5rem 0 0.5rem 1.5rem;
+}
+
+.service-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: none;
+  background: transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+}
+
+.service-item:hover {
+  background: var(--hover-bg, #f9fafb);
+}
+
+.service-item.selected {
+  background: var(--primary-color, #d32f2f);
+  color: white;
+}
+
+.service-item .service-icon {
+  font-size: 1rem;
+}
+
+.service-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  overflow: hidden;
+}
+
+.service-name {
+  font-size: 0.8rem;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.service-meta {
+  font-size: 0.7rem;
+  opacity: 0.7;
+}
+
+.demo-main {
+  background: var(--card-bg, #fff);
+  border-radius: 12px;
+  padding: 1.5rem;
+  border: 1px solid var(--border-color, #e5e7eb);
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.service-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.service-identity {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.service-icon-large {
+  font-size: 2.5rem;
+  background: var(--hover-bg, #f9fafb);
+  padding: 0.75rem;
+  border-radius: 12px;
+}
+
+.service-identity h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1.25rem;
+}
+
+.service-identity p {
+  margin: 0;
+  color: var(--text-secondary, #666);
+  font-size: 0.875rem;
+  max-width: 400px;
+}
+
+.service-stats {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.service-stats .stat {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: var(--hover-bg, #f9fafb);
+  border-radius: 8px;
+  font-size: 0.875rem;
+  color: var(--text-secondary, #666);
+}
+
+.service-stats .stat svg {
+  opacity: 0.7;
+}
+
+.demo-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 1rem;
+  background: var(--hover-bg, #f9fafb);
+  border-radius: 8px;
+}

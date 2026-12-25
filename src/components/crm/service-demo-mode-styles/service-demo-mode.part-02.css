@@ -1,0 +1,250 @@
+.control-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--border-color, #e5e7eb);
+  background: var(--card-bg, #fff);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.control-btn:hover:not(:disabled) {
+  border-color: var(--primary-color, #d32f2f);
+  color: var(--primary-color, #d32f2f);
+}
+
+.control-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.control-btn.play {
+  background: var(--primary-color, #d32f2f);
+  color: white;
+  border-color: var(--primary-color, #d32f2f);
+}
+
+.control-btn.play:hover:not(:disabled) {
+  background: #b71c1c;
+  color: white;
+}
+
+.control-btn.play.playing {
+  background: #f59e0b;
+  border-color: #f59e0b;
+}
+
+.progress-indicator {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary, #666);
+}
+
+.progress-bar {
+  width: 120px;
+  height: 6px;
+  background: var(--border-color, #e5e7eb);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--primary-color, #d32f2f);
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+
+.workflow-visualization {
+  padding: 1rem;
+  background: var(--hover-bg, #f9fafb);
+  border-radius: 8px;
+}
+
+.workflow-visualization h4 {
+  margin: 0 0 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-secondary, #666);
+}
+
+.current-stage-detail {
+  padding: 1rem;
+  background: linear-gradient(135deg, rgba(211, 47, 47, 0.05) 0%, rgba(211, 47, 47, 0.1) 100%);
+  border-radius: 8px;
+  border: 1px solid rgba(211, 47, 47, 0.2);
+}
+
+.current-stage-detail h4 {
+  margin: 0 0 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1rem;
+}
+
+.current-stage-detail .stage-icon {
+  font-size: 1.25rem;
+}
+
+.stage-details-grid {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 1rem;
+}
+
+.detail-card {
+  padding: 0.75rem;
+  background: var(--card-bg, #fff);
+  border-radius: 6px;
+}
+
+.detail-card label {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-secondary, #666);
+  margin-bottom: 0.25rem;
+}
+
+.detail-card span {
+  font-weight: 500;
+}
+
+.detail-card.actions ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.detail-card.actions li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.detail-card.actions svg {
+  color: #ef4444;
+}
+
+.assigned-assistants h4 {
+  margin: 0 0 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-secondary, #666);
+}
+
+.assistant-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.assistant-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.75rem;
+  background: linear-gradient(135deg, #8b5cf6 0%, #d946ef 100%);
+  color: white;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.demo-placeholder {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 3rem;
+}
+
+.placeholder-icon {
+  color: var(--text-secondary, #666);
+  opacity: 0.3;
+  margin-bottom: 1.5rem;
+}
+
+.demo-placeholder h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+}
+
+.demo-placeholder p {
+  margin: 0 0 2rem;
+  color: var(--text-secondary, #666);
+  max-width: 400px;
+}
+
+.service-quick-stats {
+  display: flex;
+  gap: 2rem;
+}
+
+.quick-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.quick-stat .stat-value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--primary-color, #d32f2f);
+}
+
+.quick-stat .stat-label {
+  font-size: 0.875rem;
+  color: var(--text-secondary, #666);
+}
+
+.demo-log {
+  background: var(--card-bg, #fff);
+  border-radius: 12px;
+  padding: 1rem;
+  border: 1px solid var(--border-color, #e5e7eb);
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 200px);
+}
+
+.demo-log h4 {
+  margin: 0 0 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.log-entries {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.log-empty {
+  color: var(--text-secondary, #666);
+  font-size: 0.8rem;
+  text-align: center;
+  padding: 2rem 1rem;
+  opacity: 0.7;
+}

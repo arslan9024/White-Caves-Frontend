@@ -1,0 +1,63 @@
+@media (max-width: 768px) {
+  .grid-layout--5col,
+  .grid-layout--4col,
+  .grid-layout--3col {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .kpi-card {
+    flex-direction: column;
+    min-height: 0;
+    text-align: center;
+  }
+
+  .kpi-card__icon {
+    font-size: 2rem;
+  }
+
+  .content-panel {
+    padding: 1rem;
+    min-height: 0;
+  }
+
+  .dashboard-section__header {
+    padding: 0.875rem 1rem;
+  }
+
+  .empty-state {
+    padding: 2rem 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .grid-layout--5col,
+  .grid-layout--4col,
+  .grid-layout--3col,
+  .grid-layout--2col {
+    grid-template-columns: 1fr;
+  }
+
+  .content-panel {
+    padding: 0.875rem;
+  }
+}
+
+@media (max-width: 375px) {
+  .kpi-card {
+    padding: 0.875rem;
+  }
+
+  .kpi-card__value {
+    font-size: 1.25rem;
+  }
+}
+
+@media (min-width: 1440px) {
+  .grid-layout--4col {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .grid-layout--5col {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}

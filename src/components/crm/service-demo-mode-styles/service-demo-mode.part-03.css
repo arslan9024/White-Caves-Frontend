@@ -1,0 +1,87 @@
+.log-entry {
+  padding: 0.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  display: flex;
+  gap: 0.5rem;
+  animation: slideIn 0.2s ease;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.log-time {
+  color: var(--text-secondary, #666);
+  white-space: nowrap;
+}
+
+.log-message {
+  flex: 1;
+}
+
+.log-system {
+  background: rgba(99, 102, 241, 0.1);
+  color: #6366f1;
+}
+
+.log-info {
+  background: var(--hover-bg, #f9fafb);
+  color: var(--text-primary, #111);
+}
+
+.log-stage {
+  background: rgba(211, 47, 47, 0.1);
+  color: #d32f2f;
+  font-weight: 500;
+}
+
+.log-action {
+  background: transparent;
+  padding-left: 1rem;
+  color: var(--text-secondary, #666);
+}
+
+.log-success {
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+  font-weight: 500;
+}
+
+[data-theme='dark'] .service-selector,
+[data-theme='dark'] .demo-main,
+[data-theme='dark'] .demo-log {
+  background: var(--card-bg-dark, #1f2937);
+  border-color: var(--border-color-dark, #374151);
+}
+
+[data-theme='dark'] .category-header {
+  background: var(--hover-bg-dark, #374151);
+}
+
+[data-theme='dark'] .category-header.active {
+  background: color-mix(in srgb, var(--category-color) 20%, var(--hover-bg-dark, #374151));
+}
+
+[data-theme='dark'] .service-icon-large,
+[data-theme='dark'] .demo-controls,
+[data-theme='dark'] .workflow-visualization {
+  background: var(--hover-bg-dark, #374151);
+}
+
+[data-theme='dark'] .control-btn {
+  background: var(--card-bg-dark, #1f2937);
+  border-color: var(--border-color-dark, #374151);
+  color: var(--text-primary-dark, #f9fafb);
+}
+
+[data-theme='dark'] .detail-card {
+  background: var(--hover-bg-dark, #374151);
+}
