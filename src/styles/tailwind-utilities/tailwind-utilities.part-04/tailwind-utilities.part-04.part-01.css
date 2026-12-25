@@ -1,0 +1,280 @@
+.rounded-xl {
+  border-radius: 0.75rem;
+}
+.scale-105 {
+  transform: scale(1.05);
+}
+.scale-95 {
+  transform: scale(0.95);
+}
+.select-none {
+  user-select: none;
+}
+.shadow {
+  box-shadow:
+    0 1px 3px 0 rgba(0, 0, 0, 0.1),
+    0 1px 2px -1px rgba(0, 0, 0, 0.1);
+}
+.shadow-2xl {
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+}
+.shadow-amber-400\/20 {
+  --tw-shadow-color: rgba(251, 191, 36, 0.2);
+}
+.shadow-amber-500\/10 {
+  --tw-shadow-color: rgba(245, 158, 11, 0.1);
+}
+.shadow-amber-500\/20 {
+  --tw-shadow-color: rgba(245, 158, 11, 0.2);
+}
+.shadow-amber-500\/5 {
+  --tw-shadow-color: rgba(245, 158, 11, 0.05);
+}
+.shadow-amber-600\/20 {
+  --tw-shadow-color: rgba(217, 119, 6, 0.2);
+}
+.shadow-amber-800\/10 {
+  --tw-shadow-color: rgba(146, 64, 14, 0.1);
+}
+.shadow-blue-600\/20 {
+  --tw-shadow-color: rgba(37, 99, 235, 0.2);
+}
+.shadow-emerald-500\/10 {
+  --tw-shadow-color: rgba(16, 185, 129, 0.1);
+}
+.shadow-emerald-500\/20 {
+  --tw-shadow-color: rgba(16, 185, 129, 0.2);
+}
+.shadow-emerald-600\/20 {
+  --tw-shadow-color: rgba(5, 150, 105, 0.2);
+}
+.shadow-emerald-900\/30 {
+  --tw-shadow-color: rgba(6, 78, 59, 0.3);
+}
+.shadow-inner {
+  box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.15);
+}
+.shadow-lg {
+  box-shadow:
+    0 10px 15px -3px rgba(0, 0, 0, 0.25),
+    0 4px 6px -4px rgba(0, 0, 0, 0.15);
+}
+.shadow-md {
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.15),
+    0 2px 4px -2px rgba(0, 0, 0, 0.1);
+}
+.shadow-red-500\/10 {
+  --tw-shadow-color: rgba(239, 68, 68, 0.1);
+}
+.shadow-red-500\/30 {
+  --tw-shadow-color: rgba(239, 68, 68, 0.3);
+}
+.shadow-red-600\/20 {
+  --tw-shadow-color: rgba(220, 38, 38, 0.2);
+}
+.shadow-rose-600\/20 {
+  --tw-shadow-color: rgba(225, 29, 72, 0.2);
+}
+.shadow-slate-400\/10 {
+  --tw-shadow-color: rgba(148, 163, 184, 0.1);
+}
+.shadow-sm {
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+.shadow-xl {
+  box-shadow:
+    0 20px 25px -5px rgba(0, 0, 0, 0.35),
+    0 8px 10px -6px rgba(0, 0, 0, 0.2);
+}
+.shrink-0 {
+  flex-shrink: 0;
+}
+.space-x-1 > :not([hidden]) ~ :not([hidden]) {
+  margin-left: 0.25rem;
+}
+.space-x-2 > :not([hidden]) ~ :not([hidden]) {
+  margin-left: 0.5rem;
+}
+.space-x-2\.5 > :not([hidden]) ~ :not([hidden]) {
+  margin-left: 0.625rem;
+}
+.space-x-3 > :not([hidden]) ~ :not([hidden]) {
+  margin-left: 0.75rem;
+}
+.space-x-3\.5 > :not([hidden]) ~ :not([hidden]) {
+  margin-left: 0.875rem;
+}
+.space-x-4 > :not([hidden]) ~ :not([hidden]) {
+  margin-left: 1rem;
+}
+.space-y-0\.5 > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 0.125rem;
+}
+.space-y-1 > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 0.25rem;
+}
+.space-y-1\.5 > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 0.375rem;
+}
+.space-y-2 > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 0.5rem;
+}
+.space-y-2\.5 > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 0.625rem;
+}
+.space-y-3 > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 0.75rem;
+}
+.space-y-4 > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 1rem;
+}
+.space-y-5 > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 1.25rem;
+}
+.space-y-6 > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 1.5rem;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+.static {
+  position: static;
+}
+.sticky {
+  position: sticky;
+}
+.table {
+  display: table;
+}
+.text-2xl {
+  font-size: 1.5rem;
+  line-height: 2rem;
+}
+.text-3xl {
+  font-size: 1.875rem;
+  line-height: 2.25rem;
+}
+.text-4xl {
+  font-size: 2.25rem;
+  line-height: 2.5rem;
+}
+.text-5xl {
+  font-size: 3rem;
+  line-height: 1;
+}
+.text-\[\#444\] {
+  color: #444;
+}
+.text-\[\#666\] {
+  color: #666;
+}
+.text-\[\#999\] {
+  color: #999;
+}
+.text-\[\#C9A84C\] {
+  color: #c9a84c;
+}
+.text-\[\#EF4444\] {
+  color: #ef4444;
+}
+.text-\[\#F5F5F0\] {
+  color: #f5f5f0;
+}
+.text-\[10px\] {
+  font-size: 10px;
+  line-height: 1.35;
+}
+.text-\[11px\] {
+  font-size: 11px;
+  line-height: 1.35;
+}
+.text-\[8px\] {
+  font-size: 8px;
+  line-height: 1.35;
+}
+.text-\[9px\] {
+  font-size: 9px;
+  line-height: 1.35;
+}
+.text-amber-100 {
+  color: #fef3c7;
+}
+.text-amber-200 {
+  color: #fde68a;
+}
+.text-amber-200\/60 {
+  color: rgba(253, 230, 138, 0.6);
+}
+.text-amber-200\/80 {
+  color: rgba(253, 230, 138, 0.8);
+}
+.text-amber-300 {
+  color: #fcd34d;
+}
+.text-amber-400 {
+  color: #fbbf24;
+}
+.text-amber-400\/80 {
+  color: rgba(251, 191, 36, 0.8);
+}
+.text-amber-400\/90 {
+  color: rgba(251, 191, 36, 0.9);
+}
+.text-amber-500 {
+  color: #f59e0b;
+}
+.text-amber-600 {
+  color: #d97706;
+}
+.text-amber-700 {
+  color: #b45309;
+}
+.text-base {
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+.text-black {
+  color: #000000;
+}
+.text-blue-300 {
+  color: #93c5fd;
+}
+.text-blue-400 {
+  color: #60a5fa;
+}
+.text-blue-600 {
+  color: #2563eb;
+}
+.text-blue-700 {
+  color: #1d4ed8;
+}
+.text-blue-800 {
+  color: #1e40af;
+}
+.text-blue-900 {
+  color: #1e3a8a;
+}
+.text-center {
+  text-align: center;
+}
+.text-cyan-300 {
+  color: #67e8f9;
+}
+.text-cyan-400 {
+  color: #22d3ee;
+}
+.text-emerald-300 {
+  color: #6ee7b7;
+}
+.text-emerald-400 {
+  color: #34d399;
+}

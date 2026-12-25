@@ -1,0 +1,289 @@
+/* Zoe Executive Dashboard Styling */
+
+.zoe-executive-dashboard {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  color: #e0e0e0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Header */
+.zoe-header {
+  background: linear-gradient(90deg, #ef4444 0%, #b91c1c 100%);
+  padding: 2rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2rem;
+}
+
+.zoe-title h1 {
+  margin: 0;
+  font-size: 2.5rem;
+  color: white;
+  font-weight: 700;
+}
+
+.zoe-title p {
+  margin: 0.5rem 0 0 0;
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.9);
+  font-weight: 500;
+}
+
+.zoe-status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.status-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #4ade80;
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.status-indicator::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  background: #4ade80;
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.time-display {
+  font-size: 1.1rem;
+  color: white;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Navigation */
+.zoe-nav {
+  display: flex;
+  gap: 1rem;
+  padding: 1.5rem;
+  background: rgba(0, 0, 0, 0.3);
+  border-bottom: 2px solid #ef4444;
+  flex-wrap: wrap;
+}
+
+.nav-btn {
+  padding: 0.75rem 1.5rem;
+  background: transparent;
+  border: 2px solid #444;
+  color: #e0e0e0;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.nav-btn:hover {
+  border-color: #ef4444;
+  color: #ef4444;
+  transform: translateY(-2px);
+}
+
+.nav-btn.active {
+  background: #ef4444;
+  border-color: #ef4444;
+  color: white;
+}
+
+/* Content Area */
+.zoe-content {
+  flex: 1;
+  padding: 2rem;
+  overflow-y: auto;
+}
+
+/* Overview Grid */
+.zoe-overview-grid {
+  display: grid;
+  gap: 2rem;
+}
+
+.zoe-section {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 2rem;
+  backdrop-filter: blur(10px);
+}
+
+.zoe-section h3 {
+  margin: 0 0 1.5rem 0;
+  font-size: 1.3rem;
+  color: #ef4444;
+  font-weight: 700;
+}
+
+/* Metrics Grid */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+}
+
+.metric-card {
+  background: rgba(239, 68, 68, 0.1);
+  border: 2px solid rgba(239, 68, 68, 0.3);
+  border-radius: 10px;
+  padding: 1.5rem;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.metric-card:hover {
+  border-color: #ef4444;
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.2);
+  transform: translateY(-4px);
+}
+
+.metric-label {
+  font-size: 0.85rem;
+  color: #a0a0a0;
+  font-weight: 600;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+
+.metric-value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #ef4444;
+  margin-bottom: 0.5rem;
+}
+
+.metric-target {
+  font-size: 0.85rem;
+  color: #888;
+  margin-bottom: 1rem;
+}
+
+.metric-status {
+  padding: 0.5rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.metric-status.success {
+  background: rgba(239, 68, 68, 0.2);
+  color: #4ade80;
+}
+
+.metric-status.pending {
+  background: rgba(251, 146, 60, 0.2);
+  color: #fb923c;
+}
+
+.metric-status.warning {
+  background: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+}
+
+/* Requirements Table */
+.requirements-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+}
+
+.requirements-table thead {
+  background: rgba(0, 0, 0, 0.3);
+  border-bottom: 2px solid #ef4444;
+}
+
+.requirements-table th {
+  padding: 1rem;
+  text-align: left;
+  font-weight: 700;
+  color: #ef4444;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+}
+
+.requirements-table td {
+  padding: 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  color: #e0e0e0;
+}
+
+.requirements-table tr:hover {
+  background: rgba(239, 68, 68, 0.05);
+}
+
+.requirements-table tr.status-success td {
+  color: #4ade80;
+}
+
+.requirements-table tr.status-pending td {
+  color: #fb923c;
+}
+
+.requirements-table tr.status-warning td {
+  color: #ef4444;
+}
+
+.requirements-table .target {
+  color: #ef4444;
+  font-weight: 600;
+}
+
+.requirements-table .actual {
+  color: #f59e0b;
+  font-weight: 600;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 0.35rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.status-badge.pending {
+  background: rgba(251, 146, 60, 0.2);
+  color: #fb923c;
+}
+
+.status-badge.success {
+  background: rgba(239, 68, 68, 0.2);
+  color: #4ade80;
+}
+
+.status-badge.warning {
+  background: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+}
+
+/* Timeline */
+.timeline-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+  margin-top: 1rem;
+}

@@ -1,0 +1,167 @@
+.notification-template {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+  margin: 15px 0;
+}
+
+.template-btn {
+  padding: 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #f9fafb;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.template-btn:hover {
+  border-color: #667eea;
+  background: #f0f4ff;
+}
+
+/* Delete Modal Specific */
+.delete-warning {
+  display: flex;
+  gap: 12px;
+  padding: 15px;
+  background: #fef2f2;
+  border-left: 4px solid #ef4444;
+  border-radius: 4px;
+  margin: 20px 0;
+  color: #7f1d1d;
+}
+
+.delete-warning svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.delete-confirmation {
+  margin: 20px 0;
+}
+
+.delete-confirmation input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.btn-delete {
+  background: #ef4444;
+}
+
+.btn-delete:hover:not(:disabled) {
+  background: #b91c1c;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 640px) {
+  .bulk-status-modal,
+  .bulk-price-modal,
+  .bulk-furnishing-modal,
+  .bulk-tag-modal,
+  .bulk-notification-modal,
+  .bulk-delete-modal {
+    width: 95%;
+    max-width: 100%;
+  }
+
+  .modal-header,
+  .modal-body,
+  .modal-footer {
+    padding: 15px;
+  }
+
+  .status-grid {
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: 8px;
+  }
+
+  .modal-footer {
+    flex-direction: column-reverse;
+  }
+
+  .btn-cancel,
+  .btn-confirm {
+    width: 100%;
+  }
+}
+
+/* Added for zero-inline-style BulkOperations modals */
+.delete-warning-title {
+  margin: 0 0 5px 0;
+  font-weight: 600;
+}
+
+.delete-warning-text {
+  margin: 0;
+  font-size: 13px;
+}
+
+.delete-confirm-prompt {
+  margin-top: 20px;
+}
+
+.delete-recovery-note {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin: 10px 0 0 0;
+}
+
+.tag-input-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.tag-add-btn {
+  padding: 10px 15px;
+  width: auto;
+}
+
+.notification-type-group {
+  margin-top: 10px;
+}
+
+.notification-type-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  display: block;
+  margin-bottom: 8px;
+}
+
+.notification-type-select {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.status-color--available,
+.status-color--ready {
+  background-color: #10b981;
+}
+
+.status-color--occupied,
+.status-color--contract {
+  background-color: #ef4444;
+}
+
+.status-color--maintenance {
+  background-color: #6b7280;
+}
+
+.status-color--offer {
+  background-color: #f59e0b;
+}
+
+.status-color--archived {
+  background-color: #9ca3af;
+}

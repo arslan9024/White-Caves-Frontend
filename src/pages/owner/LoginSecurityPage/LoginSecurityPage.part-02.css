@@ -1,0 +1,75 @@
+.ls-row-login_failed {
+  background: rgba(239, 68, 68, 0.04);
+}
+.ls-row-account_unlocked {
+  background: rgba(239, 68, 68, 0.05);
+}
+.ls-empty {
+  text-align: center;
+  padding: 1.5rem !important;
+  color: var(--text-secondary, #777);
+}
+.ls-badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: #e5e7eb;
+  color: #374151;
+}
+.ls-badge-login {
+  background: #d1fae5;
+  color: #065f46;
+}
+.ls-badge-login_failed {
+  background: #fee2e2;
+  color: #991b1b;
+}
+.ls-badge-account_unlocked {
+  background: #fef3c7;
+  color: #78350f;
+}
+.ls-badge-password_changed {
+  background: #dbeafe;
+  color: #1e3a8a;
+}
+.ls-badge-password_change_failed {
+  background: #fee2e2;
+  color: #7f1d1d;
+}
+
+.ls-role {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--text-secondary, #777);
+  margin-top: 0.1rem;
+}
+.ls-ua {
+  max-width: 220px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ls-muted {
+  color: var(--text-secondary, #999);
+}
+.ls-unlock {
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--primary-color, #e31e24);
+  background: transparent;
+  color: var(--primary-color, #b71c1c);
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 0.8rem;
+  transition: all 0.15s ease;
+}
+.ls-unlock:hover:not(:disabled) {
+  background: var(--luxury-cta-bg, var(--primary-color, #e31e24));
+  color: white;
+}
+.ls-unlock:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

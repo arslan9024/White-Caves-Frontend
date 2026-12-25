@@ -1,0 +1,198 @@
+.alert {
+  color: #ef4444;
+  font-weight: 600;
+}
+
+.action-btn {
+  padding: 0.35rem 0.75rem;
+  background: rgba(14, 165, 233, 0.2);
+  border: 1px solid #0ea5e9;
+  color: #38bdf8;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.action-btn:hover {
+  background: #0ea5e9;
+  color: #0f1419;
+}
+
+/* Alerts */
+.no-alerts {
+  text-align: center;
+  padding: 2rem;
+  background: rgba(239, 68, 68, 0.1);
+  border-radius: 8px;
+  color: #4ade80;
+  font-weight: 600;
+}
+
+.alerts-list {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.alert-item {
+  background: rgba(0, 0, 0, 0.3);
+  border: 2px solid;
+  border-radius: 10px;
+  padding: 1.5rem;
+  transition: all 0.3s ease;
+}
+
+.alert-item.severity-critical {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.1);
+}
+
+.alert-item.severity-warning {
+  border-color: #fb923c;
+  background: rgba(251, 146, 60, 0.1);
+}
+
+.alert-item.severity-info {
+  border-color: #0ea5e9;
+  background: rgba(14, 165, 233, 0.1);
+}
+
+.alert-header {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.alert-id {
+  font-family: 'Courier New', monospace;
+  color: #888;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.severity-badge {
+  padding: 0.35rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.severity-badge.critical {
+  background: rgba(239, 68, 68, 0.3);
+  color: #ef4444;
+}
+
+.severity-badge.warning {
+  background: rgba(251, 146, 60, 0.3);
+  color: #fb923c;
+}
+
+.severity-badge.info {
+  background: rgba(14, 165, 233, 0.3);
+  color: #38bdf8;
+}
+
+.alert-time {
+  color: #888;
+  font-size: 0.85rem;
+  margin-left: auto;
+}
+
+.alert-service {
+  color: #38bdf8;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.alert-message {
+  color: #e0e0e0;
+  margin-bottom: 1.5rem;
+  line-height: 1.5;
+}
+
+.dismiss-btn {
+  padding: 0.5rem 1rem;
+  background: rgba(14, 165, 233, 0.2);
+  border: 2px solid #0ea5e9;
+  color: #38bdf8;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  font-size: 0.85rem;
+}
+
+.dismiss-btn:hover {
+  background: #0ea5e9;
+  color: #0f1419;
+}
+
+/* Footer */
+.aurora-footer {
+  background: rgba(0, 0, 0, 0.3);
+  padding: 1.5rem;
+  text-align: center;
+  color: #888;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.9rem;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .health-summary {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .aurora-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .aurora-controls {
+    width: 100%;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 768px) {
+  .aurora-header {
+    padding: 1rem;
+  }
+
+  .aurora-title h1 {
+    font-size: 1.5rem;
+  }
+
+  .aurora-content {
+    padding: 1rem;
+  }
+
+  .health-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .services-table,
+  .apis-table {
+    font-size: 0.85rem;
+  }
+
+  .services-table th,
+  .apis-table th,
+  .services-table td,
+  .apis-table td {
+    padding: 0.75rem;
+  }
+
+  .aurora-nav {
+    gap: 0.5rem;
+  }
+
+  .nav-btn {
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+  }
+}

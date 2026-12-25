@@ -1,0 +1,183 @@
+.profile-field label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+  margin-bottom: 0.35rem;
+}
+
+.profile-field input {
+  width: 100%;
+  padding: 0.6rem 0.875rem;
+  border: 1.5px solid var(--card-border);
+  border-radius: 8px;
+  background: var(--card-bg);
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  box-sizing: border-box;
+  transition: border-color 0.15s ease;
+}
+
+.profile-field input:focus {
+  outline: none;
+  border-color: var(--primary-color, #ef4444);
+}
+
+.profile-field input[disabled],
+.profile-field input[aria-readonly='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.profile-field .field-hint {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  margin-top: 0.25rem;
+}
+
+.profile-save-btn {
+  padding: 0.6rem 1.5rem;
+  background: var(--primary-color, #ef4444);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.profile-save-btn:hover {
+  opacity: 0.88;
+}
+
+.profile-save-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.profile-success-msg {
+  font-size: 0.875rem;
+  color: #16a34a;
+  font-weight: 600;
+  margin-top: 0.75rem;
+}
+
+.profile-error-msg {
+  font-size: 0.875rem;
+  color: #c41e3a;
+  font-weight: 600;
+  margin-top: 0.75rem;
+}
+
+/* ================================================ */
+/* Portal Mobile Responsiveness (Phase 32 — 375px) */
+/* ================================================ */
+
+/* Date-range filter row */
+.date-range-filter {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+/* ── 768px: tablet adjustments ── */
+@media (max-width: 768px) {
+  /* Summary KPI grid: 2-col on tablet */
+  .summary-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+  }
+
+  /* Tab controls stack vertically */
+  .tab-controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+  }
+  .tab-controls input,
+  .tab-controls select {
+    width: 100%;
+    min-width: unset;
+  }
+
+  /* Date range filter: wrap on tablet */
+  .date-range-filter {
+    width: 100%;
+  }
+  .date-range-filter input[type='date'] {
+    flex: 1;
+    min-width: 120px;
+  }
+
+  /* Quick links: 2 cols */
+  .quick-links-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* Payment rows: stack */
+  .payment-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+    padding: 0.75rem;
+  }
+  .payment-row > p,
+  .payment-row > span {
+    align-self: flex-end;
+  }
+
+  /* Offer action buttons */
+  .offer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+
+  /* Modal: near full-width */
+  .modal-content--wide {
+    width: 95%;
+    max-width: unset;
+  }
+
+  /* Tab nav: horizontal scroll */
+  .portal-tab-navigation {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .portal-tab-navigation::-webkit-scrollbar {
+    display: none;
+  }
+  .portal-tab {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* Income rows: stack */
+  .income-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  .income-property-info,
+  .income-breakdown {
+    width: 100%;
+  }
+
+  /* Detail grid: single col */
+  .detail-grid {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  /* Profile: full width */
+  .portal-profile-tab {
+    max-width: 100%;
+  }
+}

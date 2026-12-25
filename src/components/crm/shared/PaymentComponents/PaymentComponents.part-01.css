@@ -1,0 +1,281 @@
+.payment-instruction-deck {
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.deck-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  background: rgba(255, 255, 255, 0.02);
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.deck-header:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.deck-title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: #fff;
+}
+
+.deck-title h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.expand-btn {
+  background: transparent;
+  border: none;
+  color: #64748b;
+  cursor: pointer;
+  padding: 0.25rem;
+}
+
+.deck-content {
+  padding: 1.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.payment-method-selector {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.method-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: #94a3b8;
+}
+
+.method-btn:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.method-btn.active {
+  background: rgba(245, 158, 11, 0.1);
+  border-color: #f59e0b;
+  color: #f59e0b;
+}
+
+.method-name {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.method-desc {
+  font-size: 0.6875rem;
+  opacity: 0.7;
+  text-align: center;
+}
+
+.qr-code-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem;
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 10px;
+}
+
+.qr-code-wrapper {
+  padding: 1.5rem;
+  background: #fff;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.qr-merchant-name {
+  margin-bottom: 1rem;
+}
+
+.merchant-label {
+  color: #666;
+  font-size: 0.75rem;
+  display: block;
+}
+
+.qr-merchant-name h4 {
+  color: #000;
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0.25rem 0 0;
+}
+
+.aani-qr-image {
+  width: 180px;
+  height: 180px;
+  object-fit: contain;
+  margin: 0.5rem 0;
+}
+
+.qr-instruction {
+  color: #333;
+  font-size: 0.8125rem;
+  margin-top: 0.75rem;
+}
+
+.qr-code-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  color: #1e293b;
+}
+
+.qr-hint {
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+.qr-details {
+  text-align: center;
+  color: #94a3b8;
+}
+
+.qr-amount,
+.qr-reference {
+  margin: 0.25rem 0;
+  font-size: 0.875rem;
+}
+
+.qr-amount strong,
+.qr-reference strong {
+  color: #fff;
+}
+
+.copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 1rem;
+  margin-top: 0.75rem;
+  background: rgba(59, 130, 246, 0.1);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  border-radius: 6px;
+  color: #3b82f6;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.copy-btn:hover {
+  background: rgba(59, 130, 246, 0.2);
+}
+
+.cheque-instructions {
+  padding: 1rem;
+}
+
+.instruction-card {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.instruction-card h4 {
+  color: #fff;
+  font-size: 0.9375rem;
+  margin: 0 0 1rem 0;
+}
+
+.instruction-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  color: #94a3b8;
+  font-size: 0.875rem;
+  line-height: 1.8;
+}
+
+.instruction-list strong {
+  color: #fff;
+}
+
+.warning-note {
+  margin-top: 1rem;
+  padding: 0.75rem;
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  border-radius: 6px;
+  color: #f59e0b;
+  font-size: 0.8125rem;
+}
+
+.delivery-info {
+  color: #94a3b8;
+  font-size: 0.875rem;
+}
+
+.delivery-info h5 {
+  color: #fff;
+  font-size: 0.875rem;
+  margin: 0 0 0.5rem 0;
+}
+
+.delivery-info ul {
+  margin: 0;
+  padding-left: 1.25rem;
+  line-height: 1.6;
+}
+
+.bank-transfer-details {
+  padding: 1rem;
+}
+
+.bank-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 1rem;
+  color: #f59e0b;
+}
+
+.bank-header h4 {
+  margin: 0;
+  color: #fff;
+  font-size: 1rem;
+}
+
+.bank-header p {
+  margin: 0;
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+.details-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.detail-row {
+  display: flex;
+  align-items: center;
+  padding: 0.625rem 0.75rem;
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 6px;
+}

@@ -1,0 +1,282 @@
+/* ============================================================================
+ * White Caves Real Estate LLC — Sovereign Zero-Runtime Tailwind Utility Engine
+ * Compliance: AEGIS Law AEG-010 (Zero-Runtime CSS) & TURING-LAW-000
+ * Auto-compiled 1000 utility classes used across CRM & Dashboard views
+ * ============================================================================ */
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes bounce {
+  0%,
+  100% {
+    transform: translateY(-25%);
+    animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
+  }
+  50% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+  }
+}
+
+/* Viewport Main Area Sovereign Defaults */
+[data-testid='viewport-main-area'] {
+  color: #f8fafc;
+  font-family:
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+}
+[data-testid='viewport-main-area'] button {
+  font-family: inherit;
+}
+[data-testid='viewport-main-area'] input,
+[data-testid='viewport-main-area'] select,
+[data-testid='viewport-main-area'] textarea {
+  font-family: inherit;
+}
+
+.-bottom-1 {
+  bottom: -0.25rem;
+}
+.-left-\[23px\] {
+  left: -23px;
+}
+.-right-1 {
+  right: -0.25rem;
+}
+.-top-1 {
+  top: -0.25rem;
+}
+.-top-3\.5 {
+  top: -0.875rem;
+}
+.-top-6 {
+  top: -1.5rem;
+}
+.-translate-y-1\/2 {
+  transform: translateY(-50%);
+}
+.absolute {
+  position: absolute;
+}
+.accent-red-600 {
+  accent-color: #dc2626;
+}
+.active\:cursor-grabbing:active {
+  cursor: grabbing;
+}
+.active\:scale-95:active {
+  transform: scale(0.95);
+}
+.animate-bounce {
+  animation: bounce 1s infinite;
+}
+.animate-pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+.backdrop-blur {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.backdrop-blur-md {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.backdrop-blur-sm {
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.backdrop-blur-xl {
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+.bg-\[\#0A0A0A\] {
+  background-color: #0a0a0a;
+}
+.bg-\[\#141414\] {
+  background-color: #141414;
+}
+.bg-\[\#C9A84C\] {
+  background-color: #c9a84c;
+}
+.bg-\[\#C9A84C\]\/5 {
+  background-color: rgba(201, 168, 76, 0.05);
+}
+.bg-amber-400 {
+  background-color: #fbbf24;
+}
+.bg-amber-50 {
+  background-color: #fffbeb;
+}
+.bg-amber-500 {
+  background-color: #f59e0b;
+}
+.bg-amber-500\/10 {
+  background-color: rgba(245, 158, 11, 0.1);
+}
+.bg-amber-500\/15 {
+  background-color: rgba(245, 158, 11, 0.15);
+}
+.bg-amber-500\/20 {
+  background-color: rgba(245, 158, 11, 0.2);
+}
+.bg-amber-500\/5 {
+  background-color: rgba(245, 158, 11, 0.05);
+}
+.bg-amber-600 {
+  background-color: #d97706;
+}
+.bg-amber-900\/40 {
+  background-color: rgba(120, 53, 15, 0.4);
+}
+.bg-amber-950\/50 {
+  background-color: rgba(69, 26, 3, 0.5);
+}
+.bg-amber-950\/60 {
+  background-color: rgba(69, 26, 3, 0.6);
+}
+.bg-black {
+  background-color: #000000;
+}
+.bg-black\/20 {
+  background-color: rgba(0, 0, 0, 0.2);
+}
+.bg-black\/50 {
+  background-color: rgba(0, 0, 0, 0.5);
+}
+.bg-black\/60 {
+  background-color: rgba(0, 0, 0, 0.6);
+}
+.bg-black\/70 {
+  background-color: rgba(0, 0, 0, 0.7);
+}
+.bg-black\/75 {
+  background-color: rgba(0, 0, 0, 0.75);
+}
+.bg-black\/80 {
+  background-color: rgba(0, 0, 0, 0.8);
+}
+.bg-blue-100 {
+  background-color: #dbeafe;
+}
+.bg-blue-50 {
+  background-color: #eff6ff;
+}
+.bg-blue-50\/50 {
+  background-color: rgba(239, 246, 255, 0.5);
+}
+.bg-blue-500 {
+  background-color: #3b82f6;
+}
+.bg-blue-500\/10 {
+  background-color: rgba(59, 130, 246, 0.1);
+}
+.bg-blue-500\/20 {
+  background-color: rgba(59, 130, 246, 0.2);
+}
+.bg-blue-500\/90 {
+  background-color: rgba(59, 130, 246, 0.9);
+}
+.bg-blue-600 {
+  background-color: #2563eb;
+}
+.bg-blue-900\/30 {
+  background-color: rgba(30, 58, 138, 0.3);
+}
+.bg-blue-900\/40 {
+  background-color: rgba(30, 58, 138, 0.4);
+}
+.bg-blue-950\/40 {
+  background-color: rgba(23, 37, 84, 0.4);
+}
+.bg-blue-950\/50 {
+  background-color: rgba(23, 37, 84, 0.5);
+}
+.bg-blue-950\/60 {
+  background-color: rgba(23, 37, 84, 0.6);
+}
+.bg-blue-950\/80 {
+  background-color: rgba(23, 37, 84, 0.8);
+}
+.bg-cyan-500\/20 {
+  background-color: rgba(6, 182, 212, 0.2);
+}
+.bg-cyan-900\/40 {
+  background-color: rgba(22, 78, 99, 0.4);
+}
+.bg-emerald-100 {
+  background-color: #d1fae5;
+}
+.bg-emerald-400 {
+  background-color: #34d399;
+}
+.bg-emerald-500 {
+  background-color: #10b981;
+}
+.bg-emerald-500\/10 {
+  background-color: rgba(16, 185, 129, 0.1);
+}
+.bg-emerald-500\/20 {
+  background-color: rgba(16, 185, 129, 0.2);
+}
+.bg-emerald-500\/80 {
+  background-color: rgba(16, 185, 129, 0.8);
+}
+.bg-emerald-500\/90 {
+  background-color: rgba(16, 185, 129, 0.9);
+}
+.bg-emerald-600 {
+  background-color: #059669;
+}
+.bg-emerald-600\/20 {
+  background-color: rgba(5, 150, 105, 0.2);
+}
+.bg-emerald-900\/40 {
+  background-color: rgba(6, 78, 59, 0.4);
+}
+.bg-emerald-950\/20 {
+  background-color: rgba(2, 44, 34, 0.2);
+}
+.bg-emerald-950\/30 {
+  background-color: rgba(2, 44, 34, 0.3);
+}
+.bg-emerald-950\/40 {
+  background-color: rgba(2, 44, 34, 0.4);
+}
+.bg-emerald-950\/50 {
+  background-color: rgba(2, 44, 34, 0.5);
+}
+.bg-emerald-950\/60 {
+  background-color: rgba(2, 44, 34, 0.6);
+}
+.bg-emerald-950\/80 {
+  background-color: rgba(2, 44, 34, 0.8);
+}
+.bg-fuchsia-500\/20 {
+  background-color: rgba(217, 70, 239, 0.2);
+}
+.bg-gradient-to-b {
+  background-image: linear-gradient(
+    to bottom,
+    var(--tw-gradient-from, transparent),
+    var(--tw-gradient-via, var(--tw-gradient-to, transparent)),
+    var(--tw-gradient-to, transparent)
+  );
+}
+.bg-gradient-to-br {
+  background-image: linear-gradient(
+    to bottom right,
+    var(--tw-gradient-from, transparent),
+    var(--tw-gradient-via, var(--tw-gradient-to, transparent)),
+    var(--tw-gradient-to, transparent)
+  );
+}

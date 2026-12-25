@@ -1,0 +1,282 @@
+.sign-contract-page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+  padding: 20px;
+}
+
+.sign-contract-page.dark {
+  background: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 100%);
+}
+
+.loading-container,
+.error-container,
+.success-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 80vh;
+  text-align: center;
+  padding: 40px;
+}
+
+.loading-spinner {
+  width: 50px;
+  height: 50px;
+  border: 4px solid rgba(212, 175, 55, 0.2);
+  border-top-color: #b03737;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 20px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.error-icon {
+  width: 80px;
+  height: 80px;
+  background: #dc3545;
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+  font-weight: bold;
+  margin-bottom: 20px;
+}
+
+.success-icon {
+  width: 80px;
+  height: 80px;
+  background: #28a745;
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+  margin-bottom: 20px;
+}
+
+.error-container h2,
+.success-container h2 {
+  margin-bottom: 10px;
+  color: #333;
+}
+
+.dark .error-container h2,
+.dark .success-container h2 {
+  color: #fff;
+}
+
+.error-container p,
+.success-container p {
+  color: #666;
+  margin-bottom: 10px;
+}
+
+.dark .error-container p,
+.dark .success-container p {
+  color: #aaa;
+}
+
+.contract-ref {
+  font-weight: 600;
+  color: #b03737 !important;
+}
+
+.note {
+  font-size: 14px;
+  font-style: italic;
+}
+
+.home-btn {
+  background: #b03737;
+  color: #000;
+  border: none;
+  padding: 12px 30px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 20px;
+  transition: all 0.3s ease;
+}
+
+.home-btn:hover {
+  background: #b71c1c;
+  transform: translateY(-2px);
+}
+
+.sign-contract-container {
+  max-width: 800px;
+  margin: 0 auto;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.dark .sign-contract-container {
+  background: rgba(30, 30, 50, 0.95);
+  border: 1px solid rgba(227, 30, 36, 0.2);
+}
+
+.sign-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 25px 30px;
+  background: linear-gradient(135deg, #1a1a2e 0%, #0a0a0f 100%);
+  border-bottom: 3px solid #b03737;
+}
+
+.sign-header .logo h1 {
+  color: #b03737;
+  font-size: 24px;
+  margin: 0;
+}
+
+.sign-header .logo span {
+  color: #999;
+  font-size: 12px;
+}
+
+.contract-ref-header {
+  color: #888;
+  font-size: 14px;
+}
+
+.sign-content {
+  padding: 30px;
+}
+
+.role-badge {
+  background: linear-gradient(135deg, #b03737 0%, #c4a030 100%);
+  color: #000;
+  padding: 12px 20px;
+  border-radius: 8px;
+  text-align: center;
+  margin-bottom: 25px;
+  font-size: 15px;
+}
+
+.sign-content h2 {
+  text-align: center;
+  margin: 0 0 5px;
+  color: #333;
+}
+
+.dark .sign-content h2 {
+  color: #fff;
+}
+
+.sign-content .subtitle {
+  text-align: center;
+  color: #888;
+  margin-bottom: 25px;
+  font-size: 16px;
+}
+
+.contract-summary {
+  background: #f9f9f9;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 25px;
+}
+
+.dark .contract-summary {
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.summary-section {
+  margin-bottom: 20px;
+}
+
+.summary-section:last-child {
+  margin-bottom: 0;
+}
+
+.summary-section h3 {
+  color: #b03737;
+  font-size: 14px;
+  margin: 0 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(227, 30, 36, 0.3);
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.summary-item {
+  background: white;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #eee;
+}
+
+.dark .summary-item {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.summary-item label {
+  display: block;
+  font-size: 11px;
+  color: #888;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.summary-item span {
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+}
+
+.dark .summary-item span {
+  color: #fff;
+}
+
+.terms-acknowledgement {
+  background: #fff8e6;
+  border: 1px solid #b03737;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 25px;
+}
+
+.dark .terms-acknowledgement {
+  background: rgba(227, 30, 36, 0.1);
+}
+
+.terms-acknowledgement h3 {
+  color: #b03737;
+  margin: 0 0 10px;
+  font-size: 16px;
+}
+
+.terms-acknowledgement p {
+  color: #666;
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+
+.dark .terms-acknowledgement p {
+  color: #aaa;
+}
+
+.terms-acknowledgement ul {
+  margin: 0;
+  padding-left: 20px;
+  color: #555;
+  font-size: 13px;
+  line-height: 1.8;
+}

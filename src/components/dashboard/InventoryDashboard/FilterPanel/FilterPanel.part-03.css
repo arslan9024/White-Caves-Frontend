@@ -1,0 +1,10 @@
+.area-dropdown::-webkit-scrollbar-thumb,
+.area-list::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 3px;
+}
+
+.area-dropdown::-webkit-scrollbar-thumb:hover,
+.area-list::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}

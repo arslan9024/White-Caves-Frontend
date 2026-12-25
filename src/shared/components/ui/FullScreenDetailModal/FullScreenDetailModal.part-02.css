@@ -1,0 +1,111 @@
+/* Footer */
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 20px 24px;
+  border-top: 1px solid var(--border-color, #e5e7eb);
+  background: var(--bg-secondary, #f9fafb);
+}
+
+.footer-action-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  background: var(--bg-card, #ffffff);
+  border: 2px solid var(--border-color, #e5e7eb);
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary, #1f2937);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.footer-action-btn:hover {
+  background: var(--bg-hover, #f3f4f6);
+  border-color: var(--text-secondary);
+}
+
+.footer-action-btn.primary {
+  background: var(--primary-color, #ef4444);
+  color: white;
+  border-color: var(--primary-color, #ef4444);
+}
+
+.footer-action-btn.primary:hover {
+  background: var(--primary-hover, #a8883a);
+}
+
+.footer-action-btn.danger {
+  background: transparent;
+  color: var(--error-color, #ef4444);
+  border-color: var(--error-color, #ef4444);
+}
+
+.footer-action-btn.danger:hover {
+  background: var(--error-bg, #fee2e2);
+}
+
+.footer-action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .modal-body {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-sidebar {
+    border-left: none;
+    border-top: 1px solid var(--border-color, #e5e7eb);
+  }
+}
+
+@media (max-width: 768px) {
+  .fullscreen-modal {
+    width: 100vw;
+    height: 100vh;
+    border-radius: 0;
+  }
+
+  .modal-header {
+    padding: 16px;
+  }
+
+  .modal-title {
+    font-size: 18px;
+  }
+
+  .gallery-main {
+    height: 250px;
+  }
+}
+
+/* Dark Theme */
+[data-theme='dark'] .fullscreen-modal {
+  background: var(--bg-primary, #0f172a);
+}
+
+[data-theme='dark'] .modal-header,
+[data-theme='dark'] .modal-tabs,
+[data-theme='dark'] .modal-sidebar,
+[data-theme='dark'] .modal-footer {
+  background: var(--bg-secondary, #1e293b);
+}
+
+[data-theme='dark'] .header-action-btn,
+[data-theme='dark'] .close-btn {
+  background: var(--bg-card, #1e293b);
+}
+
+[data-theme='dark'] .gallery-main {
+  background: var(--bg-tertiary, #334155);
+}
+
+[data-theme='dark'] .gallery-thumbnails {
+  background: var(--bg-secondary, #1e293b);
+}

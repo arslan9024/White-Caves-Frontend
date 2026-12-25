@@ -1,0 +1,279 @@
+.duplicate-resolution-panel {
+  background: #f8f9fa;
+  padding: 24px;
+  border-radius: 8px;
+  border: 1px solid #e0e4e8;
+}
+
+.panel-header {
+  margin-bottom: 24px;
+}
+
+.panel-header h3 {
+  margin: 0 0 8px 0;
+  color: #2d3748;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.panel-header p {
+  margin: 0;
+  color: #718096;
+  font-size: 14px;
+}
+
+.view-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  border-bottom: 2px solid #e0e4e8;
+}
+
+.view-tabs .tab {
+  padding: 10px 16px;
+  border: none;
+  background: transparent;
+  color: #718096;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: all 0.2s ease;
+  margin-bottom: -2px;
+}
+
+.view-tabs .tab:hover {
+  color: #4a5568;
+  background: rgba(0, 0, 0, 0.02);
+}
+
+.view-tabs .tab.active {
+  color: #3182ce;
+  border-bottom-color: #3182ce;
+}
+
+.progress-section {
+  background: white;
+  padding: 16px;
+  border-radius: 6px;
+  margin-bottom: 16px;
+  border: 1px solid #e0e4e8;
+}
+
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #4a5568;
+}
+
+.progress-text {
+  color: #718096;
+}
+
+.progress-bar {
+  height: 8px;
+  background: #e0e4e8;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #48bb78, #38a169);
+  transition: width 0.3s ease;
+}
+
+.panel-content {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.duplicates-list {
+  background: white;
+  border-radius: 6px;
+  border: 1px solid #e0e4e8;
+  overflow: hidden;
+}
+
+.duplicates-list h4 {
+  margin: 0;
+  padding: 12px 16px;
+  background: #f7fafc;
+  border-bottom: 1px solid #e0e4e8;
+  font-size: 13px;
+  font-weight: 600;
+  color: #4a5568;
+}
+
+.list-items {
+  max-height: 600px;
+  overflow-y: auto;
+}
+
+.list-item {
+  padding: 12px 16px;
+  border-bottom: 1px solid #edf2f7;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border-left: 3px solid transparent;
+}
+
+.list-item:hover {
+  background: #f7fafc;
+}
+
+.list-item.selected {
+  background: #bee3f8;
+  border-left-color: #3182ce;
+}
+
+.list-item.pending {
+  opacity: 1;
+}
+
+.list-item.keep,
+.list-item.overwrite,
+.list-item.version,
+.list-item.manual {
+  opacity: 0.7;
+  background: #f7fafc;
+}
+
+.item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.item-number {
+  font-weight: 600;
+  color: #2d3748;
+  font-size: 13px;
+}
+
+.resolution-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.resolution-badge.pending {
+  background: #fed7d7;
+  color: #742a2a;
+}
+
+.resolution-badge.keep {
+  background: #c6f6d5;
+  color: #22543d;
+}
+
+.resolution-badge.overwrite {
+  background: #bee3f8;
+  color: #2c5282;
+}
+
+.resolution-badge.version {
+  background: #e6fffa;
+  color: #234e52;
+}
+
+.resolution-badge.manual {
+  background: #feebc8;
+  color: #7c2d12;
+}
+
+.item-details {
+  display: flex;
+  gap: 12px;
+  font-size: 11px;
+}
+
+.item-details small {
+  color: #718096;
+}
+
+.detail-view {
+  background: white;
+  border-radius: 6px;
+  border: 1px solid #e0e4e8;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e0e4e8;
+}
+
+.detail-header h4 {
+  margin: 0;
+  color: #2d3748;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.confidence-indicator {
+  display: flex;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.confidence-indicator .label {
+  color: #718096;
+  font-weight: 500;
+}
+
+.confidence-indicator .value {
+  color: #2d3748;
+  font-weight: 600;
+}
+
+.field-comparison {
+  margin-bottom: 16px;
+  max-height: 300px;
+  overflow-y: auto;
+  border: 1px solid #e0e4e8;
+  border-radius: 4px;
+}
+
+.comparison-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.comparison-table thead {
+  background: #f7fafc;
+  border-bottom: 1px solid #e0e4e8;
+  position: sticky;
+  top: 0;
+}
+
+.comparison-table th {
+  padding: 8px 12px;
+  text-align: left;
+  font-weight: 600;
+  color: #4a5568;
+  border-right: 1px solid #edf2f7;
+}
+
+.comparison-table th:last-child {
+  border-right: none;
+}
+
+.comparison-table th.matched {
+  text-align: center;
+}

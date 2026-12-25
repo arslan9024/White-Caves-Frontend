@@ -1,0 +1,89 @@
+.status-icon {
+  text-align: center;
+  font-size: 18px;
+}
+
+.status-icon .icon {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.status-icon .icon-check {
+  background: #c6f6d5;
+  color: #22543d;
+}
+
+.status-icon .icon-warning {
+  background: #feebc8;
+  color: #7c2d12;
+}
+
+.editor-footer {
+  padding: 16px;
+  background: white;
+  border-radius: 6px;
+  border: 1px solid #e0e4e8;
+}
+
+.legend {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #4a5568;
+}
+
+.legend-item .dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.legend-item.property .dot {
+  background: #4299e1;
+}
+
+.legend-item.owner .dot {
+  background: #48bb78;
+}
+
+.legend-item.unmapped .dot {
+  background: #cbd5e0;
+}
+
+.editor-footer .info {
+  margin: 0;
+  font-size: 13px;
+  color: #718096;
+  padding-top: 12px;
+  border-top: 1px solid #e0e4e8;
+  margin-top: 12px;
+}
+
+@media (max-width: 768px) {
+  .editor-controls {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .mapping-table {
+    max-height: 400px;
+  }
+
+  .mapping-stats {
+    grid-template-columns: 1fr;
+  }
+}

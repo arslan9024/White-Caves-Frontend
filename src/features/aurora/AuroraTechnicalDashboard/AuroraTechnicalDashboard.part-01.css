@@ -1,0 +1,280 @@
+/* Aurora Technical Dashboard Styling */
+
+.aurora-technical-dashboard {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0f1419 0%, #1a1f2e 100%);
+  color: #e0e0e0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Header */
+.aurora-header {
+  background: linear-gradient(90deg, #0ea5e9 0%, #0369a1 100%);
+  padding: 1.5rem 2rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2rem;
+}
+
+.aurora-title h1 {
+  margin: 0;
+  font-size: 2rem;
+  color: white;
+  font-weight: 700;
+}
+
+.aurora-title p {
+  margin: 0.5rem 0 0 0;
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.aurora-controls {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.refresh-select {
+  padding: 0.5rem 1rem;
+  background: rgba(255, 255, 255, 0.2);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  color: white;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.refresh-select:hover {
+  background: rgba(255, 255, 255, 0.3);
+  border-color: white;
+}
+
+.last-update {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+/* Navigation */
+.aurora-nav {
+  display: flex;
+  gap: 1rem;
+  padding: 1.5rem;
+  background: rgba(0, 0, 0, 0.3);
+  border-bottom: 2px solid #0ea5e9;
+  flex-wrap: wrap;
+}
+
+.nav-btn {
+  padding: 0.75rem 1.5rem;
+  background: transparent;
+  border: 2px solid #444;
+  color: #e0e0e0;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.nav-btn:hover {
+  border-color: #0ea5e9;
+  color: #0ea5e9;
+  transform: translateY(-2px);
+}
+
+.nav-btn.active {
+  background: #0ea5e9;
+  border-color: #0ea5e9;
+  color: #0f1419;
+}
+
+/* Content Area */
+.aurora-content {
+  flex: 1;
+  padding: 2rem;
+  overflow-y: auto;
+}
+
+.aurora-section {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 2rem;
+  backdrop-filter: blur(10px);
+  margin-bottom: 2rem;
+}
+
+.aurora-section h3 {
+  margin: 0 0 1.5rem 0;
+  font-size: 1.3rem;
+  color: #38bdf8;
+  font-weight: 700;
+}
+
+/* Health Overview Grid */
+.aurora-health-grid {
+  display: grid;
+  gap: 2rem;
+}
+
+.health-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+}
+
+.health-stat {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.1) 0%, rgba(14, 165, 233, 0.05) 100%);
+  border: 2px solid rgba(14, 165, 233, 0.3);
+  border-radius: 10px;
+  padding: 1.5rem;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.health-stat:hover {
+  border-color: #38bdf8;
+  box-shadow: 0 0 20px rgba(56, 189, 248, 0.2);
+  transform: translateY(-4px);
+}
+
+.stat-value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #38bdf8;
+  margin-bottom: 0.5rem;
+}
+
+.stat-label {
+  font-size: 0.9rem;
+  color: #a0a0a0;
+  font-weight: 600;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+
+.stat-trend {
+  font-size: 0.85rem;
+  color: #888;
+}
+
+/* Charts */
+.recharts-wrapper {
+  margin-top: 1rem;
+}
+
+/* Tables */
+.services-table-wrapper,
+.apis-table-wrapper {
+  overflow-x: auto;
+}
+
+.services-table,
+.apis-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+}
+
+.services-table thead,
+.apis-table thead {
+  background: rgba(0, 0, 0, 0.3);
+  border-bottom: 2px solid #0ea5e9;
+}
+
+.services-table th,
+.apis-table th {
+  padding: 1rem;
+  text-align: left;
+  font-weight: 700;
+  color: #38bdf8;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+}
+
+.services-table td,
+.apis-table td {
+  padding: 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  color: #e0e0e0;
+}
+
+.services-table tr:hover,
+.apis-table tr:hover {
+  background: rgba(56, 189, 248, 0.05);
+}
+
+.services-table tr.status-healthy,
+.apis-table tr.healthy {
+  color: #4ade80;
+}
+
+.services-table tr.status-degraded {
+  color: #fb923c;
+}
+
+.services-table tr.warning,
+.apis-table tr.warning {
+  color: #f59e0b;
+}
+
+.service-name,
+.endpoint-name {
+  font-weight: 600;
+  color: #38bdf8;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 0.35rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.status-badge.status-healthy {
+  background: rgba(239, 68, 68, 0.2);
+  color: #4ade80;
+}
+
+.status-badge.status-degraded {
+  background: rgba(251, 146, 60, 0.2);
+  color: #fb923c;
+}
+
+.perf-badge {
+  display: inline-block;
+  padding: 0.35rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.perf-badge.healthy {
+  background: rgba(239, 68, 68, 0.2);
+  color: #4ade80;
+}
+
+.perf-badge.warning {
+  background: rgba(251, 146, 60, 0.2);
+  color: #fb923c;
+}
+
+.error-rate.high {
+  color: #ef4444;
+  font-weight: 600;
+}
+
+.error-rate.low {
+  color: #4ade80;
+  font-weight: 600;
+}

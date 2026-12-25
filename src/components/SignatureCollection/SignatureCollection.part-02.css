@@ -1,0 +1,263 @@
+.sign-step .signature-pad-canvas-wrapper {
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  min-height: 300px;
+}
+
+/* Confirm Step */
+.confirm-step h3 {
+  font-size: 1.1rem;
+  color: #333;
+  margin: 0 0 8px 0;
+  font-weight: 600;
+}
+
+.confirm-subtitle {
+  color: #999;
+  margin: 0 0 20px 0;
+  font-size: 0.9rem;
+}
+
+.signature-preview {
+  background: #f9f9f9;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 24px;
+  text-align: center;
+  min-height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.signature-image {
+  max-width: 100%;
+  max-height: 200px;
+  border-radius: 4px;
+}
+
+.confirmation-checklist {
+  background: #f5f5f5;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.checkbox-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  cursor: pointer;
+}
+
+.checkbox-item:not(:last-child) {
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.checkbox-item input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  accent-color: #b03737;
+}
+
+.checkbox-item span {
+  color: #333;
+  font-size: 0.95rem;
+}
+
+/* Complete Step */
+.complete-step {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.success-icon {
+  font-size: 64px;
+  color: #4caf50;
+  margin-bottom: 20px;
+}
+
+.complete-step h3 {
+  font-size: 1.3rem;
+  color: #333;
+  margin: 0 0 12px 0;
+  font-weight: 600;
+}
+
+.success-message {
+  color: #666;
+  margin: 0 0 24px 0;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.completion-details {
+  background: #e8f5e9;
+  border: 1px solid #4caf50;
+  border-radius: 8px;
+  padding: 16px;
+  color: #2e7d32;
+}
+
+.completion-details p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+/* Alerts */
+.error-alert {
+  background: #ffebee;
+  border: 1px solid #ef5350;
+  border-radius: 8px;
+  padding: 12px 16px;
+  color: #c62828;
+  margin-bottom: 20px;
+  font-size: 0.9rem;
+}
+
+/* Footer */
+.signature-collection-footer {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  padding: 24px 32px;
+  border-top: 1px solid #f0f0f0;
+  background: #fafafa;
+}
+
+.btn {
+  padding: 12px 24px;
+  border-radius: 8px;
+  border: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-width: 100px;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #b03737, #b8860b);
+  color: white;
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(227, 30, 36, 0.3);
+}
+
+.btn-secondary {
+  background: #e0e0e0;
+  color: #333;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #d0d0d0;
+}
+
+.btn-outline {
+  background: white;
+  border: 1px solid #ddd;
+  color: #333;
+}
+
+.btn-outline:hover:not(:disabled) {
+  background: #f5f5f5;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .signature-collection-modal {
+    max-width: 100%;
+    max-height: 100vh;
+    border-radius: 0;
+  }
+
+  .signature-collection-header,
+  .signature-progress,
+  .signature-collection-content,
+  .signature-collection-footer {
+    padding: 16px;
+  }
+
+  .signature-progress {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .progress-line {
+    display: none;
+  }
+
+  .progress-step {
+    flex: 1;
+    min-width: 60px;
+  }
+
+  .progress-number {
+    width: 32px;
+    height: 32px;
+    font-size: 0.8rem;
+  }
+
+  .progress-label {
+    font-size: 0.75rem;
+  }
+
+  .signature-collection-footer {
+    flex-direction: column-reverse;
+  }
+
+  .btn {
+    width: 100%;
+    min-width: auto;
+  }
+
+  .signature-collection-content {
+    padding: 20px 16px;
+  }
+
+  .signature-preview {
+    min-height: 150px;
+  }
+}
+
+@media (max-width: 480px) {
+  .signature-collection-header {
+    padding: 16px;
+  }
+
+  .signature-collection-header h2 {
+    font-size: 1.2rem;
+  }
+
+  .signature-progress {
+    padding: 12px;
+    gap: 6px;
+  }
+
+  .progress-number {
+    width: 28px;
+    height: 28px;
+    font-size: 0.75rem;
+  }
+
+  .review-step h3,
+  .confirm-step h3 {
+    font-size: 1rem;
+  }
+
+  .contract-info,
+  .signer-info,
+  .confirmation-checklist {
+    padding: 16px;
+  }
+}

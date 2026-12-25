@@ -1,0 +1,283 @@
+.owner-follow-up-list {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e5e7eb;
+  overflow: hidden;
+}
+
+.owner-follow-up-list.empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  padding: 24px;
+}
+
+.owner-follow-up-list .empty-state {
+  text-align: center;
+  color: #9ca3af;
+}
+
+.owner-follow-up-list .empty-state svg {
+  margin-bottom: 12px;
+  opacity: 0.5;
+}
+
+.owner-follow-up-list .empty-state p {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Header */
+.owner-follow-up-list .list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 2px solid #f3f4f6;
+  background: #fafbfc;
+}
+
+.owner-follow-up-list .list-header h2 {
+  font-size: 20px;
+  font-weight: 600;
+  color: #1f2937;
+  margin: 0;
+}
+
+.owner-follow-up-list .count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: #ef4444;
+  color: white;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Controls Bar */
+.owner-follow-up-list .controls-bar {
+  display: flex;
+  gap: 12px;
+  padding: 16px 24px;
+  background: #f9fafb;
+  border-bottom: 1px solid #e5e7eb;
+  align-items: center;
+}
+
+.owner-follow-up-list .search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 250px;
+  background: white;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: #6b7280;
+}
+
+.owner-follow-up-list .search-box input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-size: 14px;
+  font-family: inherit;
+}
+
+.owner-follow-up-list .search-box input::placeholder {
+  color: #9ca3af;
+}
+
+.owner-follow-up-list .filter-group,
+.owner-follow-up-list .sort-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: white;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: #6b7280;
+}
+
+.owner-follow-up-list select {
+  border: none;
+  outline: none;
+  background: none;
+  font-size: 14px;
+  font-family: inherit;
+  color: #374151;
+  cursor: pointer;
+  flex: 1;
+}
+
+.owner-follow-up-list select option {
+  color: #1f2937;
+}
+
+/* Stats Bar */
+.owner-follow-up-list .stats-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  padding: 16px 24px;
+  background: #f9fafb;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.owner-follow-up-list .stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.owner-follow-up-list .stat-label {
+  font-size: 12px;
+  color: #6b7280;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.owner-follow-up-list .stat-value {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.owner-follow-up-list .stat-value.warning {
+  color: #ef4444;
+}
+
+.owner-follow-up-list .stat-value.alert {
+  color: #f59e0b;
+}
+
+/* Owners List */
+.owner-follow-up-list .owners-list {
+  padding: 16px 24px;
+  max-height: 600px;
+  overflow-y: auto;
+}
+
+.owner-follow-up-list .owners-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.owner-follow-up-list .owners-list::-webkit-scrollbar-track {
+  background: #f3f4f6;
+}
+
+.owner-follow-up-list .owners-list::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 3px;
+}
+
+.owner-follow-up-list .owners-list::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
+}
+
+/* No Results */
+.owner-follow-up-list .no-results {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 40px 24px;
+  color: #9ca3af;
+  text-align: center;
+}
+
+.owner-follow-up-list .no-results svg {
+  opacity: 0.5;
+}
+
+/* Owner Item */
+.owner-follow-up-list .owner-item {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  overflow: hidden;
+  background: white;
+  transition: all 0.2s ease;
+}
+
+.owner-follow-up-list .owner-item:hover {
+  border-color: #ef4444;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.1);
+}
+
+/* Owner Header */
+.owner-follow-up-list .owner-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px;
+  cursor: pointer;
+  background: #fafbfc;
+  transition: background 0.2s ease;
+}
+
+.owner-follow-up-list .owner-header:hover {
+  background: #f3f4f6;
+}
+
+.owner-follow-up-list .owner-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+.owner-follow-up-list .owner-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1f2937;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.owner-follow-up-list .status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 6px;
+  color: white;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  flex-shrink: 0;
+}
+
+.owner-follow-up-list .owner-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.owner-follow-up-list .last-contact,
+.owner-follow-up-list .follow-up-days {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #6b7280;
+  white-space: nowrap;
+}
+
+.owner-follow-up-list .follow-up-days.overdue {
+  color: #ef4444;
+  font-weight: 600;
+}

@@ -1,0 +1,94 @@
+.status-text {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+  color: #666;
+}
+
+/* Legend */
+.calendar-legend {
+  display: flex;
+  gap: 24px;
+  justify-content: center;
+  padding-top: 12px;
+  border-top: 1px solid #e0e0e0;
+  font-size: 13px;
+  color: #666;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.legend-dot.booked {
+  color: #ff9800;
+}
+
+.legend-dot.today {
+  color: #3498db;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .viewing-calendar {
+    padding: 16px;
+  }
+
+  .calendar-header {
+    flex-direction: column;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .month-year {
+    width: 100%;
+  }
+
+  .navigation {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .weekday {
+    font-size: 10px;
+  }
+
+  .day-number {
+    font-size: 12px;
+  }
+
+  .calendar-day {
+    font-size: 12px;
+  }
+
+  .time-slots {
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  }
+
+  .time-slot {
+    font-size: 12px;
+    padding: 10px;
+  }
+
+  .viewing-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .viewing-time {
+    min-width: auto;
+  }
+
+  .calendar-legend {
+    flex-direction: column;
+    gap: 8px;
+  }
+}

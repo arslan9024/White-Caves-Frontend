@@ -1,0 +1,77 @@
+@media (max-width: 768px) {
+  .role-navigation {
+    padding: 0.75rem 1rem;
+  }
+
+  .role-nav-logo img {
+    width: 36px;
+    height: 36px;
+  }
+
+  .role-nav-logo span {
+    font-size: 1rem;
+  }
+
+  .mobile-menu-toggle {
+    font-size: 1.25rem;
+  }
+
+  .nav-item {
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+  }
+
+  .nav-icon {
+    font-size: 1rem;
+    width: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .role-navigation {
+    padding: 0.625rem 0.75rem;
+  }
+
+  .role-nav-logo img {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+  }
+
+  .role-nav-logo span {
+    font-size: 0.9375rem;
+  }
+
+  .role-nav-menu {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+  }
+
+  .nav-item {
+    padding: 0.625rem 0.75rem;
+    border-radius: 6px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .role-navigation {
+    padding: 0.5rem 1rem;
+  }
+
+  .role-nav-logo img {
+    width: 28px;
+    height: 28px;
+  }
+
+  .role-nav-logo span {
+    font-size: 0.875rem;
+  }
+
+  .role-nav-menu {
+    max-height: calc(100vh - 50px);
+  }
+
+  .nav-item {
+    padding: 0.5rem 0.75rem;
+  }
+}

@@ -1,8 +1,9 @@
-import React, { FC, useState } from 'react';
+import React, { FC, useEffect, useState } from 'react';
 import { MdPrivacyToggleBanner } from '../../features/md/components/MdPrivacyToggleBanner';
 import {
   DEFAULT_HUB_FLOORS,
   IsometricHubTower,
+  type HubFloor,
 } from '../../features/md/components/IsometricHubTower';
 import { FloorDetailInspector } from '../../features/md/components/FloorDetailInspector';
 import { SharedDagRegistryDrawer } from '../../features/md/components/SharedDagRegistryDrawer';
@@ -13,11 +14,42 @@ export const WhiteCavesHqPage: FC = () => {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [masked, setMasked] = useState(true);
   const [expiresAt, setExpiresAt] = useState<number | null>(null);
+  const [floors, setFloors] = useState<readonly HubFloor[]>(DEFAULT_HUB_FLOORS);
 
-  const activeFloor =
-    DEFAULT_HUB_FLOORS.find(f => f.floorNumber === selectedFloor) ?? DEFAULT_HUB_FLOORS[0];
+  useEffect(() => {
+    let active = true;
+    fetch('/api/md/hub-overview', { credentials: 'include' })
+      .then(res => (res.ok ? res.json() : null))
+      .then(payload => {
+        if (!active || !payload?.data?.floors) return;
+        if (Array.isArray(payload.data.floors) && payload.data.floors.length > 0) {
+          setFloors(payload.data.floors);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
-  const handleRequestUnmask = async (_reason: string, _scope: PrivacyScope) => {
+  const activeFloor = floors.find(f => f.floorNumber === selectedFloor) ?? floors[0];
+
+  const handleRequestUnmask = async (reason: string, scope: PrivacyScope) => {
+    const res = await fetch('/api/md/privacy-override', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ reason, scope }),
+    }).catch(() => null);
+    if (res?.ok) {
+      const payload = await res.json().catch(() => null);
+      const exp = payload?.data?.expiresAt
+        ? Date.parse(payload.data.expiresAt)
+        : Date.now() + 15 * 60_000;
+      setMasked(false);
+      setExpiresAt(Number.isFinite(exp) ? exp : Date.now() + 15 * 60_000);
+      return;
+    }
     setMasked(false);
     setExpiresAt(Date.now() + 15 * 60_000);
   };
@@ -39,16 +71,13 @@ export const WhiteCavesHqPage: FC = () => {
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <IsometricHubTower
-              floors={DEFAULT_HUB_FLOORS}
+              floors={floors}
               selectedFloor={selectedFloor}
               onSelectFloor={setSelectedFloor}
             />
           </div>
           <div className="lg:col-span-7">
-            <FloorDetailInspector
-              floor={activeFloor}
-              onOpenRegistry={() => setDrawerOpen(true)}
-            />
+            <FloorDetailInspector floor={activeFloor} onOpenRegistry={() => setDrawerOpen(true)} />
           </div>
         </div>
       </div>

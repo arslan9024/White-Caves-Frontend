@@ -1,0 +1,152 @@
+.room-name {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+  font-size: 10px;
+  padding: 2px 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tour-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.current-room {
+  color: white;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.room-count {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+}
+
+.tour-instructions {
+  position: absolute;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(10px);
+  padding: 8px 16px;
+  border-radius: 20px;
+  z-index: 5;
+  opacity: 0.7;
+  transition: opacity 0.3s ease;
+}
+
+.tour-instructions:hover {
+  opacity: 1;
+}
+
+.tour-instructions p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 12px;
+}
+
+.virtual-tour-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 400px;
+  background: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 100%);
+  border-radius: 16px;
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  text-align: center;
+  padding: 40px;
+}
+
+.empty-icon {
+  font-size: 64px;
+  margin-bottom: 20px;
+  opacity: 0.5;
+}
+
+.virtual-tour-empty h3 {
+  color: white;
+  margin: 0 0 10px 0;
+  font-size: 24px;
+}
+
+.virtual-tour-empty p {
+  color: rgba(255, 255, 255, 0.6);
+  margin: 0;
+}
+
+@media (max-width: 768px) {
+  .virtual-tour-container {
+    height: 400px;
+    border-radius: 12px;
+  }
+
+  .tour-header {
+    padding: 12px 16px;
+  }
+
+  .tour-title h3 {
+    font-size: 14px;
+  }
+
+  .tour-badge {
+    font-size: 10px;
+    padding: 3px 8px;
+  }
+
+  .tour-btn {
+    width: 36px;
+    height: 36px;
+    font-size: 14px;
+  }
+
+  .tour-compass {
+    width: 50px;
+    height: 50px;
+    top: 70px;
+    right: 12px;
+  }
+
+  .compass-needle {
+    height: 24px;
+  }
+
+  .tour-footer {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 16px;
+  }
+
+  .room-navigator {
+    order: 1;
+    max-width: 100%;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .room-thumb {
+    width: 60px;
+    height: 40px;
+  }
+
+  .zoom-controls {
+    order: 2;
+  }
+
+  .tour-info {
+    order: 3;
+  }
+
+  .tour-instructions {
+    bottom: 140px;
+  }
+}

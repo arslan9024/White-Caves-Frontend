@@ -1,0 +1,280 @@
+.text-emerald-500 {
+  color: #10b981;
+}
+.text-emerald-600 {
+  color: #059669;
+}
+.text-emerald-700 {
+  color: #047857;
+}
+.text-emerald-800 {
+  color: #065f46;
+}
+.text-fuchsia-300 {
+  color: #f0abfc;
+}
+.text-gray-100 {
+  color: #f3f4f6;
+}
+.text-gray-300 {
+  color: #d1d5db;
+}
+.text-gray-400 {
+  color: #9ca3af;
+}
+.text-gray-500 {
+  color: #6b7280;
+}
+.text-gray-600 {
+  color: #4b5563;
+}
+.text-gray-700 {
+  color: #374151;
+}
+.text-gray-800 {
+  color: #1f2937;
+}
+.text-gray-900 {
+  color: #111827;
+}
+.text-green-300 {
+  color: #86efac;
+}
+.text-green-400 {
+  color: #4ade80;
+}
+.text-green-500 {
+  color: #22c55e;
+}
+.text-green-600 {
+  color: #16a34a;
+}
+.text-green-700 {
+  color: #15803d;
+}
+.text-green-800 {
+  color: #166534;
+}
+.text-indigo-400 {
+  color: #818cf8;
+}
+.text-left {
+  text-align: left;
+}
+.text-lg {
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+}
+.text-orange-300 {
+  color: #fdba74;
+}
+.text-orange-400 {
+  color: #fb923c;
+}
+.text-orange-600 {
+  color: #ea580c;
+}
+.text-purple-300 {
+  color: #d8b4fe;
+}
+.text-purple-400 {
+  color: #c084fc;
+}
+.text-purple-800 {
+  color: #6b21a8;
+}
+.text-red-200 {
+  color: #fecaca;
+}
+.text-red-300 {
+  color: #fca5a5;
+}
+.text-red-400 {
+  color: #f87171;
+}
+.text-red-500 {
+  color: #ef4444;
+}
+.text-red-600 {
+  color: #dc2626;
+}
+.text-red-700 {
+  color: #b91c1c;
+}
+.text-red-800 {
+  color: #991b1b;
+}
+.text-right {
+  text-align: right;
+}
+.text-rose-300 {
+  color: #fda4af;
+}
+.text-rose-400 {
+  color: #fb7185;
+}
+.text-rose-600 {
+  color: #e11d48;
+}
+.text-sky-300 {
+  color: #7dd3fc;
+}
+.text-sky-400 {
+  color: #38bdf8;
+}
+.text-slate-100 {
+  color: #f1f5f9;
+}
+.text-slate-200 {
+  color: #e2e8f0;
+}
+.text-slate-300 {
+  color: #cbd5e1;
+}
+.text-slate-400 {
+  color: #94a3b8;
+}
+.text-slate-500 {
+  color: #64748b;
+}
+.text-slate-600 {
+  color: #475569;
+}
+.text-slate-700 {
+  color: #334155;
+}
+.text-slate-800 {
+  color: #1e293b;
+}
+.text-slate-900 {
+  color: #0f172a;
+}
+.text-slate-950 {
+  color: #020617;
+}
+.text-sm {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+.text-white {
+  color: #ffffff;
+}
+.text-white\/20 {
+  color: rgba(255, 255, 255, 0.2);
+}
+.text-white\/30 {
+  color: rgba(255, 255, 255, 0.3);
+}
+.text-white\/35 {
+  color: rgba(255, 255, 255, 0.35);
+}
+.text-white\/40 {
+  color: rgba(255, 255, 255, 0.4);
+}
+.text-white\/50 {
+  color: rgba(255, 255, 255, 0.5);
+}
+.text-white\/70 {
+  color: rgba(255, 255, 255, 0.7);
+}
+.text-white\/80 {
+  color: rgba(255, 255, 255, 0.8);
+}
+.text-xl {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+}
+.text-xs {
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+.text-yellow-300 {
+  color: #fde047;
+}
+.text-yellow-400 {
+  color: #facc15;
+}
+.text-yellow-600 {
+  color: #ca8a04;
+}
+.text-yellow-700 {
+  color: #a16207;
+}
+.text-yellow-800 {
+  color: #854d0e;
+}
+.to-amber-500\/5 {
+  --tw-gradient-to: rgba(245, 158, 11, 0.05);
+}
+.to-amber-600 {
+  --tw-gradient-to: #d97706;
+}
+.to-amber-950\/30 {
+  --tw-gradient-to: rgba(69, 26, 3, 0.3);
+}
+.to-blue-950\/30 {
+  --tw-gradient-to: rgba(23, 37, 84, 0.3);
+}
+.to-emerald-400 {
+  --tw-gradient-to: #34d399;
+}
+.to-emerald-500 {
+  --tw-gradient-to: #10b981;
+}
+.to-emerald-600 {
+  --tw-gradient-to: #059669;
+}
+.to-emerald-950\/30 {
+  --tw-gradient-to: rgba(2, 44, 34, 0.3);
+}
+.to-indigo-400 {
+  --tw-gradient-to: #818cf8;
+}
+.to-purple-500\/20 {
+  --tw-gradient-to: rgba(168, 85, 247, 0.2);
+}
+.to-purple-950\/30 {
+  --tw-gradient-to: rgba(59, 7, 100, 0.3);
+}
+.to-red-500 {
+  --tw-gradient-to: #ef4444;
+}
+.to-red-950\/30 {
+  --tw-gradient-to: rgba(69, 10, 10, 0.3);
+}
+.to-rose-950\/70 {
+  --tw-gradient-to: rgba(76, 5, 25, 0.7);
+}
+.to-sky-950\/30 {
+  --tw-gradient-to: rgba(8, 47, 73, 0.3);
+}
+.to-slate-800 {
+  --tw-gradient-to: #1e293b;
+}
+.to-slate-900 {
+  --tw-gradient-to: #0f172a;
+}
+.to-slate-950 {
+  --tw-gradient-to: #020617;
+}
+.to-teal-400 {
+  --tw-gradient-to: #2dd4bf;
+}
+.to-transparent {
+  --tw-gradient-to: transparent;
+}
+.to-yellow-400 {
+  --tw-gradient-to: #facc15;
+}
+.top-0 {
+  top: 0px;
+}
+.top-1 {
+  top: 0.25rem;
+}
+.top-1\.5 {
+  top: 0.375rem;
+}
+.top-1\/2 {
+  top: 50%;
+}

@@ -1,0 +1,47 @@
+@media (max-width: 480px) {
+  .analytics-dashboard {
+    padding: 0.75rem;
+  }
+
+  .dashboard-title {
+    font-size: 1.5rem;
+  }
+
+  .dashboard-subtitle {
+    font-size: 0.875rem;
+  }
+
+  .metrics-grid {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .area-analytics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .section-title {
+    font-size: 1rem;
+  }
+
+  .area-card {
+    padding: 1rem;
+  }
+}
+
+@media print {
+  .analytics-dashboard {
+    background: white;
+    padding: 0;
+  }
+
+  .dashboard-header,
+  .header-actions,
+  .btn {
+    display: none;
+  }
+
+  .analytics-section {
+    page-break-inside: avoid;
+  }
+}

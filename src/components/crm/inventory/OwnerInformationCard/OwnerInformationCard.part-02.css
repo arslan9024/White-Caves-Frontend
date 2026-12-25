@@ -1,0 +1,166 @@
+.owner-information-card .contact-link:hover {
+  background: #ecfdf5;
+  border-color: #ef4444;
+}
+
+.owner-information-card .contact-link svg {
+  flex-shrink: 0;
+}
+
+/* Form Actions */
+.owner-information-card .form-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.owner-information-card .btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex: 1;
+}
+
+.owner-information-card .btn-primary {
+  background: #ef4444;
+  color: white;
+}
+
+.owner-information-card .btn-primary:hover:not(:disabled) {
+  background: #ef4444;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+}
+
+.owner-information-card .btn-secondary {
+  background: #f3f4f6;
+  color: #374151;
+  border: 1px solid #d1d5db;
+}
+
+.owner-information-card .btn-secondary:hover:not(:disabled) {
+  background: #e5e7eb;
+  border-color: #9ca3af;
+}
+
+.owner-information-card .btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Info Section */
+.owner-information-card .info-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.owner-information-card .info-item {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.owner-information-card .info-item:last-child {
+  border-bottom: none;
+}
+
+.owner-information-card .info-item.full-width {
+  flex-direction: column;
+  gap: 12px;
+}
+
+.owner-information-card .info-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  min-width: 120px;
+  flex-shrink: 0;
+}
+
+.owner-information-card .info-label svg {
+  color: #ef4444;
+}
+
+.owner-information-card .info-value {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1f2937;
+}
+
+.owner-information-card .info-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.owner-information-card .info-row .info-item {
+  border-bottom: none;
+  padding: 0;
+}
+
+.owner-information-card .info-description {
+  font-size: 14px;
+  color: #4b5563;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .owner-information-card {
+    padding: 16px;
+  }
+
+  .owner-information-card .form-row,
+  .owner-information-card .info-row {
+    grid-template-columns: 1fr;
+  }
+
+  .owner-information-card .contact-input-group {
+    flex-direction: column;
+  }
+
+  .owner-information-card .contact-input-group input,
+  .owner-information-card .btn-add {
+    width: 100%;
+  }
+
+  .owner-information-card .info-item {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .owner-information-card .info-label {
+    min-width: auto;
+  }
+
+  .owner-information-card .header-title h2 {
+    font-size: 18px;
+  }
+
+  .owner-information-card .card-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .owner-information-card .btn-edit {
+    width: 100%;
+    justify-content: center;
+  }
+}

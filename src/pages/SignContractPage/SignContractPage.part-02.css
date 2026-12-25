@@ -1,0 +1,147 @@
+.dark .terms-acknowledgement ul {
+  color: #bbb;
+}
+
+.signature-section {
+  background: #f9f9f9;
+  border-radius: 12px;
+  padding: 25px;
+}
+
+.dark .signature-section {
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.signature-section h3 {
+  color: #b03737;
+  margin: 0 0 20px;
+  font-size: 16px;
+}
+
+.signer-name-input {
+  margin-bottom: 20px;
+}
+
+.signer-name-input label {
+  display: block;
+  font-size: 13px;
+  color: #666;
+  margin-bottom: 8px;
+}
+
+.dark .signer-name-input label {
+  color: #aaa;
+}
+
+.signer-name-input input {
+  width: 100%;
+  padding: 12px 15px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 15px;
+  background: white;
+  color: #333;
+}
+
+.dark .signer-name-input input {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+.signature-pad-wrapper {
+  position: relative;
+  background: white;
+  border: 2px dashed #ddd;
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 20px;
+}
+
+.signature-canvas {
+  width: 100% !important;
+  height: 200px !important;
+  border-radius: 6px;
+  cursor: crosshair;
+}
+
+.clear-btn {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: #dc3545;
+  color: white;
+  border: none;
+  padding: 6px 15px;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+  opacity: 0.8;
+  transition: opacity 0.3s ease;
+}
+
+.clear-btn:hover {
+  opacity: 1;
+}
+
+.sign-actions {
+  text-align: center;
+}
+
+.submit-signature-btn {
+  background: linear-gradient(135deg, #b03737 0%, #c4a030 100%);
+  color: #000;
+  border: none;
+  padding: 15px 50px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.submit-signature-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 20px rgba(227, 30, 36, 0.4);
+}
+
+.submit-signature-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.sign-footer {
+  background: #1a1a2e;
+  padding: 20px;
+  text-align: center;
+}
+
+.sign-footer p {
+  margin: 5px 0;
+  color: #888;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .sign-contract-page {
+    padding: 10px;
+  }
+
+  .sign-header {
+    flex-direction: column;
+    gap: 10px;
+    text-align: center;
+  }
+
+  .sign-content {
+    padding: 20px;
+  }
+
+  .summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .signature-canvas {
+    height: 150px !important;
+  }
+}
