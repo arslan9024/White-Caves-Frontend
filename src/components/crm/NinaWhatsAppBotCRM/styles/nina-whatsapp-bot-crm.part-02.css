@@ -1,0 +1,260 @@
+.bot-action-btn.refresh,
+.bot-action-btn.settings {
+  flex: 0;
+  padding: 0.5rem 0.625rem;
+}
+
+.bot-detail-panel {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 1.25rem;
+}
+
+.bot-detail-panel h3 {
+  margin: 0 0 1rem 0;
+  font-size: 1rem;
+  color: var(--text-primary);
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.detail-item label {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.detail-item span {
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.detail-item .status {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.detail-item .status.connected {
+  color: var(--color-success);
+}
+
+.detail-item .status.disconnected {
+  color: var(--color-error);
+}
+
+.features-section h4 {
+  font-size: 0.85rem;
+  color: var(--text-primary);
+  margin: 0 0 0.75rem 0;
+}
+
+.features-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.feature-tag {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 6px 12px;
+  background: rgba(212, 175, 55, 0.1);
+  color: #c5a059;
+  border-radius: 20px;
+  font-size: 0.75rem;
+}
+
+.no-features {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+.terminal-view {
+  background: #fafafa;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.terminal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.terminal-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-purple);
+  font-weight: 500;
+}
+
+.terminal-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.terminal-actions button {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.75rem;
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  border-radius: 4px;
+  color: #9ca3af;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.terminal-output {
+  height: 400px;
+  overflow-y: auto;
+  padding: 1rem;
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-size: 0.8rem;
+}
+
+.log-line {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+  line-height: 1.5;
+}
+
+.log-time {
+  color: #6b7280;
+}
+
+.log-type {
+  min-width: 80px;
+  font-weight: 600;
+}
+
+.log-message {
+  color: #e5e7eb;
+}
+
+.terminal-input {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: #fafafa;
+  border-top: 1px solid #e2e8f0;
+}
+
+.terminal-input .prompt {
+  color: #c5a059;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+}
+
+.terminal-input input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: #e5e7eb;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  outline: none;
+}
+
+.terminal-input button {
+  padding: 0.5rem;
+  background: #d4af37;
+  border: none;
+  border-radius: 4px;
+  color: white;
+  cursor: pointer;
+}
+
+.code-view {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 1.5rem;
+  height: 500px;
+}
+
+.file-explorer {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 1rem;
+  overflow-y: auto;
+}
+
+.file-explorer h4 {
+  margin: 0 0 1rem 0;
+  font-size: 0.85rem;
+  color: var(--text-primary);
+}
+
+.folder-item {
+  margin-bottom: 0.5rem;
+}
+
+.folder-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  transition: background 0.2s;
+}
+
+.folder-header:hover {
+  background: var(--bg-tertiary);
+}
+
+.folder-header svg {
+  color: #f59e0b;
+}
+
+.folder-files {
+  margin-left: 1.5rem;
+}
+
+.file-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.5rem;
+  border-radius: 4px;
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.file-item:hover {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+.file-item.selected {
+  background: rgba(212, 175, 55, 0.15);
+  color: #c5a059;
+}

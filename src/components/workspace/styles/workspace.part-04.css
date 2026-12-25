@@ -1,0 +1,258 @@
+.ws-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--ws-gold), transparent);
+  opacity: 0;
+  transition: opacity var(--ws-transition);
+}
+
+.ws-card:hover {
+  border-color: var(--ws-gold-border);
+  box-shadow: var(--ws-shadow-gold);
+  transform: translateY(-2px);
+}
+
+.ws-card:hover::before {
+  opacity: 1;
+}
+
+.ws-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.ws-card-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--ws-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+
+.ws-card-badge {
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.ws-badge-platinum {
+  background: linear-gradient(135deg, #e5e7eb, #d1d5db);
+  color: #1f2937;
+}
+.ws-badge-gold {
+  background: linear-gradient(135deg, var(--ws-gold), var(--ws-gold-light));
+  color: var(--ws-bg-base);
+}
+.ws-badge-silver {
+  background: rgba(156, 163, 175, 0.2);
+  border: 1px solid rgba(156, 163, 175, 0.3);
+  color: #9ca3af;
+}
+.ws-badge-executive {
+  background: var(--ws-emerald-dim);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: var(--ws-emerald);
+}
+
+/* Circular Progress Meter */
+.ws-progress-ring-container {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.ws-progress-ring {
+  position: relative;
+  width: 110px;
+  height: 110px;
+  flex-shrink: 0;
+}
+
+.ws-progress-ring svg {
+  transform: rotate(-90deg);
+  width: 110px;
+  height: 110px;
+}
+
+.ws-progress-ring-bg {
+  fill: none;
+  stroke: var(--ws-border);
+  stroke-width: 8;
+}
+
+.ws-progress-ring-fill {
+  fill: none;
+  stroke: var(--ws-gold);
+  stroke-width: 8;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+  filter: drop-shadow(0 0 6px var(--ws-gold-glow));
+}
+
+.ws-progress-ring-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.ws-progress-ring-value {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--ws-gold);
+}
+
+.ws-progress-ring-unit {
+  font-size: 0.6rem;
+  color: var(--ws-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-top: 2px;
+}
+
+.ws-progress-stats {
+  flex: 1;
+}
+
+.ws-progress-stat {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--ws-border);
+}
+
+.ws-progress-stat:last-child {
+  border-bottom: none;
+}
+
+.ws-progress-stat-label {
+  font-size: 0.75rem;
+  color: var(--ws-text-muted);
+}
+
+.ws-progress-stat-value {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ws-text-primary);
+}
+
+/* Onboarding Runway */
+.ws-runway {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ws-runway-counter {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.ws-runway-days {
+  font-size: 3rem;
+  font-weight: 900;
+  line-height: 1;
+  animation: ws-countdownPulse 3s ease-in-out infinite;
+}
+
+.ws-runway-days.ws-urgent {
+  color: var(--ws-danger);
+}
+
+.ws-runway-days.ws-warning {
+  color: var(--ws-warning);
+}
+
+.ws-runway-days.ws-safe {
+  color: var(--ws-emerald);
+}
+
+.ws-runway-label-text {
+  font-size: 0.8rem;
+  color: var(--ws-text-muted);
+  font-weight: 500;
+}
+
+.ws-runway-bar-container {
+  width: 100%;
+  height: 8px;
+  background: var(--ws-bg-input);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.ws-runway-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 1s ease-out;
+  animation: ws-progressGlow 2s ease-in-out infinite;
+}
+
+.ws-runway-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  color: var(--ws-text-muted);
+}
+
+.ws-runway-promo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--ws-gold-dim);
+  border: 1px solid var(--ws-gold-border);
+  border-radius: var(--ws-radius-sm);
+}
+
+.ws-runway-promo-icon {
+  font-size: 1.2rem;
+}
+
+.ws-runway-promo-text {
+  font-size: 0.75rem;
+  color: var(--ws-gold);
+  font-weight: 600;
+}
+
+/* Row 2 — Data Pipelines */
+.ws-row-2 {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 20px;
+}
+
+/* Leads Micro-Table */
+.ws-leads-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.ws-leads-table thead th {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--ws-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--ws-border);
+}
+
+.ws-leads-table tbody tr {
+  transition: background var(--ws-transition);
+  cursor: pointer;
+}

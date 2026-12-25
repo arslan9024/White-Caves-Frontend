@@ -1,0 +1,204 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   AI COMMAND CENTER MODAL
+   ═══════════════════════════════════════════════════════════════════════ */
+.ws-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: ws-modalOverlayIn 0.25s ease-out;
+}
+
+.ws-modal {
+  width: 100%;
+  max-width: 620px;
+  background: var(--ws-bg-card);
+  border: 1px solid var(--ws-gold-border);
+  border-radius: var(--ws-radius-xl);
+  box-shadow:
+    var(--ws-shadow-lg),
+    0 0 40px rgba(239, 68, 68, 0.1);
+  animation: ws-modalContentIn 0.3s ease-out;
+  overflow: hidden;
+}
+
+.ws-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--ws-border);
+}
+
+.ws-modal-header h2 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ws-text-primary);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ws-modal-close {
+  width: 32px;
+  height: 32px;
+  background: var(--ws-bg-elevated);
+  border: 1px solid var(--ws-border);
+  border-radius: 8px;
+  color: var(--ws-text-muted);
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all var(--ws-transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--ws-font);
+}
+
+.ws-modal-close:hover {
+  border-color: var(--ws-danger);
+  color: var(--ws-danger);
+  background: var(--ws-danger-dim);
+}
+
+.ws-modal-body {
+  padding: 24px;
+}
+
+.ws-ai-textarea {
+  width: 100%;
+  min-height: 160px;
+  padding: 16px;
+  background: var(--ws-bg-input);
+  border: 1px solid var(--ws-border);
+  border-radius: var(--ws-radius-md);
+  color: var(--ws-text-primary);
+  font-size: 0.85rem;
+  font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+  line-height: 1.6;
+  resize: vertical;
+  outline: none;
+  transition:
+    border-color var(--ws-transition),
+    box-shadow var(--ws-transition);
+}
+
+.ws-ai-textarea:focus {
+  border-color: var(--ws-emerald);
+  box-shadow: 0 0 0 3px var(--ws-emerald-dim);
+}
+
+.ws-ai-textarea::placeholder {
+  color: var(--ws-text-muted);
+}
+
+.ws-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  border-top: 1px solid var(--ws-border);
+}
+
+.ws-modal-footer-hint {
+  font-size: 0.7rem;
+  color: var(--ws-text-muted);
+}
+
+.ws-ai-execute-btn {
+  padding: 10px 24px;
+  background: linear-gradient(135deg, var(--ws-emerald), #ef4444);
+  border: none;
+  border-radius: var(--ws-radius-sm);
+  color: white;
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-family: var(--ws-font);
+  cursor: pointer;
+  transition: all var(--ws-transition);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ws-ai-execute-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(239, 68, 68, 0.3);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   PLACEHOLDER VIEWS
+   ═══════════════════════════════════════════════════════════════════════ */
+.ws-placeholder-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  gap: 16px;
+  animation: ws-fadeIn 0.4s ease-out;
+}
+
+.ws-placeholder-icon {
+  font-size: 3rem;
+  opacity: 0.6;
+}
+
+.ws-placeholder-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--ws-text-primary);
+}
+
+.ws-placeholder-desc {
+  font-size: 0.85rem;
+  color: var(--ws-text-muted);
+  max-width: 400px;
+  text-align: center;
+  line-height: 1.6;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════════════════════════════════════ */
+@media (max-width: 1024px) {
+  .ws-row-1,
+  .ws-row-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .ws-sidebar {
+    display: none;
+  }
+
+  .ws-header-search {
+    width: 160px;
+  }
+
+  .ws-viewport {
+    padding: 16px;
+  }
+
+  .ws-progress-ring-container {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ws-modal {
+    margin: 16px;
+    max-width: calc(100vw - 32px);
+  }
+
+  .ws-login-card {
+    margin: 16px;
+    padding: 32px 24px;
+  }
+}

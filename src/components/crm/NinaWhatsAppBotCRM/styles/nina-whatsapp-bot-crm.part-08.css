@@ -1,0 +1,269 @@
+.audit-row .status {
+  font-weight: 600;
+  font-size: 0.75rem;
+}
+
+.audit-row .status.success {
+  color: #ef4444;
+}
+
+.audit-row .status.failed {
+  color: #ef4444;
+}
+
+/* Scheduling View Styles */
+.scheduling-view {
+  padding: 1.5rem;
+}
+
+.scheduling-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.scheduling-header h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.schedule-status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.scheduling-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.schedule-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 1.25rem;
+  display: flex;
+  gap: 1rem;
+  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.schedule-card:hover {
+  border-color: #f59e0b;
+}
+
+.schedule-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.schedule-icon.timezone {
+  background: rgba(59, 130, 246, 0.15);
+  color: #ef4444;
+}
+.schedule-icon.local {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+}
+.schedule-icon.strict {
+  background: rgba(245, 158, 11, 0.15);
+  color: #f59e0b;
+}
+.schedule-icon.behavior {
+  background: rgba(212, 175, 55, 0.15);
+  color: #d4af37;
+}
+
+.schedule-info {
+  flex: 1;
+}
+
+.schedule-info h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 0.25rem;
+}
+
+.schedule-info p {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.5rem;
+}
+
+.schedule-detail {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  background: var(--bg-tertiary);
+  padding: 0.375rem 0.75rem;
+  border-radius: 6px;
+  display: inline-block;
+}
+
+.schedule-timeline {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 1.25rem;
+}
+
+.schedule-timeline h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 1rem;
+}
+
+.timeline {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+}
+
+.timeline-block {
+  flex: 1;
+  min-width: 120px;
+  padding: 1rem;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.timeline-block.off {
+  background: rgba(107, 114, 128, 0.1);
+  border: 1px dashed var(--border-color);
+}
+
+.timeline-block.active {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.timeline-block.current {
+  background: rgba(245, 158, 11, 0.15);
+  border: 2px solid #f59e0b;
+}
+
+.timeline-block .time {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.25rem;
+}
+
+.timeline-block .label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.timeline-block.off .label {
+  color: var(--text-secondary);
+}
+
+.timeline-block.current .label {
+  color: #f59e0b;
+}
+
+/* ==========================================================================
+   400x ULTRA-PREMIUM LUXURY ENHANCEMENTS
+   ========================================================================== */
+
+/* Ambient Breathing Backgrounds */
+@keyframes breathingGoldBackground {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+body,
+.user-dashboard,
+.profile-page,
+.nina-crm-container,
+.henry-hub-container {
+  background: linear-gradient(-45deg, #fafafa, #ffffff, #f1f5f9, #f8f9fa);
+  background-size: 400% 400%;
+  animation: breathingGoldBackground 15s ease infinite;
+}
+
+/* Glassmorphism 2.0 with Frosted Textures */
+.stat-card,
+.dashboard-welcome,
+.profile-card,
+.bot-card,
+.file-explorer,
+.terminal-view,
+.overview-section,
+.favorite-card,
+.search-card,
+.alert-card,
+.activity-item,
+.wizard-step {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(255, 255, 255, 0.75) 100%
+  ) !important;
+  backdrop-filter: blur(24px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(200%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.35) !important;
+  border-right: 1px solid rgba(212, 175, 55, 0.15) !important;
+  box-shadow:
+    0 20px 60px rgba(212, 175, 55, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+  transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 3D Tilt Hover and Glare Shimmer */
+.stat-card:hover,
+.favorite-card:hover,
+.bot-card:hover,
+.search-card:hover {
+  transform: translateY(-8px) scale(1.02) perspective(1000px) rotateX(2deg) rotateY(-2deg) !important;
+  box-shadow:
+    0 30px 80px rgba(212, 175, 55, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+  z-index: 10;
+}
+
+/* The Glare Sweep Pseudo-Element */
+.stat-card::after,
+.favorite-card::after,
+.bot-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -150%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(
+    to right,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.8) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: skewX(-25deg);
+  transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  opacity: 0;
+  pointer-events: none;
+}
