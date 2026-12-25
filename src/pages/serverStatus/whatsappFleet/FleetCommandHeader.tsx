@@ -69,7 +69,7 @@ export const FleetCommandHeader: React.FC<FleetCommandHeaderProps> = ({
                 }`}
               >
                 {connected ? <Wifi className="h-3 w-3" /> : <WifiOff className="h-3 w-3" />}
-                {connected ? 'LIVE SYNC' : 'POLLING'}
+                {connected ? 'LIVE SYNC' : 'DISCONNECTED'}
               </span>
             </div>
             <p className="mt-0.5 font-mono text-xs text-slate-400">

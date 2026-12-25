@@ -76,6 +76,7 @@ export function useFleetRecoveryDiagnostics() {
     socket.on('whatsapp:fleet:update', handleReadyClear);
 
     return () => {
+      socket.off('connect', handleSocketReconnect);
       socket.off('whatsapp:fleet_recovery_error', handleDiagnostic);
       socket.off('whatsapp:fleet_health', handleReadyClear);
       socket.off('whatsapp:fleet:update', handleReadyClear);

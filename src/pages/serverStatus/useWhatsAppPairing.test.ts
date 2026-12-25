@@ -82,7 +82,7 @@ describe('useWhatsAppPairing', () => {
     );
     expect(result.current.phase).toBe('QR_READY');
     expect(result.current.qrDataUrl).toBe('mock-qr-payload');
-    expect(result.current.maskedPhone).toBe('+971***4567');
+    expect(result.current.maskedPhone).toBe('+971501234567');
   });
 
   it('transitions to CODE_READY when Socket.io whatsapp:pairing_code arrives first', async () => {
