@@ -1,0 +1,256 @@
+/* ==========================================================================
+   AuthPages.css — White Caves Sovereign Authentication UI
+   Strict Brand: Crimson Red #EF4444 | Deep Slate #0F172A | Pure White #FFFFFF
+   WCAG AA Contrast: All text passes 4.5:1 ratio minimum
+   ========================================================================== */
+
+/* ─── Design Tokens ─────────────────────────────────────────────────── */
+:root {
+  --brand-primary: #ef4444;
+  --brand-primary-hover: #dc2626;
+  --brand-primary-glow: rgba(239, 68, 68, 0.28);
+  --brand-bg-dark: #0f172a;
+  --brand-bg-deeper: #050810;
+  --brand-surface: rgba(255, 255, 255, 0.04);
+  --brand-surface-hover: rgba(255, 255, 255, 0.08);
+  --brand-surface-active: rgba(255, 255, 255, 0.12);
+  --brand-border: rgba(255, 255, 255, 0.1);
+  --brand-border-focus: rgba(239, 68, 68, 0.65);
+  --brand-text-primary: #ffffff;
+  --brand-text-muted: #cbd5e1;
+  --brand-text-faint: #94a3b8;
+  --brand-glow-primary: rgba(239, 68, 68, 0.16);
+  --brand-glow-secondary: rgba(15, 23, 42, 0.4);
+  --brand-error: #f87171;
+  --brand-error-bg: rgba(239, 68, 68, 0.12);
+  --brand-success: #34d399;
+  --brand-warning: #fbbf24;
+  --auth-radius: 20px;
+  --auth-radius-sm: 12px;
+  --auth-transition: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ─── Standalone Auth Page & Card (for /signin & /signup) ────────────── */
+.auth-page-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #0f172a;
+  background: radial-gradient(ellipse 80% 60% at 50% 40%, rgba(15, 23, 42, 0.98) 0%, #050810 100%);
+  padding: 32px 16px;
+  box-sizing: border-box;
+}
+
+.auth-card {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  background-color: #0f172a;
+  background: linear-gradient(165deg, #0f172a 0%, #141c32 100%);
+  border: 1px solid var(--brand-border);
+  border-radius: var(--auth-radius);
+  padding: 44px 40px 36px;
+  box-shadow:
+    0 32px 80px -16px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(255, 255, 255, 0.03) inset,
+    0 1px 0 rgba(255, 255, 255, 0.04) inset;
+  box-sizing: border-box;
+}
+
+.auth-card h1 {
+  font-size: 26px;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0 0 8px 0;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.auth-header {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+/* ─── Modal Overlay ─────────────────────────────────────────────────── */
+.auth-modal-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(
+    ellipse 80% 60% at 50% 40%,
+    rgba(15, 23, 42, 0.97) 0%,
+    rgba(5, 8, 16, 0.99) 100%
+  );
+  backdrop-filter: blur(24px) saturate(1.2);
+  -webkit-backdrop-filter: blur(24px) saturate(1.2);
+  z-index: 9999;
+  padding: 24px;
+  animation: authOverlayIn 0.35s var(--auth-transition);
+}
+
+/* ─── Modal Window ──────────────────────────────────────────────────── */
+.auth-modal-window {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  background: linear-gradient(165deg, rgba(15, 23, 42, 0.95) 0%, rgba(20, 28, 50, 0.92) 100%);
+  border: 1px solid var(--brand-border);
+  border-radius: var(--auth-radius);
+  padding: 44px 40px 36px;
+  box-shadow:
+    0 32px 80px -16px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(255, 255, 255, 0.03) inset,
+    0 1px 0 rgba(255, 255, 255, 0.04) inset;
+  overflow-y: auto;
+  max-height: 92vh;
+  animation: authWindowIn 0.45s var(--auth-transition);
+}
+
+/* Ambient glow behind modal */
+.auth-modal-window::before {
+  content: '';
+  position: absolute;
+  top: -40%;
+  left: -30%;
+  width: 160%;
+  height: 160%;
+  background:
+    radial-gradient(circle at 70% 20%, var(--brand-glow-primary) 0%, transparent 50%),
+    radial-gradient(circle at 30% 80%, var(--brand-glow-secondary) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* ─── Close Button (matches component class auth-close-btn) ─────────── */
+.auth-close-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--brand-border);
+  background: var(--brand-surface);
+  color: var(--brand-text-muted);
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all var(--auth-transition);
+  line-height: 1;
+  z-index: 10;
+}
+
+.auth-close-btn:hover {
+  background: var(--brand-surface-hover);
+  color: var(--brand-text-primary);
+  border-color: rgba(255, 255, 255, 0.15);
+  transform: rotate(90deg) scale(1.08);
+}
+
+.auth-close-btn:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+/* Keep legacy class for backwards compat */
+.auth-modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--brand-border);
+  background: var(--brand-surface);
+  color: var(--brand-text-muted);
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all var(--auth-transition);
+  line-height: 1;
+}
+
+.auth-modal-close:hover {
+  background: var(--brand-surface-hover);
+  color: var(--brand-text-primary);
+  transform: rotate(90deg) scale(1.08);
+}
+
+/* ─── Logo ──────────────────────────────────────────────────────────── */
+.auth-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-decoration: none;
+  margin-bottom: 28px;
+}
+
+.auth-logo img {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.3),
+    0 0 0 1px rgba(255, 255, 255, 0.06);
+  transition: transform var(--auth-transition);
+}
+
+.auth-logo:hover img {
+  transform: scale(1.05);
+}
+
+.auth-logo span {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--brand-text-primary);
+  letter-spacing: -0.01em;
+  background: linear-gradient(135deg, #f8fafc 0%, var(--brand-primary) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ─── Intro Header ──────────────────────────────────────────────────── */
+.auth-intro {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.auth-intro h1 {
+  font-size: 26px;
+  font-weight: 800;
+  color: #fff;
+  margin: 0 0 8px 0;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.auth-subtitle {
+  font-size: 14px;
+  color: var(--brand-text-muted);
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* ─── Social Login Buttons ──────────────────────────────────────────── */
+.social-login-primary {
+  margin-bottom: 4px;
+}
+
+.social-login-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--brand-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 0 0 12px 0;
+  text-align: center;
+}
