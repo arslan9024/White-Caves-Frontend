@@ -197,11 +197,19 @@ export const WhatsAppFleetPage: React.FC = () => {
   );
 
   const handleDisconnect = useCallback(
-    async (simId: string) => {
-      await authFetch(`/api/whatsapp/fleet/${encodeURIComponent(simId)}/reconnect`, {
-        method: 'POST',
-      });
+    async (simId: string): Promise<{ ok: boolean; error?: string }> => {
+      const res = await authFetch(
+        `/api/whatsapp/fleet/sims/${encodeURIComponent(simId)}/pairing/abort`,
+        {
+          method: 'POST',
+        }
+      );
+      if (!res.ok) {
+        const body = (await res.json().catch(() => ({}))) as { error?: string; message?: string };
+        return { ok: false, error: body.error ?? body.message ?? `HTTP ${res.status}` };
+      }
       await fetchFleetHealth();
+      return { ok: true };
     },
     [fetchFleetHealth]
   );

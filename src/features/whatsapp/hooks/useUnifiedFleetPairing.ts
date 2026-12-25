@@ -69,13 +69,11 @@ export function useUnifiedFleetPairing(
           }),
         };
 
-        let res = await authFetch(`/api/whatsapp/fleet/sims/${encodedId}/pair`, requestInit);
-        if (res.status === 404) {
-          res = await authFetch(`/api/whatsapp/fleet/${encodedId}/pair`, requestInit);
-        }
+        const res = await authFetch(`/api/whatsapp/fleet/${encodedId}/pair`, requestInit);
 
         const raw = (await res.json().catch(() => ({}))) as {
           data?: PairResponsePayload;
+          message?: string;
         } & PairResponsePayload;
         const payload: PairResponsePayload = raw?.data ?? raw;
 
@@ -83,7 +81,10 @@ export function useUnifiedFleetPairing(
           const reason =
             res.status === 429
               ? 'Rate limit (429) reached. Wait briefly or reset session.'
-              : payload?.error || raw?.error || `Failed to start pairing lifecycle (${res.status})`;
+              : payload?.error ||
+                raw?.error ||
+                raw?.message ||
+                `Failed to start pairing lifecycle (${res.status})`;
           throw new Error(reason);
         }
 

@@ -74,6 +74,8 @@ export function useSimPairing(simId: string, phone: string) {
           pairingCode?: string | null;
           expiresAt?: string | null;
           error?: string;
+          accepted?: boolean;
+          inProgress?: boolean;
           retryAfterSeconds?: number;
           data?: { code?: string | null; qr?: string | null; expiresAt?: string | null };
         }>({
@@ -98,7 +100,7 @@ export function useSimPairing(simId: string, phone: string) {
           dispatch({ type: 'CODE_RECEIVED', code: resolvedCode });
         } else if (resolvedQr) {
           dispatch({ type: 'QR_RECEIVED', qr: resolvedQr });
-        } else {
+        } else if (!data.accepted && !data.inProgress) {
           dispatch({ type: 'HANDSHAKE_ERROR', error: 'No pairing code or QR returned' });
         }
 
