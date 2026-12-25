@@ -1,0 +1,182 @@
+.dropdown-item.logout svg {
+  color: #c62828;
+}
+
+@media (max-width: 1024px) {
+  .header-tabs {
+    display: none;
+  }
+
+  .logo-text {
+    display: none;
+  }
+
+  .mobile-menu-btn {
+    display: flex;
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-header-crimson {
+    padding: 0 16px;
+  }
+
+  .header-center {
+    display: none;
+  }
+
+  .user-info {
+    display: none;
+  }
+
+  .user-menu-btn {
+    padding: 6px;
+  }
+
+  .chevron {
+    display: none;
+  }
+}
+
+[data-theme='dark'] .dashboard-header-crimson {
+  background: #1a1a2e;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme='dark'] .logo-title {
+  color: #ffffff;
+}
+
+[data-theme='dark'] .logo-subtitle {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+[data-theme='dark'] .header-tabs {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme='dark'] .header-tab {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+[data-theme='dark'] .header-tab:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+[data-theme='dark'] .header-tab.active {
+  background: rgba(211, 47, 47, 0.15);
+  color: #ef5350;
+}
+
+[data-theme='dark'] .dashboard-search {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+[data-theme='dark'] .dashboard-search.focused {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: #d32f2f;
+}
+
+[data-theme='dark'] .dashboard-search-input {
+  color: #ffffff;
+}
+
+[data-theme='dark'] .dashboard-search-input::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+[data-theme='dark'] .search-shortcut kbd {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.6);
+}
+
+[data-theme='dark'] .header-icon-btn {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+[data-theme='dark'] .header-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+[data-theme='dark'] .mobile-menu-btn {
+  border-color: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.7);
+}
+
+[data-theme='dark'] .mobile-menu-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+[data-theme='dark'] .user-menu-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme='dark'] .user-name {
+  color: #ffffff;
+}
+
+[data-theme='dark'] .user-role {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+[data-theme='dark'] .chevron {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+[data-theme='dark'] .notifications-dropdown,
+[data-theme='dark'] .user-dropdown {
+  background: #1a1a2e;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme='dark'] .dropdown-header h4 {
+  color: #ffffff;
+}
+
+[data-theme='dark'] .dropdown-divider {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme='dark'] .dropdown-item {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+[data-theme='dark'] .dropdown-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+[data-theme='dark'] .dropdown-item svg {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+[data-theme='dark'] .dropdown-user-header {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+[data-theme='dark'] .dropdown-user-name {
+  color: #ffffff;
+}
+
+[data-theme='dark'] .dropdown-user-email {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+[data-theme='dark'] .notification-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+[data-theme='dark'] .notification-item.unread {
+  background: rgba(211, 47, 47, 0.15);
+}
+
+[data-theme='dark'] .notif-message {
+  color: #ffffff;
+}
+
+[data-theme='dark'] .empty-notifications {
+  color: rgba(255, 255, 255, 0.5);
+}

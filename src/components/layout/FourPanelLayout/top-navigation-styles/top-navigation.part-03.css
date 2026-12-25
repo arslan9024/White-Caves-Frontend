@@ -1,0 +1,100 @@
+@media (max-width: 1023px) {
+  .top-navigation {
+    padding: 8px 12px;
+  }
+
+  .logo-enhanced {
+    padding: 6px 10px;
+    gap: 8px;
+  }
+
+  .logo-icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .nav-center {
+    max-width: 300px;
+    margin: 0 16px;
+  }
+
+  .profile-avatar-enhanced {
+    width: 24px;
+    height: 24px;
+  }
+
+  .profile-name-btn {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .menu-toggle {
+    display: flex;
+  }
+
+  .logo-text-group {
+    display: none;
+  }
+
+  .logo-enhanced {
+    gap: 0;
+    padding: 4px 6px;
+  }
+
+  .logo-icon {
+    width: 28px;
+    height: 28px;
+    font-size: 12px;
+  }
+
+  .nav-center {
+    max-width: none;
+    margin: 0 8px;
+    flex: 1;
+  }
+
+  .search-input-enhanced {
+    font-size: 12px;
+  }
+
+  .nav-right {
+    gap: 4px;
+  }
+
+  .profile-dropdown-enhanced {
+    width: 240px;
+    right: -40px;
+  }
+
+  .notifications-dropdown-enhanced {
+    width: 280px;
+    right: -20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .top-navigation {
+    padding: 6px 8px;
+    height: 48px;
+  }
+
+  .nav-left {
+    gap: 8px;
+  }
+
+  .nav-center {
+    margin: 0 4px;
+  }
+
+  .logo-icon {
+    width: 24px;
+    height: 24px;
+    font-size: 10px;
+  }
+
+  .icon-btn-enhanced {
+    width: 32px;
+    height: 32px;
+  }
+}
