@@ -1,0 +1,137 @@
+.type-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: #f3f4f6;
+  border-radius: 20px;
+}
+
+.type-name {
+  font-size: 13px;
+  color: #374151;
+}
+
+.type-count {
+  background: #b03737;
+  color: white;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.actions-catalog {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.action-component {
+  background: #f9fafb;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.comp-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  background: #f3f4f6;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.comp-header .comp-name {
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.comp-header .comp-type {
+  font-size: 12px;
+  color: #6b7280;
+  background: #e5e7eb;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.comp-header .action-count {
+  margin-left: auto;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.comp-actions {
+  padding: 12px 20px;
+}
+
+.action-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.action-item:last-child {
+  border-bottom: none;
+}
+
+.action-type {
+  min-width: 80px;
+  font-size: 12px;
+  color: #6b7280;
+  text-transform: uppercase;
+}
+
+.action-handler {
+  flex: 1;
+  font-family: 'Consolas', monospace;
+  font-size: 12px;
+  color: #1f2937;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.action-status {
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-weight: 500;
+}
+
+.action-status.implemented {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.action-status.placeholder {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+@media (max-width: 1024px) {
+  .overview-sections {
+    grid-template-columns: 1fr;
+  }
+
+  .srs-config {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .aurora-header {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .aurora-tabs {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .metrics-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

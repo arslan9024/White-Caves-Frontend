@@ -1,0 +1,146 @@
+.table-row:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.table-row.top10 {
+  background: rgba(79, 172, 254, 0.05);
+}
+
+.table-row.featured {
+  background: rgba(245, 158, 11, 0.08);
+}
+
+.col-rank {
+  text-align: center;
+}
+
+.rank-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: 0.875rem;
+}
+
+.rank-badge.rank-1 {
+  background: linear-gradient(135deg, #ffd700, #ffa500);
+  color: #000;
+}
+
+.rank-badge.rank-2 {
+  background: linear-gradient(135deg, #c0c0c0, #a9a9a9);
+  color: #000;
+}
+
+.rank-badge.rank-3 {
+  background: linear-gradient(135deg, #cd7f32, #a0522d);
+  color: #fff;
+}
+
+.rank-number {
+  color: var(--text-tertiary);
+  font-size: 0.875rem;
+}
+
+.col-property {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.property-thumb {
+  width: 48px;
+  height: 36px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.property-details {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.property-name {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.property-meta {
+  font-size: 0.75rem;
+  color: var(--text-tertiary);
+}
+
+.col-stats {
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.col-new {
+  text-align: center;
+}
+
+.new-check {
+  color: #ef4444;
+}
+
+.col-score {
+  text-align: center;
+}
+
+.score-badge {
+  display: inline-block;
+  padding: 0.25rem 0.5rem;
+  background: linear-gradient(135deg, rgba(79, 172, 254, 0.2), rgba(139, 92, 246, 0.2));
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: #4facfe;
+}
+
+.col-status {
+  text-align: center;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+
+.status-badge.featured {
+  background: rgba(245, 158, 11, 0.15);
+  color: #f59e0b;
+}
+
+.status-badge.eligible {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+}
+
+@media (max-width: 1024px) {
+  .table-header,
+  .table-row {
+    grid-template-columns: 50px 1.5fr 70px 70px 70px 50px 70px 90px;
+    font-size: 0.8rem;
+  }
+
+  .property-thumb {
+    width: 40px;
+    height: 30px;
+  }
+}

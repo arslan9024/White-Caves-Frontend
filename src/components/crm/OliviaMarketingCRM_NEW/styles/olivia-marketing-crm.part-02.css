@@ -1,0 +1,253 @@
+.status-icon.error {
+  color: var(--color-error);
+}
+
+.activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.activity-item {
+  padding: 0.75rem;
+  background: var(--bg-primary, rgba(17, 24, 39, 0.4));
+  border-radius: 8px;
+}
+
+.activity-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.375rem;
+}
+
+.activity-action {
+  flex: 1;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-primary, #f9fafb);
+}
+
+.activity-time {
+  font-size: 0.75rem;
+  color: var(--text-tertiary, #6b7280);
+}
+
+.activity-details {
+  font-size: 0.8rem;
+  color: var(--text-secondary, #9ca3af);
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.insights-view {
+  padding: 0;
+}
+
+.insights-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.insights-header h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-primary, #f9fafb);
+  margin: 0;
+}
+
+.insights-header .last-updated {
+  font-size: 0.8rem;
+  color: var(--text-tertiary, #6b7280);
+}
+
+.insights-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.insight-card {
+  background: var(--bg-secondary, rgba(31, 41, 55, 0.6));
+  border: 1px solid var(--border-color, rgba(75, 85, 99, 0.4));
+  border-radius: 12px;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.insight-value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--text-primary, #f9fafb);
+  margin-bottom: 0.25rem;
+}
+
+.insight-label {
+  font-size: 0.85rem;
+  color: var(--text-secondary, #9ca3af);
+  margin-bottom: 0.5rem;
+}
+
+.insight-change {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-tertiary, #6b7280);
+}
+
+.insight-change.positive {
+  color: var(--color-success);
+}
+
+.hotspots-section {
+  margin-bottom: 2rem;
+}
+
+.hotspots-section h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary, #f9fafb);
+  margin: 0 0 1rem 0;
+}
+
+.hotspots-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.hotspot-card {
+  background: var(--bg-secondary, rgba(31, 41, 55, 0.6));
+  border: 1px solid var(--border-color, rgba(75, 85, 99, 0.4));
+  border-radius: 10px;
+  padding: 1rem;
+}
+
+.hotspot-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.hotspot-area {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-primary, #f9fafb);
+}
+
+.demand-badge {
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+.demand-badge.high {
+  background: var(--rgba-warning-15);
+  color: #f59e0b;
+}
+
+.demand-badge.very-high {
+  background: var(--rgba-error-15);
+  color: #ef4444;
+}
+
+.demand-badge.stable {
+  background: var(--rgba-success-15);
+  color: #ef4444;
+}
+
+.hotspot-stats {
+  display: flex;
+  gap: 1rem;
+}
+
+.hotspot-stat {
+  flex: 1;
+}
+
+.hotspot-stat .label {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--text-tertiary, #6b7280);
+  margin-bottom: 0.25rem;
+}
+
+.hotspot-stat .value {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary, #f9fafb);
+}
+
+.hotspot-stat .value.positive {
+  color: var(--color-success);
+}
+
+.trends-section h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary, #f9fafb);
+  margin: 0 0 1rem 0;
+}
+
+.trends-chart {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  height: 180px;
+  padding: 1rem;
+  background: var(--bg-secondary, rgba(31, 41, 55, 0.6));
+  border: 1px solid var(--border-color, rgba(75, 85, 99, 0.4));
+  border-radius: 12px;
+  margin-bottom: 0.75rem;
+}
+
+.trend-bar {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+}
+
+.bar-container {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+}
+
+.bar {
+  width: 35%;
+  border-radius: 4px 4px 0 0;
+  transition: height 0.3s ease;
+}
+
+.bar.sales {
+  background: linear-gradient(180deg, #4facfe 0%, #00f2fe 100%);
+}
+
+.bar.rentals {
+  background: linear-gradient(180deg, var(--color-purple) 0%, var(--color-indigo) 100%);
+}
+
+.month-label {
+  font-size: 0.75rem;
+  color: var(--text-secondary, #9ca3af);
+  margin-top: 0.5rem;
+}
+
+.legend {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+}

@@ -1,0 +1,250 @@
+/* Phase 4 Tier 2: CSS consolidation active - Olivia automation styles consolidated */
+
+.olivia .automation-view {
+  padding: 0;
+}
+
+.automation-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem;
+}
+
+.automation-panel {
+  background: var(--bg-secondary, rgba(31, 41, 55, 0.6));
+  border: 1px solid var(--border-color, rgba(75, 85, 99, 0.4));
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.automation-panel .panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.25rem;
+  background: var(--bg-tertiary, rgba(55, 65, 81, 0.4));
+  border-bottom: 1px solid var(--border-color, rgba(75, 85, 99, 0.4));
+}
+
+.automation-panel .panel-header h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary, #f9fafb);
+  margin: 0;
+}
+
+.automation-panel .panel-content {
+  padding: 1.25rem;
+}
+
+.connection-status {
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.connection-status.connected {
+  background: var(--rgba-success-15);
+  color: #ef4444;
+}
+
+.connection-status.disconnected {
+  background: var(--rgba-error-15);
+  color: #ef4444;
+}
+
+.coordination-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.coord-stat {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  background: var(--bg-primary, rgba(17, 24, 39, 0.6));
+  border-radius: 8px;
+}
+
+.coord-stat svg {
+  color: var(--primary-color, #4facfe);
+}
+
+.coord-stat .label {
+  flex: 1;
+  font-size: 0.85rem;
+  color: var(--text-secondary, #9ca3af);
+}
+
+.coord-stat .value {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary, #f9fafb);
+}
+
+.sync-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem;
+  background: var(--bg-primary, rgba(17, 24, 39, 0.4));
+  border-radius: 8px;
+  margin-bottom: 1rem;
+}
+
+.sync-info .sync-label {
+  font-size: 0.85rem;
+  color: var(--text-secondary, #9ca3af);
+}
+
+.sync-info .sync-time {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-primary, #f9fafb);
+}
+
+.toggle-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--border-color, rgba(75, 85, 99, 0.6));
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary, #9ca3af);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.toggle-btn:hover {
+  border-color: var(--primary-color, #4facfe);
+  color: var(--primary-color, #4facfe);
+}
+
+.toggle-btn.active {
+  background: rgba(79, 172, 254, 0.15);
+  border-color: #4facfe;
+  color: #4facfe;
+}
+
+.schedule-options {
+  margin-bottom: 1.25rem;
+}
+
+.schedule-label {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--text-secondary, #9ca3af);
+  margin-bottom: 0.75rem;
+}
+
+.schedule-buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.freq-btn {
+  flex: 1;
+  padding: 0.625rem;
+  border: 1px solid var(--border-color, rgba(75, 85, 99, 0.6));
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary, #9ca3af);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.freq-btn:hover {
+  border-color: var(--primary-color, #4facfe);
+  color: var(--primary-color, #4facfe);
+}
+
+.freq-btn.active {
+  background: var(--primary-color, #4facfe);
+  border-color: var(--primary-color, #4facfe);
+  color: #fff;
+}
+
+.next-sync {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem;
+  background: var(--bg-primary, rgba(17, 24, 39, 0.4));
+  border-radius: 8px;
+}
+
+.next-sync .label {
+  font-size: 0.85rem;
+  color: var(--text-secondary, #9ca3af);
+}
+
+.next-sync .time {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--primary-color, #4facfe);
+}
+
+.monitored-sites {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.site-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem;
+  background: var(--bg-primary, rgba(17, 24, 39, 0.4));
+  border-radius: 8px;
+}
+
+.site-info {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.site-name {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-primary, #f9fafb);
+}
+
+.site-stats {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.data-points {
+  font-size: 0.8rem;
+  color: var(--text-secondary, #9ca3af);
+}
+
+.last-check {
+  font-size: 0.75rem;
+  color: var(--text-tertiary, #6b7280);
+}
+
+.status-icon {
+  flex-shrink: 0;
+}
+
+.status-icon.success {
+  color: var(--color-success);
+}
+
+.status-icon.warning {
+  color: var(--color-warning);
+}

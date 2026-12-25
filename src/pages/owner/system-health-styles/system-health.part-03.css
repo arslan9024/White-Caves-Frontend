@@ -1,0 +1,252 @@
+.web-traffic-section h2 {
+  color: white;
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+}
+
+.section-description {
+  color: rgba(255, 255, 255, 0.5);
+  margin: 0 0 24px;
+  font-size: 0.875rem;
+}
+
+.performance-overview {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 30px;
+  margin-bottom: 30px;
+  align-items: center;
+}
+
+.performance-score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.performance-score .score-ring {
+  position: relative;
+  width: 120px;
+  height: 120px;
+}
+
+.performance-score .score-ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.performance-score .score-ring circle {
+  transition: stroke-dasharray 0.5s ease;
+}
+
+.performance-score.excellent .score-ring circle:last-child {
+  stroke: #22c55e;
+}
+
+.performance-score.good .score-ring circle:last-child {
+  stroke: #84cc16;
+}
+
+.performance-score.needs-improvement .score-ring circle:last-child {
+  stroke: #f59e0b;
+}
+
+.performance-score.poor .score-ring circle:last-child {
+  stroke: #ef4444;
+}
+
+.performance-score .score-ring .score-value {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 2rem;
+  font-weight: 700;
+  color: white;
+}
+
+.performance-score .score-label {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.875rem;
+}
+
+.performance-score .score-status {
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.performance-score .score-status.excellent {
+  background: rgba(34, 197, 94, 0.2);
+  color: #22c55e;
+}
+
+.performance-score .score-status.good {
+  background: rgba(132, 204, 22, 0.2);
+  color: #84cc16;
+}
+
+.performance-score .score-status.needs-improvement {
+  background: rgba(245, 158, 11, 0.2);
+  color: #f59e0b;
+}
+
+.performance-score .score-status.poor {
+  background: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+}
+
+.performance-score .score-status.unknown {
+  background: rgba(150, 150, 150, 0.2);
+  color: #999;
+}
+
+.traffic-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 16px;
+}
+
+.traffic-metric-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.metric-icon {
+  font-size: 1.5rem;
+}
+
+.metric-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.metric-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: white;
+}
+
+.metric-label {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.metric-trend {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.metric-trend.up {
+  color: #22c55e;
+}
+
+.metric-trend.down {
+  color: #ef4444;
+}
+
+.metric-trend.stable {
+  color: #999;
+}
+
+.web-vitals-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.web-vital-card {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 12px;
+  padding: 16px;
+  border-left: 4px solid transparent;
+  transition: all 0.3s ease;
+}
+
+.web-vital-card.status-healthy {
+  border-left-color: #22c55e;
+}
+
+.web-vital-card.status-warning {
+  border-left-color: #f59e0b;
+}
+
+.web-vital-card.status-error {
+  border-left-color: #ef4444;
+}
+
+.web-vital-card.status-unknown {
+  border-left-color: #666;
+}
+
+.vital-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.vital-name {
+  font-size: 1rem;
+  font-weight: 700;
+  color: white;
+}
+
+.vital-rating {
+  font-size: 0.7rem;
+  padding: 3px 8px;
+  border-radius: 10px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.vital-rating.good {
+  background: rgba(34, 197, 94, 0.2);
+  color: #22c55e;
+}
+
+.vital-rating.needs-improvement {
+  background: rgba(245, 158, 11, 0.2);
+  color: #f59e0b;
+}
+
+.vital-rating.poor {
+  background: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+}
+
+.vital-rating.unknown {
+  background: rgba(150, 150, 150, 0.2);
+  color: #999;
+}
+
+.vital-value {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.vital-value .value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: white;
+}
+
+.vital-value .unit {
+  font-size: 0.875rem;
+  color: rgba(255, 255, 255, 0.5);
+}

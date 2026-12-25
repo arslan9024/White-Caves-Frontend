@@ -1,0 +1,251 @@
+body.light-mode .last-checked {
+  color: #888;
+}
+
+body.light-mode .health-card {
+  background: white;
+  border-color: #eee;
+}
+
+body.light-mode .card-header {
+  border-color: #eee;
+}
+
+body.light-mode .card-header h3 {
+  color: #333;
+}
+
+body.light-mode .detail-row .label {
+  color: #888;
+}
+
+body.light-mode .detail-row .value {
+  color: #333;
+}
+
+body.light-mode .env-section {
+  background: #f9f9f9;
+  border-color: #eee;
+}
+
+body.light-mode .env-section h2 {
+  color: #333;
+}
+
+body.light-mode .env-item {
+  background: white;
+}
+
+body.light-mode .env-name {
+  color: #555;
+}
+
+.deployment-section {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 25px;
+  margin-bottom: 30px;
+}
+
+.deployment-section h2 {
+  color: white;
+  margin: 0 0 20px;
+  font-size: 1.25rem;
+}
+
+.readiness-overview {
+  margin-bottom: 25px;
+}
+
+.readiness-score {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 12px;
+}
+
+.readiness-score.deployable {
+  border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+.readiness-score.not-deployable {
+  border: 1px solid rgba(220, 38, 38, 0.3);
+}
+
+.score-circle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.2), rgba(212, 175, 55, 0.05));
+  border: 3px solid #b03737;
+}
+
+.score-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #b03737;
+}
+
+.score-label {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.5);
+  text-transform: uppercase;
+}
+
+.score-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: center;
+}
+
+.score-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 20px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+}
+
+.score-stat .stat-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #b03737;
+}
+
+.score-stat .stat-value.critical {
+  color: #ef4444;
+}
+
+.score-stat .stat-label {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.deploy-status {
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.deploy-status.ready {
+  background: rgba(34, 197, 94, 0.2);
+  color: #22c55e;
+}
+
+.deploy-status.not-ready {
+  background: rgba(220, 38, 38, 0.2);
+  color: #ef4444;
+}
+
+.deployment-checks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 15px;
+}
+
+.deployment-check {
+  padding: 15px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 8px;
+  border-left: 3px solid transparent;
+}
+
+.deployment-check.ready,
+.deployment-check.production {
+  border-left-color: #22c55e;
+}
+
+.deployment-check.simulated {
+  border-left-color: #f59e0b;
+}
+
+.deployment-check.not_ready,
+.deployment-check.development {
+  border-left-color: #ef4444;
+}
+
+.check-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.check-icon {
+  font-size: 1rem;
+}
+
+.check-icon.ready,
+.check-icon.production {
+  color: #22c55e;
+}
+
+.check-icon.simulated {
+  color: #f59e0b;
+}
+
+.check-icon.not_ready,
+.check-icon.development {
+  color: #ef4444;
+}
+
+.check-name {
+  font-weight: 600;
+  color: white;
+}
+
+.critical-badge {
+  background: rgba(220, 38, 38, 0.2);
+  color: #ef4444;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.check-message {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+.whatsapp-card {
+  margin-top: 20px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.auto-refresh-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.auto-refresh-toggle input {
+  accent-color: #b03737;
+}
+
+.web-traffic-section {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 25px;
+  margin-bottom: 30px;
+}

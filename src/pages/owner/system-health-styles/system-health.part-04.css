@@ -1,0 +1,133 @@
+.vital-label {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.5);
+  margin-bottom: 10px;
+}
+
+.vital-thresholds {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.65rem;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.vital-thresholds .good {
+  color: #22c55e;
+}
+
+.vital-thresholds .poor {
+  color: #ef4444;
+}
+
+.vitals-updated {
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 0.75rem;
+  margin-top: 16px;
+  text-align: right;
+}
+
+@media (max-width: 768px) {
+  .health-header {
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .header-actions {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .health-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .env-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .readiness-score {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .score-details {
+    justify-content: center;
+  }
+
+  .deployment-checks {
+    grid-template-columns: 1fr;
+  }
+
+  .performance-overview {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .traffic-metrics {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .web-vitals-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+[data-theme='light'] .web-traffic-section {
+  background: #f9f9f9;
+  border-color: #eee;
+}
+
+[data-theme='light'] .web-traffic-section h2 {
+  color: #333;
+}
+
+[data-theme='light'] .section-description {
+  color: #666;
+}
+
+[data-theme='light'] .traffic-metric-card {
+  background: white;
+  border-color: #eee;
+}
+
+[data-theme='light'] .metric-value {
+  color: #333;
+}
+
+[data-theme='light'] .metric-label {
+  color: #888;
+}
+
+[data-theme='light'] .web-vital-card {
+  background: white;
+}
+
+[data-theme='light'] .vital-name {
+  color: #333;
+}
+
+[data-theme='light'] .vital-value .value {
+  color: #333;
+}
+
+[data-theme='light'] .vital-value .unit {
+  color: #888;
+}
+
+[data-theme='light'] .vital-label {
+  color: #888;
+}
+
+[data-theme='light'] .performance-score .score-ring .score-value {
+  color: #333;
+}
+
+[data-theme='light'] .performance-score .score-label {
+  color: #666;
+}
+
+[data-theme='light'] .vitals-updated {
+  color: #999;
+}
