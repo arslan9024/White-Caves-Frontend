@@ -1,0 +1,139 @@
+/* ── 430px / 375px: phone adjustments ── */
+@media (max-width: 430px) {
+  /* Tighter main padding */
+  .portal-layout__main {
+    padding: 0.75rem;
+  }
+
+  /* Summary KPI: single col on phone */
+  .summary-grid {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+  .summary-card {
+    padding: 0.75rem 1rem;
+  }
+  .summary-card h4 {
+    font-size: 0.75rem;
+  }
+  .summary-card p {
+    font-size: 1.1rem;
+  }
+
+  /* Quick links: 2 cols, touch-friendly */
+  .quick-links-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+  }
+  .quick-link-tile {
+    min-height: 44px;
+    padding: 0.75rem 0.5rem;
+    font-size: 0.8rem;
+  }
+  .quick-link-icon {
+    font-size: 1.1rem;
+  }
+
+  /* Tab nav: compact */
+  .portal-tab-navigation {
+    gap: 0.15rem;
+    padding-bottom: 0.25rem;
+  }
+  .portal-tab {
+    padding: 0.5rem 0.6rem;
+    font-size: 0.75rem;
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* Payment rows: touch-friendly */
+  .payment-row {
+    padding: 0.875rem 0.5rem;
+    min-height: 44px;
+  }
+
+  /* Tab controls: full-width stacked */
+  .tab-controls {
+    gap: 0.4rem;
+  }
+  .tab-controls input,
+  .tab-controls select {
+    font-size: 0.875rem;
+    padding: 0.5rem 0.625rem;
+    min-height: 44px;
+  }
+
+  /* Date range: vertical stack on phone */
+  .date-range-filter {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+  }
+  .date-range-filter label {
+    font-size: 0.75rem;
+  }
+  .date-range-filter input[type='date'] {
+    width: 100%;
+    min-height: 44px;
+    font-size: 0.875rem;
+  }
+
+  /* Touch-friendly buttons */
+  .btn-primary,
+  .btn-secondary,
+  .btn-danger {
+    min-height: 44px;
+    font-size: 0.875rem;
+  }
+
+  /* Maintenance form inputs */
+  .maintenance-form input,
+  .maintenance-form select,
+  .maintenance-form textarea {
+    font-size: 0.875rem;
+    min-height: 44px;
+  }
+
+  /* Modal: bottom-sheet on phone */
+  .modal-content,
+  .modal-content--wide {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    border-radius: 16px 16px 0 0;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+  }
+
+  /* Offer action buttons: full-width row */
+  .offer-actions {
+    width: 100%;
+  }
+  .offer-actions button {
+    flex: 1;
+    min-height: 44px;
+  }
+
+  /* Income breakdown: smaller text */
+  .income-breakdown p {
+    font-size: 0.85rem;
+  }
+
+  /* Tenant detail modal tabs */
+  .modal-tabs .portal-tab {
+    font-size: 0.75rem;
+    padding: 0.4rem 0.5rem;
+  }
+
+  /* Section headings */
+  .tab-header h3 {
+    font-size: 1.1rem;
+  }
+  .tab-header p {
+    font-size: 0.8rem;
+  }
+}
