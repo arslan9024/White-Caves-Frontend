@@ -1,0 +1,250 @@
+/* ============================================================
+   PUBLIC NAVBAR — White Caves Luxury Design
+   Dubai real-estate premium look & feel
+   ============================================================ */
+
+/* ── Container ─────────────────────────────────────────────── */
+.public-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: rgba(255, 255, 255, 0.97);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(220, 38, 38, 0.12);
+  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.07);
+  transition: box-shadow 0.3s ease;
+}
+
+.public-navbar__inner {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+/* ── Brand / Logo ───────────────────────────────────────────── */
+.public-navbar__brand {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-shrink: 0;
+  color: #111827;
+}
+
+.public-navbar__brand:hover .public-navbar__brand-name {
+  opacity: 0.8;
+}
+
+.public-navbar__brand-logo {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 50%;
+  border: 2px solid rgba(220, 38, 38, 0.2);
+  background: #fff;
+  flex-shrink: 0;
+  transition: border-color 0.2s ease;
+}
+
+.public-navbar__brand:hover .public-navbar__brand-logo {
+  border-color: rgba(220, 38, 38, 0.5);
+}
+
+.public-navbar__brand-name {
+  display: none !important;
+}
+
+/* ── Desktop Navigation ─────────────────────────────────────── */
+.public-navbar__desktop-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  flex: 1;
+  justify-content: center;
+}
+
+/* ── Dropdown Wrapper ───────────────────────────────────────── */
+.public-navbar__dropdown-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* ── Nav Links ──────────────────────────────────────────────── */
+.public-navbar__link {
+  text-decoration: none;
+  color: #374151;
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 0.5rem 0.8rem;
+  border-radius: 0.5rem;
+  transition:
+    color 0.18s ease,
+    background 0.18s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  white-space: nowrap;
+}
+
+.public-navbar__link:hover {
+  color: #ef4444;
+  background: rgba(220, 38, 38, 0.07);
+}
+
+.public-navbar__link.active {
+  color: #ef4444;
+  background: rgba(220, 38, 38, 0.1);
+}
+
+/* Caret icon */
+.public-navbar__caret {
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+  opacity: 0.55;
+}
+
+.public-navbar__dropdown-wrap.open .public-navbar__caret {
+  transform: rotate(180deg);
+  opacity: 0.9;
+}
+
+/* ── Dropdown Panel ─────────────────────────────────────────── */
+.public-navbar__dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 240px;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 1rem;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+  padding: 0.5rem;
+  animation: dropdownFadeIn 0.18s ease;
+  z-index: 1200;
+}
+
+@keyframes dropdownFadeIn {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+/* Dropdown arrow notch */
+.public-navbar__dropdown::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  width: 14px;
+  height: 14px;
+  background: #fff;
+  border-left: 1px solid rgba(0, 0, 0, 0.08);
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 2px 0 0 0;
+}
+
+.public-navbar__dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.62rem 0.85rem;
+  border-radius: 0.6rem;
+  text-decoration: none;
+  color: #374151;
+  font-size: 0.87rem;
+  font-weight: 500;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.public-navbar__dropdown-item:hover {
+  background: rgba(220, 38, 38, 0.07);
+  color: #ef4444;
+}
+
+.public-navbar__dropdown-icon {
+  font-size: 1rem;
+  flex-shrink: 0;
+  width: 22px;
+  text-align: center;
+}
+
+/* ── CTA Actions ────────────────────────────────────────────── */
+.public-navbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+/* "List Property" outlined button */
+.public-navbar__list-btn {
+  text-decoration: none;
+  color: #ef4444;
+  border: 1.5px solid rgba(220, 38, 38, 0.4);
+  border-radius: 0.55rem;
+  padding: 0.46rem 0.82rem;
+  font-weight: 700;
+  font-size: 0.85rem;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.public-navbar__list-btn:hover {
+  background: rgba(220, 38, 38, 0.08);
+  border-color: #ef4444;
+}
+
+/* "AI CRM Hub" luxury solid red button */
+.public-navbar__crm-btn {
+  text-decoration: none;
+  background: #ef4444;
+  color: #000000 !important;
+  border: 1px solid #dc2626;
+  border-radius: 0.55rem;
+  padding: 0.46rem 0.88rem;
+  font-weight: 700;
+  font-size: 0.85rem;
+  transition: all 0.22s ease;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35);
+}
+
+.public-navbar__crm-btn:hover {
+  background: #dc2626;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(239, 68, 68, 0.5);
+  color: #ffffff !important;
+}
+
+/* "Sign In" solid button */
+.public-navbar__signin {
+  text-decoration: none;
+  background: #111827;
+  color: #fff;
+  border-radius: 0.55rem;
+  padding: 0.48rem 0.9rem;
+  font-weight: 700;
+  font-size: 0.85rem;
+  transition: background 0.2s ease;
+  white-space: nowrap;
+}

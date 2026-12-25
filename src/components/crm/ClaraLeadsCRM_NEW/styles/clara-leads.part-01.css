@@ -1,0 +1,262 @@
+﻿/* ============================================================================
+   CLARA LEADS CRM STYLES
+   ============================================================================ */
+
+/* CONSOLIDATED: Clara's tab navigation now extends crm-base.css .tab-* classes */
+/* This removes ~1KB of duplicate tab scrollbar and button styling */
+
+.clara-leads-crm {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--color-background-primary);
+  border-radius: var(--border-radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+/* ============================================================================
+   TAB NAVIGATION - Uses base .tab-navigation styles from crm-base.css
+   ============================================================================ */
+
+.clara-tabs-nav {
+  /* Base tab-navigation styles from crm-base.css: display flex, border-bottom, background, padding, overflow, scroll behavior */
+}
+
+.clara-tabs-nav::-webkit-scrollbar {
+  height: 4px;
+}
+
+.clara-tabs-nav::-webkit-scrollbar-track {
+  background: var(--color-background-primary);
+}
+
+.clara-tabs-nav::-webkit-scrollbar-thumb {
+  background: var(--color-border-default);
+  border-radius: 2px;
+}
+
+.clara-tabs-nav::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-secondary);
+}
+
+/* Tab button - uses base .tab-button from crm-base.css */
+.tab-nav-button {
+  /* Base: flex-shrink, padding, min-width, color, background, border, cursor, white-space styles from .tab-button */
+  padding: 12px 20px;
+  min-width: 120px;
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tab-nav-button.active {
+  color: var(--color-primary);
+  border-bottom-color: var(--color-primary);
+  background: var(--color-background-primary);
+}
+
+@media (max-width: 768px) {
+  .tab-nav-button {
+    padding: 10px 16px;
+    min-width: 100px;
+    font-size: 13px;
+  }
+}
+
+/* ============================================================================
+   TAB CONTENT - Uses base .tab-content styles from crm-base.css
+   ============================================================================ */
+
+.clara-tabs-content {
+  /* Base: flex, overflow, padding, background styles from .tab-content */
+}
+
+.clara-tabs-content::-webkit-scrollbar {
+  width: 8px;
+}
+
+.clara-tabs-content::-webkit-scrollbar-track {
+  background: var(--color-background-secondary);
+}
+
+.clara-tabs-content::-webkit-scrollbar-thumb {
+  background: var(--color-border-default);
+  border-radius: 4px;
+}
+
+.clara-tabs-content::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-secondary);
+}
+
+/* ============================================================================
+   PROSPECTS TAB STYLES
+   ============================================================================ */
+
+.prospects-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.prospects-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.prospects-filters {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* Form inputs - CONSOLIDATED to base form styles */
+.filter-input,
+.filter-select {
+  padding: 8px 12px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--border-radius-sm);
+  background: var(--color-background-secondary);
+  color: var(--color-text-primary);
+  font-size: 14px;
+  transition: all 200ms ease;
+}
+
+.filter-input:focus,
+.filter-select:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-alpha-10);
+}
+
+/* .button-primary: CONSOLIDATED to base button styles */
+/* Use .crm-action-btn or .action-button from crm-standard-utilities.css */
+/* Or define clara-specific .button-primary if needed */
+.button-primary {
+  padding: 10px 16px;
+  background: var(--color-primary);
+  color: white;
+  border: none;
+  cursor: pointer;
+  transition: all 200ms ease;
+}
+
+.prospects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+/* Lead Card - CONSOLIDATED to base card pattern */
+.lead-card {
+  padding: 16px;
+  background: var(--color-background-secondary);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--border-radius-md);
+  transition: all 200ms ease;
+  cursor: pointer;
+}
+
+.lead-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  margin-bottom: 12px;
+}
+
+.lead-card-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.lead-card-type {
+  padding: 4px 8px;
+  background: var(--color-info-light);
+  color: var(--color-info);
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+.lead-card-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+.lead-card-status.qualified {
+  background: var(--color-success-light);
+  color: var(--color-success);
+}
+
+.lead-card-status.interested {
+  background: var(--color-info-light);
+  color: var(--color-info);
+}
+
+.lead-card-status.contacted {
+  background: var(--color-warning-light);
+  color: var(--color-warning);
+}
+
+.lead-card-status.lost {
+  background: var(--color-danger-light);
+  color: var(--color-danger);
+}
+
+.lead-card-details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-border-light);
+}
+
+.lead-card-detail {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.lead-card-detail strong {
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+
+.lead-card-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+}
+
+.card-action-button {
+  flex: 1;
+  padding: 8px;
+  background: var(--color-background-tertiary);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border-default);
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 200ms ease;
+  white-space: nowrap;
+}
