@@ -1,0 +1,90 @@
+.ai-team-members {
+  margin-left: 16px;
+  padding-left: 12px;
+  border-left: 2px solid var(--crm-gold);
+  margin-top: 4px;
+  margin-bottom: 8px;
+}
+
+.ai-team-label {
+  font-size: 0.625rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--crm-gold);
+  padding: 4px 0 6px;
+}
+
+.ai-assistant-item.team-member {
+  padding: 8px 10px;
+}
+
+.ai-assistant-item.team-member .ai-assistant-avatar {
+  width: 28px;
+  height: 28px;
+  font-size: 0.6875rem;
+}
+
+.ai-assistant-item.team-member .ai-assistant-name {
+  font-size: 0.8125rem;
+}
+
+.ai-assistant-item.team-member .ai-assistant-role {
+  font-size: 0.6875rem;
+}
+
+.ai-assistant-item.team-lead {
+  border-left: 3px solid var(--crm-gold);
+  background: rgba(212, 175, 55, 0.05);
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .crm-shell {
+    grid-template-columns: 0 1fr 0;
+  }
+
+  .crm-shell.sidebar-open {
+    grid-template-columns: var(--crm-sidebar-width) 1fr 0;
+  }
+
+  .crm-shell.ai-panel-open {
+    grid-template-columns: 0 1fr var(--crm-ai-panel-width);
+  }
+
+  .crm-sidebar,
+  .crm-ai-panel {
+    position: fixed;
+    top: var(--crm-topnav-height);
+    height: calc(100vh - var(--crm-topnav-height));
+    z-index: 50;
+  }
+
+  .crm-sidebar {
+    left: 0;
+    width: var(--crm-sidebar-width);
+  }
+
+  .crm-ai-panel {
+    right: 0;
+    width: var(--crm-ai-panel-width);
+  }
+}
+
+@media (max-width: 768px) {
+  .crm-main {
+    padding: 16px;
+  }
+
+  .crm-stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .crm-topnav {
+    padding: 0 16px;
+  }
+
+  .crm-topnav-center {
+    display: none;
+  }
+}

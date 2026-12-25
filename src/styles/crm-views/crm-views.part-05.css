@@ -1,0 +1,185 @@
+.insight-content {
+  flex: 1;
+}
+
+.insight-content p {
+  font-size: 0.9375rem;
+  color: var(--text-primary);
+}
+
+.insight-source {
+  font-size: 0.75rem;
+  color: var(--crm-gold);
+  font-weight: 500;
+}
+
+/* Performers List */
+.performers-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.performers-list h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.performer-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: var(--surface-secondary);
+  border-radius: 10px;
+}
+
+.performer-rank {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--crm-gold);
+  width: 32px;
+}
+
+.performer-avatar {
+  width: 40px;
+  height: 40px;
+  background: var(--crm-navy);
+  color: white;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.performer-info {
+  flex: 1;
+}
+
+.performer-info h4 {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.performer-info span {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .dashboard-row {
+    grid-template-columns: 1fr;
+  }
+
+  .pipeline-stages,
+  .lifecycle-stages {
+    flex-direction: column;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .quick-actions-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* System Health View */
+.health-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.health-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px;
+  background: var(--surface-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  transition: all 0.2s ease;
+}
+
+.health-card.healthy {
+  border-left: 4px solid #ef4444;
+}
+
+.health-card.warning {
+  border-left: 4px solid #f59e0b;
+}
+
+.health-card.error {
+  border-left: 4px solid #ef4444;
+}
+
+.health-card svg {
+  color: var(--crm-gold);
+  flex-shrink: 0;
+}
+
+.health-info h4 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 4px 0;
+}
+
+.health-status {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #ef4444;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.health-info p {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.uptime-section {
+  padding: 24px;
+  background: linear-gradient(135deg, #1a1a1a 0%, #1a2d52 100%);
+  border-radius: 12px;
+  text-align: center;
+  color: white;
+}
+
+.uptime-section h3 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #b03737;
+  margin: 0 0 8px 0;
+}
+
+.uptime-section p {
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.7);
+  margin: 0;
+}
+
+/* Knowledge Base View */
+.knowledge-base-view {
+  padding: 24px;
+}
+
+.knowledge-base-view .view-title {
+  margin-bottom: 4px;
+}
+
+.knowledge-base-view .view-subtitle {
+  margin-bottom: 24px;
+}

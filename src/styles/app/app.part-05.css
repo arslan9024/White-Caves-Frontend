@@ -1,0 +1,94 @@
+.auth-modal {
+  background: var(--bg-primary, #ffffff);
+  border-radius: var(--wc-radius-lg, 16px);
+  padding: 2.5rem;
+  max-width: 500px;
+  width: 90%;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  box-shadow:
+    0 25px 60px rgba(0, 0, 0, 0.2),
+    0 0 0 1px rgba(239, 68, 68, 0.08);
+  animation: scaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  border: 1px solid rgba(239, 68, 68, 0.1);
+}
+
+body.dark-mode .auth-modal {
+  background: #1a1a2e;
+  border: 1px solid #3a3a5a;
+}
+
+.auth-modal-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: none;
+  border: none;
+  font-size: 2rem;
+  cursor: pointer;
+  color: var(--text-muted, #6b7280);
+  line-height: 1;
+  padding: 0.5rem;
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.auth-modal-close:hover {
+  color: var(--wc-red-primary, #ef4444);
+  transform: scale(1.15) rotate(90deg);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.dashboard-section {
+  padding: 2rem 0;
+  background: var(--bg-secondary, #f8f9fa);
+}
+
+body.dark-mode .dashboard-section,
+[data-theme='dark'] .dashboard-section {
+  background: #1a1a2e;
+}
+
+.mortgage-section {
+  padding: 4rem 0;
+  background: var(--bg-secondary, #f8f9fa);
+}
+
+body.dark-mode .mortgage-section {
+  background: #1a1a2e;
+}
+
+.role-switch-bar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 1rem 2rem;
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.dashboard-section {
+  min-height: 80vh;
+  padding-top: 0;
+}
