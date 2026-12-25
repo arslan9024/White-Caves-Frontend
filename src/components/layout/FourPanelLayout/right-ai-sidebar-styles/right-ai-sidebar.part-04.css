@@ -1,0 +1,55 @@
+@media (max-width: 1023px) {
+  .sidebar-header-enhanced {
+    padding: 10px;
+  }
+
+  .assistant-card-header {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .assistant-avatar-large {
+    width: 40px;
+    height: 40px;
+    font-size: 24px;
+  }
+
+  .assistant-meta {
+    padding: 6px 12px;
+  }
+
+  .chat-messages-enhanced {
+    padding: 12px;
+  }
+
+  .chat-input-form-enhanced {
+    padding: 10px 12px;
+  }
+}
+
+@media (max-width: 767px) {
+  .sidebar-header-enhanced {
+    padding: 8px 12px;
+  }
+
+  .header-top {
+    margin-bottom: 6px;
+  }
+
+  .header-title {
+    font-size: 13px;
+  }
+
+  .assistant-details-enhanced .assistant-dept {
+    display: none;
+  }
+
+  .contextual-assistants-enhanced {
+    gap: 6px;
+  }
+
+  .contextual-btn-enhanced {
+    padding: 6px 10px;
+    font-size: 11px;
+  }
+}

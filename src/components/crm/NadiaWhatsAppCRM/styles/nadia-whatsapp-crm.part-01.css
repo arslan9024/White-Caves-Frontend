@@ -1,0 +1,251 @@
+/* CONSOLIDATED: Nadia WhatsApp header/avatar patterns now use crm-base.css */
+/* This removes ~0.8KB of duplicate header/avatar/status styles */
+
+.nadia-crm-container {
+  /* Base container styles inherited from crm-base.css */
+}
+
+/* Header - Nadia green theme override */
+.nadia-header {
+  /* Base header layout from crm-base.css */
+  background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+  color: white;
+}
+
+.nadia-info {
+  /* Base info layout from crm-base.css */
+}
+
+/* Avatar - uses base .crm-avatar styles */
+.nadia-avatar {
+  /* Base avatar styles inherited from crm-base.css */
+}
+
+.nadia-details h2 {
+  /* Base heading styles from crm-base.css */
+}
+
+/* Status - Nadia-specific status states with online/inactive indicators */
+.nadia-status {
+  font-size: 12px;
+  opacity: 0.9;
+}
+
+.nadia-status.active::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: #4ade80;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+
+.nadia-status.inactive::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: #f87171;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+
+.nadia-actions {
+  /* Base header actions layout from crm-base.css */
+}
+
+/* Toggle - Nadia control for active/inactive states */
+.nadia-toggle {
+  padding: 8px 16px;
+  background: var(--rgba-white-20);
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.nadia-toggle:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.nadia-toggle.active {
+  background: white;
+  color: #128c7e;
+}
+
+.nadia-action-btn {
+  width: 36px;
+  height: 36px;
+  background: var(--rgba-white-20);
+  border: none;
+  border-radius: 8px;
+  color: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.nadia-action-btn:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* Main Area */
+.nadia-main {
+  display: grid;
+  grid-template-columns: 320px 1fr 280px;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* Conversations Panel */
+.conversations-panel {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--border-color, #e5e7eb);
+  background: var(--bg-secondary, #f9fafb);
+}
+
+.conversations-header {
+  padding: 16px;
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
+}
+
+/* .search-box: FULLY CONSOLIDATED to crm-standard-utilities.css */
+/* Use base .search-box class from import above (line 1) */
+
+.filter-buttons {
+  display: flex;
+  gap: 6px;
+}
+
+/* .filter-btn: consolidated to crm-standard-utilities.css */
+
+/* Conversations List */
+.conversations-list {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.conversation-item {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
+  transition: background 0.2s ease;
+}
+
+.conversation-item:hover {
+  background: var(--bg-hover, #f3f4f6);
+}
+
+.conversation-item.selected {
+  background: var(--bg-hover, #f3f4f6);
+  border-left: 3px solid #25d366;
+}
+
+.conv-avatar-wrapper {
+  position: relative;
+}
+
+.conv-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.status-dot {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--bg-secondary, #f9fafb);
+}
+
+.status-dot.online {
+  background: #22c55e;
+}
+
+.status-dot.offline {
+  background: #9ca3af;
+}
+
+.status-dot.away {
+  background: var(--color-warning);
+}
+
+.conv-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.conv-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.conv-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary, #1f2937);
+}
+
+.conv-time {
+  font-size: 11px;
+  color: var(--text-tertiary, #9ca3af);
+}
+
+.conv-preview {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.conv-last-message {
+  font-size: 13px;
+  color: var(--text-secondary, #6b7280);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin: 0;
+  max-width: 180px;
+}
+
+.conv-badges {
+  display: flex;
+  gap: 6px;
+}
+
+.unread-badge {
+  min-width: 20px;
+  height: 20px;
+  background: #25d366;
+  color: white;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+}
+
+.priority-badge {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  color: white;
+  text-transform: uppercase;
+}

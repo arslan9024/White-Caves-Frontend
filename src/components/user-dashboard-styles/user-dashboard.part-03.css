@@ -1,0 +1,298 @@
+.run-search-btn:hover {
+  transform: translateY(-4px) scale(1.01);
+  box-shadow: 0 8px 16px rgba(212, 175, 55, 0.2);
+}
+
+.delete-search-btn {
+  background: transparent;
+  color: #ef4444;
+  border: 1px solid #ef4444;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.delete-search-btn:hover {
+  background: #ef4444;
+  color: #ffffff;
+}
+
+.alerts-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+}
+
+.alert-card {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 24px;
+  border-radius: 16px;
+  box-shadow: 0 10px 40px rgba(212, 175, 55, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.alert-card.inactive {
+  opacity: 0.6;
+}
+
+.alert-info h4 {
+  margin: 0 0 4px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #0f0f0f;
+}
+
+.alert-type {
+  color: #10b981;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin: 0 0 12px;
+  letter-spacing: 0.05em;
+}
+
+.alert-criteria {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  color: #334155;
+  font-weight: 500;
+}
+
+.alert-frequency-info {
+  margin: 0;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.alert-toggle {
+  position: relative;
+  display: inline-block;
+  width: 52px;
+  height: 28px;
+}
+
+.alert-toggle input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.alert-toggle .toggle-slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #e2e8f0;
+  transition: 0.4s;
+  border-radius: 28px;
+}
+
+.alert-toggle .toggle-slider:before {
+  position: absolute;
+  content: '';
+  height: 20px;
+  width: 20px;
+  left: 4px;
+  bottom: 4px;
+  background-color: white;
+  transition: 0.4s;
+  border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.alert-toggle input:checked + .toggle-slider {
+  background-color: #10b981;
+}
+
+.alert-toggle input:checked + .toggle-slider:before {
+  transform: translateX(24px);
+}
+
+.activity-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.activity-item {
+  display: flex;
+  align-items: center;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(212, 175, 55, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.activity-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #fafafa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  margin-right: 20px;
+}
+
+.activity-content p {
+  margin: 0 0 6px;
+  color: #0f0f0f;
+  font-size: 15px;
+}
+
+.activity-content p strong {
+  color: #d4af37;
+}
+
+.activity-time {
+  font-size: 13px;
+  color: #64748b;
+  font-weight: 500;
+}
+
+/* ==========================================================================
+   400x ULTRA-PREMIUM LUXURY ENHANCEMENTS
+   ========================================================================== */
+
+/* Ambient Breathing Backgrounds */
+@keyframes breathingGoldBackground {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+body,
+.user-dashboard,
+.profile-page,
+.nina-crm-container,
+.henry-hub-container {
+  background: linear-gradient(-45deg, #fafafa, #ffffff, #f1f5f9, #f8f9fa);
+  background-size: 400% 400%;
+  animation: breathingGoldBackground 15s ease infinite;
+}
+
+/* Glassmorphism 2.0 with Frosted Textures */
+.stat-card,
+.dashboard-welcome,
+.profile-card,
+.bot-card,
+.file-explorer,
+.terminal-view,
+.overview-section,
+.favorite-card,
+.search-card,
+.alert-card,
+.activity-item,
+.wizard-step {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(255, 255, 255, 0.75) 100%
+  ) !important;
+  backdrop-filter: blur(24px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(200%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.35) !important;
+  border-right: 1px solid rgba(212, 175, 55, 0.15) !important;
+  box-shadow:
+    0 20px 60px rgba(212, 175, 55, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+  transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 3D Tilt Hover and Glare Shimmer */
+.stat-card:hover,
+.favorite-card:hover,
+.bot-card:hover,
+.search-card:hover {
+  transform: translateY(-8px) scale(1.02) perspective(1000px) rotateX(2deg) rotateY(-2deg) !important;
+  box-shadow:
+    0 30px 80px rgba(212, 175, 55, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+  z-index: 10;
+}
+
+/* The Glare Sweep Pseudo-Element */
+.stat-card::after,
+.favorite-card::after,
+.bot-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -150%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(
+    to right,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.8) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: skewX(-25deg);
+  transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.stat-card:hover::after,
+.favorite-card:hover::after,
+.bot-card:hover::after {
+  left: 150%;
+  opacity: 1;
+  transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Metallic Gold Shimmering Text for Titles and Values */
+.stat-value,
+.welcome-text h2,
+.nina-title h2,
+.favorite-price,
+.profile-name {
+  background: linear-gradient(to right, #c5a059 0%, #d4af37 50%, #e6c27a 100%);
+  background-size: 200% auto;
+  color: #0f0f0f;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shineGold 5s linear infinite;
+  text-shadow: 0px 4px 16px rgba(212, 175, 55, 0.3);
+}
+
+@keyframes shineGold {
+  to {
+    background-position: 200% center;
+  }
+}
+
+/* Custom Ultra-Minimal Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}

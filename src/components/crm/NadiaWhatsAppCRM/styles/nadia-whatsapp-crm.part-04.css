@@ -1,0 +1,72 @@
+.generate-report-btn:hover {
+  background: #dc2626;
+}
+
+/* Dark Theme */
+[data-theme='dark'] .chat-messages {
+  background: #0f172a;
+  background-image: none;
+}
+
+[data-theme='dark'] .message.sent .message-content {
+  background: #134e4a;
+}
+
+[data-theme='dark'] .message.received .message-content {
+  background: #1e293b;
+}
+
+[data-theme='dark'] .message-content p {
+  color: var(--text-primary, #f8fafc);
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+  .nadia-main {
+    grid-template-columns: 280px 1fr;
+  }
+
+  .insights-panel {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .nadia-main {
+    grid-template-columns: 1fr;
+  }
+
+  .conversations-panel {
+    display: none;
+  }
+}
+
+/* Features Panel */
+.nadia-features-panel {
+  padding: 16px;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.nadia-action-btn.features {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: var(--rgba-white-15);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  color: white;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.nadia-action-btn.features:hover,
+.nadia-action-btn.features.active {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.nadia-action-btn.features span {
+  font-size: 12px;
+  font-weight: 500;
+}

@@ -1,0 +1,254 @@
+.nancy-crm-container {
+  background: var(--bg-primary);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.nancy-header {
+  /* Base header styles from crm-base.css */
+  background: linear-gradient(135deg, #ec4899 0%, #f472b6 100%);
+  color: white;
+}
+
+.nancy-title {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.nancy-avatar {
+  /* Base avatar styles from crm-base.css */
+}
+
+.nancy-details h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.nancy-status {
+  font-size: 0.8rem;
+  padding: 4px 12px;
+  border-radius: 12px;
+  background: var(--rgba-white-20);
+}
+
+.nancy-status.active {
+  background: rgba(239, 68, 68, 0.3);
+}
+
+.nancy-toggle {
+  padding: 0.625rem 1.25rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: var(--rgba-white-10);
+  color: white;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.nancy-toggle.active {
+  background: var(--rgba-white-20);
+}
+
+.nancy-stats {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+}
+
+/* Stat card styles - base styles applied from crm-standard-utilities.css */
+
+.nancy-tabs {
+  display: flex;
+  gap: 0.5rem;
+  padding: 1rem 1.5rem;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+  overflow-x: auto;
+}
+
+/* Tab styles - base styles applied from crm-standard-utilities.css */
+/* .nancy-tab: Use .tab-button from base, override color with CSS variable if needed */
+/* Nancy pink (#ec4899) is defined as --nancy-tab-active-bg in design-tokens */
+
+.nancy-tab {
+  /* CONSOLIDATED: Uses base .tab-button styles via crm-standard-utilities */
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-weight: 500;
+  cursor: pointer;
+  border-radius: 8px;
+  white-space: nowrap;
+  transition: all 0.2s;
+  padding: 0.625rem 1rem;
+}
+
+.nancy-tab.active {
+  background: #ec4899;
+  color: white;
+}
+
+.nancy-content {
+  padding: 1.5rem;
+  min-height: 500px;
+}
+
+.view-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.view-header h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--text-primary);
+}
+
+.search-filter {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+/* .search-box: consolidated to crm-standard-utilities.css */
+
+.filter-select {
+  padding: 0.5rem 1rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.view-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* .action-btn: consolidated to crm-standard-utilities.css
+   Nancy's primary color variant (#ec4899) is preserved via CSS variable override */
+
+.employees-table-wrapper {
+  overflow-x: auto;
+}
+
+.employees-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.employees-table th,
+.employees-table td {
+  padding: 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.employees-table th {
+  background: var(--bg-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+}
+
+.employees-table td {
+  font-size: 0.9rem;
+  color: var(--text-primary);
+}
+
+/* .employee-cell, .employee-avatar, .employee-name, .employee-email: consolidated to crm-standard-utilities.css */
+
+.dept-badge {
+  padding: 4px 10px;
+  background: var(--bg-tertiary);
+  border-radius: 12px;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+/* Status badge - base styles applied from crm-standard-utilities.css */
+
+.performance-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.perf-bar {
+  width: 60px;
+  height: 6px;
+  background: var(--bg-tertiary);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.perf-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.icon-btn {
+  padding: 0.5rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.icon-btn:hover {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+.icon-btn.danger:hover {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+  border-color: #ef4444;
+}
+
+.jobs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 1.25rem;
+}
+
+.job-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 1.25rem;
+}
+
+.job-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+
+.job-title-section h4 {
+  margin: 0 0 0.5rem 0;
+  font-size: 1rem;
+  color: var(--text-primary);
+}

@@ -1,0 +1,254 @@
+.send-btn-enhanced:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ============================================
+   ASSISTANTS LIST VIEW - ENHANCED
+   ============================================ */
+
+.assistants-list-view-enhanced {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+/* Search Results Section */
+.search-results-section {
+  padding: 8px 12px;
+  border-bottom: 1px solid #e0e0e0;
+  flex-shrink: 0;
+  background: #fce4e6;
+}
+
+.search-results-header {
+  padding: 4px 4px 8px 4px;
+}
+
+.search-results-title {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  color: #c41e3a;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.search-results-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.no-results {
+  padding: 12px;
+  text-align: center;
+  font-size: 12px;
+  color: #999999;
+  margin: 0;
+}
+
+/* Departments Container - Enhanced */
+.departments-container-enhanced {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.department-group-enhanced {
+  margin-bottom: 2px;
+}
+
+.department-header-enhanced {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 12px;
+  background: none;
+  border: none;
+  border-left: 3px solid transparent;
+  color: #1a1a1a;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-align: left;
+  transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  letter-spacing: 0.5px;
+}
+
+.department-header-enhanced:hover {
+  background: #f5f5f5;
+}
+
+.dept-name {
+  flex: 1;
+}
+
+.dept-count {
+  font-size: 11px;
+  padding: 2px 8px;
+  background: transparent;
+  font-weight: 700;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+/* Assistants in Department - Enhanced */
+.assistants-in-dept-enhanced {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 8px;
+}
+
+.assistant-item-enhanced {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  background: none;
+  border: none;
+  border-left: 2px solid transparent;
+  border-radius: 6px;
+  color: #1a1a1a;
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  text-align: left;
+  position: relative;
+}
+
+.assistant-item-enhanced:hover {
+  background: #f5f5f5;
+}
+
+.assistant-item-enhanced.active {
+  background: #fce4e6;
+  font-weight: 600;
+}
+
+.assistant-item-enhanced .assistant-avatar {
+  font-size: 18px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.assistant-details-enhanced {
+  flex: 1;
+  min-width: 0;
+}
+
+.assistant-details-enhanced .assistant-name {
+  margin: 0 0 2px 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1a1a1a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.assistant-details-enhanced .assistant-title {
+  margin: 0;
+  font-size: 11px;
+  color: #999999;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.assistant-details-enhanced .assistant-dept {
+  margin: 2px 0 0 0;
+  font-size: 10px;
+  color: #c41e3a;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.assistant-actions-mini {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.favorite-btn {
+  background: none;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #999999;
+  transition: color 150ms ease-out;
+}
+
+.favorite-btn:hover {
+  color: #c41e3a;
+}
+
+.status-dot-enhanced {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #ef4444;
+}
+
+/* ============================================
+   SCROLLBAR STYLING
+   ============================================ */
+
+.chat-messages-enhanced::-webkit-scrollbar,
+.departments-container-enhanced::-webkit-scrollbar,
+.search-results-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.chat-messages-enhanced::-webkit-scrollbar-track,
+.departments-container-enhanced::-webkit-scrollbar-track,
+.search-results-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.chat-messages-enhanced::-webkit-scrollbar-thumb,
+.departments-container-enhanced::-webkit-scrollbar-thumb,
+.search-results-list::-webkit-scrollbar-thumb {
+  background: rgba(196, 30, 58, 0.3);
+  border-radius: 3px;
+}
+
+.chat-messages-enhanced::-webkit-scrollbar-thumb:hover,
+.departments-container-enhanced::-webkit-scrollbar-thumb:hover,
+.search-results-list::-webkit-scrollbar-thumb:hover {
+  background: rgba(196, 30, 58, 0.5);
+}
+
+/* ============================================
+   RESPONSIVE DESIGN
+   ============================================ */
+
+@media (max-width: 1439px) {
+  .sidebar-header-enhanced {
+    padding: 12px;
+  }
+
+  .header-title {
+    font-size: 14px;
+  }
+
+  .header-subtitle {
+    font-size: 11px;
+  }
+}

@@ -1,0 +1,67 @@
+::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #d4af37, #c5a059);
+  border-radius: 10px;
+  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.1);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #0f0f0f;
+}
+
+/* Glowing Accent Buttons */
+button {
+  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+button:hover {
+  box-shadow:
+    0 0 20px rgba(212, 175, 55, 0.6),
+    0 0 40px rgba(212, 175, 55, 0.2) !important;
+  transform: translateY(-2px) scale(1.03) !important;
+}
+
+/* ========================================================================== */
+
+/* Upgraded Animations */
+.stagger-entry > * {
+  animation: slideUpFade 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  opacity: 0;
+}
+.stagger-entry > *:nth-child(1) {
+  animation-delay: 0.1s;
+}
+.stagger-entry > *:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.stagger-entry > *:nth-child(3) {
+  animation-delay: 0.3s;
+}
+.stagger-entry > *:nth-child(4) {
+  animation-delay: 0.4s;
+}
+
+@keyframes slideUpFade {
+  from {
+    transform: translateY(30px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+.glow-effect {
+  box-shadow:
+    0 0 20px rgba(212, 175, 55, 0.8),
+    0 0 40px rgba(212, 175, 55, 0.4);
+  animation: pulseGlow 3s infinite alternate;
+}
+@keyframes pulseGlow {
+  to {
+    box-shadow:
+      0 0 30px rgba(212, 175, 55, 1),
+      0 0 60px rgba(212, 175, 55, 0.6);
+  }
+}

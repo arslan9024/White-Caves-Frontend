@@ -1,0 +1,77 @@
+@media (max-width: 480px) {
+  .kpi-section {
+    grid-template-columns: 1fr;
+  }
+
+  .kpi-card {
+    padding: 16px;
+  }
+
+  .kpi-value {
+    font-size: 24px;
+  }
+
+  .header-actions {
+    flex-direction: column;
+  }
+
+  .btn-action {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .investment-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .action-btn {
+    width: 100%;
+  }
+
+  .opportunity-actions {
+    flex-direction: column;
+  }
+
+  .opportunity-actions .action-btn {
+    width: 100%;
+  }
+
+  .card h3 {
+    font-size: 16px;
+  }
+}
+
+/* Accessibility */
+.tab-btn:focus,
+.btn-action:focus,
+.action-btn:focus {
+  outline: 2px solid #8b5cf6;
+  outline-offset: 2px;
+}
+
+/* Print Styles */
+@media print {
+  .header-actions,
+  .dashboard-tabs,
+  .action-btn,
+  .btn-action,
+  .asset-action {
+    display: none;
+  }
+
+  .investor-dashboard {
+    background: white;
+    padding: 0;
+  }
+
+  .card,
+  .asset-card,
+  .investment-item,
+  .opportunity-card {
+    page-break-inside: avoid;
+    box-shadow: none;
+    border: 1px solid #e5e7eb;
+  }
+}
