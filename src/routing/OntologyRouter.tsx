@@ -10,6 +10,8 @@ import {
 import type { OntologyBranch } from './subdomainOntology.types';
 
 const MdPortalView = lazy(() => import('../portals/md'));
+const AiccSanctumPage = lazy(() => import('../pages/md/AiccSanctumPage'));
+const WhiteCavesHqPage = lazy(() => import('../pages/md/WhiteCavesHqPage'));
 const EmployeePortalView = lazy(() => import('../portals/employee'));
 const CaptainWorkspacePage = lazy(() =>
   import('../features/captain/CaptainWorkspacePage').then(m => ({
@@ -48,12 +50,26 @@ const BranchWorkspace: FC<BranchWorkspaceProps> = ({ branch }) => {
       />
       <div className="flex-1">
         <Suspense fallback={<PageLoader />}>
-          {branch === 'aicc-sanctum' && <MdPortalView />}
+          {branch === 'aicc-sanctum' &&
+            (taskSlug === 'sanctum-mesh' || taskSlug === 'mesh' || taskSlug === 'telemetry' ? (
+              <AiccSanctumPage />
+            ) : (
+              <MdPortalView />
+            ))}
+          {branch === 'white-caves-hq' &&
+            subdomain === 'md' &&
+            (taskSlug === 'hub-tower' || taskSlug === 'hq' || taskSlug === 'tower') && (
+              <WhiteCavesHqPage />
+            )}
           {branch === 'white-caves-hq' && subdomain === 'captain' && <CaptainWorkspacePage />}
           {branch === 'white-caves-hq' && subdomain === 'hunter' && <HunterPortalWorkspace />}
-          {branch === 'white-caves-hq' && subdomain !== 'captain' && subdomain !== 'hunter' && (
-            <EmployeePortalView />
-          )}
+          {branch === 'white-caves-hq' &&
+            subdomain !== 'captain' &&
+            subdomain !== 'hunter' &&
+            !(
+              subdomain === 'md' &&
+              (taskSlug === 'hub-tower' || taskSlug === 'hq' || taskSlug === 'tower')
+            ) && <EmployeePortalView />}
         </Suspense>
       </div>
     </div>

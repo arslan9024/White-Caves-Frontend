@@ -9,6 +9,7 @@ import { ActiveLease, RenewalRecord } from './leasing';
 
 export const RENEWAL_ALERT_DAYS = [90, 60, 30] as const;
 export type RenewalAlertThreshold = (typeof RENEWAL_ALERT_DAYS)[number];
+export const STANDARD_EJARI_RENEWAL_FEE_AED = 1050;
 
 export type RenewalAlertSeverity = 'info' | 'warning' | 'critical';
 
@@ -20,6 +21,7 @@ export interface RenewalAlert {
   daysUntilExpiry: number;
   threshold: RenewalAlertThreshold;
   severity: RenewalAlertSeverity;
+  renewalFeeAed: number;
   message: string;
   requiredDocuments: string[];
   nextAction: string;
@@ -67,6 +69,7 @@ export function buildRenewalAlert(lease: ActiveLease): RenewalAlert | null {
     daysUntilExpiry: days,
     threshold: matchedThreshold,
     severity,
+    renewalFeeAed: STANDARD_EJARI_RENEWAL_FEE_AED,
     message:
       `${urgencyLabel} — Ejari renewal due in ${days} day(s) for unit ${lease.unit} ` +
       `(tenant: ${lease.tenant}). ` +

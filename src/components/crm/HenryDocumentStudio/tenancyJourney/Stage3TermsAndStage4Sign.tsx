@@ -107,6 +107,17 @@ export const Stage3TermsForm: FC<Stage3TermsProps> = ({
           onChange={e => updateField('securityDepositAmount', parseFloat(e.target.value) || 0)}
         />
       </FormGroup>
+      <FormGroup>
+        <label>
+          Renewal Fee (AED) <span className="ar">(رسوم التجديد)</span>
+        </label>
+        <input
+          type="number"
+          value={contractData.renewalFeeAED ?? ''}
+          placeholder="1050"
+          onChange={e => updateField('renewalFeeAED', parseFloat(e.target.value) || 0)}
+        />
+      </FormGroup>
     </FormGrid>
 
     <FormGroup>

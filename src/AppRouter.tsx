@@ -5,6 +5,7 @@ import AppShell from './components/layout/AppShell';
 import AppLayout from './components/layout/AppLayout/AppLayout';
 import MainNavBar from './components/layout/MainNavBar/MainNavBar';
 import { PageLoader } from './components/layout/PageLoader';
+import { OntologyRouter, LegacyOntologyRedirect } from './routing/OntologyRouter';
 import { detectPortalSubdomain } from './utils/hunterPortal';
 
 // Lazy loaded chunks
@@ -35,6 +36,8 @@ export const AppRouter: FC = () => {
   if (isCaptainSubdomain) {
     return (
       <BrowserRouter>
+        <LegacyOntologyRedirect />
+        <OntologyRouter />
         <div className="dashboard-app-wrapper">
           <MainNavBar />
           <main className="dashboard-main-grid-area">
@@ -50,6 +53,8 @@ export const AppRouter: FC = () => {
   if (detectPortalSubdomain() === 'hunter') {
     return (
       <BrowserRouter>
+        <LegacyOntologyRedirect />
+        <OntologyRouter />
         <Suspense fallback={<PageLoader />}>
           <HunterPortalWorkspace />
         </Suspense>
@@ -59,6 +64,8 @@ export const AppRouter: FC = () => {
 
   return (
     <BrowserRouter>
+      <LegacyOntologyRedirect />
+      <OntologyRouter />
       <Routes>
         <Route path="/" element={<AppShell />}>
           <Route

@@ -40,6 +40,7 @@ export interface DldTenancyContractData {
   contractValue: number;
   annualRent: number;
   securityDepositAmount: number;
+  renewalFeeAED?: number;
   modeOfPayment: string;
 
   // ── Signatures (التوقيعات) ──

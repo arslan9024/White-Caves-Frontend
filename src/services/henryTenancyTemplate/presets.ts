@@ -184,6 +184,7 @@ export const DH2_VICTORIA_233_RENEWAL_PRESET: DldTenancyContractData = {
   contractValue: 80000,
   annualRent: 80000,
   securityDepositAmount: 4000,
+  renewalFeeAED: 1050,
   modeOfPayment: '1 CHEQUE PAYMENT',
   additionalTerms: [
     '1. The addendum attached to this is an integral part of the tenancy contract.',

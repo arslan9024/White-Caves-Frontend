@@ -9,6 +9,7 @@
 import React, { type FC } from 'react';
 import { Building, CreditCard, FileText, UserCheck } from 'lucide-react';
 import henryTenancyContractTemplateService from '../../../services/HenryTenancyContractTemplateService';
+import { DH2_VICTORIA_233_RENEWAL_PRESET } from '../../../services/henryTenancyTemplate/presets';
 import henryTitleDeedScannerService from '../../../services/HenryTitleDeedScannerService';
 import henryEmiratesIdScannerService from '../../../services/HenryEmiratesIdScannerService';
 import henryPassportScannerService from '../../../services/HenryPassportScannerService';
@@ -73,6 +74,18 @@ export const HenryTenancyContractJourneyView: FC = () => {
           onClick={() => j.setActiveStage(4)}
         >
           <FileText size={14} /> 4. Signatures & Final Actions
+        </StepBtn>
+        <StepBtn
+          $active={false}
+          $completed={j.contractData.contractId === DH2_VICTORIA_233_RENEWAL_PRESET.contractId}
+          onClick={() => {
+            j.applyDraft(() => ({ ...DH2_VICTORIA_233_RENEWAL_PRESET }));
+            j.flashStatus(
+              '✓ Loaded DH2 Victoria 233 Renewal Preset (80,000 AED + 1,050 AED renewal fee).'
+            );
+          }}
+        >
+          <FileText size={14} /> Load DH2 Victoria 233 Renewal
         </StepBtn>
       </StepperNav>
 
