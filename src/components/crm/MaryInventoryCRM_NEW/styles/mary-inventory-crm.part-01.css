@@ -1,0 +1,251 @@
+/* CONSOLIDATED: Import base CRM styles to remove ~1.5KB duplicates */
+
+/* Mary-specific customizations - extends base .crm-* classes */
+
+/* Container shares base styles from crm-base.css */
+.mary-crm-container {
+  /* Base styles: display, flex-direction, height, background, border-radius, overflow, border */
+  /* All inherited from .crm-container in crm-base.css */
+}
+
+/* Header - uses base .crm-header with Mary-specific gradient override */
+.mary-header {
+  /* Base header styles from crm-base.css */
+  background: linear-gradient(135deg, var(--color-purple) 0%, var(--color-indigo) 100%);
+}
+
+.mary-info {
+  /* Base info layout from crm-base.css */
+}
+
+/* Avatar - uses base .crm-avatar styles */
+.mary-avatar {
+  /* Base avatar styles: width, height, background, border-radius, display, alignment */
+  /* All inherited from .crm-avatar in crm-base.css */
+}
+
+.mary-details h2 {
+  /* Base heading styles inherited from crm-base.css */
+}
+
+/* Status - uses base .crm-status-badge */
+.mary-status {
+  /* Base status styles inherited from crm-base.css */
+}
+
+/* Actions header - uses base .crm-header-actions */
+.mary-actions {
+  /* Base layout inherited from crm-base.css */
+}
+
+/* Action buttons - uses base .action-button */
+.mary-action-btn {
+  /* Base action button styles from crm-base.css */
+  background: var(--rgba-white-20);
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-weight: 500;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.mary-action-btn:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.mary-action-btn.primary {
+  background: white;
+  color: var(--color-indigo);
+}
+
+.mary-action-btn.primary:hover {
+  background: #f0f0ff;
+}
+
+/* Stats - base styles applied from crm-standard-utilities.css */
+/* .stat-card min-width override consolidated to crm-standard-utilities.css */
+
+/* Filters */
+.inventory-filters {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
+  flex-wrap: wrap;
+}
+
+/* .search-box: consolidated to crm-standard-utilities.css */
+
+.filter-group {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.filter-group select {
+  padding: 10px 14px;
+  background: var(--bg-card, #ffffff);
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--text-primary, #1f2937);
+  cursor: pointer;
+}
+
+.sort-order-btn {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-card, #ffffff);
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 8px;
+  color: var(--text-secondary, #6b7280);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sort-order-btn:hover {
+  background: var(--bg-hover, #f3f4f6);
+  color: var(--primary-color, #e31e24);
+}
+
+/* Table Styles - CONSOLIDATED & OPTIMIZED */
+.inventory-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 16px;
+}
+
+.inventory-table th {
+  text-align: left;
+  padding: 14px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.inventory-table td {
+  padding: 16px 12px;
+  vertical-align: middle;
+}
+
+/* Property Styles - CONSOLIDATED */
+.property-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.property-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.property-id {
+  font-size: 11px;
+  color: var(--text-tertiary, #9ca3af);
+  font-weight: 500;
+}
+
+.property-title {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.featured-badge {
+  display: inline-block;
+  padding: 2px 6px;
+  background: linear-gradient(135deg, var(--color-warning) 0%, #d97706 100%);
+  color: white;
+  font-size: 10px;
+  font-weight: 600;
+  border-radius: 4px;
+  margin-top: 2px;
+}
+
+/* Badges - CONSOLIDATED COLOR SYSTEM */
+.type-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 6px;
+  text-transform: capitalize;
+}
+
+.purpose-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 6px;
+  /* Colors defined below - consolidated from duplicates */
+}
+
+.purpose-badge.sale {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.purpose-badge.rent {
+  background: #dbeafe;
+  color: #ef4444;
+}
+
+.price-value {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary, #1f2937);
+}
+
+.price-value small {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-tertiary, #9ca3af);
+}
+
+.location-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-secondary, #6b7280);
+}
+
+.location-cell svg {
+  color: var(--primary-color, #e31e24);
+}
+
+.specs-cell {
+  display: flex;
+  gap: 12px;
+}
+
+.specs-cell span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-secondary, #6b7280);
+}
+
+.specs-cell svg {
+  color: var(--text-tertiary, #9ca3af);
+}
+
+.performance-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
