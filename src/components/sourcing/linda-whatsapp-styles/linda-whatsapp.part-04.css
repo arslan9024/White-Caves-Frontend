@@ -1,0 +1,17 @@
+@media (max-width: 480px) {
+  .linda-header {
+    padding: 16px;
+  }
+
+  .linda-title h1 {
+    font-size: 20px;
+  }
+
+  .message-bubble {
+    max-width: 100%;
+  }
+
+  .opportunity-card {
+    max-width: 100%;
+  }
+}

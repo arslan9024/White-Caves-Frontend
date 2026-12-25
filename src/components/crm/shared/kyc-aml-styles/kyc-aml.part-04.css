@@ -1,0 +1,29 @@
+.kyc-close-btn {
+  padding: 8px 20px;
+  background: #ffffff;
+  color: #374151;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .kyc-stats-bar {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .kyc-risk-summary,
+  .kyc-alerts-summary {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .kyc-tabs {
+    flex-wrap: nowrap;
+  }
+
+  .kyc-tab {
+    padding: 8px 12px;
+    font-size: 0.75rem;
+  }
+}

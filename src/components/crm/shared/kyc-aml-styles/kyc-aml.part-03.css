@@ -1,0 +1,258 @@
+.kyc-sanctions-lists {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.kyc-sanctions-lists span {
+  padding: 4px 12px;
+  background: #ffffff;
+  border: 1px solid #fde68a;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  color: #92400e;
+}
+
+.kyc-audit-timeline {
+  position: relative;
+  padding-left: 24px;
+}
+
+.kyc-audit-timeline::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #e5e7eb;
+}
+
+.kyc-audit-item {
+  position: relative;
+  padding: 12px 0;
+  margin-left: 16px;
+}
+
+.kyc-audit-marker {
+  position: absolute;
+  left: -22px;
+  top: 16px;
+  width: 10px;
+  height: 10px;
+  background: #b03737;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+}
+
+.kyc-audit-content {
+  background: #f9fafb;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+}
+
+.kyc-audit-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.kyc-audit-action {
+  font-weight: 600;
+  color: #111827;
+  text-transform: capitalize;
+}
+
+.kyc-audit-time {
+  font-size: 0.75rem;
+  color: #9ca3af;
+}
+
+.kyc-audit-details {
+  display: flex;
+  gap: 16px;
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+.kyc-audit-description {
+  margin: 8px 0 0 0;
+  font-size: 0.875rem;
+  color: #374151;
+}
+
+.kyc-reports-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.kyc-report-card {
+  padding: 20px;
+  background: #fafafa;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  text-align: center;
+  transition: all 0.2s;
+}
+
+.kyc-report-card:hover {
+  border-color: #b03737;
+  box-shadow: 0 4px 12px rgba(176, 55, 55, 0.1);
+}
+
+.kyc-report-card svg {
+  color: #b03737;
+  margin-bottom: 12px;
+}
+
+.kyc-report-card h4 {
+  margin: 0 0 8px 0;
+  color: #111827;
+}
+
+.kyc-report-card p {
+  margin: 0 0 16px 0;
+  font-size: 0.875rem;
+  color: #6b7280;
+}
+
+.kyc-report-btn {
+  padding: 8px 24px;
+  background: #b03737;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.kyc-report-btn:hover {
+  background: #8b2c2c;
+}
+
+.kyc-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.kyc-modal {
+  background: #ffffff;
+  border-radius: 12px;
+  width: 90%;
+  max-width: 600px;
+  max-height: 80vh;
+  overflow: hidden;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+}
+
+.kyc-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  background: #f9fafb;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.kyc-modal-header h3 {
+  margin: 0;
+  color: #111827;
+}
+
+.kyc-modal-header button {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  color: #6b7280;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.kyc-modal-content {
+  padding: 20px;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.kyc-profile-detail {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.kyc-profile-detail:last-child {
+  border-bottom: none;
+}
+
+.kyc-profile-detail label {
+  font-size: 0.875rem;
+  color: #6b7280;
+}
+
+.kyc-profile-detail span {
+  font-weight: 500;
+  color: #111827;
+}
+
+.kyc-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px 20px;
+  background: #f9fafb;
+  border-top: 1px solid #e5e7eb;
+}
+
+.kyc-approve-btn {
+  padding: 8px 20px;
+  background: #ef4444;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.kyc-reject-btn {
+  padding: 8px 20px;
+  background: #ef4444;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.kyc-investigate-btn {
+  padding: 8px 20px;
+  background: #3b82f6;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.kyc-escalate-btn {
+  padding: 8px 20px;
+  background: #f59e0b;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  font-weight: 500;
+  cursor: pointer;
+}

@@ -1,0 +1,258 @@
+.big-tile-card.clickable {
+  cursor: pointer;
+}
+
+.big-tile-card.clickable:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+.big-tile-card.featured {
+  border-color: var(--tile-accent, #0ea5e9);
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%);
+}
+
+.tile-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+
+.tile-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tile-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.tile-title-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tile-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #f8fafc;
+}
+
+.tile-subtitle {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.tile-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tile-status {
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.tile-menu-btn {
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  color: #64748b;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.tile-menu-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #e2e8f0;
+}
+
+.tile-link-icon {
+  color: #64748b;
+  transition: all 0.2s;
+}
+
+.big-tile-card:hover .tile-link-icon {
+  color: var(--tile-accent, #0ea5e9);
+}
+
+.tile-value {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--tile-accent, #f8fafc);
+  margin-bottom: 12px;
+}
+
+.tile-body {
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* ============================================
+   DATA GRID VIEW
+   ============================================ */
+.data-grid-view {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.grid-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.grid-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  flex: 1;
+  max-width: 300px;
+}
+
+.grid-search svg {
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+.grid-search input {
+  border: none;
+  background: transparent;
+  color: #e2e8f0;
+  font-size: 14px;
+  width: 100%;
+  outline: none;
+}
+
+.grid-search input::placeholder {
+  color: #64748b;
+}
+
+.grid-filter-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  color: #94a3b8;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.grid-filter-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+}
+
+.grid-table-wrapper {
+  overflow-x: auto;
+}
+
+.grid-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.grid-table th {
+  text-align: left;
+  padding: 12px 16px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  white-space: nowrap;
+}
+
+.grid-table th.sortable {
+  cursor: pointer;
+  user-select: none;
+}
+
+.grid-table th.sortable:hover {
+  color: #94a3b8;
+}
+
+.grid-table th span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.grid-table td {
+  padding: 14px 16px;
+  font-size: 14px;
+  color: #e2e8f0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.grid-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.grid-table tbody tr.clickable {
+  cursor: pointer;
+}
+
+.grid-table tbody tr.clickable:hover {
+  background: rgba(var(--grid-accent, 14, 165, 233), 0.08);
+}
+
+.grid-table .empty-row td {
+  text-align: center;
+  color: #64748b;
+  padding: 40px;
+}
+
+.grid-table .actions-col {
+  width: 40px;
+  text-align: right;
+}
+
+.row-actions-btn {
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  color: #64748b;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  opacity: 0;
+}
