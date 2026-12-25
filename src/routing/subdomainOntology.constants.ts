@@ -1,0 +1,81 @@
+import type {
+  LegacyRouteMapping,
+  OntologyBranch,
+  RoleSubdomain,
+  SubdomainPolicy,
+} from './subdomainOntology.types';
+
+export const VALID_ONTOLOGY_BRANCHES: readonly OntologyBranch[] = [
+  'aicc-sanctum',
+  'white-caves-hq',
+];
+
+export const SUBDOMAIN_MATRIX: Readonly<Record<RoleSubdomain, SubdomainPolicy>> = {
+  md: {
+    subdomain: 'md',
+    role: 'MANAGING_DIRECTOR',
+    allowedBranches: ['aicc-sanctum', 'white-caves-hq'],
+    actorScope: 'ALL',
+    defaultBranch: 'aicc-sanctum',
+    defaultActorId: 'md-01',
+    defaultTaskSlug: 'command-overview',
+  },
+  captain: {
+    subdomain: 'captain',
+    role: 'CAPTAIN',
+    allowedBranches: ['aicc-sanctum', 'white-caves-hq'],
+    actorScope: 'SELF_AND_ASSIGNED_SUPERVISORS',
+    defaultBranch: 'white-caves-hq',
+    defaultActorId: 'captain-jerry',
+    defaultTaskSlug: 'floor-xp-routing',
+  },
+  hunter: {
+    subdomain: 'hunter',
+    role: 'HUNTER',
+    allowedBranches: ['white-caves-hq'],
+    actorScope: 'SELF_ONLY',
+    defaultBranch: 'white-caves-hq',
+    defaultActorId: 'hunter-grant',
+    defaultTaskSlug: 'inventory-scout',
+  },
+  employee: {
+    subdomain: 'employee',
+    role: 'EMPLOYEE',
+    allowedBranches: ['white-caves-hq'],
+    actorScope: 'SELF_AND_DEPARTMENT',
+    defaultBranch: 'white-caves-hq',
+    defaultActorId: 'employee-hub',
+    defaultTaskSlug: 'daily-workspace',
+  },
+};
+
+export const LEGACY_FLAT_ROUTE_MAP: Readonly<Record<string, LegacyRouteMapping>> = {
+  '/tenancy-contract-studio': {
+    branch: 'white-caves-hq',
+    taskSlug: 'tenancy-contract-studio',
+  },
+  '/dashboard/aiams': {
+    branch: 'aicc-sanctum',
+    taskSlug: 'aiams-orchestration',
+  },
+  '/marketing': {
+    branch: 'white-caves-hq',
+    taskSlug: 'marketing',
+  },
+  '/sales': {
+    branch: 'white-caves-hq',
+    taskSlug: 'sales',
+  },
+  '/off-plan': {
+    branch: 'white-caves-hq',
+    taskSlug: 'off-plan',
+  },
+  '/documents': {
+    branch: 'white-caves-hq',
+    taskSlug: 'documents',
+  },
+  '/settings': {
+    branch: 'white-caves-hq',
+    taskSlug: 'settings',
+  },
+};
