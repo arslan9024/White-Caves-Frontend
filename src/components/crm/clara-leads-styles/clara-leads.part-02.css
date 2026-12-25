@@ -1,0 +1,221 @@
+.leads-table td {
+  padding: 14px 10px;
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
+  vertical-align: middle;
+}
+
+.leads-table tr:hover td {
+  background: var(--bg-hover, #f9fafb);
+}
+
+/* Lead Cell */
+.lead-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lead-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.lead-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lead-id {
+  font-size: 10px;
+  color: var(--text-tertiary, #9ca3af);
+  font-weight: 500;
+}
+
+.lead-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary, #1f2937);
+}
+
+/* Contact Cell */
+.contact-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.contact-cell span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-secondary, #6b7280);
+}
+
+.contact-cell svg {
+  color: var(--text-tertiary, #9ca3af);
+}
+
+/* Badges */
+.source-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  background: var(--bg-tertiary, #e5e7eb);
+  color: var(--text-secondary, #6b7280);
+  font-size: 11px;
+  font-weight: 500;
+  border-radius: 6px;
+  text-transform: capitalize;
+}
+
+.status-badge,
+.stage-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 20px;
+  text-transform: capitalize;
+}
+
+/* Interest Cell */
+.interest-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.interest-type {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary, #1f2937);
+}
+
+.interest-budget {
+  font-size: 11px;
+  color: var(--text-secondary, #6b7280);
+}
+
+/* Score Cell */
+.score-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.score-bar {
+  width: 60px;
+  height: 6px;
+  background: var(--bg-tertiary, #e5e7eb);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.score-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+
+.score-value {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary, #1f2937);
+}
+
+/* Agent Badge */
+.agent-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  background: var(--bg-secondary, #f9fafb);
+  color: var(--text-secondary, #6b7280);
+  font-size: 11px;
+  font-weight: 500;
+  border-radius: 6px;
+}
+
+.unassigned-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  background: #fef3c7;
+  color: #d97706;
+  font-size: 11px;
+  font-weight: 500;
+  border-radius: 6px;
+}
+
+/* Followup Cell */
+.followup-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-secondary, #6b7280);
+}
+
+.followup-cell svg {
+  color: var(--text-tertiary, #9ca3af);
+}
+
+/* Action Buttons */
+.leads-table .action-buttons {
+  display: flex;
+  gap: 4px;
+}
+
+.leads-table .action-btn {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-secondary, #f9fafb);
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 6px;
+  color: var(--text-secondary, #6b7280);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.leads-table .action-btn:hover {
+  background: var(--bg-hover, #f3f4f6);
+}
+
+.leads-table .action-btn.view:hover {
+  color: #ef4444;
+  border-color: #ef4444;
+}
+
+.leads-table .action-btn.call:hover {
+  color: #22c55e;
+  border-color: #22c55e;
+  background: #dcfce7;
+}
+
+.leads-table .action-btn.whatsapp:hover {
+  color: #25d366;
+  border-color: #25d366;
+  background: #dcfce7;
+}
+
+.leads-table .action-btn.edit:hover {
+  color: #f59e0b;
+  border-color: #f59e0b;
+}
+
+.leads-table .action-btn.delete:hover {
+  color: #ef4444;
+  border-color: #ef4444;
+  background: #fee2e2;
+}
+
+/* Lead Form */
+.lead-form {
+  padding: 24px;
+  overflow-y: auto;
+}

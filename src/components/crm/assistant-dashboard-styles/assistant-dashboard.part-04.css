@@ -1,0 +1,116 @@
+.compliance-item.warning {
+  color: #f59e0b;
+}
+
+.compliance-item.failed {
+  color: #ef4444;
+}
+
+.forecast-summary,
+.finance-summary,
+.renewal-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.forecast-card,
+.summary-card,
+.renewal-stat {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+}
+
+.forecast-card h4,
+.summary-card h4 {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: #94a3b8;
+}
+
+.forecast-value,
+.summary-value {
+  font-size: 28px;
+  font-weight: 600;
+  color: #f8fafc;
+  margin-bottom: 8px;
+}
+
+.forecast-target,
+.summary-period {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.forecast-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.forecast-progress .progress-bar {
+  flex: 1;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.forecast-progress .progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #ef4444 0%, #34d399 100%);
+  border-radius: 4px;
+}
+
+.renewal-stat .value {
+  font-size: 32px;
+  font-weight: 600;
+  color: #f8fafc;
+}
+
+.renewal-stat .label {
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+@media (max-width: 1024px) {
+  .quick-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .assistant-header {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .quick-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .assistant-tabs {
+    flex-wrap: wrap;
+  }
+
+  .view-header {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .search-box {
+    width: 100%;
+  }
+
+  .pipeline-stages {
+    flex-direction: column;
+  }
+
+  .stage-arrow {
+    display: none;
+  }
+}

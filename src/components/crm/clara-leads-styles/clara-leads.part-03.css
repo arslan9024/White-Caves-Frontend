@@ -1,0 +1,231 @@
+.lead-form .form-section {
+  margin-bottom: 24px;
+}
+
+.lead-form .form-section h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-secondary, #6b7280);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin: 0 0 16px 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
+}
+
+.lead-form .form-row {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.lead-form .form-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lead-form .form-group.full-width {
+  flex: 100%;
+}
+
+.lead-form .form-group label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary, #6b7280);
+}
+
+.lead-form .form-group input,
+.lead-form .form-group select,
+.lead-form .form-group textarea {
+  padding: 12px 14px;
+  background: var(--bg-card, #ffffff);
+  border: 2px solid var(--border-color, #e5e7eb);
+  border-radius: 10px;
+  font-size: 14px;
+  color: var(--text-primary, #1f2937);
+  transition: all 0.2s ease;
+}
+
+.lead-form .form-group input:focus,
+.lead-form .form-group select:focus,
+.lead-form .form-group textarea:focus {
+  outline: none;
+  border-color: #ec4899;
+  box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.1);
+}
+
+.lead-form .form-group textarea {
+  resize: vertical;
+}
+
+.lead-form .form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-color, #e5e7eb);
+}
+
+.lead-form .cancel-btn {
+  padding: 12px 24px;
+  background: transparent;
+  border: 2px solid var(--border-color, #e5e7eb);
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-secondary, #6b7280);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.lead-form .cancel-btn:hover {
+  background: var(--bg-hover, #f3f4f6);
+  border-color: var(--text-secondary);
+}
+
+.lead-form .save-btn {
+  padding: 12px 32px;
+  background: linear-gradient(135deg, #ec4899 0%, #be185d 100%);
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: white;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.lead-form .save-btn:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+/* Activity Timeline */
+.activity-timeline {
+  padding: 20px;
+}
+
+.activity-timeline h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary, #1f2937);
+  margin: 0 0 20px 0;
+}
+
+.activity-item {
+  display: flex;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
+}
+
+.activity-item:last-child {
+  border-bottom: none;
+}
+
+.activity-icon {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-secondary, #f9fafb);
+  border-radius: 10px;
+  color: var(--text-secondary, #6b7280);
+  flex-shrink: 0;
+}
+
+.activity-content {
+  flex: 1;
+}
+
+.activity-type {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary, #1f2937);
+  text-transform: capitalize;
+  margin-right: 8px;
+}
+
+.activity-date {
+  font-size: 11px;
+  color: var(--text-tertiary, #9ca3af);
+}
+
+.activity-note {
+  font-size: 13px;
+  color: var(--text-secondary, #6b7280);
+  margin: 6px 0 0 0;
+}
+
+/* Interest Details */
+.interest-details p {
+  margin: 0 0 8px 0;
+  font-size: 14px;
+  color: var(--text-secondary, #6b7280);
+}
+
+/* Dark Theme */
+[data-theme='dark'] .clara-crm-container {
+  background: var(--bg-primary, #0f172a);
+}
+
+[data-theme='dark'] .leads-stats .stat-card,
+[data-theme='dark'] .leads-filters .filter-group select,
+[data-theme='dark'] .lead-form .form-group input,
+[data-theme='dark'] .lead-form .form-group select,
+[data-theme='dark'] .lead-form .form-group textarea {
+  background: var(--bg-card, #1e293b);
+}
+
+[data-theme='dark'] .leads-stats,
+[data-theme='dark'] .leads-table th {
+  background: var(--bg-secondary, #1e293b);
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .leads-stats {
+    flex-wrap: wrap;
+  }
+
+  .leads-stats .stat-card {
+    min-width: calc(50% - 8px);
+  }
+
+  .leads-filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .leads-filters .search-box {
+    width: 100%;
+  }
+
+  .leads-filters .filter-group {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 768px) {
+  .clara-header {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .clara-actions {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .leads-table-wrapper {
+    overflow-x: scroll;
+  }
+
+  .lead-form .form-row {
+    flex-direction: column;
+  }
+}
