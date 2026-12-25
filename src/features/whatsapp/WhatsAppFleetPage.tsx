@@ -150,16 +150,45 @@ export const WhatsAppFleetPage: React.FC = () => {
   }, []);
 
   const handleExecuteReconnect = useCallback(
-    async (simId: string): Promise<{ ok: boolean; status?: string; error?: string }> => {
+    async (
+      simId: string
+    ): Promise<{
+      ok: boolean;
+      status?: string;
+      mode?: string;
+      locksCleaned?: number;
+      restoredFromVault?: boolean;
+      error?: string;
+    }> => {
       try {
         const res = await authFetch(`/api/whatsapp/fleet/${encodeURIComponent(simId)}/reconnect`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: '{}',
         });
-        const body = (await res.json().catch(() => ({}))) as { status?: string; error?: string };
+        const body = (await res.json().catch(() => ({}))) as {
+          status?: string;
+          error?: string;
+          message?: string;
+          data?: {
+            status?: string;
+            mode?: string;
+            locksCleaned?: number;
+            restoredFromVault?: boolean;
+            error?: string;
+          };
+        };
+        const resolvedStatus = body.data?.status ?? body.status;
+        const resolvedError = body.data?.error ?? body.error ?? body.message;
         await fetchFleetHealth();
-        return { ok: res.ok && body.status === 'READY', status: body.status, error: body.error };
+        return {
+          ok: res.ok && resolvedStatus === 'READY',
+          status: resolvedStatus,
+          mode: body.data?.mode,
+          locksCleaned: body.data?.locksCleaned,
+          restoredFromVault: body.data?.restoredFromVault,
+          error: resolvedError,
+        };
       } catch (err) {
         return { ok: false, error: err instanceof Error ? err.message : 'Reconnect failed' };
       }

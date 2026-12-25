@@ -97,6 +97,19 @@ export const TuiWhatsAppPairingModalView: React.FC<TuiWhatsAppPairingModalViewPr
         </button>
       </div>
 
+      <div
+        className="mb-4 flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs dark:border-slate-800 dark:bg-slate-950"
+        data-testid="pairing-live-action-row"
+      >
+        <span className="truncate font-semibold text-slate-700 dark:text-slate-200">
+          {stage ?? phase}
+          {stageMessage ? ` — ${stageMessage}` : ''}
+        </span>
+        <span className="ml-3 shrink-0 text-slate-500 dark:text-slate-400">
+          {isActionBusy ? `Working · ${progressPct}%` : `${progressPct}%`}
+        </span>
+      </div>
+
       {activeView === 'ONBOARDING' && (
         <PairingOnboardingView
           activeTab={activeTab}

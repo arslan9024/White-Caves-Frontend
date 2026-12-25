@@ -5,15 +5,23 @@
  */
 
 import React, { useState } from 'react';
-import { AlertTriangle, CheckCircle2, RefreshCw, Smartphone, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Circle, RefreshCw, Smartphone, X } from 'lucide-react';
 import type { FleetSim } from '../types/fleet.types';
+import { FleetSimQueueBadge } from './FleetSimQueueBadge';
+
+export interface ReconnectResult {
+  ok: boolean;
+  status?: string;
+  mode?: string;
+  locksCleaned?: number;
+  restoredFromVault?: boolean;
+  error?: string;
+}
 
 export interface FleetReconnectModalProps {
   readonly sim: FleetSim | null;
   readonly onClose: () => void;
-  readonly onReconnect: (
-    simId: string
-  ) => Promise<{ ok: boolean; status?: string; error?: string }>;
+  readonly onReconnect: (simId: string) => Promise<ReconnectResult>;
   readonly onOpenPairing: (simId: string) => void;
 }
 
@@ -36,23 +44,27 @@ export const FleetReconnectModal: React.FC<FleetReconnectModalProps> = ({
   const [isReconnecting, setIsReconnecting] = useState(false);
   const [resultMsg, setResultMsg] = useState<string | null>(null);
   const [resultOk, setResultOk] = useState<boolean | null>(null);
+  const [lastResult, setLastResult] = useState<ReconnectResult | null>(null);
 
   if (!sim) return null;
 
   const reason = resolveDisconnectReason(sim);
+  const heartbeatLabel = sim.updatedAt ? new Date(sim.updatedAt).toLocaleTimeString() : 'Just now';
 
   const handleReconnectClick = async () => {
     setIsReconnecting(true);
     setResultMsg(null);
     setResultOk(null);
+    setLastResult(null);
     try {
       const res = await onReconnect(sim.simId);
+      setLastResult(res);
       setResultOk(res.ok);
       setResultMsg(
         res.ok
-          ? `Status updated to ${res.status ?? 'READY'}.`
+          ? `Connected: status reached ${res.status ?? 'READY'}${res.restoredFromVault ? ' (restored from saved vault snapshot)' : ''}.`
           : (res.error ??
-              'Reconnect did not reach READY. Use Pair Device below to scan QR / enter pairing code.')
+              `Reconnect stopped at ${res.status ?? 'UNKNOWN'} (${res.mode ?? 'FALLBACK_PAIRING'}). Use Open Pairing Modal below to scan QR / enter pairing code.`)
       );
     } finally {
       setIsReconnecting(false);
@@ -88,13 +100,21 @@ export const FleetReconnectModal: React.FC<FleetReconnectModalProps> = ({
 
         <div className="mt-4 space-y-3">
           <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-800 dark:bg-slate-950/50">
-            <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
-              Current Status
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-700 dark:bg-red-950/60 dark:text-red-300">
-              <AlertTriangle className="h-3 w-3" />
-              {sim.status}
-            </span>
+            <div>
+              <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
+                Live Status &amp; Heartbeat
+              </span>
+              <div className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                Last heartbeat: {heartbeatLabel}
+              </div>
+            </div>
+            <div className="flex flex-col items-end gap-1">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-700 dark:bg-red-950/60 dark:text-red-300">
+                <AlertTriangle className="h-3 w-3" />
+                {sim.status}
+              </span>
+              <FleetSimQueueBadge simId={sim.simId} />
+            </div>
           </div>
 
           <div className="rounded-lg border border-amber-200 bg-amber-50/70 p-3 dark:border-amber-900/50 dark:bg-amber-950/30">
@@ -104,21 +124,65 @@ export const FleetReconnectModal: React.FC<FleetReconnectModalProps> = ({
 
           <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-800">
             <div className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-              Next Steps to Reach CONNECTED
+              Reconnect Stages
             </div>
-            <ol className="mt-2 list-decimal space-y-1.5 pl-4 text-xs text-slate-600 dark:text-slate-400">
-              <li>
-                Click <strong>Reconnect Now</strong> to restore the saved session snapshot.
+            <ul className="mt-2 space-y-2 text-xs text-slate-600 dark:text-slate-400">
+              <li className="flex items-start gap-2">
+                {isReconnecting ? (
+                  <RefreshCw className="mt-0.5 h-3.5 w-3.5 shrink-0 animate-spin text-amber-500" />
+                ) : lastResult ? (
+                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
+                ) : (
+                  <Circle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
+                )}
+                <span>
+                  <strong>1. Session &amp; Lock Check:</strong>{' '}
+                  {lastResult
+                    ? `Cleaned ${lastResult.locksCleaned ?? 0} stale lock(s).`
+                    : 'Clean stale Chromium locks and verify session directory.'}
+                </span>
               </li>
-              <li>
-                If it still needs pairing, click <strong>Open Pairing Modal</strong> to scan QR or
-                enter a pairing code.
+              <li className="flex items-start gap-2">
+                {isReconnecting ? (
+                  <RefreshCw className="mt-0.5 h-3.5 w-3.5 shrink-0 animate-spin text-amber-500" />
+                ) : lastResult ? (
+                  lastResult.restoredFromVault || lastResult.ok ? (
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
+                  ) : (
+                    <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
+                  )
+                ) : (
+                  <Circle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
+                )}
+                <span>
+                  <strong>2. Saved Session Restore:</strong>{' '}
+                  {lastResult
+                    ? lastResult.restoredFromVault
+                      ? 'Restored snapshot from vault.'
+                      : 'No vault restore needed / used local auth.'
+                    : 'Restore saved session snapshot from vault or LocalAuth.'}
+                </span>
               </li>
-              <li>
-                Once <strong>READY</strong>, the snapshot is saved automatically for future server
-                restarts.
+              <li className="flex items-start gap-2">
+                {isReconnecting ? (
+                  <RefreshCw className="mt-0.5 h-3.5 w-3.5 shrink-0 animate-spin text-amber-500" />
+                ) : lastResult ? (
+                  lastResult.ok ? (
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
+                  ) : (
+                    <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-500" />
+                  )
+                ) : (
+                  <Circle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
+                )}
+                <span>
+                  <strong>3. Live Heartbeat &amp; READY:</strong>{' '}
+                  {lastResult
+                    ? `Reached ${lastResult.status ?? 'UNKNOWN'} (${lastResult.mode ?? 'N/A'}).`
+                    : 'Connect WhatsApp Web socket to READY.'}
+                </span>
               </li>
-            </ol>
+            </ul>
           </div>
 
           {resultMsg && (
