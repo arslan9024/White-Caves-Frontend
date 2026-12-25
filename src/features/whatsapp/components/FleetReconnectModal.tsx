@@ -60,6 +60,16 @@ export const FleetReconnectModal: React.FC<FleetReconnectModalProps> = ({
       const res = await onReconnect(sim.simId);
       setLastResult(res);
       setResultOk(res.ok);
+      if (
+        !res.ok &&
+        (res.mode === 'FALLBACK_PAIRING' ||
+          res.mode === 'NEEDS_PAIRING' ||
+          res.status === 'NEEDS_PAIRING')
+      ) {
+        onClose();
+        onOpenPairing(sim.simId);
+        return;
+      }
       setResultMsg(
         res.ok
           ? `Connected: status reached ${res.status ?? 'READY'}${res.restoredFromVault ? ' (restored from saved vault snapshot)' : ''}.`

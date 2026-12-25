@@ -80,6 +80,15 @@ export const WhatsAppFleetPage: React.FC = () => {
     s.on('whatsapp:session:stage', (evt: PairingStageEvent) => {
       setFleetMap(prev => applyStageEventToMap(prev, evt));
     });
+    s.on(
+      'whatsapp:fleet:fallback-pairing',
+      (payload: { simId?: string; autoOpenDrawer?: boolean }) => {
+        if (payload?.simId && payload?.autoOpenDrawer) {
+          setReconnectSimId(null);
+          setPairingSimId(payload.simId);
+        }
+      }
+    );
 
     return () => {
       s.disconnect();
