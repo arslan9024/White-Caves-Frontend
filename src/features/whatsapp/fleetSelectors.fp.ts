@@ -160,6 +160,8 @@ export function reconcileSimOnClose(
   if (!simId) return;
   void fetcher(WHATSAPP_FLEET_API_ROUTES.simReconcile(simId), {
     method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({}),
   })
     .then(() => onPaired?.())
     .catch(() => undefined);
