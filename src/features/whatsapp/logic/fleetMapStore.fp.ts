@@ -61,6 +61,12 @@ export const hydrateFleetMap = (sims: readonly FleetSim[]): FleetSimMap => {
   return next;
 };
 
+const extractLast4 = (value?: string | null): string => {
+  if (!value) return '';
+  const digits = value.replace(/\D/g, '');
+  return digits.length >= 4 ? digits.slice(-4) : '';
+};
+
 const resolveFleetSimKey = (
   current: FleetSimMap,
   simId?: string | null,
@@ -70,6 +76,17 @@ const resolveFleetSimKey = (
   if (sessionId && current.has(sessionId)) return sessionId;
   if (simId === 'session-master' && current.has('sim-0')) return 'sim-0';
   if (simId === 'sim-0' && current.has('session-master')) return 'session-master';
+
+  const targetLast4 = extractLast4(simId) || extractLast4(sessionId);
+  if (targetLast4 && targetLast4 !== '0000') {
+    for (const [key, sim] of current.entries()) {
+      const simLast4 =
+        extractLast4(sim.phoneNumber) || extractLast4(sim.maskedPhone) || extractLast4(key);
+      if (simLast4 === targetLast4) {
+        return key;
+      }
+    }
+  }
   return null;
 };
 

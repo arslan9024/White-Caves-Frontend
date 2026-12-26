@@ -26,6 +26,12 @@ export interface FleetReconnectModalProps {
 }
 
 function resolveDisconnectReason(sim: FleetSim): string {
+  if (sim.status === 'READY') {
+    return 'WhatsApp Web socket is connected and READY.';
+  }
+  if (sim.status === 'INITIALIZING' || sim.status === 'SYNCING') {
+    return `Reconnect in progress (${sim.status})…`;
+  }
   if (sim.status === 'NEEDS_PAIRING') {
     return 'No valid saved session snapshot (.tar.gz) was found on disk, or WhatsApp Web requires fresh pairing.';
   }

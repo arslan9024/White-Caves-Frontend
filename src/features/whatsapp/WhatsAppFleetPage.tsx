@@ -65,9 +65,13 @@ export const WhatsAppFleetPage: React.FC = () => {
       }
     };
 
-    s.on('connect', () => setSocketConnected(true));
+    s.on('connect', () => {
+      setSocketConnected(true);
+      void fetchFleetHealth();
+    });
     s.on('disconnect', () => setSocketConnected(false));
     s.on('whatsapp:fleet:update', handleLiveStatus);
+    s.on('whatsapp:fleet:updated', handleLiveStatus);
     s.on('whatsapp:fleet:status', handleLiveStatus);
     s.on('whatsapp:fleet:pairing', handleLiveStatus);
     s.on('whatsapp:fleet:heartbeat', handleLiveStatus);
