@@ -65,6 +65,13 @@ export const FleetReconnectModal: React.FC<FleetReconnectModalProps> = ({
     try {
       const res = await onReconnect(sim.simId);
       setLastResult(res);
+      if (res.status === 'RECONNECTING') {
+        setResultOk(null);
+        setResultMsg(
+          'Reconnect started in background. Waiting for WhatsApp Web to reach READY or NEEDS_PAIRING…'
+        );
+        return;
+      }
       setResultOk(res.ok);
       if (
         !res.ok &&
