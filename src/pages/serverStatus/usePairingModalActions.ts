@@ -69,8 +69,15 @@ export function usePairingModalActions({
     }
   }, [account, handleClose, onPaired, onSimUpdated]);
 
-  const handleConfirmSync = useCallback(() => {
+  const handleConfirmSync = useCallback(async () => {
     if (account) {
+      const simId = getCanonicalPairingSimId(account);
+      await authFetch(`/api/whatsapp/fleet/sims/${encodeURIComponent(simId)}/reconcile`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}',
+        timeout: 15_000,
+      }).catch(() => undefined);
       onSimUpdated?.({ ...account, status: 'ONLINE' });
     }
     onPaired?.();

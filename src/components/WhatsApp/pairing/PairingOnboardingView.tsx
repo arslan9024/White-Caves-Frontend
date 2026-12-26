@@ -15,7 +15,15 @@ import {
   PairingReadyView,
 } from '../../../pages/serverStatus/PairingStepViews';
 
-const STEPPER_STAGES = ['INITIALIZING', 'PAIRING', 'AUTHENTICATED', 'SYNCING', 'READY'] as const;
+const STEPPER_STAGES = [
+  'INITIALIZING',
+  'PAIRING',
+  'AUTHENTICATED',
+  'SYNCING',
+  'GRACEFUL_SHUTDOWN',
+  'RECONNECT_VERIFY',
+  'READY',
+] as const;
 
 export interface PairingOnboardingViewProps {
   readonly activeTab: PairingTab;
