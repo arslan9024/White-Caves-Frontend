@@ -51,6 +51,9 @@ export const FleetReconnectModal: React.FC<FleetReconnectModalProps> = ({
   const [resultMsg, setResultMsg] = useState<string | null>(null);
   const [resultOk, setResultOk] = useState<boolean | null>(null);
   const [lastResult, setLastResult] = useState<ReconnectResult | null>(null);
+  const [activeTab, setActiveTab] = useState<'RECONNECT' | 'PAIRING'>(
+    sim?.status === 'NEEDS_PAIRING' ? 'PAIRING' : 'RECONNECT'
+  );
 
   if (!sim) return null;
 
@@ -79,8 +82,8 @@ export const FleetReconnectModal: React.FC<FleetReconnectModalProps> = ({
           res.mode === 'NEEDS_PAIRING' ||
           res.status === 'NEEDS_PAIRING')
       ) {
-        onClose();
-        onOpenPairing(sim.simId);
+        setActiveTab('PAIRING');
+        setResultMsg('Session requires fresh pairing. Use QR or 8-digit code below.');
         return;
       }
       setResultMsg(
@@ -121,7 +124,32 @@ export const FleetReconnectModal: React.FC<FleetReconnectModalProps> = ({
           </button>
         </div>
 
-        <div className="mt-4 space-y-3">
+        <div className="mt-4 flex gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800/70">
+          <button
+            type="button"
+            onClick={() => setActiveTab('RECONNECT')}
+            className={`flex-1 rounded-md px-2.5 py-1 text-xs font-medium transition ${
+              activeTab === 'RECONNECT'
+                ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-slate-100'
+                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+            }`}
+          >
+            Reconnect
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('PAIRING')}
+            className={`flex-1 rounded-md px-2.5 py-1 text-xs font-medium transition ${
+              activeTab === 'PAIRING'
+                ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-slate-100'
+                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+            }`}
+          >
+            Pair (QR / Code)
+          </button>
+        </div>
+
+        <div className="mt-3 space-y-3">
           <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-800 dark:bg-slate-950/50">
             <div>
               <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
