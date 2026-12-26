@@ -1,4 +1,5 @@
 import { Client, LocalAuth } from 'whatsapp-web.js';
+import { WHATSAPP_WEB_TIMEOUT_MS } from './WhatsAppWebIntegration.constants';
 import qrcode from 'qrcode-terminal';
 import {
   formatWhatsAppPhoneNumber,
@@ -47,7 +48,7 @@ class WhatsAppWebIntegrationService {
         puppeteer: {
           headless: true,
           args: ['--no-sandbox', '--disable-setuid-sandbox'],
-          timeout: 30000,
+          timeout: WHATSAPP_WEB_TIMEOUT_MS,
         },
         authStrategy: new LocalAuth(),
       });

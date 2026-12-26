@@ -4,7 +4,7 @@ import type {
   SanctumTelemetryPayload,
 } from './sanctumTelemetry.types';
 
-export const SANCTUM_TELEMETRY_ENDPOINT = '/api/md/sanctum-telemetry';
+export { SANCTUM_TELEMETRY_ENDPOINT } from './sanctumSelectors.constants';
 
 export const SANCTUM_FALLBACK_TELEMETRY: SanctumTelemetryPayload = {
   council: [

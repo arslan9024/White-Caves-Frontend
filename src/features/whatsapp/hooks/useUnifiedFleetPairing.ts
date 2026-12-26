@@ -1,6 +1,11 @@
 // ============================================================================
 // FILE: White-Caves-Frontend/src/features/whatsapp/hooks/useUnifiedFleetPairing.ts
 // AEGIS V6.0 | Pairing Lifecycle Hook (< 180 lines, AEG-042)
+import {
+  COPY_FEEDBACK_RESET_MS,
+  ONE_SECOND_INTERVAL_MS,
+  WHATSAPP_FLEET_API_ROUTES,
+} from '../whatsappFleetApi.constants';
 // ============================================================================
 
 import { useCallback, useEffect, useState } from 'react';
@@ -69,7 +74,10 @@ export function useUnifiedFleetPairing(
           }),
         };
 
-        const res = await authFetch(`/api/whatsapp/fleet/${encodedId}/pair`, requestInit);
+        const res = await authFetch(
+          WHATSAPP_FLEET_API_ROUTES.fleetPair(encodedId, true),
+          requestInit
+        );
 
         const raw = (await res.json().catch(() => ({}))) as {
           data?: PairResponsePayload;
@@ -144,7 +152,7 @@ export function useUnifiedFleetPairing(
     if (stage !== 'PAIRING' || qrCountdown <= 0) return;
     const timer = window.setInterval(() => {
       setQrCountdown(prev => (prev > 0 ? prev - 1 : 0));
-    }, 1000);
+    }, ONE_SECOND_INTERVAL_MS);
     return () => window.clearInterval(timer);
   }, [stage, qrCountdown]);
 
@@ -152,7 +160,7 @@ export function useUnifiedFleetPairing(
     if (!pairingCode) return;
     await navigator.clipboard?.writeText(pairingCode);
     setCopied(true);
-    window.setTimeout(() => setCopied(false), 1800);
+    window.setTimeout(() => setCopied(false), COPY_FEEDBACK_RESET_MS);
   }, [pairingCode]);
 
   return {

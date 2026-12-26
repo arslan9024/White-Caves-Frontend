@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { WHATSAPP_FLEET_API_ROUTES } from '../whatsappFleetApi.constants';
 import { Activity, Lock } from 'lucide-react';
 import { executeApiFetch } from '../../../hooks/api/apiFetchCore.fp';
 import { mapFaultToPresentation, type WhatsAppFaultCode } from './faultPresentation.fp';
@@ -28,7 +29,7 @@ export const HeartbeatAndLockStatusCard: React.FC<HeartbeatAndLockStatusCardProp
     setError(null);
     try {
       await executeApiFetch<{ ok: boolean }>({
-        url: `/api/whatsapp/fleet/sims/${encodeURIComponent(simId)}/recover`,
+        url: WHATSAPP_FLEET_API_ROUTES.simRecover(simId),
         method: 'POST',
         body: JSON.stringify({ faultCode }),
       });

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { KeyRound, Phone, MessageCircle, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { WHATSAPP_WA_ME_BASE_URL } from './captain.constants';
 import {
   claimCaptainLead,
   updateCaptainLeadAvailability,
@@ -196,7 +197,7 @@ export const CaptainFiveKeyUnlockCard: React.FC<CaptainFiveKeyUnlockCardProps> =
                   <Phone className="h-3.5 w-3.5" /> Call
                 </a>
                 <a
-                  href={`https://wa.me/${whatsappDigits}`}
+                  href={`${WHATSAPP_WA_ME_BASE_URL}/${whatsappDigits}`}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white"

@@ -1,6 +1,7 @@
 // ============================================================================
 // FILE: White-Caves-Frontend/src/features/whatsapp/components/FleetSimCrudModal.tsx
 // AEGIS V6.0 | Unified Create / Edit SIM Modal (< 160 lines, AEG-042)
+import { WHATSAPP_FLEET_API_ROUTES } from '../whatsappFleetApi.constants';
 // ============================================================================
 
 import React, { useEffect, useState } from 'react';
@@ -64,8 +65,8 @@ export const FleetSimCrudModal: React.FC<FleetSimCrudModalProps> = ({
     try {
       const isEdit = mode === 'edit' && initialSim;
       const url = isEdit
-        ? `/api/whatsapp/fleet/sims/${encodeURIComponent(initialSim.simId)}`
-        : '/api/whatsapp/fleet/sims';
+        ? WHATSAPP_FLEET_API_ROUTES.sim(initialSim.simId)
+        : WHATSAPP_FLEET_API_ROUTES.SIMS;
       const method = isEdit ? 'PATCH' : 'POST';
       const body = isEdit
         ? { phoneNumber: form.phoneNumber.trim(), role: form.role, label: form.label.trim() }

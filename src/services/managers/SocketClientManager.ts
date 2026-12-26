@@ -3,7 +3,7 @@
  * Manages WebSocket/Socket.IO lifecycle, heartbeat, reconnects, and message event listeners.
  */
 
-import { PORTS } from '../../../shared/contracts/ports.config';
+import { DEFAULT_SOCKET_URL, MAX_SOCKET_RECONNECT_ATTEMPTS } from './SocketClientManager.constants';
 
 export type SocketStatus = 'DISCONNECTED' | 'CONNECTING' | 'CONNECTED' | 'ERROR';
 export type SocketEventHandler<T = unknown> = (payload: T) => void;
@@ -16,9 +16,9 @@ export class SocketClientManager {
   private reconnectTimer: number | null = null;
   private handlers: Map<string, Set<SocketEventHandler>> = new Map();
   private reconnectAttempts = 0;
-  private readonly maxReconnectAttempts = 5;
+  private readonly maxReconnectAttempts = MAX_SOCKET_RECONNECT_ATTEMPTS;
 
-  private constructor(socketUrl: string = `ws://localhost:${PORTS.SERVER}/socket`) {
+  private constructor(socketUrl: string = DEFAULT_SOCKET_URL) {
     this.socketUrl = socketUrl;
   }
 

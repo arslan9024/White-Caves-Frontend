@@ -4,6 +4,7 @@
 // ============================================================================
 
 import React, { useEffect, useState } from 'react';
+import { WHATSAPP_FLEET_API_ROUTES } from '../whatsappFleetApi.constants';
 import { Link } from 'react-router-dom';
 import { computeFleetStatusCounts, hydrateFleetMap } from '../logic/fleetMapStore.fp';
 import type { FleetSim } from '../types/fleet.types';
@@ -18,7 +19,7 @@ const FleetHealthSummaryBadge: React.FC = () => {
 
     const load = async () => {
       try {
-        const res = await fetch('/api/whatsapp/fleet/health');
+        const res = await fetch(WHATSAPP_FLEET_API_ROUTES.HEALTH);
         if (!res.ok || !active) return;
         const data = await res.json();
         const list: FleetSim[] = Array.isArray(data?.sims) ? data.sims : [];

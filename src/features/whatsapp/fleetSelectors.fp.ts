@@ -1,6 +1,7 @@
 // ============================================================================
 // FILE: src/features/whatsapp/fleetSelectors.fp.ts
 // AEGIS V6.0 | Pure FP Fleet Ghost Filtering, Deduplication & Fresh-First Sorting
+import { WHATSAPP_FLEET_API_ROUTES } from './whatsappFleetApi.constants';
 // Governance: AEG-042 (< 350 lines), AEG-046 (Pure FP), AEG-043-P (Phone masking)
 // ============================================================================
 
@@ -157,7 +158,7 @@ export function reconcileSimOnClose(
   onPaired?: () => void
 ): void {
   if (!simId) return;
-  void fetcher(`/api/whatsapp/fleet/sims/${encodeURIComponent(simId)}/reconcile`, {
+  void fetcher(WHATSAPP_FLEET_API_ROUTES.simReconcile(simId), {
     method: 'POST',
   })
     .then(() => onPaired?.())

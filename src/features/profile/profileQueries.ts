@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { PROFILE_API_ROUTES } from './profileQueries.constants';
 import { executeApiFetch } from '../../hooks/api/apiFetchCore.fp';
 import type {
   AvatarUploadResponse,
@@ -14,7 +15,7 @@ export function useMyProfile() {
     queryKey: PROFILE_ME_QUERY_KEY,
     queryFn: () =>
       executeApiFetch<UserProfile>({
-        url: '/api/profile/me',
+        url: PROFILE_API_ROUTES.ME,
         method: 'GET',
       }),
   });
@@ -25,7 +26,7 @@ export function useUpdateProfile() {
   return useMutation<UserProfile, Error, UpdateProfileDTO>({
     mutationFn: dto =>
       executeApiFetch<UserProfile>({
-        url: '/api/profile/me',
+        url: PROFILE_API_ROUTES.ME,
         method: 'PATCH',
         body: dto,
       }),
@@ -44,7 +45,7 @@ export function useUploadAvatar() {
       const formData = new FormData();
       formData.append('avatar', file);
       return executeApiFetch<AvatarUploadResponse>({
-        url: '/api/profile/me/avatar',
+        url: PROFILE_API_ROUTES.ME_AVATAR,
         method: 'POST',
         body: formData,
       });
@@ -85,7 +86,7 @@ export function useDeleteAvatar() {
   return useMutation<{ avatarUrl: null; updatedAt: string }, Error, void>({
     mutationFn: () =>
       executeApiFetch<{ avatarUrl: null; updatedAt: string }>({
-        url: '/api/profile/me/avatar',
+        url: PROFILE_API_ROUTES.ME_AVATAR,
         method: 'DELETE',
       }),
     onSuccess: data => {

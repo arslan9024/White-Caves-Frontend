@@ -1,0 +1,1 @@
+export const WHATSAPP_WEB_TIMEOUT_MS = 30000;

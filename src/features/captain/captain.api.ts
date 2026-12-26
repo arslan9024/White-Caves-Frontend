@@ -1,4 +1,5 @@
 import { CAPTAIN_API_ENDPOINTS } from '../../components/hunter/captainPortal.constants';
+import { CAPTAIN_API_ROUTES } from './captain.constants';
 import type {
   CaptainDashboardResponse,
   CaptainLeadAvailability,
@@ -23,11 +24,11 @@ async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 export function fetchCaptainDashboard(): Promise<CaptainDashboardResponse> {
-  return requestJson<CaptainDashboardResponse>('/api/captain/dashboard');
+  return requestJson<CaptainDashboardResponse>(CAPTAIN_API_ROUTES.DASHBOARD);
 }
 
 export function verifyFiveKeyUnlock(payload: FiveKeyUnlockRequest): Promise<FiveKeyUnlockResponse> {
-  return requestJson<FiveKeyUnlockResponse>('/api/captain/verify-unlock', {
+  return requestJson<FiveKeyUnlockResponse>(CAPTAIN_API_ROUTES.VERIFY_UNLOCK, {
     method: 'POST',
     body: JSON.stringify(payload),
   });
@@ -52,7 +53,7 @@ export function updateCaptainLeadAvailability(
   lead: { id: string; status: string; leadType?: string; marketSegment?: string };
   routing: { supervisorName: string | null; supervisorCode?: string | null };
 }> {
-  return requestJson(`/api/captain/leads/${encodeURIComponent(leadId)}/availability`, {
+  return requestJson(CAPTAIN_API_ROUTES.leadAvailability(leadId), {
     method: 'PATCH',
     body: JSON.stringify({
       availability,
@@ -67,7 +68,7 @@ export function updateCaptainProfile(patch: {
   bio?: string;
   activeClusters?: string[];
 }): Promise<CaptainDashboardResponse> {
-  return requestJson<CaptainDashboardResponse>('/api/captain/profile', {
+  return requestJson<CaptainDashboardResponse>(CAPTAIN_API_ROUTES.PROFILE, {
     method: 'PATCH',
     body: JSON.stringify(patch),
   });

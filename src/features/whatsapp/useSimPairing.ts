@@ -1,6 +1,7 @@
 // src/features/whatsapp/useSimPairing.ts (< 350 lines | AEG-042)
 // @public-api (consumed by src/components/WhatsApp/SimPairingModal.tsx)
 import { useState, useEffect, useCallback, useReducer } from 'react';
+import { ONE_SECOND_INTERVAL_MS, WHATSAPP_FLEET_API_ROUTES } from './whatsappFleetApi.constants';
 import { executeApiFetch } from '../../hooks/api/apiFetchCore.fp';
 import { computeRemainingCooldown } from './pairingUi.fp';
 import {
@@ -24,7 +25,7 @@ export function useSimPairing(simId: string, phone: string) {
     const timer = setInterval(() => {
       setRemainingSeconds(computeRemainingCooldown(expiresAtIso));
       setRetryAfterSeconds(prev => (prev > 0 ? prev - 1 : 0));
-    }, 1000);
+    }, ONE_SECOND_INTERVAL_MS);
     return () => clearInterval(timer);
   }, [expiresAtIso]);
 
@@ -34,7 +35,7 @@ export function useSimPairing(simId: string, phone: string) {
     const poll = async () => {
       try {
         const res = await executeApiFetch<{ status?: string; paired?: boolean }>({
-          url: `/api/whatsapp/fleet/sims/${encodeURIComponent(simId)}/pairing-status`,
+          url: WHATSAPP_FLEET_API_ROUTES.simPairingStatus(simId),
           method: 'GET',
           timeoutMs: 5_000,
           maxRetries: 0,
@@ -79,7 +80,7 @@ export function useSimPairing(simId: string, phone: string) {
           retryAfterSeconds?: number;
           data?: { code?: string | null; qr?: string | null; expiresAt?: string | null };
         }>({
-          url: `/api/whatsapp/fleet/${encodeURIComponent(simId)}/pair`,
+          url: WHATSAPP_FLEET_API_ROUTES.fleetPair(simId),
           method: 'POST',
           body: { phone, method, forceFreshPair },
           signal: controller.signal,

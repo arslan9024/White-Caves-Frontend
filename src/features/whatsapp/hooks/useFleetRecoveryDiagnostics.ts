@@ -8,6 +8,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { invalidateApiCacheByTags, useOptimizedApi } from '../../../hooks/api';
 import type { FleetRecoveryDiagnosticError, FleetRecoverySocketPayload } from '../fleet.types';
+import { WHATSAPP_FLEET_API_ROUTES } from '../whatsappFleetApi.constants';
 
 export type { FleetRecoveryDiagnosticError };
 
@@ -15,7 +16,7 @@ export function useFleetRecoveryDiagnostics() {
   const [error, setError] = useState<FleetRecoveryDiagnosticError | null>(null);
   const { data: initialSnapshot } = useOptimizedApi<
     FleetRecoverySocketPayload & { status?: string }
-  >('/api/whatsapp/fleet/health', {
+  >(WHATSAPP_FLEET_API_ROUTES.HEALTH, {
     staleTime: 30_000,
     tags: ['whatsapp-fleet', 'linda'],
     maxRetries: 1,

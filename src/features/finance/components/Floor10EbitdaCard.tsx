@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { FLOOR10_EBITDA_ENDPOINT } from './Floor10EbitdaCard.constants';
 import { AlertTriangle, Building2, CheckCircle2, TrendingUp } from 'lucide-react';
 
 type EbitdaDivision = 'LEASING' | 'SECONDARY_SALES' | 'PROPERTY_MANAGEMENT';
@@ -59,7 +60,7 @@ export const Floor10EbitdaCard: React.FC<{
     if (toIso) params.set('to', toIso);
 
     setLoading(true);
-    fetch(`/api/finance/ebitda?${params.toString()}`, { credentials: 'include' })
+    fetch(`${FLOOR10_EBITDA_ENDPOINT}?${params.toString()}`, { credentials: 'include' })
       .then(async res => {
         if (!res.ok) {
           throw new Error(`HTTP ${res.status}`);

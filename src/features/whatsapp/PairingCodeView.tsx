@@ -1,5 +1,6 @@
 // src/features/whatsapp/PairingCodeView.tsx (< 350 lines | AEG-042)
 import React, { useEffect, useState } from 'react';
+import { ONE_SECOND_INTERVAL_MS, PAIRING_CODE_COPY_RESET_MS } from './whatsappFleetApi.constants';
 import { AlertTriangle, Check, Copy, Loader2, RefreshCw } from 'lucide-react';
 import type { PairingModalPhase } from './pairingMachine.fp';
 import {
@@ -37,7 +38,7 @@ export const PairingCodeView: React.FC<PairingCodeViewProps> = ({
     }
     const timer = window.setInterval(() => {
       setHandshakeElapsed(prev => prev + 1);
-    }, 1000);
+    }, ONE_SECOND_INTERVAL_MS);
     return () => window.clearInterval(timer);
   }, [phase]);
 
@@ -46,7 +47,7 @@ export const PairingCodeView: React.FC<PairingCodeViewProps> = ({
     setCodeCountdown(CODE_TTL_SECONDS);
     const timer = window.setInterval(() => {
       setCodeCountdown(prev => (prev > 0 ? prev - 1 : 0));
-    }, 1000);
+    }, ONE_SECOND_INTERVAL_MS);
     return () => window.clearInterval(timer);
   }, [phase, code]);
 
@@ -54,7 +55,7 @@ export const PairingCodeView: React.FC<PairingCodeViewProps> = ({
     if (!code) return;
     void navigator.clipboard.writeText(code.replace(/-/g, ''));
     setCopied(true);
-    window.setTimeout(() => setCopied(false), 2000);
+    window.setTimeout(() => setCopied(false), PAIRING_CODE_COPY_RESET_MS);
   };
 
   if (phase === 'RATE_LIMITED' || phase === 'FAILED') {

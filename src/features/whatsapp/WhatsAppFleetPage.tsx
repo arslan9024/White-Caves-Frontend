@@ -1,6 +1,7 @@
 // ============================================================================
 // FILE: White-Caves-Frontend/src/features/whatsapp/WhatsAppFleetPage.tsx
 // AEGIS V6.0 | Unified Fleet Workspace + Map Sync (< 210 lines, AEG-042)
+import { WHATSAPP_FLEET_API_ROUTES } from './whatsappFleetApi.constants';
 // ============================================================================
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
@@ -41,7 +42,7 @@ export const WhatsAppFleetPage: React.FC = () => {
   const [isReconciling, setIsReconciling] = useState<boolean>(false);
 
   const fetchFleetHealth = useCallback(async () => {
-    const res = await authFetch('/api/whatsapp/fleet/health');
+    const res = await authFetch(WHATSAPP_FLEET_API_ROUTES.HEALTH);
     if (!res.ok) return;
     const data = await res.json();
     const rawSims = data?.data?.sims ?? data?.sims;
@@ -170,7 +171,7 @@ export const WhatsAppFleetPage: React.FC = () => {
       error?: string;
     }> => {
       try {
-        const res = await authFetch(`/api/whatsapp/fleet/${encodeURIComponent(simId)}/reconnect`, {
+        const res = await authFetch(WHATSAPP_FLEET_API_ROUTES.fleetReconnect(simId), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: '{}',
@@ -207,12 +208,9 @@ export const WhatsAppFleetPage: React.FC = () => {
 
   const handleDisconnect = useCallback(
     async (simId: string): Promise<{ ok: boolean; error?: string }> => {
-      const res = await authFetch(
-        `/api/whatsapp/fleet/sims/${encodeURIComponent(simId)}/pairing/abort`,
-        {
-          method: 'POST',
-        }
-      );
+      const res = await authFetch(WHATSAPP_FLEET_API_ROUTES.simPairingAbort(simId), {
+        method: 'POST',
+      });
       if (!res.ok) {
         const body = (await res.json().catch(() => ({}))) as { error?: string; message?: string };
         return { ok: false, error: body.error ?? body.message ?? `HTTP ${res.status}` };
@@ -227,7 +225,7 @@ export const WhatsAppFleetPage: React.FC = () => {
     if (!deleteTargetId) return;
     const simId = deleteTargetId;
     setDeleteTargetId(null);
-    const res = await authFetch(`/api/whatsapp/fleet/sims/${encodeURIComponent(simId)}`, {
+    const res = await authFetch(WHATSAPP_FLEET_API_ROUTES.sim(simId), {
       method: 'DELETE',
     });
     if (res.ok) {
