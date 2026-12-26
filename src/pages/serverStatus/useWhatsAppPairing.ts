@@ -309,12 +309,6 @@ export function useWhatsAppPairing(
     return () => window.clearInterval(timer);
   }, [state.phase, state.qr]);
 
-  useEffect(() => {
-    if (state.phase !== 'PAIRED') return;
-    const closeTimer = window.setTimeout(() => handleClose(), PAIRED_AUTO_CLOSE_MS);
-    return () => window.clearTimeout(closeTimer);
-  }, [state.phase, handleClose]);
-
   const liveStageMessage = useWaWebLoadTimer(stageInfo.stage, stageInfo.message);
 
   const retry = useCallback(
