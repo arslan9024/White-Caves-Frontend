@@ -17,3 +17,7 @@ export const WHATSAPP_FLEET_API_ROUTES = {
 export const COPY_FEEDBACK_RESET_MS = 1800;
 export const PAIRING_CODE_COPY_RESET_MS = 2000;
 export const ONE_SECOND_INTERVAL_MS = 1000;
+
+export const SIM_TIER_OPTIONS = ['PRIMARY_MASTER', 'SECONDARY', 'BACKUP', 'OUTREACH'] as const;
+export type SimTier = (typeof SIM_TIER_OPTIONS)[number];
+export const SIM_TIER_STORAGE_KEY_PREFIX = 'wc_sim_tier_';

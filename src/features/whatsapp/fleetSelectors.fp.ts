@@ -166,3 +166,11 @@ export function reconcileSimOnClose(
     .then(() => onPaired?.())
     .catch(() => undefined);
 }
+
+export const formatSimDisplayLabel = (simId: string): string => {
+  const match = /^sim-(\d+)$/i.exec(simId.trim());
+  if (match) {
+    return `SIM #${Number(match[1]) + 1}`;
+  }
+  return simId;
+};

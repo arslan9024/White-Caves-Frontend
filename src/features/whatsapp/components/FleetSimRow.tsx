@@ -4,6 +4,12 @@
 // ============================================================================
 
 import React, { useState } from 'react';
+import { formatSimDisplayLabel } from '../fleetSelectors.fp';
+import {
+  SIM_TIER_OPTIONS,
+  SIM_TIER_STORAGE_KEY_PREFIX,
+  type SimTier,
+} from '../whatsappFleetApi.constants';
 import { Crown, Lock, MoreHorizontal, Pencil, RefreshCw, ShieldCheck, Trash2 } from 'lucide-react';
 import { useTheme } from '../../../context/ThemeContext';
 import { FleetSimQueueBadge } from './FleetSimQueueBadge';
@@ -39,6 +45,28 @@ export const FleetSimRow: React.FC<FleetSimRowProps> = ({
   const { privacyBlur } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const [isQueuedOrLaunching, setIsQueuedOrLaunching] = useState(false);
+  const [simTier, setSimTier] = useState<SimTier>(() => {
+    try {
+      const saved = localStorage.getItem(`${SIM_TIER_STORAGE_KEY_PREFIX}${sim.simId}`);
+      if (saved && (SIM_TIER_OPTIONS as readonly string[]).includes(saved)) {
+        return saved as SimTier;
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return sim.simId === 'sim-0' ? 'PRIMARY_MASTER' : 'OUTREACH';
+  });
+
+  const handleCycleTier = () => {
+    const nextIdx = (SIM_TIER_OPTIONS.indexOf(simTier) + 1) % SIM_TIER_OPTIONS.length;
+    const nextTier = SIM_TIER_OPTIONS[nextIdx];
+    setSimTier(nextTier);
+    try {
+      localStorage.setItem(`${SIM_TIER_STORAGE_KEY_PREFIX}${sim.simId}`, nextTier);
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   const isReady = sim.status === 'READY';
   const isUnderReview = sim.status === 'UNDER_REVIEW';
@@ -80,7 +108,15 @@ export const FleetSimRow: React.FC<FleetSimRowProps> = ({
               </span>
             </div>
             <div className="mt-0.5 flex items-center gap-1.5 font-mono text-[11px] text-slate-500">
-              <span>{sim.simId} ·</span>
+              <span>{formatSimDisplayLabel(sim.simId)} ·</span>
+              <button
+                type="button"
+                onClick={handleCycleTier}
+                title="Click to switch SIM tier (Primary Master / Secondary / Backup / Outreach)"
+                className="ml-1.5 rounded border border-slate-300 bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-700 hover:bg-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              >
+                {simTier.replace('_', ' ')}
+              </button>
               <span>{privacyBlur ? sim.maskedPhone : sim.phoneNumber}</span>
             </div>
           </div>
