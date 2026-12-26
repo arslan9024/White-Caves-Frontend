@@ -9,6 +9,7 @@ import { PairingOnboardingView } from '../../components/WhatsApp/pairing/Pairing
 import { PairingRecoveryView } from '../../components/WhatsApp/pairing/PairingRecoveryView';
 import { PairingHealthView } from '../../components/WhatsApp/pairing/PairingHealthView';
 import { PairingModalFooter } from '../../components/WhatsApp/pairing/PairingModalFooter';
+import { SimCrudInlineForm } from '../../components/WhatsApp/pairing/SimCrudInlineForm';
 
 export interface TuiWhatsAppPairingModalViewProps {
   readonly account: WhatsAppFleetAccount;
@@ -151,6 +152,10 @@ export const TuiWhatsAppPairingModalView: React.FC<TuiWhatsAppPairingModalViewPr
           onRepairDevice={onForceRepair}
         />
       )}
+
+      <div className="px-5 pb-2">
+        <SimCrudInlineForm />
+      </div>
 
       <PairingModalFooter
         actions={footerActions}
