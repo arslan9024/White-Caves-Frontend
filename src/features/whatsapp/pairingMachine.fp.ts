@@ -158,5 +158,7 @@ export function resolveSimActionButtons(status: string): SimActionButtons {
  * Mask phone number for UI display (AEG-043-P).
  */
 export function maskPhoneDisplay(rawPhone: string): string {
-  return String(rawPhone ?? '').trim();
+  const s = String(rawPhone ?? '').trim();
+  if (s.length <= 7) return s;
+  return `${s.slice(0, 4)}***${s.slice(-4)}`;
 }
