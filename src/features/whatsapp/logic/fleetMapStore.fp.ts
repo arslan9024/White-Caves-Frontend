@@ -211,6 +211,9 @@ export const computeFleetStatusCounts = (map: FleetSimMap): Record<FleetFilterTa
     if (sim.status in counts) {
       counts[sim.status as FleetFilterTab] += 1;
     }
+    if (sim.status === 'DISCONNECTED') {
+      counts.NEEDS_PAIRING += 1;
+    }
   }
   return counts;
 };
@@ -225,7 +228,11 @@ export const selectFilteredSortedSims = (
   const result: FleetSim[] = [];
 
   for (const sim of map.values()) {
-    if (activeFilter !== 'ALL' && sim.status !== activeFilter) continue;
+    const matchesFilter =
+      activeFilter === 'ALL' ||
+      sim.status === activeFilter ||
+      (activeFilter === 'NEEDS_PAIRING' && sim.status === 'DISCONNECTED');
+    if (!matchesFilter) continue;
     if (
       q &&
       !sim.simId.toLowerCase().includes(q) &&
