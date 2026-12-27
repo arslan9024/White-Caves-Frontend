@@ -5,6 +5,7 @@
 
 import type {
   FleetFilterTab,
+  FleetRoleFilter,
   FleetSim,
   FleetSimMap,
   FleetSimRole,
@@ -222,12 +223,14 @@ export const computeFleetStatusCounts = (map: FleetSimMap): Record<FleetFilterTa
 export const selectFilteredSortedSims = (
   map: FleetSimMap,
   activeFilter: FleetFilterTab,
-  searchQuery: string
+  searchQuery: string,
+  roleFilter: FleetRoleFilter = 'ALL'
 ): readonly FleetSim[] => {
   const q = searchQuery.trim().toLowerCase();
   const result: FleetSim[] = [];
 
   for (const sim of map.values()) {
+    if (roleFilter !== 'ALL' && sim.role !== roleFilter) continue;
     const matchesFilter =
       activeFilter === 'ALL' ||
       sim.status === activeFilter ||

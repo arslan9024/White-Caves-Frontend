@@ -7,7 +7,7 @@ import { WHATSAPP_FLEET_API_ROUTES } from './whatsappFleetApi.constants';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { authFetch } from '../../utils/authFetch';
 import { io, type Socket } from 'socket.io-client';
-import type { FleetFilterTab, FleetSim, FleetSimMap, PairingStageEvent } from './types/fleet.types';
+import type { FleetFilterTab, FleetRoleFilter, FleetSim, FleetSimMap, PairingStageEvent } from './types/fleet.types';
 import {
   applyLiveStatusEventToMap,
   applyStageEventToMap,
@@ -33,6 +33,7 @@ export const WhatsAppFleetPage: React.FC = () => {
     null
   );
   const [statusFilter, setStatusFilter] = useState<FleetFilterTab>('ALL');
+  const [roleFilter, setRoleFilter] = useState<FleetRoleFilter>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [pairingSimId, setPairingSimId] = useState<string | null>(null);
   const [reconnectSimId, setReconnectSimId] = useState<string | null>(null);
@@ -102,8 +103,8 @@ export const WhatsAppFleetPage: React.FC = () => {
 
   const counts = useMemo(() => computeFleetStatusCounts(fleetMap), [fleetMap]);
   const visibleSims = useMemo(
-    () => selectFilteredSortedSims(fleetMap, statusFilter, searchQuery),
-    [fleetMap, statusFilter, searchQuery]
+    () => selectFilteredSortedSims(fleetMap, statusFilter, searchQuery, roleFilter),
+    [fleetMap, statusFilter, searchQuery, roleFilter]
   );
   const allSimsSorted = useMemo(() => selectFilteredSortedSims(fleetMap, 'ALL', ''), [fleetMap]);
   const activePairingSim = pairingSimId ? (fleetMap.get(pairingSimId) ?? null) : null;
@@ -258,13 +259,18 @@ export const WhatsAppFleetPage: React.FC = () => {
       </div>
 
       <div className="wc-fleet-body">
-        <FleetControlToolbar
-          statusFilter={statusFilter}
-          counts={counts}
-          searchQuery={searchQuery}
-          onFilterChange={setStatusFilter}
-          onSearchChange={setSearchQuery}
-        />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Fleet</h2>
+          <FleetControlToolbar
+            statusFilter={statusFilter}
+            roleFilter={roleFilter}
+            counts={counts}
+            searchQuery={searchQuery}
+            onFilterChange={setStatusFilter}
+            onRoleFilterChange={setRoleFilter}
+            onSearchChange={setSearchQuery}
+          />
+        </div>
         <FleetUnifiedTable
           sims={visibleSims}
           onPair={setPairingSimId}

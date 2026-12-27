@@ -5,7 +5,15 @@
 
 import React from 'react';
 import { Search } from 'lucide-react';
-import type { FleetFilterTab } from '../types/fleet.types';
+import type { FleetFilterTab, FleetRoleFilter } from '../types/fleet.types';
+
+const ROLE_OPTIONS: readonly { id: FleetRoleFilter; label: string }[] = [
+  { id: 'ALL', label: 'All Roles' },
+  { id: 'MASTER', label: 'MASTER' },
+  { id: 'CAPTAIN', label: 'CAPTAIN' },
+  { id: 'HUNTER', label: 'HUNTER' },
+  { id: 'AGENT', label: 'AGENT' },
+];
 
 const FILTER_OPTIONS: readonly { id: FleetFilterTab; label: string }[] = [
   { id: 'ALL', label: 'All' },
@@ -18,17 +26,21 @@ const FILTER_OPTIONS: readonly { id: FleetFilterTab; label: string }[] = [
 
 export interface FleetControlToolbarProps {
   readonly statusFilter: FleetFilterTab;
+  readonly roleFilter: FleetRoleFilter;
   readonly counts: Record<FleetFilterTab, number>;
   readonly searchQuery: string;
   readonly onFilterChange: (tab: FleetFilterTab) => void;
+  readonly onRoleFilterChange: (role: FleetRoleFilter) => void;
   readonly onSearchChange: (query: string) => void;
 }
 
 export const FleetControlToolbar: React.FC<FleetControlToolbarProps> = ({
   statusFilter,
+  roleFilter,
   counts,
   searchQuery,
   onFilterChange,
+  onRoleFilterChange,
   onSearchChange,
 }) => {
   return (
@@ -59,6 +71,19 @@ export const FleetControlToolbar: React.FC<FleetControlToolbarProps> = ({
       </div>
 
       <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+        <select
+          aria-label="Filter by SIM role"
+          value={roleFilter}
+          onChange={e => onRoleFilterChange(e.target.value as FleetRoleFilter)}
+          className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-900 focus:border-slate-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+        >
+          {ROLE_OPTIONS.map(option => (
+            <option key={option.id} value={option.id}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+
         <select
           aria-label="Filter by SIM status"
           value={statusFilter}

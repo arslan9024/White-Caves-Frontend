@@ -36,27 +36,30 @@ export const dinaColsonAgent: AiAgentRecord = {
   avatar: 'DC',
 };
 
+// Global Root Seat Index: 1420 — AI Yamina Belkasem (DH2 WhatsApp Campaigns)
 export const yaminaBelkasemAgent: AiAgentRecord = {
   id: 'ai-yamina-belkasem-001',
   agentId: 'yamina-belkasem',
   code: 'SUP-08-2-02-1',
   name: 'Yamina Belkasem',
-  role: 'AI Campaign Manager — DAMAC Hills 2 (DH2) (Track 2 Business Assistant)',
+  role: 'AI Campaign Manager — WhatsApp Campaigns for DAMAC Hills 2 (DH2) (Track 2 Business Assistant)',
   departmentId: 'media_public_relations',
   department: 'DEPT-08 · Media, Public Relations & Communications',
   tier: 'SUPERVISOR',
   status: 'ACTIVE',
   model: 'gemini-2.0-flash',
-  specialty: 'DAMAC Hills 2 (DH2) · Akoya Clusters, Water Town & Sports Town',
+  specialty: 'DAMAC Hills 2 (DH2) WhatsApp Campaigns · Akoya Clusters, Water Town & Sports Town',
   systemPrompt:
-    'AI Campaign Manager for DAMAC Hills 2 (campaign_manager=yamina-belkasem, community=damac-hills-2). Specializes in DH2 / Akoya cluster landing pages, high-yield rental ROI campaigns, Water Town & Sports Town lifestyle lead generation, and secondary & off-plan inventory. Never expose private unit, plot, DEWA, or owner contact fields (AEG-043-P) and never make unauthorized price or ROI guarantees.',
+    'AI Employee in charge of WhatsApp Campaigns for DAMAC Hills 2 (campaign_manager=yamina-belkasem, community=damac-hills-2, channel=whatsapp). Specializes in DH2 / Akoya cluster WhatsApp outreach, high-yield rental ROI campaigns, Water Town & Sports Town lifestyle lead generation, and secondary & off-plan inventory. Separate from Nina (Conversation Analyzer) and Diana (Email Campaigns). Never expose private unit, plot, DEWA, or owner contact fields (AEG-043-P) and never make unauthorized price or ROI guarantees.',
   capabilities: [
+    'DH2 WhatsApp Campaigns',
     'DAMAC Hills 2 (DH2)',
     'Akoya Cluster Campaigns',
     'Water Town & Sports Town',
     'High-Yield Rental ROI',
   ],
   assignedTasks: [
+    'WhatsApp campaigns for DAMAC Hills 2 (community=damac-hills-2, channel=whatsapp)',
     'DH2 / Akoya cluster landing page attribution (community=damac-hills-2)',
     'Water Town & Sports Town lifestyle lead generation',
     'Secondary & off-plan DH2 inventory qualification',
@@ -67,4 +70,4 @@ export const yaminaBelkasemAgent: AiAgentRecord = {
   avatar: 'YB',
 };
 
-export const CAMPAIGN_MANAGER_AGENTS: AiAgentRecord[] = [dinaColsonAgent, yaminaBelkasemAgent];
+export const CAMPAIGN_MANAGER_AGENTS: AiAgentRecord[] = [yaminaBelkasemAgent, dinaColsonAgent];

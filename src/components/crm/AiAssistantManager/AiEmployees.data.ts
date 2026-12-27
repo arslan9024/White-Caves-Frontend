@@ -71,34 +71,39 @@ function buildCanonicalAiAgentsSeed(): AiAgentRecord[] {
     avatar: EXECUTIVE_COMMAND_1.executiveAi.avatar,
   };
 
+  // Global Root Seat Index: 1419 — Linda Lovelace (WhatsApp Automation & Multi-SIM Fleet)
   const lindaAgent: AiAgentRecord = {
     id: 'ai-linda-001',
     agentId: 'linda',
     code: 'SUP-08-1-01-1',
-    name: 'AI Linda Supervisor',
-    role: 'Supervisor — WhatsApp Automation & 10-SIM Fleet (Reports to AMGR-08-1-01 AI Nina → MGR-08-1 AI Nadia → DIR-08 AI Maya → AI Zoe)',
+    name: 'Linda Lovelace',
+    role: 'Supervisor — WhatsApp Automation & Multi-SIM Fleet (Reports to AMGR-08-1-01 AI Nina → MGR-08-1 AI Nadia → DIR-08 AI Maya → AI Zoe)',
     departmentId: 'media_public_relations',
     department: 'DEPT-08 · Media, Public Relations & Communications',
     tier: 'SUPERVISOR',
     status: 'ACTIVE',
     model: 'gemini-1.5-flash',
-    specialty: '10-SIM WhatsApp Outreach (+971505760056 Master + 9 Hunters) & Lead Qualification',
+    specialty: 'Multi-SIM WhatsApp Fleet Orchestration, Anti-Ban Pacing & DH2 Campaign Execution',
     systemPrompt:
-      'Sovereign WhatsApp Supervisor (SUP-08-1-01-1) driving DAMAC Hills 2 landlord outreach, bilingual EN/AR qualification, and Mary/Daisy/Henry handoffs.',
+      'Sovereign WhatsApp Supervisor (SUP-08-1-01-1, Linda Lovelace) managing the Multi-SIM WhatsApp Fleet (Master Closer + Hunter SIM pool). Executes DH2 WhatsApp campaigns for Yamina Belkasem (SUP-08-2-02-1), enforces anti-ban pacing, probation & quiet hours, and routes replies to Nina (Conversation Analyzer), Mary, Daisy, and Henry.',
     capabilities: [
-      '10-SIM WhatsApp Fleet',
-      'Bilingual EN/AR',
-      'DH2 Landlord Outreach',
-      'Lead Scoring',
+      'Multi-SIM WhatsApp Fleet',
+      'Anti-Ban Pacing & Probation',
+      'DH2 Campaign Execution',
+      'Bilingual EN/AR Qualification',
+      'Lead Scoring & Routing',
     ],
     assignedTasks: [
-      'Instant 60-second WhatsApp lead qualification',
-      'Automated viewing scheduling & CRM sync',
+      '1419.1 Orchestrate Multi-SIM WhatsApp Fleet health, quotas, and failover',
+      '1419.2 Execute DH2 WhatsApp campaigns for Yamina Belkasem',
+      '1419.3 Instant 60-second WhatsApp lead qualification & Nina handoff',
+      '1419.4 Automated viewing scheduling & CRM sync',
+      '1419.5 Bring all READY SIMs online automatically on server restarts',
     ],
-    slaResponseTime: '< 3s',
-    accuracyRate: 99.6,
+    slaResponseTime: '< 2s',
+    accuracyRate: 99.8,
     activeWorkload: 18,
-    avatar: 'https://ui-avatars.com/api/?name=Linda+Sup&background=25D366&color=fff',
+    avatar: 'https://ui-avatars.com/api/?name=Linda+Lovelace&background=25D366&color=fff',
   };
 
   const maryAgent: AiAgentRecord = {
@@ -305,14 +310,14 @@ function buildCanonicalAiAgentsSeed(): AiAgentRecord[] {
   }));
 
   return [
-    zoeAgent,
-    lindaAgent,
-    jenWangAgent,
-    ...CAMPAIGN_MANAGER_AGENTS,
-    dianaAgent,
-    maryAgent,
-    daisyAgent,
-    henryAgent,
+    zoeAgent, // Global Root Seat Index: 0 (COO)
+    lindaAgent, // Global Root Seat Index: 1419 (Multi-SIM WhatsApp Fleet)
+    ...CAMPAIGN_MANAGER_AGENTS, // Global Root Seat Index: 1420 (Yamina Belkasem — DH2 WhatsApp Campaigns), 1421 (Dina Colson)
+    jenWangAgent, // Global Root Seat Index: 1422 (Google Contacts & Nina Sync)
+    dianaAgent, // Global Root Seat Index: 1423 (Email Campaigns)
+    maryAgent, // Global Root Seat Index: 1424
+    daisyAgent, // Global Root Seat Index: 1425
+    henryAgent, // Global Root Seat Index: 1426
     ...managerAgents,
     ...supervisorAgents,
     ...specialist35Agents,

@@ -5,7 +5,7 @@
  */
 import React, { useEffect, useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
-import { Boxes, Users, Zap } from 'lucide-react';
+import { Boxes, Users, Zap, GitBranch } from 'lucide-react';
 import { fetchOntologySummary, type OntologySummary } from '../../../utils/ontologyApi.fp';
 
 export const OntologyLayout: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
@@ -43,6 +43,12 @@ export const OntologyLayout: React.FC<{ children?: React.ReactNode }> = ({ child
       label: 'Actions',
       count: summary?.actionCount ?? 0,
       icon: Zap,
+    },
+    {
+      to: '/server-status/ontology/erd',
+      label: 'ERD',
+      count: 4,
+      icon: GitBranch,
     },
   ] as const;
 

@@ -3,21 +3,27 @@
 // AEGIS V6.0 | Strict < 350 lines | Canonical WhatsApp Fleet Contracts
 // ============================================================================
 
-export type FleetSimStatus =
-  | 'INITIALIZING'
-  | 'PAIRING'
-  | 'AUTHENTICATED'
-  | 'SYNCING'
-  | 'READY'
-  | 'DISCONNECTED'
-  | 'NEEDS_PAIRING'
-  | 'UNDER_REVIEW'
-  | 'COOLDOWN';
+export const FLEET_SIM_STATUSES = [
+  'INITIALIZING',
+  'PAIRING',
+  'AUTHENTICATED',
+  'SYNCING',
+  'READY',
+  'DISCONNECTED',
+  'NEEDS_PAIRING',
+  'UNDER_REVIEW',
+  'COOLDOWN',
+] as const;
+
+export type FleetSimStatus = (typeof FLEET_SIM_STATUSES)[number];
 
 export type FleetSimRole = 'MASTER' | 'CAPTAIN' | 'HUNTER' | 'AGENT';
 
+export type FleetRoleFilter = 'ALL' | FleetSimRole;
+
 export type FleetFilterTab =
-  'ALL' | 'READY' | 'NEEDS_PAIRING' | 'COOLDOWN' | 'DISCONNECTED' | 'UNDER_REVIEW';
+  | 'ALL'
+  | Extract<FleetSimStatus, 'READY' | 'NEEDS_PAIRING' | 'COOLDOWN' | 'DISCONNECTED' | 'UNDER_REVIEW'>;
 
 export interface FleetSim {
   readonly simId: string;

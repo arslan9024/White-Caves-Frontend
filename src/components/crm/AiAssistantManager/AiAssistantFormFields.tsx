@@ -1,5 +1,5 @@
 import React from 'react';
-import { AI_DEPARTMENTS_OPTIONS, AI_MODELS_LIST } from './AiAssistantManager.data';
+import { AI_DEPARTMENTS_OPTIONS, AI_MODELS_LIST } from './AiEmployees.data';
 import type { AiAgentFormPayload, AiAgentTier, AiAgentStatus } from './AiAssistantManager.types';
 
 interface AiAssistantFormFieldsProps {

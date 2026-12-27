@@ -6,7 +6,7 @@
  */
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { AI_DEPARTMENTS_OPTIONS } from './AiAssistantManager.data';
+import { AI_DEPARTMENTS_OPTIONS } from './AiEmployees.data';
 import type {
   AiAgentRecord,
   AiAgentFormPayload,

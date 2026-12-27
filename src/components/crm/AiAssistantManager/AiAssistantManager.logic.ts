@@ -12,7 +12,7 @@ import {
   AIAMS_SYNC_EVENT,
   loadAiAgentsFromStorage,
   saveAiAgentsToStorage,
-} from './AiAssistantManager.data';
+} from './AiEmployees.data';
 import type {
   AiAgentRecord,
   AiAgentFormPayload,

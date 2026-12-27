@@ -9,6 +9,7 @@ import { OntologyOverviewPage } from './OntologyOverviewPage';
 import { OntologyObjectsPage } from './OntologyObjectsPage';
 import { OntologyActorsPage } from './OntologyActorsPage';
 import { OntologyActionsPage } from './OntologyActionsPage';
+import { OntologyErdPage } from './OntologyErdPage';
 
 export const OntologySection: React.FC<{ subId: string | null }> = ({ subId }) => (
   <OntologyLayout>
@@ -18,6 +19,8 @@ export const OntologySection: React.FC<{ subId: string | null }> = ({ subId }) =
       <OntologyActorsPage />
     ) : subId === 'actions' ? (
       <OntologyActionsPage />
+    ) : subId === 'erd' ? (
+      <OntologyErdPage />
     ) : (
       <OntologyOverviewPage />
     )}

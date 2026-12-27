@@ -13,7 +13,7 @@ import {
   loadAiAgentsFromStorage,
   saveAiAgentsToStorage,
   AIAMS_SYNC_EVENT,
-} from '../../crm/AiAssistantManager/AiAssistantManager.data';
+} from '../../crm/AiAssistantManager/AiEmployees.data';
 import type { AiAgentRecord } from '../../crm/AiAssistantManager/AiAssistantManager.types';
 import { SidebarListWrapper } from './SidebarDepartmentsList.styles';
 import {

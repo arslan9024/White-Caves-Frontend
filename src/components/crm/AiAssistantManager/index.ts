@@ -6,7 +6,7 @@
  */
 
 export * from './AiAssistantManager.types';
-export * from './AiAssistantManager.data';
+export * from './AiEmployees.data';
 export * from './AiAssistantManager.styles';
 export * from './AiAssistantManager.logic';
 export * from './AiAssistantEditDrawer';
