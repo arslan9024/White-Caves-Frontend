@@ -5,6 +5,7 @@
  */
 
 import { safeStorage } from '../../../utils/safeStorage';
+import { ZOE_AGENT_API_ROUTES } from './zoeAgenticWorkflow.constants';
 
 export type AgentExecutionStatus = 'PENDING' | 'IN_PROGRESS' | 'COMPLETED' | 'FAILED';
 
@@ -241,7 +242,7 @@ export interface RemoteTelemetryResponse {
 }
 
 /**
- * Builds request headers for `/api/ai/agents/*` calls, attaching the stored
+ * Builds request headers for `ZOE_AGENT_API_ROUTES` calls, attaching the stored
  * Bearer token when available in `safeStorage`.
  */
 export function buildAgentAuthHeaders(includeJson = false): Record<string, string> {
@@ -272,7 +273,7 @@ async function parseAgentJson<T>(
 
 /**
  * Pure async client helper to dispatch a department task to the live
- * White-Caves-Server `/api/ai/agents/dispatch` endpoint.
+ * White-Caves-Server `ZOE_AGENT_API_ROUTES.DISPATCH` endpoint.
  */
 export async function dispatchRemoteAgentTask(
   deptCode: string,
@@ -280,7 +281,7 @@ export async function dispatchRemoteAgentTask(
   payload: Record<string, unknown> = {},
   baseUrl = ''
 ): Promise<RemoteDispatchResponse> {
-  const response = await fetch(`${baseUrl}/api/ai/agents/dispatch`, {
+  const response = await fetch(`${baseUrl}${ZOE_AGENT_API_ROUTES.DISPATCH}`, {
     method: 'POST',
     headers: buildAgentAuthHeaders(true),
     credentials: 'include',
@@ -298,17 +299,17 @@ export async function dispatchRemoteAgentTask(
     };
   }
   if (!parsed) {
-    return { ok: false, error: 'Invalid JSON response from /api/ai/agents/dispatch' };
+    return { ok: false, error: `Invalid JSON response from ${ZOE_AGENT_API_ROUTES.DISPATCH}` };
   }
   return parsed;
 }
 
 /**
  * Pure async client helper to fetch live getTelemetry() metrics from
- * White-Caves-Server `/api/ai/agents/telemetry`.
+ * White-Caves-Server `ZOE_AGENT_API_ROUTES.TELEMETRY`.
  */
 export async function fetchAgentTelemetry(baseUrl = ''): Promise<RemoteTelemetryResponse> {
-  const response = await fetch(`${baseUrl}/api/ai/agents/telemetry`, {
+  const response = await fetch(`${baseUrl}${ZOE_AGENT_API_ROUTES.TELEMETRY}`, {
     method: 'GET',
     headers: buildAgentAuthHeaders(false),
     credentials: 'include',
@@ -323,7 +324,7 @@ export async function fetchAgentTelemetry(baseUrl = ''): Promise<RemoteTelemetry
     };
   }
   if (!parsed) {
-    return { ok: false, error: 'Invalid JSON response from /api/ai/agents/telemetry' };
+    return { ok: false, error: `Invalid JSON response from ${ZOE_AGENT_API_ROUTES.TELEMETRY}` };
   }
   return {
     ok: parsed.ok ?? true,
