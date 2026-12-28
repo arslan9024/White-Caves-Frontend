@@ -10,8 +10,14 @@ import { MASTER_35_AI_ASSISTANTS } from '../../../data/assistants35Registry.data
 import { loadStoredDepartments } from '../DepartmentManager/DepartmentManagementWorkspace.storage';
 import type { AiAgentRecord } from './AiAssistantManager.types';
 
-export const AIAMS_STORAGE_KEY = 'wc_aiams_agents_v2';
-export const AIAMS_SYNC_EVENT = 'wc-aiams-agents-updated';
+import {
+  AIAMS_STORAGE_KEY,
+  AIAMS_SYNC_EVENT,
+  loadAiAgentsFromStorage as loadFromStorage,
+  saveAiAgentsToStorage,
+} from './AiEmployees.storage';
+
+export { AIAMS_STORAGE_KEY, AIAMS_SYNC_EVENT, saveAiAgentsToStorage };
 
 /**
  * Returns the locked 12 departments from database storage or fallback
@@ -327,27 +333,5 @@ function buildCanonicalAiAgentsSeed(): AiAgentRecord[] {
 export const INITIAL_AI_AGENTS_SEED: AiAgentRecord[] = buildCanonicalAiAgentsSeed();
 
 export function loadAiAgentsFromStorage(): AiAgentRecord[] {
-  if (typeof window === 'undefined') return INITIAL_AI_AGENTS_SEED;
-  try {
-    const raw = window.localStorage.getItem(AIAMS_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        return parsed;
-      }
-    }
-  } catch {
-    // Fallback to canonical seed
-  }
-  return INITIAL_AI_AGENTS_SEED;
-}
-
-export function saveAiAgentsToStorage(agents: AiAgentRecord[]): void {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(AIAMS_STORAGE_KEY, JSON.stringify(agents));
-    window.dispatchEvent(new CustomEvent(AIAMS_SYNC_EVENT, { detail: agents }));
-  } catch {
-    // Ignore storage quota errors in test/restricted environments
-  }
+  return loadFromStorage(INITIAL_AI_AGENTS_SEED);
 }
