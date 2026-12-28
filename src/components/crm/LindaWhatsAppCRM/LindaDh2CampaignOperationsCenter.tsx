@@ -12,6 +12,7 @@
 
 import React, { FC, useState } from 'react';
 import { Send, FileSpreadsheet, ShieldCheck, FlaskConical } from 'lucide-react';
+import { UnifiedControlPanel } from '../../ui/UnifiedControlPanel';
 import { apiClient } from '../../../utils/apiClient';
 import { LindaMdFollowUpQueuePanel } from './LindaMdFollowUpQueuePanel';
 import { LindaWarmContactsPanel } from './LindaWarmContactsPanel';
@@ -168,7 +169,34 @@ export const LindaDh2CampaignOperationsCenter: FC<Props> = ({
       data-testid="linda-campaign-ops-center"
       className="flex flex-col gap-5 rounded-2xl border border-white/10 bg-[#0B1120] p-5 text-white"
     >
-      {/* ── 1. 10-SIM FLEET STATUS & ANTI-BAN BANNER ── */}
+      {/* ── 1. UNIFIED DH2 CONTROL PLANE & 10-SIM FLEET STATUS ── */}
+      <UnifiedControlPanel
+        title="DH2 Campaign Operations · Yamina Belkasem (Seat 1420)"
+        filterGroups={[
+          {
+            id: 'dh2-dispatch-mode',
+            ariaLabel: 'Dispatch Mode',
+            activeId: isDryRun ? 'dry-run' : 'live',
+            onChange: id => setIsDryRun(id === 'dry-run'),
+            options: [
+              { id: 'dry-run', label: 'Dry-Run' },
+              { id: 'live', label: 'Live Fleet' },
+            ],
+          },
+        ]}
+        actions={
+          <button
+            type="button"
+            onClick={() => void handleDryRunPreview()}
+            disabled={dryRunLoading}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 disabled:opacity-50"
+          >
+            <FlaskConical className="h-3.5 w-3.5" />
+            {dryRunLoading ? 'Checking...' : 'Run Dry-Run Check'}
+          </button>
+        }
+        testId="linda-dh2-unified-control-panel"
+      />
       <LindaDh2FleetBanner />
       <Part7ConversionCard />
 
