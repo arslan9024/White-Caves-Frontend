@@ -16,6 +16,7 @@ import { DaisyLeasingHierarchyPanel } from './DaisyLeasingHierarchyPanel';
 import { ManagerFractalSubtreePanel } from './ManagerFractalSubtreePanel';
 import { OperationalSupervisorsChainPanel } from './OperationalSupervisorsChainPanel';
 import { SanctumDelegationPanel } from './SanctumDelegationPanel';
+import { LifecycleGovernancePanel } from './lifecycle/LifecycleGovernancePanel';
 import { SanctumManagerCard } from './SanctumManagerCard';
 import { SupervisorTelemetryCards } from './SupervisorTelemetryCards';
 import { SupervisorSquadDetailModal } from './SupervisorSquadDetailModal';
@@ -299,6 +300,7 @@ export const AiccSanctumView: React.FC = () => {
           />
           <DaisyLeasingHierarchyPanel />
           <SanctumDelegationPanel delegations={liveDelegations} />
+          <LifecycleGovernancePanel />
         </div>
       </main>
       {selectedSquadChain && (
