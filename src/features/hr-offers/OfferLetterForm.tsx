@@ -4,7 +4,11 @@
 
 import React from 'react';
 import { Briefcase, Calendar, ShieldCheck, User } from 'lucide-react';
-import { HIRING_DEPARTMENT_OPTIONS, HIRING_DIVISION_OPTIONS } from './hrOffers.constants';
+import {
+  HIRING_DEPARTMENT_OPTIONS,
+  HIRING_DIVISION_OPTIONS,
+  JOB_ROLE_OPTIONS,
+} from './hrOffers.constants';
 import type { JobOfferFormValues, RemunerationModel } from './hrOffers.types';
 
 interface OfferLetterFormProps {
@@ -102,12 +106,18 @@ export const OfferLetterForm: React.FC<OfferLetterFormProps> = ({
           </label>
           <label className="hr-offer-field">
             <span>Job Role *</span>
-            <input
+            <select
               required
               className="hr-offer-input"
               value={values.jobRole}
               onChange={e => update('jobRole', e.target.value)}
-            />
+            >
+              {JOB_ROLE_OPTIONS.map(r => (
+                <option key={r.title} value={r.title}>
+                  {r.title} ({r.trackNote})
+                </option>
+              ))}
+            </select>
           </label>
           <label className="hr-offer-field">
             <span>Hiring Department</span>

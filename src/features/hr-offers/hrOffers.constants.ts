@@ -28,6 +28,28 @@ export const HIRING_DIVISION_OPTIONS = [
   },
 ] as const;
 
+export const JOB_ROLE_OPTIONS: readonly { readonly title: string; readonly trackNote: string }[] = [
+  { title: 'Department Director (Corporate Floor Head)', trackNote: 'EXPERIENCED only' },
+  { title: 'Division Manager', trackNote: 'EXPERIENCED only' },
+  { title: 'Assistant Manager (Unit Lead)', trackNote: 'EXPERIENCED only' },
+  { title: 'Operations / Squad Supervisor', trackNote: 'EXPERIENCED only' },
+  { title: 'Sales & Leasing Team Leader', trackNote: 'EXPERIENCED only' },
+  { title: 'Senior Property Consultant (Secondary/Offplan)', trackNote: 'EXPERIENCED only' },
+  { title: 'Sales & Leasing Agent (Secondary/Offplan)', trackNote: 'EXPERIENCED / FRESHER' },
+  { title: 'Leasing Consultant (Residential & Commercial)', trackNote: 'EXPERIENCED / FRESHER' },
+  { title: 'Fresher / Trainee Property Consultant', trackNote: 'FRESHER' },
+  { title: 'HR & Talent Acquisition Specialist', trackNote: 'EXPERIENCED / FRESHER' },
+  { title: 'RERA & DLD Compliance Officer', trackNote: 'EXPERIENCED only' },
+  { title: 'Real Estate Accountant / Commission Analyst', trackNote: 'EXPERIENCED / FRESHER' },
+  { title: 'Digital Marketing & Portal Specialist', trackNote: 'EXPERIENCED / FRESHER' },
+  { title: 'IT & CRM Systems Specialist', trackNote: 'EXPERIENCED / FRESHER' },
+  { title: 'Customer Experience & VIP Concierge Specialist', trackNote: 'EXPERIENCED / FRESHER' },
+  { title: 'Property Management & Handover Coordinator', trackNote: 'EXPERIENCED / FRESHER' },
+  { title: 'Investment & Portfolio Advisory Analyst', trackNote: 'EXPERIENCED only' },
+  { title: 'Business Operations & Admin Coordinator', trackNote: 'EXPERIENCED / FRESHER' },
+  { title: 'Executive Office & MD Coordinator', trackNote: 'EXPERIENCED only' },
+] as const;
+
 export const DEFAULT_OFFER_FORM_VALUES: JobOfferFormValues = {
   applicantFullName: '',
   applicantEmail: '',
