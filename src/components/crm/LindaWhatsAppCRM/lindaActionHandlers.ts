@@ -137,12 +137,15 @@ export function createLindaActionHandlers(deps: LindaActionHandlersDeps) {
     setIsQrLoading(true);
     setQrCodeDataUrl(null);
     const cleanPhone = session.phone.replace(/\s+/g, '');
+    const phoneDigits = cleanPhone.replace(/\D/g, '');
     let statusMessage = 'Initializing Chromium WhatsApp Web — waiting for live QR...';
 
     try {
-      await apiClient
-        .post(`/linda/pool/${encodeURIComponent(cleanPhone)}/connect`, {})
-        .catch(() => apiClient.post('/linda/connect', { phone: cleanPhone }));
+      await apiClient.post(`/whatsapp/fleet/${encodeURIComponent(phoneDigits)}/pair`, {
+        phone: cleanPhone,
+        method: 'qr',
+        forceFreshPair: true,
+      });
 
       for (let attempt = 0; attempt < 6; attempt++) {
         const res = (await apiClient
