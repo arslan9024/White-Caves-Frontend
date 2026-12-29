@@ -21,7 +21,7 @@ export const AgentLeaderboardSection: FC<AgentLeaderboardSectionProps> = ({
 }) => (
   <>
     <SectionTitle>📊 Detailed Leaderboard</SectionTitle>
-    <div style={{ overflowX: 'auto' }}>
+    <div className="overflow-x-auto">
       <LeaderboardTable>
         <thead>
           <tr>
@@ -33,6 +33,7 @@ export const AgentLeaderboardSection: FC<AgentLeaderboardSectionProps> = ({
             <LTh>Revenue</LTh>
             <LTh>Leads</LTh>
             <LTh>Conversion</LTh>
+            <LTh>XP</LTh>
             <LTh>Score</LTh>
           </tr>
         </thead>
@@ -56,18 +57,13 @@ export const AgentLeaderboardSection: FC<AgentLeaderboardSectionProps> = ({
                         : `#${globalIdx + 1}`}
                 </LTd>
                 <LTd>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <Avatar
-                      $color={AVATAR_COLORS[globalIdx % AVATAR_COLORS.length]}
-                      style={{ width: 32, height: 32, fontSize: '0.7rem', borderRadius: 8 }}
-                    >
+                  <div className="flex items-center gap-2">
+                    <Avatar $color={AVATAR_COLORS[globalIdx % AVATAR_COLORS.length]}>
                       {getInitials(agent.name || 'NA')}
                     </Avatar>
                     <div>
-                      <div style={{ fontWeight: 500 }}>{agent.name}</div>
-                      <div style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.5)' }}>
-                        {agent.email}
-                      </div>
+                      <div className="font-medium">{agent.name}</div>
+                      <div className="text-xs text-white/50">{agent.email}</div>
                     </div>
                   </div>
                 </LTd>
@@ -91,11 +87,16 @@ export const AgentLeaderboardSection: FC<AgentLeaderboardSectionProps> = ({
                 <LTd>{agent.leads_assigned || 0}</LTd>
                 <LTd>{agent.conversion_rate || 0}%</LTd>
                 <LTd>
+                  {(typeof agent.xp === 'number'
+                    ? agent.xp
+                    : (agent.deals_closed || 0) * 1000
+                  ).toLocaleString()}{' '}
+                  XP
+                </LTd>
+                <LTd>
                   <span
-                    style={{
-                      fontWeight: 700,
-                      color: getPerformanceColor(agent.performance || 0),
-                    }}
+                    className="font-bold"
+                    data-perf-color={getPerformanceColor(agent.performance || 0)}
                   >
                     {agent.performance || 0}%
                   </span>
