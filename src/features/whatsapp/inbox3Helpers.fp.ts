@@ -1,7 +1,7 @@
 // src/features/whatsapp/inbox3Helpers.fp.ts (< 350 lines | AEG-042)
 export interface InboxThread {
   readonly threadId: string;
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly heatTier: 'ICE_COLD' | 'COLD' | 'WARM' | 'HOT';
   readonly maskedPhone: string;
   readonly muteUntilIso: string | null;
@@ -24,7 +24,7 @@ export function filterThreadsBySimAndHeat(
   heatFilter: string
 ): readonly InboxThread[] {
   return threads.filter(t => {
-    const simOk = simFilter === 'ALL' || t.simId === simFilter;
+    const simOk = simFilter === 'ALL' || t.phoneDigits === simFilter;
     const heatOk = heatFilter === 'ALL' || t.heatTier === heatFilter;
     return simOk && heatOk;
   });

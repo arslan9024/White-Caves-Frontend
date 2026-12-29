@@ -1,8 +1,14 @@
 // src/pages/serverStatus/whatsappFleet/fleetRoles.fp.ts (< 350 lines | AEG-042, AEG-043-P, AEG-046)
 import {
+  maskPhoneDigitsForDisplay,
+  resolveSimSlotIndex,
+  toCanonicalPhoneDigits,
+} from '../../../../shared/domain/whatsappPhoneDigits.fp';
+import {
   DEFAULT_TIER_FEATURES,
   FALLBACK_MASKED_MSISDN,
   FLEET_LOCK_REASON_LABELS,
+  FLEET_MASTER_PHONE_DIGITS,
   NINA_CAMPAIGN_FEATURES,
   UNDER_REVIEW_RESERVED_SUFFIX,
 } from './fleetRoles.constants';
@@ -16,6 +22,8 @@ import type {
   WhatsAppFleetViewTab,
 } from './fleetRoles.types';
 
+export { resolveSimSlotIndex };
+
 export function maskMsisdnAeg043p(raw?: string | null): string {
   const value = String(raw ?? '').trim();
   return value || FALLBACK_MASKED_MSISDN;
@@ -24,28 +32,38 @@ export function maskMsisdnAeg043p(raw?: string | null): string {
 export function resolveSafeMaskedPhone(sim: {
   readonly maskedMsisdn?: string | null;
   readonly displayPhone?: string | null;
-  readonly simId?: string | null;
+  readonly phoneDigits?: string | null;
 }): string {
   const candidate = (sim.displayPhone || sim.maskedMsisdn || '').trim();
-  return candidate || FALLBACK_MASKED_MSISDN;
+  if (candidate) return candidate;
+  if (sim.phoneDigits) {
+    const masked = maskPhoneDigitsForDisplay(sim.phoneDigits);
+    if (masked && masked.startsWith('***')) return masked;
+  }
+  return FALLBACK_MASKED_MSISDN;
+}
+
+export function isSovereignMasterPhone(phoneDigits?: string | null): boolean {
+  const normalized = toCanonicalPhoneDigits(String(phoneDigits ?? ''));
+  return Boolean(normalized) && normalized === FLEET_MASTER_PHONE_DIGITS;
 }
 
 export function isSovereignMasterSim(
-  sim: Pick<FleetSimRoleDTO, 'simIndex' | 'simId' | 'roleTier'>
+  sim: Pick<FleetSimRoleDTO, 'phoneDigits' | 'roleTier'>
 ): boolean {
-  return sim.simIndex === 0 || sim.simId === 'sim-0' || sim.roleTier === 'SOVEREIGN_MASTER';
+  return sim.roleTier === 'SOVEREIGN_MASTER' || isSovereignMasterPhone(sim.phoneDigits);
 }
 
 export function isUnderReviewSim(
-  sim: Pick<FleetSimRoleDTO, 'approvalStatus' | 'maskedMsisdn' | 'simId'>
+  sim: Pick<FleetSimRoleDTO, 'approvalStatus' | 'maskedMsisdn' | 'phoneDigits'>
 ): boolean {
   if (sim.approvalStatus === 'UNDER_REVIEW') return true;
   // Defense-in-depth Gate 2 guard for reserved UNDER_REVIEW suffix (BUG-7a)
   const maskedDigits = (sim.maskedMsisdn ?? '').replace(/\D/g, '');
-  const simIdDigits = (sim.simId ?? '').replace(/\D/g, '');
+  const phoneDigits = (sim.phoneDigits ?? '').replace(/\D/g, '');
   return (
     maskedDigits.endsWith(UNDER_REVIEW_RESERVED_SUFFIX) ||
-    simIdDigits.endsWith(UNDER_REVIEW_RESERVED_SUFFIX)
+    phoneDigits.endsWith(UNDER_REVIEW_RESERVED_SUFFIX)
   );
 }
 
@@ -152,19 +170,25 @@ export function sanitizePresetFeaturesForTier(
   return next;
 }
 
+export function sortFleetSimRoles(sims: readonly FleetSimRoleDTO[]): FleetSimRoleDTO[] {
+  return [...sims].sort((a, b) => {
+    const aMaster = isSovereignMasterSim(a);
+    const bMaster = isSovereignMasterSim(b);
+    if (aMaster && !bMaster) return -1;
+    if (!aMaster && bMaster) return 1;
+    return a.phoneDigits.localeCompare(b.phoneDigits);
+  });
+}
+
 export function upsertSimRoleInList(
   sims: readonly FleetSimRoleDTO[],
   updated: FleetSimRoleDTO
 ): FleetSimRoleDTO[] {
-  const exists = sims.some(
-    item => item.simIndex === updated.simIndex || item.simId === updated.simId
-  );
+  const exists = sims.some(item => item.phoneDigits === updated.phoneDigits);
   const next = exists
-    ? sims.map(item =>
-        item.simIndex === updated.simIndex || item.simId === updated.simId ? updated : item
-      )
+    ? sims.map(item => (item.phoneDigits === updated.phoneDigits ? updated : item))
     : [...sims, updated];
-  return [...next].sort((a, b) => a.simIndex - b.simIndex);
+  return sortFleetSimRoles(next);
 }
 
 export function resolveInitialFleetViewTab(search: string): WhatsAppFleetViewTab {

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
 
 export interface VaultQuarantineAlert {
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly reason: 'SHA256_MISMATCH_QUARANTINED' | 'VAULT_ROLLBACK';
   readonly timestamp: string;
 }
@@ -60,26 +60,30 @@ export function useFleetTelemetrySocket(
       setSocketConnected(false);
     });
 
-    socket.on('whatsapp:fleet:status', (payload: { simId: string; status: string }) => {
+    socket.on('whatsapp:fleet:status', (payload: { phoneDigits: string; status: string }) => {
       setLastSyncedAt(Date.now());
-      setLatestSimStatuses(prev => ({ ...prev, [payload.simId]: payload.status }));
+      setLatestSimStatuses(prev => ({ ...prev, [payload.phoneDigits]: payload.status }));
       if (payload.status === 'READY' || payload.status === 'NEEDS_PAIRING') {
         setPollingActive(false);
       }
     });
 
-    socket.on('whatsapp:vault:rollback', (payload: { simId: string }) => {
-      setQuarantineAlerts(prev => [
-        ...prev,
-        { simId: payload.simId, reason: 'VAULT_ROLLBACK', timestamp: new Date().toISOString() },
-      ]);
-    });
-
-    socket.on('SHA256_MISMATCH_QUARANTINED', (payload: { simId: string }) => {
+    socket.on('whatsapp:vault:rollback', (payload: { phoneDigits: string }) => {
       setQuarantineAlerts(prev => [
         ...prev,
         {
-          simId: payload.simId,
+          phoneDigits: payload.phoneDigits,
+          reason: 'VAULT_ROLLBACK',
+          timestamp: new Date().toISOString(),
+        },
+      ]);
+    });
+
+    socket.on('SHA256_MISMATCH_QUARANTINED', (payload: { phoneDigits: string }) => {
+      setQuarantineAlerts(prev => [
+        ...prev,
+        {
+          phoneDigits: payload.phoneDigits,
           reason: 'SHA256_MISMATCH_QUARANTINED',
           timestamp: new Date().toISOString(),
         },

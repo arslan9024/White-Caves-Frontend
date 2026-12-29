@@ -3,16 +3,16 @@ import { RefreshCw, Terminal } from 'lucide-react';
 import { mapFaultToPresentation } from './faultPresentation.fp';
 
 export interface BrowserCrashRecoveryViewProps {
-  simId: string;
+  phoneDigits: string;
   attempt?: number;
   maxAttempts?: number;
   stage?: 'INITIALIZING' | 'SYNCING' | 'READY' | 'FAILED';
   isRecovering?: boolean;
-  onForceRelaunch: (simId: string) => void;
+  onForceRelaunch: (phoneDigits: string) => void;
 }
 
 export const BrowserCrashRecoveryView: React.FC<BrowserCrashRecoveryViewProps> = ({
-  simId,
+  phoneDigits,
   attempt = 0,
   maxAttempts = 3,
   stage = 'INITIALIZING',
@@ -44,7 +44,7 @@ export const BrowserCrashRecoveryView: React.FC<BrowserCrashRecoveryViewProps> =
             <button
               type="button"
               disabled={isRecovering}
-              onClick={() => onForceRelaunch(simId)}
+              onClick={() => onForceRelaunch(phoneDigits)}
               className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100"
             >
               <RefreshCw className={`h-4 w-4 ${isRecovering ? 'animate-spin' : ''}`} />

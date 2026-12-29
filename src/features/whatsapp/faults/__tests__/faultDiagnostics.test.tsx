@@ -32,7 +32,7 @@ describe('WhatsApp Fleet Fault Diagnostics (Frontend)', () => {
     act(() => {
       for (const cb of listeners.get('whatsapp:fleet:fault') ?? []) {
         cb({
-          simId: 'sim-1',
+          phoneDigits: '971501234567',
           faultCode: 'BROWSER_CRASH',
           maskedPhone: '***4567',
           timestamp: new Date().toISOString(),
@@ -40,18 +40,18 @@ describe('WhatsApp Fleet Fault Diagnostics (Frontend)', () => {
       }
     });
 
-    expect(result.current.faultsBySim.get('sim-1')?.faultCode).toBe('BROWSER_CRASH');
+    expect(result.current.faultsBySim.get('971501234567')?.faultCode).toBe('BROWSER_CRASH');
 
     act(() => {
       for (const cb of listeners.get('whatsapp:fleet:recovered') ?? []) {
         cb({
-          simId: 'sim-1',
+          phoneDigits: '971501234567',
           faultCode: 'BROWSER_CRASH',
           timestamp: new Date().toISOString(),
         });
       }
     });
 
-    expect(result.current.faultsBySim.has('sim-1')).toBe(false);
+    expect(result.current.faultsBySim.has('971501234567')).toBe(false);
   });
 });

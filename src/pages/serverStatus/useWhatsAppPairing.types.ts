@@ -24,13 +24,13 @@ export interface FleetPairApiResponse {
 }
 
 export interface SocketPairingPayload {
-  readonly simId?: string;
+  readonly phoneDigits?: string;
   readonly code?: string;
   readonly pairingCode?: string;
 }
 
 export interface PairingStagePayload {
-  readonly simId?: string;
+  readonly phoneDigits?: string;
   readonly sessionId?: string;
   readonly stage?: string;
   readonly progressPct?: number;

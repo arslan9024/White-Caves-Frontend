@@ -12,7 +12,7 @@ export interface FleetRecoveryDiagnosticError {
 
 export interface FleetRecoverySocketPayload {
   sessionId?: string;
-  simId?: string;
+  phoneDigits?: string;
   maskedPhone?: string;
   code?: string;
   errorCode?: string;

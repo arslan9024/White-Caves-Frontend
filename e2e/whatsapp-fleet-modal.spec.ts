@@ -29,7 +29,7 @@ test.describe('WhatsApp Fleet Unified Architecture & Multi-Stage Modal', () => {
   }) => {
     let fleetState = [
       {
-        simId: 'sim-00-ghost',
+        phoneDigits: '971500000000',
         phoneNumber: '+971500000000',
         maskedPhone: '***0000',
         role: 'AGENT',
@@ -42,7 +42,7 @@ test.describe('WhatsApp Fleet Unified Architecture & Multi-Stage Modal', () => {
         updatedAt: new Date().toISOString(),
       },
       {
-        simId: 'sim-01-linda',
+        phoneDigits: '971505760056',
         phoneNumber: '+971505760056',
         maskedPhone: '***0056',
         role: 'MASTER',
@@ -64,9 +64,9 @@ test.describe('WhatsApp Fleet Unified Architecture & Multi-Stage Modal', () => {
       });
     });
 
-    await page.route('**/api/whatsapp/fleet/sims/sim-01-linda/pair', async route => {
+    await page.route('**/api/whatsapp/fleet/971505760056/pair', async route => {
       fleetState = fleetState.map(s =>
-        s.simId === 'sim-01-linda'
+        s.phoneDigits === '971505760056'
           ? { ...s, status: 'READY', deviceLinked: true, threeWayVerified: true }
           : s
       );
@@ -75,7 +75,7 @@ test.describe('WhatsApp Fleet Unified Architecture & Multi-Stage Modal', () => {
         contentType: 'application/json',
         body: JSON.stringify({
           ok: true,
-          simId: 'sim-01-linda',
+          phoneDigits: '971505760056',
           stage: 'PAIRING',
           pairingCode: 'ABCD-1234',
         }),
@@ -84,7 +84,7 @@ test.describe('WhatsApp Fleet Unified Architecture & Multi-Stage Modal', () => {
 
     await gotoFleetAuthenticated(page);
 
-    await expect(page.getByText('sim-00-ghost')).toHaveCount(0);
+    await expect(page.getByText('***0000')).toHaveCount(0);
     await expect(page.getByText('***0056')).toBeVisible();
 
     await expect(page.getByRole('button', { name: /^ALL \(\d+\)$/ })).toHaveCount(1);
@@ -113,13 +113,20 @@ test.describe('WhatsApp Fleet Unified Architecture & Multi-Stage Modal', () => {
 
     await page.route('**/api/whatsapp/fleet/sims', async route => {
       if (route.request().method() === 'POST') {
-        const body = route.request().postDataJSON();
+        const body = route.request().postDataJSON() as {
+          phoneDigits?: string;
+          phoneNumber?: string;
+          role?: string;
+          label?: string;
+        };
+        const phoneNumber = String(body.phoneNumber ?? '');
+        const phoneDigits = body.phoneDigits ?? phoneNumber.replace(/\D/g, '');
         const created = {
-          simId: body.simId,
-          phoneNumber: body.phoneNumber,
-          maskedPhone: `***${body.phoneNumber.slice(-4)}`,
-          role: body.role,
-          label: body.label || body.simId,
+          phoneDigits,
+          phoneNumber,
+          maskedPhone: `***${phoneNumber.slice(-4)}`,
+          role: body.role ?? 'AGENT',
+          label: body.label || phoneDigits,
           status: 'NEEDS_PAIRING',
           deviceLinked: false,
           threeWayVerified: false,
@@ -139,13 +146,12 @@ test.describe('WhatsApp Fleet Unified Architecture & Multi-Stage Modal', () => {
     await gotoFleetAuthenticated(page);
     await page.getByRole('button', { name: 'Add & Manage SIMs (CRUD)' }).click();
 
-    await expect(page.getByLabel('Auto-generated SIM ID')).toHaveValue('sim-02-agent');
     await page.getByPlaceholder('E.164 Phone (+97150...)').fill('+971509996136');
     await page.getByRole('combobox').first().selectOption('CAPTAIN');
     await page.getByPlaceholder('Display Label (e.g. Linda Master)').fill('Captain Desk');
     await page.getByRole('button', { name: '+ Add Number to Fleet' }).click();
 
-    await expect(page.getByText('Registered sim-02-captain into Fleet Map.')).toBeVisible();
+    await expect(page.getByText('Captain Desk')).toBeVisible();
     await expect(page.getByText('***6136')).toBeVisible();
   });
 });

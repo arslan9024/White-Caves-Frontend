@@ -59,7 +59,7 @@ export function deriveSimHealthBadge(
 export type FleetPacingMode = 'STANDARD' | 'PROBATION_2X_STRICT' | 'UNDER_REVIEW';
 
 export interface ProbationTransitionEvent {
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly fromMode: FleetPacingMode;
   readonly toMode: FleetPacingMode;
   readonly dailyLimit: 40 | 20 | 0;
@@ -71,7 +71,7 @@ export interface ProbationTransitionEvent {
 }
 
 export interface FleetSimTransitionTarget {
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly maskedPhone: string;
   readonly status: 'READY' | 'PROBATION' | 'UNDER_REVIEW' | 'NEEDS_REPAIR';
   readonly probationMode: 'PROBATION_2X_STRICT' | 'STANDARD';
@@ -87,12 +87,12 @@ export function applyProbationTransitionToSims<T extends FleetSimTransitionTarge
   sims: readonly T[],
   event: ProbationTransitionEvent
 ): T[] {
-  const tail = event.simId.slice(-4);
+  const tail = event.phoneDigits.slice(-4);
   return sims.map(sim => {
     const matches =
-      sim.simId === event.simId ||
-      sim.maskedPhone === event.simId ||
-      (tail.length === 4 && (sim.simId.endsWith(tail) || sim.maskedPhone.endsWith(tail)));
+      sim.phoneDigits === event.phoneDigits ||
+      sim.maskedPhone === event.phoneDigits ||
+      (tail.length === 4 && (sim.phoneDigits.endsWith(tail) || sim.maskedPhone.endsWith(tail)));
     if (!matches) return sim;
 
     const nextStatus: T['status'] =

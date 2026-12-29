@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 
 export interface PoolAccountSummary {
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly maskedE164: string;
   readonly status: string;
   readonly isPaused: boolean;
@@ -29,9 +29,9 @@ export function useWhatsAppFleet(fetchFleetFn: () => Promise<PoolAccountSummary[
     try {
       const raw = window.localStorage.getItem(CUSTOM_HUNTERS_STORAGE_KEY);
       if (!raw) return;
-      const parsed = JSON.parse(raw) as Array<{ simId?: string }>;
-      const validIds = new Set(accounts.map(a => a.simId));
-      const reconciled = parsed.filter(item => item.simId && validIds.has(item.simId));
+      const parsed = JSON.parse(raw) as Array<{ phoneDigits?: string }>;
+      const validIds = new Set(accounts.map(a => a.phoneDigits));
+      const reconciled = parsed.filter(item => item.phoneDigits && validIds.has(item.phoneDigits));
       window.localStorage.setItem(CUSTOM_HUNTERS_STORAGE_KEY, JSON.stringify(reconciled));
     } catch {
       // Ignore malformed localStorage

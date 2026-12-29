@@ -21,7 +21,7 @@ export interface LindaAckPayload {
 }
 
 export interface LindaPairingResetPayload {
-  simId?: string;
+  phoneDigits?: string;
   phone?: string;
 }
 
@@ -55,13 +55,13 @@ export function useInbox3Socket(threadId: string | null) {
   }, []);
 
   const handlePairingReset = useCallback((payload: LindaPairingResetPayload) => {
-    const key = payload?.simId || payload?.phone;
+    const key = payload?.phoneDigits || payload?.phone;
     if (!key) return;
     setDisconnectedSims(prev => (prev.includes(key) ? prev : [...prev, key]));
   }, []);
 
   const handleSessionReady = useCallback((payload: LindaPairingResetPayload) => {
-    const keys = [payload?.simId, payload?.phone].filter(Boolean) as string[];
+    const keys = [payload?.phoneDigits, payload?.phone].filter(Boolean) as string[];
     if (keys.length === 0) return;
     setDisconnectedSims(prev => prev.filter(item => !keys.includes(item)));
   }, []);

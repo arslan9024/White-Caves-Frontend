@@ -7,7 +7,7 @@
 export type FleetLinkTone = 'emerald' | 'amber' | 'rose' | 'slate';
 
 export interface FleetHealthSimItem {
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly label?: string;
   readonly status?: string;
   readonly isPrimaryMaster?: boolean;
@@ -49,7 +49,7 @@ export interface FleetLinkSummary {
   readonly syncing: number;
   readonly needsPairing: number;
   readonly isLinkedOnline: boolean;
-  readonly primarySimId: string | null;
+  readonly primaryPhoneDigits: string | null;
   readonly primaryLabel: string;
   readonly primaryPairingCode: string | null;
   readonly tone: FleetLinkTone;

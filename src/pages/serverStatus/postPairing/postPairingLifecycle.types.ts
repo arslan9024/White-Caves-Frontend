@@ -2,7 +2,7 @@ export type PostPairingLifecycleStatus =
   'NEEDS_PAIRING' | 'PAIRING' | 'CONNECTED' | 'READY' | 'DISCONNECTED' | 'UNDER_REVIEW';
 
 export interface PostPairingFleetEvent {
-  readonly simId?: string;
+  readonly phoneDigits?: string;
   readonly sessionId?: string;
   readonly maskedPhone?: string;
   readonly status?: string;

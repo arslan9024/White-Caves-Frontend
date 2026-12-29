@@ -35,25 +35,30 @@ function emitSocket(event: string, payload: unknown): void {
   });
 }
 
+const MASTER_DIGITS = '971505760056';
+const HELPER_DIGITS = '971501111111';
+const REVIEW_DIGITS = '971563616136';
+const SERVANT_DIGITS = '971503333333';
+const HUNTER_DIGITS = '971504444444';
+
 function makeSim(
   overrides: Partial<FleetSimRoleDTO> &
-    Pick<FleetSimRoleDTO, 'simIndex' | 'maskedMsisdn' | 'roleTier'>
+    Pick<FleetSimRoleDTO, 'phoneDigits' | 'maskedMsisdn' | 'roleTier'>
 ): FleetSimRoleDTO {
-  const { simIndex, maskedMsisdn, roleTier, ...rest } = overrides;
+  const { phoneDigits, maskedMsisdn, roleTier, ...rest } = overrides;
   const features: NinaFeaturePermissions = {
     ...DEFAULT_TIER_FEATURES[roleTier],
     ...(overrides.features ?? {}),
   };
   return {
-    simIndex,
-    simId: `sim-${simIndex}`,
-    sessionId: `session-sim-${simIndex}`,
+    phoneDigits,
+    sessionId: `session-${phoneDigits}`,
     maskedMsisdn,
-    displayName: `SIM ${simIndex}`,
+    displayName: `Line ${maskedMsisdn}`,
     roleTier,
     approvalStatus: 'APPROVED',
-    isLocked: simIndex === 0,
-    lockedReason: simIndex === 0 ? 'SOVEREIGN_MASTER_PERMANENT_LOCK' : null,
+    isLocked: roleTier === 'SOVEREIGN_MASTER',
+    lockedReason: roleTier === 'SOVEREIGN_MASTER' ? 'SOVEREIGN_MASTER_PERMANENT_LOCK' : null,
     disabledFeatures: [],
     snapshotSha256: null,
     snapshotUpdatedAt: null,
@@ -89,7 +94,7 @@ function buildInitialFixtures(): {
 } {
   const sims: FleetSimRoleDTO[] = [
     makeSim({
-      simIndex: 0,
+      phoneDigits: MASTER_DIGITS,
       maskedMsisdn: '***0056',
       displayName: 'Primary Sovereign Master',
       roleTier: 'SOVEREIGN_MASTER',
@@ -98,7 +103,7 @@ function buildInitialFixtures(): {
       lockedReason: 'SOVEREIGN_MASTER_PERMANENT_LOCK',
     }),
     makeSim({
-      simIndex: 1,
+      phoneDigits: HELPER_DIGITS,
       maskedMsisdn: '***1111',
       displayName: 'Master Helper Line',
       roleTier: 'MASTER_HELPER',
@@ -106,7 +111,7 @@ function buildInitialFixtures(): {
       isLocked: false,
     }),
     makeSim({
-      simIndex: 2,
+      phoneDigits: REVIEW_DIGITS,
       maskedMsisdn: '***6136',
       displayName: 'Quarantined Review Line',
       roleTier: 'HUNTER',
@@ -125,7 +130,7 @@ function buildInitialFixtures(): {
       },
     }),
     makeSim({
-      simIndex: 3,
+      phoneDigits: SERVANT_DIGITS,
       maskedMsisdn: '***3333',
       displayName: 'Staff Servant Line',
       roleTier: 'SERVANT',
@@ -133,7 +138,7 @@ function buildInitialFixtures(): {
       isLocked: false,
     }),
     makeSim({
-      simIndex: 4,
+      phoneDigits: HUNTER_DIGITS,
       maskedMsisdn: '***4444',
       displayName: 'External Hunter Line',
       roleTier: 'HUNTER',
@@ -188,7 +193,7 @@ function setupDefaultMocks(initial = buildInitialFixtures()) {
           readyCount: 1,
           pairingCount: 0,
           disconnectedCount: 0,
-          bootQueue: { active: false, currentSimId: null, completed: 1, total: 1 },
+          bootQueue: { active: false, currentPhoneDigits: null, completed: 1, total: 1 },
           master: null,
           secondaries: [],
           sims: [],
@@ -206,14 +211,14 @@ function setupDefaultMocks(initial = buildInitialFixtures()) {
 
     const patchMatch = /^\/api\/whatsapp\/fleet\/(\d+)\/role$/.exec(url);
     if (patchMatch && method === 'PATCH') {
-      const simIndex = Number(patchMatch[1]);
+      const phoneDigits = patchMatch[1];
       const body = JSON.parse(String(init?.body ?? '{}')) as {
         features?: Partial<NinaFeaturePermissions>;
         presetId?: string;
         roleTier?: FleetSimRoleDTO['roleTier'];
         approvalStatus?: FleetSimRoleDTO['approvalStatus'];
       };
-      const existing = currentSims.find(s => s.simIndex === simIndex);
+      const existing = currentSims.find(s => s.phoneDigits === phoneDigits);
       if (!existing) {
         return jsonResponse({ success: false, error: 'SIM_NOT_FOUND' }, 404);
       }
@@ -226,7 +231,7 @@ function setupDefaultMocks(initial = buildInitialFixtures()) {
           ? { ...preset.features }
           : { ...existing.features, ...(body.features ?? {}) },
       };
-      currentSims = currentSims.map(s => (s.simIndex === simIndex ? updated : s));
+      currentSims = currentSims.map(s => (s.phoneDigits === phoneDigits ? updated : s));
       return jsonResponse({ success: true, data: updated });
     }
 
@@ -280,32 +285,45 @@ describe('FleetRolesAdminTab & WhatsAppFleetView Admin Roles', () => {
 
     fireEvent.click(adminTabBtn);
     await waitFor(() => expect(screen.getByTestId('fleet-roles-admin-tab')).toBeInTheDocument());
-    await waitFor(() => expect(screen.getByTestId('fleet-role-row-sim-0')).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByTestId(`fleet-role-row-${MASTER_DIGITS}`)).toBeInTheDocument()
+    );
     unmount();
 
     window.history.replaceState({}, '', '/server-status/whatsapp-fleet?tab=roles');
     render(<WhatsAppFleetView />);
     await waitFor(() => expect(screen.getByTestId('fleet-roles-admin-tab')).toBeInTheDocument());
-    await waitFor(() => expect(screen.getByTestId('fleet-role-row-sim-0')).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByTestId(`fleet-role-row-${MASTER_DIGITS}`)).toBeInTheDocument()
+    );
   });
 
   it('renders all 8 Nina campaign switches per SIM and enforces AEG-043-P MSISDN masking', async () => {
     render(<FleetRolesAdminTab />);
-    await waitFor(() => expect(screen.getByTestId('fleet-role-row-sim-0')).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByTestId(`fleet-role-row-${MASTER_DIGITS}`)).toBeInTheDocument()
+    );
 
-    const simIds = ['sim-0', 'sim-1', 'sim-2', 'sim-3', 'sim-4'];
-    for (const simId of simIds) {
-      const row = screen.getByTestId(`fleet-role-row-${simId}`);
+    const fleetPhones = [
+      MASTER_DIGITS,
+      HELPER_DIGITS,
+      SERVANT_DIGITS,
+      HUNTER_DIGITS,
+      REVIEW_DIGITS,
+    ];
+    for (const phoneDigits of fleetPhones) {
+      const row = screen.getByTestId(`fleet-role-row-${phoneDigits}`);
       const switches = within(row).getAllByRole('switch');
       expect(switches).toHaveLength(8);
       for (const feature of NINA_CAMPAIGN_FEATURES) {
-        const sw = screen.getByTestId(`feature-switch-${simId}-${feature}`);
+        const sw = screen.getByTestId(`feature-switch-${phoneDigits}-${feature}`);
         expect(sw).toHaveAttribute('role', 'switch');
         expect(sw).toHaveAttribute('aria-checked');
       }
     }
 
     const bodyText = document.body.textContent ?? '';
+    expect(bodyText).toContain('Slot #0');
     expect(bodyText).toContain('***0056');
     expect(bodyText).toContain('***6136');
     expect(bodyText).toContain('***3333');
@@ -315,44 +333,50 @@ describe('FleetRolesAdminTab & WhatsAppFleetView Admin Roles', () => {
     expect(bodyText).not.toContain('97150');
   });
 
-  it('enforces locked/disabled states for sim-0, UNDER_REVIEW, non-sim-0 override, HUNTER unmask, and allows SERVANT unmask toggle', async () => {
+  it('enforces locked/disabled states for Master, UNDER_REVIEW, non-Master override, HUNTER unmask, and allows SERVANT unmask toggle', async () => {
     render(<FleetRolesAdminTab />);
-    await waitFor(() => expect(screen.getByTestId('fleet-role-row-sim-0')).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByTestId(`fleet-role-row-${MASTER_DIGITS}`)).toBeInTheDocument()
+    );
 
-    // sim-0 (SOVEREIGN_MASTER): all controls & 8 switches disabled
-    expect(screen.getByTestId('sim-approval-select-sim-0')).toBeDisabled();
-    expect(screen.getByTestId('sim-tier-select-sim-0')).toBeDisabled();
-    expect(screen.getByTestId('sim-preset-select-sim-0')).toBeDisabled();
+    // Master (SOVEREIGN_MASTER): all controls & 8 switches disabled
+    expect(screen.getByTestId(`sim-approval-select-${MASTER_DIGITS}`)).toBeDisabled();
+    expect(screen.getByTestId(`sim-tier-select-${MASTER_DIGITS}`)).toBeDisabled();
+    expect(screen.getByTestId(`sim-preset-select-${MASTER_DIGITS}`)).toBeDisabled();
     for (const feature of NINA_CAMPAIGN_FEATURES) {
-      const sw = screen.getByTestId(`feature-switch-sim-0-${feature}`);
+      const sw = screen.getByTestId(`feature-switch-${MASTER_DIGITS}-${feature}`);
       expect(sw).toBeDisabled();
       expect(sw).toHaveAttribute('aria-checked', 'true');
     }
 
-    // sim-2 (UNDER_REVIEW ***6136): all controls & 8 switches disabled
-    expect(screen.getByTestId('sim-approval-select-sim-2')).toBeDisabled();
-    expect(screen.getByTestId('sim-tier-select-sim-2')).toBeDisabled();
-    expect(screen.getByTestId('sim-preset-select-sim-2')).toBeDisabled();
+    // Quarantined line (UNDER_REVIEW ***6136): all controls & 8 switches disabled
+    expect(screen.getByTestId(`sim-approval-select-${REVIEW_DIGITS}`)).toBeDisabled();
+    expect(screen.getByTestId(`sim-tier-select-${REVIEW_DIGITS}`)).toBeDisabled();
+    expect(screen.getByTestId(`sim-preset-select-${REVIEW_DIGITS}`)).toBeDisabled();
     for (const feature of NINA_CAMPAIGN_FEATURES) {
-      const sw = screen.getByTestId(`feature-switch-sim-2-${feature}`);
+      const sw = screen.getByTestId(`feature-switch-${REVIEW_DIGITS}-${feature}`);
       expect(sw).toBeDisabled();
       expect(sw).toHaveAttribute('aria-checked', 'false');
     }
 
-    // Non-sim-0 SIMs (MASTER_HELPER sim-1, SERVANT sim-3, HUNTER sim-4): FLEET_ADMIN_OVERRIDE disabled
-    for (const simId of ['sim-1', 'sim-3', 'sim-4']) {
-      const overrideSwitch = screen.getByTestId(`feature-switch-${simId}-FLEET_ADMIN_OVERRIDE`);
+    // Non-Master lines (MASTER_HELPER, SERVANT, HUNTER): FLEET_ADMIN_OVERRIDE disabled
+    for (const phoneDigits of [HELPER_DIGITS, SERVANT_DIGITS, HUNTER_DIGITS]) {
+      const overrideSwitch = screen.getByTestId(
+        `feature-switch-${phoneDigits}-FLEET_ADMIN_OVERRIDE`
+      );
       expect(overrideSwitch).toBeDisabled();
       expect(overrideSwitch).toHaveAttribute('aria-checked', 'false');
     }
 
-    // HUNTER (sim-4): OWNER_CONTACT_UNMASK is disabled & unchecked (AEG-043-P)
-    const hunterUnmask = screen.getByTestId('feature-switch-sim-4-OWNER_CONTACT_UNMASK');
+    // HUNTER: OWNER_CONTACT_UNMASK is disabled & unchecked (AEG-043-P)
+    const hunterUnmask = screen.getByTestId(`feature-switch-${HUNTER_DIGITS}-OWNER_CONTACT_UNMASK`);
     expect(hunterUnmask).toBeDisabled();
     expect(hunterUnmask).toHaveAttribute('aria-checked', 'false');
 
-    // SERVANT (sim-3): OWNER_CONTACT_UNMASK is enabled and explicitly toggleable
-    const servantUnmask = screen.getByTestId('feature-switch-sim-3-OWNER_CONTACT_UNMASK');
+    // SERVANT: OWNER_CONTACT_UNMASK is enabled and explicitly toggleable
+    const servantUnmask = screen.getByTestId(
+      `feature-switch-${SERVANT_DIGITS}-OWNER_CONTACT_UNMASK`
+    );
     expect(servantUnmask).toBeEnabled();
     expect(servantUnmask).toHaveAttribute('aria-checked', 'false');
 
@@ -360,7 +384,7 @@ describe('FleetRolesAdminTab & WhatsAppFleetView Admin Roles', () => {
 
     await waitFor(() => {
       expect(authFetchMock).toHaveBeenCalledWith(
-        '/api/whatsapp/fleet/3/role',
+        `/api/whatsapp/fleet/${SERVANT_DIGITS}/role`,
         expect.objectContaining({
           method: 'PATCH',
           body: JSON.stringify({ features: { OWNER_CONTACT_UNMASK: true } }),
@@ -368,11 +392,11 @@ describe('FleetRolesAdminTab & WhatsAppFleetView Admin Roles', () => {
       );
     });
     await waitFor(() =>
-      expect(screen.getByTestId('feature-switch-sim-3-OWNER_CONTACT_UNMASK')).toHaveAttribute(
-        'aria-checked',
-        'true'
-      )
+      expect(
+        screen.getByTestId(`feature-switch-${SERVANT_DIGITS}-OWNER_CONTACT_UNMASK`)
+      ).toHaveAttribute('aria-checked', 'true')
     );
+    expect(screen.getByTestId('fleet-roles-status-banner')).toHaveTextContent('***3333');
   });
 
   it('supports creating custom presets, prevents deleting system presets, deletes custom presets, and applies presets', async () => {
@@ -418,13 +442,13 @@ describe('FleetRolesAdminTab & WhatsAppFleetView Admin Roles', () => {
       expect(screen.queryByTestId('preset-card-preset-custom-leasing')).not.toBeInTheDocument()
     );
 
-    // Apply system preset to non-locked sim-3
-    fireEvent.change(screen.getByTestId('sim-preset-select-sim-3'), {
+    // Apply system preset to non-locked SERVANT line
+    fireEvent.change(screen.getByTestId(`sim-preset-select-${SERVANT_DIGITS}`), {
       target: { value: 'preset-sys-servant' },
     });
     await waitFor(() => {
       expect(authFetchMock).toHaveBeenCalledWith(
-        '/api/whatsapp/fleet/3/role',
+        `/api/whatsapp/fleet/${SERVANT_DIGITS}/role`,
         expect.objectContaining({
           method: 'PATCH',
           body: JSON.stringify({ presetId: 'preset-sys-servant' }),
@@ -435,18 +459,20 @@ describe('FleetRolesAdminTab & WhatsAppFleetView Admin Roles', () => {
 
   it('applies live Socket.IO updates for whatsapp:fleet:roles:update and whatsapp:fleet:roles:presets:update', async () => {
     render(<FleetRolesAdminTab />);
-    await waitFor(() => expect(screen.getByTestId('fleet-role-row-sim-4')).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByTestId(`fleet-role-row-${HUNTER_DIGITS}`)).toBeInTheDocument()
+    );
 
     emitSocket('connect', undefined);
     expect(screen.getByText('LIVE SYNC')).toBeInTheDocument();
 
-    expect(screen.getByTestId('feature-switch-sim-4-VIEWING_SCHEDULER')).toHaveAttribute(
+    expect(screen.getByTestId(`feature-switch-${HUNTER_DIGITS}-VIEWING_SCHEDULER`)).toHaveAttribute(
       'aria-checked',
       'false'
     );
 
-    const updatedSim4 = makeSim({
-      simIndex: 4,
+    const updatedHunter = makeSim({
+      phoneDigits: HUNTER_DIGITS,
       maskedMsisdn: '***4444',
       displayName: 'External Hunter Line',
       roleTier: 'HUNTER',
@@ -457,15 +483,14 @@ describe('FleetRolesAdminTab & WhatsAppFleetView Admin Roles', () => {
         VIEWING_SCHEDULER: true,
       },
     });
-    emitSocket('whatsapp:fleet:roles:update', { sim: updatedSim4 });
+    emitSocket('whatsapp:fleet:roles:update', { sim: updatedHunter });
 
     await waitFor(() =>
-      expect(screen.getByTestId('feature-switch-sim-4-VIEWING_SCHEDULER')).toHaveAttribute(
-        'aria-checked',
-        'true'
-      )
+      expect(
+        screen.getByTestId(`feature-switch-${HUNTER_DIGITS}-VIEWING_SCHEDULER`)
+      ).toHaveAttribute('aria-checked', 'true')
     );
-    expect(screen.getByTestId('sim-approval-select-sim-4')).toHaveValue('APPROVED');
+    expect(screen.getByTestId(`sim-approval-select-${HUNTER_DIGITS}`)).toHaveValue('APPROVED');
 
     const socketPreset = makePreset({
       id: 'preset-socket-1',

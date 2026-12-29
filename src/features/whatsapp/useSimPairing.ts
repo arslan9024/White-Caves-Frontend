@@ -12,7 +12,7 @@ import {
 const HANDSHAKE_TIMEOUT_MS = 95_000;
 const PAIRING_STATUS_POLL_MS = 3_000;
 
-export function useSimPairing(simId: string, phone: string) {
+export function useSimPairing(phoneDigits: string, phone: string) {
   const [machine, dispatch] = useReducer(transitionPairingState, INITIAL_PAIRING_STATE);
   const [expiresAtIso, setExpiresAtIso] = useState<string | null>(null);
   const [remainingSeconds, setRemainingSeconds] = useState(0);
@@ -35,7 +35,7 @@ export function useSimPairing(simId: string, phone: string) {
     const poll = async () => {
       try {
         const res = await executeApiFetch<{ status?: string; paired?: boolean }>({
-          url: WHATSAPP_FLEET_API_ROUTES.simPairingStatus(simId),
+          url: WHATSAPP_FLEET_API_ROUTES.simPairingStatus(phoneDigits),
           method: 'GET',
           timeoutMs: 5_000,
           maxRetries: 0,
@@ -54,7 +54,7 @@ export function useSimPairing(simId: string, phone: string) {
       active = false;
       clearInterval(interval);
     };
-  }, [machine.phase, simId]);
+  }, [machine.phase, phoneDigits]);
 
   const requestPairingCode = useCallback(
     async (forceFreshPair = true, method: 'code' | 'qr' = 'code') => {
@@ -80,7 +80,7 @@ export function useSimPairing(simId: string, phone: string) {
           retryAfterSeconds?: number;
           data?: { code?: string | null; qr?: string | null; expiresAt?: string | null };
         }>({
-          url: WHATSAPP_FLEET_API_ROUTES.fleetPair(simId),
+          url: WHATSAPP_FLEET_API_ROUTES.fleetPair(phoneDigits),
           method: 'POST',
           body: { phone, method, forceFreshPair },
           signal: controller.signal,
@@ -141,7 +141,7 @@ export function useSimPairing(simId: string, phone: string) {
         setIsLoading(false);
       }
     },
-    [simId, phone]
+    [phoneDigits, phone]
   );
 
   // Trigger pairing immediately on open with forceFreshPair: true

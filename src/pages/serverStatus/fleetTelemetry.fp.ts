@@ -16,7 +16,7 @@ export type RecoveryTierEventDto =
   | 'FAILED';
 
 export interface FleetSimHealthEntryDto {
-  simId: string;
+  phoneDigits: string;
   maskedPhone: string;
   status: FleetSimStatusDto;
   curfewActive?: boolean;
@@ -38,7 +38,7 @@ export interface FleetHealthSnapshotDto {
 }
 
 export interface WhatsAppSessionRecoveryEventDto {
-  simId: string;
+  phoneDigits: string;
   maskedPhone: string;
   tier: RecoveryTierEventDto;
   pairingGeneration: number;
@@ -47,7 +47,7 @@ export interface WhatsAppSessionRecoveryEventDto {
 }
 
 export interface VaultVerifyResultDto {
-  simId: string;
+  phoneDigits: string;
   valid: boolean;
   generationsAvailable: string[];
   latestVerifiedAt: string | null;
@@ -73,7 +73,7 @@ export function appendBoundedRecoveryEvent(
   return next.slice(0, maxEntries);
 }
 
-export function isSimUnderReview(simIdOrPhone: string): boolean {
-  const digits = String(simIdOrPhone ?? '').replace(/\D/g, '');
+export function isSimUnderReview(phoneDigitsOrPhone: string): boolean {
+  const digits = String(phoneDigitsOrPhone ?? '').replace(/\D/g, '');
   return digits.endsWith('6136');
 }

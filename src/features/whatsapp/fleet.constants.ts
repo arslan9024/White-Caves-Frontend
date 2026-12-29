@@ -2,6 +2,5 @@
 /**
  * Single Source of Truth for frontend WhatsApp Fleet constants (AEG-042).
  */
-const FLEET_MASTER_SESSION_ID = 'session-master' as const;
-const FLEET_MASTER_SIM_ALIAS = 'sim-0' as const;
-const FLEET_READY_STATUSES = ['READY', 'ONLINE', 'CONNECTED'] as const;
+export const FLEET_MASTER_PHONE_DIGITS = '971505760056' as const;
+export const FLEET_MASTER_SESSION_ID = `session-${FLEET_MASTER_PHONE_DIGITS}` as const;

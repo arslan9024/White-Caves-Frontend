@@ -8,12 +8,12 @@ export function formatDuration(seconds?: number | null): string {
   return `${Math.floor(seconds / 3600)}h ${Math.floor((seconds % 3600) / 60)}m`;
 }
 
-export function maskSimId(simId?: string | null): string {
-  if (!simId) return 'Unassigned';
-  if (simId.toLowerCase() === 'master') return 'master';
-  const digits = simId.replace(/\D/g, '');
+export function maskPhoneDigits(phoneDigits?: string | null): string {
+  if (!phoneDigits) return 'Unassigned';
+  if (phoneDigits.toLowerCase() === 'master') return 'master';
+  const digits = phoneDigits.replace(/\D/g, '');
   if (digits.length >= 4) return `***${digits.slice(-4)}`;
-  return simId;
+  return phoneDigits;
 }
 
 export function computeCooldownUntilMs(retryAfterSeconds?: number, nowMs = Date.now()): number {
@@ -58,7 +58,7 @@ export function getScheduleBadgeMeta(
 }
 
 export interface FleetSimHealthItem {
-  simId: string;
+  phoneDigits: string;
   role?: string;
   tier?: string;
   status: string;
@@ -84,11 +84,11 @@ export interface FleetHealthResponse {
 export interface RecoverMasterResponse {
   success?: boolean;
   retryAfterSeconds?: number;
-  data?: { simId?: string; status?: string; pairingCode?: string | null };
+  data?: { phoneDigits?: string; status?: string; pairingCode?: string | null };
 }
 
 export {
-  maskSimIdForDisplay,
-  toCanonicalSimId,
+  maskPhoneDigitsForDisplay,
+  toCanonicalPhoneDigits,
   toLocalAuthClientId,
-} from '../../../shared/domain/whatsappSimId.fp';
+} from '../../../shared/domain/whatsappPhoneDigits.fp';

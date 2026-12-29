@@ -19,7 +19,7 @@ const BASE_STATE: PostPairingLifecycleState = {
 describe('postPairingLifecycle.fp', () => {
   it('clears 429 and NEEDS_PAIRING immediately when deviceLinked or READY arrives', () => {
     const next = reconcilePostPairingState(BASE_STATE, {
-      simId: 'sim-0',
+      phoneDigits: '971505760056',
       status: 'READY',
       stage: 'CONNECTED',
       deviceLinked: true,

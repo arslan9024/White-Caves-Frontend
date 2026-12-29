@@ -1,8 +1,9 @@
-// src/components/whatsapp/FleetVaultTelemetry.tsx (< 200 lines | AEG-042 & AEG-056)
+// src/components/WhatsApp/FleetVaultTelemetry.tsx (< 200 lines | AEG-042 & AEG-056)
 import React, { useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
 import { authFetch } from '../../utils/authFetch';
 import { safeStorage } from '../../utils/safeStorage';
+import { WHATSAPP_FLEET_API_ROUTES } from '../../features/whatsapp/whatsappFleetApi.constants';
 import {
   ShieldCheck,
   ArchiveRestore,
@@ -19,7 +20,7 @@ import {
 } from '../../features/whatsapp/fleetTelemetry.fp';
 
 export interface FleetVaultSimItem {
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly maskedPhone: string;
   readonly status: 'READY' | 'PROBATION' | 'UNDER_REVIEW' | 'NEEDS_REPAIR';
   readonly healthScore: number;
@@ -37,10 +38,10 @@ export interface FleetVaultSimItem {
 
 export interface FleetVaultTelemetryProps {
   readonly sims: readonly FleetVaultSimItem[];
-  readonly onSnapshotNow: (simId: string) => void;
-  readonly onRestoreVault: (simId: string) => void;
-  readonly onPromoteFromReview: (simId: string) => void;
-  readonly onDryRunPreview?: (simId: string) => void;
+  readonly onSnapshotNow: (phoneDigits: string) => void;
+  readonly onRestoreVault: (phoneDigits: string) => void;
+  readonly onPromoteFromReview: (phoneDigits: string) => void;
+  readonly onDryRunPreview?: (phoneDigits: string) => void;
   readonly onReconnectSync?: () => void;
 }
 
@@ -89,7 +90,7 @@ export const FleetVaultTelemetry: React.FC<FleetVaultTelemetryProps> = ({
       if (onReconnectSync) {
         onReconnectSync();
       } else {
-        void authFetch('/api/whatsapp/fleet/health').catch(() => undefined);
+        void authFetch(WHATSAPP_FLEET_API_ROUTES.HEALTH).catch(() => undefined);
       }
     });
     return () => {
@@ -117,7 +118,7 @@ export const FleetVaultTelemetry: React.FC<FleetVaultTelemetryProps> = ({
           const badge = deriveSimHealthBadge(sim.status, sim.healthScore, sim.hasVaultBackup);
           return (
             <div
-              key={sim.simId}
+              key={sim.phoneDigits}
               className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-100 bg-slate-50 p-2.5 text-xs dark:border-slate-800 dark:bg-slate-950"
             >
               <div className="flex items-center gap-2">
@@ -161,7 +162,7 @@ export const FleetVaultTelemetry: React.FC<FleetVaultTelemetryProps> = ({
                 {onDryRunPreview && (
                   <button
                     type="button"
-                    onClick={() => onDryRunPreview(sim.simId)}
+                    onClick={() => onDryRunPreview(sim.phoneDigits)}
                     className="inline-flex items-center gap-1 rounded bg-slate-200 px-2 py-1 text-[11px] font-medium text-slate-800 hover:bg-slate-300 dark:bg-slate-800 dark:text-slate-200"
                   >
                     <FlaskConical className="h-3 w-3" /> Dry-Run Preview
@@ -169,14 +170,14 @@ export const FleetVaultTelemetry: React.FC<FleetVaultTelemetryProps> = ({
                 )}
                 <button
                   type="button"
-                  onClick={() => onSnapshotNow(sim.simId)}
+                  onClick={() => onSnapshotNow(sim.phoneDigits)}
                   className="inline-flex items-center gap-1 rounded bg-slate-200 px-2 py-1 text-[11px] font-medium text-slate-800 hover:bg-slate-300 dark:bg-slate-800 dark:text-slate-200"
                 >
                   <Camera className="h-3 w-3" /> Snapshot Now
                 </button>
                 <button
                   type="button"
-                  onClick={() => onRestoreVault(sim.simId)}
+                  onClick={() => onRestoreVault(sim.phoneDigits)}
                   disabled={!sim.hasVaultBackup}
                   className="inline-flex items-center gap-1 rounded bg-slate-200 px-2 py-1 text-[11px] font-medium text-slate-800 hover:bg-slate-300 disabled:opacity-40 dark:bg-slate-800 dark:text-slate-200"
                 >
@@ -185,7 +186,7 @@ export const FleetVaultTelemetry: React.FC<FleetVaultTelemetryProps> = ({
                 {sim.status === 'UNDER_REVIEW' && (
                   <button
                     type="button"
-                    onClick={() => onPromoteFromReview(sim.simId)}
+                    onClick={() => onPromoteFromReview(sim.phoneDigits)}
                     className="inline-flex items-center gap-1 rounded bg-red-500 px-2 py-1 text-[11px] font-medium text-white hover:bg-red-600"
                   >
                     <ArrowUpCircle className="h-3 w-3" /> Promote from Under Review

@@ -7,14 +7,15 @@ import {
   getActiveSocketAuthToken,
   subscribeSocketAuthToken,
 } from '../../../services/socketAuthSync';
+import { maskPhoneDigitsForDisplay } from '../../../../shared/domain/whatsappPhoneDigits.fp';
 import {
-  FLEET_API_BASE,
+  buildFleetRolePatchUrl,
   FLEET_ROLES_API_BASE,
   FLEET_ROLES_PRESETS_API_BASE,
   FLEET_SOCKET_EVENTS,
   FLEET_SOCKET_PATH,
 } from './fleetRoles.constants';
-import { isFeatureSwitchDisabled, upsertSimRoleInList } from './fleetRoles.fp';
+import { isFeatureSwitchDisabled, sortFleetSimRoles, upsertSimRoleInList } from './fleetRoles.fp';
 import type {
   CreateFleetRolePresetPayload,
   FleetRolePatchPayload,
@@ -34,9 +35,9 @@ export interface UseFleetRolesResult {
   readonly statusMessage: string | null;
   readonly clearFeedback: () => void;
   readonly refresh: () => Promise<void>;
-  readonly updateSimRole: (simIndex: number, patch: FleetRolePatchPayload) => Promise<boolean>;
+  readonly updateSimRole: (phoneDigits: string, patch: FleetRolePatchPayload) => Promise<boolean>;
   readonly toggleFeature: (sim: FleetSimRoleDTO, feature: NinaCampaignFeature) => Promise<boolean>;
-  readonly applyPreset: (simIndex: number, presetId: string) => Promise<boolean>;
+  readonly applyPreset: (phoneDigits: string, presetId: string) => Promise<boolean>;
   readonly createPreset: (payload: CreateFleetRolePresetPayload) => Promise<boolean>;
   readonly deletePreset: (presetId: string) => Promise<boolean>;
 }
@@ -84,9 +85,7 @@ export function useFleetRoles(): UseFleetRolesResult {
       if (!res.ok || json?.success === false) {
         throw new Error(json?.message || json?.error || `HTTP ${res.status}`);
       }
-      const nextSims = Array.isArray(json?.data?.sims)
-        ? [...json.data.sims].sort((a, b) => a.simIndex - b.simIndex)
-        : [];
+      const nextSims = Array.isArray(json?.data?.sims) ? sortFleetSimRoles(json.data.sims) : [];
       const nextPresets = Array.isArray(json?.data?.presets) ? json.data.presets : [];
       setSims(nextSims);
       setPresets(nextPresets);
@@ -121,11 +120,11 @@ export function useFleetRoles(): UseFleetRolesResult {
       ) => {
         if (!payload) return;
         if ('sims' in payload && Array.isArray(payload.sims)) {
-          setSims([...payload.sims].sort((a, b) => a.simIndex - b.simIndex));
+          setSims(sortFleetSimRoles(payload.sims));
           return;
         }
         const single = 'sim' in payload && payload.sim ? payload.sim : (payload as FleetSimRoleDTO);
-        if (single && typeof single.simIndex === 'number') {
+        if (single && typeof single.phoneDigits === 'string' && single.phoneDigits.length > 0) {
           setSims(prev => upsertSimRoleInList(prev, single));
         }
       }
@@ -160,12 +159,12 @@ export function useFleetRoles(): UseFleetRolesResult {
   }, [refresh]);
 
   const updateSimRole = useCallback(
-    async (simIndex: number, patch: FleetRolePatchPayload): Promise<boolean> => {
+    async (phoneDigits: string, patch: FleetRolePatchPayload): Promise<boolean> => {
       setMutating(true);
       setError(null);
       setStatusMessage(null);
       try {
-        const res = await authFetch(`${FLEET_API_BASE}/${simIndex}/role`, {
+        const res = await authFetch(buildFleetRolePatchUrl(phoneDigits), {
           method: 'PATCH',
           body: JSON.stringify(patch),
         });
@@ -173,13 +172,13 @@ export function useFleetRoles(): UseFleetRolesResult {
         if (!res.ok || json?.success === false) {
           throw new Error(json?.message || json?.error || `HTTP ${res.status}`);
         }
-        if (json?.data && typeof json.data.simIndex === 'number') {
+        if (json?.data && typeof json.data.phoneDigits === 'string' && json.data.phoneDigits) {
           const updated = json.data;
           setSims(prev => upsertSimRoleInList(prev, updated));
         } else {
           await refresh();
         }
-        setStatusMessage(`Updated sim-${simIndex} role permissions.`);
+        setStatusMessage(`Updated ${maskPhoneDigitsForDisplay(phoneDigits)} role permissions.`);
         return true;
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to update SIM role');
@@ -198,7 +197,7 @@ export function useFleetRoles(): UseFleetRolesResult {
         setError(check.reason ?? 'Feature switch is locked');
         return false;
       }
-      return updateSimRole(sim.simIndex, {
+      return updateSimRole(sim.phoneDigits, {
         features: { [feature]: !sim.features[feature] },
       });
     },
@@ -206,9 +205,9 @@ export function useFleetRoles(): UseFleetRolesResult {
   );
 
   const applyPreset = useCallback(
-    async (simIndex: number, presetId: string): Promise<boolean> => {
+    async (phoneDigits: string, presetId: string): Promise<boolean> => {
       if (!presetId) return false;
-      return updateSimRole(simIndex, { presetId });
+      return updateSimRole(phoneDigits, { presetId });
     },
     [updateSimRole]
   );

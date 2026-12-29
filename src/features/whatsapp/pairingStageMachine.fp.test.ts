@@ -27,7 +27,7 @@ describe('pairingStageMachine.fp', () => {
 
   it('classifies DOM_LOAD_TIMEOUT, RATE_LIMIT_429, and INVALID_E164', () => {
     const timeoutErr = classifyPairingError(
-      new Error('WhatsApp Web DOM load timed out after 25s for sim-4')
+      new Error('WhatsApp Web DOM load timed out after 25s for 971501234567')
     );
     expect(timeoutErr.code).toBe('DOM_LOAD_TIMEOUT');
     expect(timeoutErr.targetStage).toBe('TIMEOUT');

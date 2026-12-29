@@ -5,7 +5,7 @@ import { authFetch } from '../../utils/authFetch';
 import { resolveSocketUrl } from '../../config/socketConfig';
 import { getActiveSocketAuthToken } from '../../services/socketAuthSync';
 import { FLEET_SOCKET_PATH } from './whatsappFleet/fleetRoles.constants';
-import { resolveCanonicalPairingSimId } from './useWaWebLoadTimer';
+import { resolveCanonicalPairingPhoneDigits } from './useWaWebLoadTimer';
 import type { WhatsAppFleetAccount } from './tuiCampaigns.fp';
 import type { PairingMachineAction } from '../../features/whatsapp/pairingMachine.fp';
 import { formatCodeForDisplay } from './pairingModalHelpers.fp';
@@ -44,9 +44,9 @@ export function useWhatsAppPairingSocket({
       transports: ['websocket', 'polling'],
       ...(token ? { auth: { token } } : {}),
     });
-    const canonicalId = resolveCanonicalPairingSimId(account);
+    const canonicalPhoneDigits = resolveCanonicalPairingPhoneDigits(account);
 
-    const matchesSimId = (incomingId?: string, maskedMsisdn?: string): boolean => {
+    const matchesPhoneDigits = (incomingId?: string, maskedMsisdn?: string): boolean => {
       if (maskedMsisdn && (maskedMsisdn === account.id || maskedMsisdn === account.phone)) {
         return true;
       }
@@ -54,19 +54,19 @@ export function useWhatsAppPairingSocket({
       const normalized = incomingId.replace(/^session-/, '');
       return (
         incomingId === account.id ||
-        incomingId === canonicalId ||
+        incomingId === canonicalPhoneDigits ||
         normalized === account.id ||
-        normalized === canonicalId
+        normalized === canonicalPhoneDigits
       );
     };
 
-    const applyIntermediateStage = (nextStatus: string, simId: string) => {
+    const applyIntermediateStage = (nextStatus: string, phoneDigits: string) => {
       const info = INTERMEDIATE_STAGE_MAP[nextStatus];
       if (!info) return false;
       clearHandshakeTimeout();
       dispatch({ type: 'START_HANDSHAKE' });
       applyStageEvent({
-        simId,
+        phoneDigits,
         stage: nextStatus,
         message: info.message,
         progressPct: info.progressPct,
@@ -75,40 +75,40 @@ export function useWhatsAppPairingSocket({
     };
 
     const handlePairingCode = (payload: SocketPairingPayload) => {
-      if (payload?.simId && !matchesSimId(payload.simId)) return;
+      if (payload?.phoneDigits && !matchesPhoneDigits(payload.phoneDigits)) return;
       const rawCode = payload?.code ?? payload?.pairingCode;
       if (!rawCode) return;
       clearHandshakeTimeout();
       dispatch({ type: 'CODE_RECEIVED', code: formatCodeForDisplay(rawCode) });
     };
 
-    const handleStatusUpdate = (payload: { simId?: string; status?: string }) => {
-      if (!matchesSimId(payload?.simId)) return;
+    const handleStatusUpdate = (payload: { phoneDigits?: string; status?: string }) => {
+      if (!matchesPhoneDigits(payload?.phoneDigits)) return;
       const nextStatus = String(payload.status ?? '').toUpperCase();
       if (nextStatus === 'READY' || nextStatus === 'CONNECTED') {
         clearHandshakeTimeout();
         dispatch({ type: 'PAIRED' });
         onPaired?.();
-      } else if (payload.simId) {
-        applyIntermediateStage(nextStatus, payload.simId);
+      } else if (payload.phoneDigits) {
+        applyIntermediateStage(nextStatus, payload.phoneDigits);
       }
     };
 
     const handleFleetPairing = (payload: {
-      simId?: string;
+      phoneDigits?: string;
       status?: string;
       state?: string;
       code?: string | null;
       qr?: string | null;
       error?: string | null;
     }) => {
-      if (!matchesSimId(payload?.simId)) return;
+      if (!matchesPhoneDigits(payload?.phoneDigits)) return;
       const nextStatus = String(payload.status ?? payload.state ?? '').toUpperCase();
       if (nextStatus === 'READY' || nextStatus === 'CONNECTED') {
         clearHandshakeTimeout();
         dispatch({ type: 'PAIRED' });
         onPaired?.();
-      } else if (payload.simId && applyIntermediateStage(nextStatus, payload.simId)) {
+      } else if (payload.phoneDigits && applyIntermediateStage(nextStatus, payload.phoneDigits)) {
         return;
       } else if (nextStatus === 'CODE_READY' && payload.code) {
         clearHandshakeTimeout();
@@ -124,7 +124,7 @@ export function useWhatsAppPairingSocket({
     };
 
     const handleStageEvent = (payload: PairingStagePayload & { maskedMsisdn?: string }) => {
-      if (!matchesSimId(payload?.simId ?? payload?.sessionId, payload?.maskedMsisdn)) {
+      if (!matchesPhoneDigits(payload?.phoneDigits ?? payload?.sessionId, payload?.maskedMsisdn)) {
         return;
       }
       const stageUpper = String(payload?.stage ?? '').toUpperCase();
@@ -138,7 +138,7 @@ export function useWhatsAppPairingSocket({
     const handleReconnectHydrate = async () => {
       try {
         const res = await authFetch(
-          `/api/whatsapp/fleet/sims/${encodeURIComponent(canonicalId)}/pairing-status`
+          `/api/whatsapp/fleet/sims/${encodeURIComponent(canonicalPhoneDigits)}/pairing-status`
         );
         if (res.ok) {
           const statusJson = await res.json().catch(() => null);

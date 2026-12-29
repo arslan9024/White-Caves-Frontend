@@ -14,9 +14,9 @@ export type {
   FleetPairTriggerResponse,
 } from './fleetLinkBridge.types';
 
-export function buildFleetPairEndpoint(simId: string): string {
-  const cleanId = encodeURIComponent(simId.trim());
-  return `${FLEET_PAIR_ENDPOINT_PREFIX}/${cleanId}${FLEET_PAIR_ENDPOINT_SUFFIX}`;
+export function buildFleetPairEndpoint(phoneDigits: string): string {
+  const cleanPhoneDigits = encodeURIComponent(phoneDigits.trim());
+  return `${FLEET_PAIR_ENDPOINT_PREFIX}/${cleanPhoneDigits}${FLEET_PAIR_ENDPOINT_SUFFIX}`;
 }
 
 export function extractPairingCodeFromResponse(
@@ -59,7 +59,7 @@ export function normalizeFleetHealthSnapshot(
     syncing,
     needsPairing,
     isLinkedOnline,
-    primarySimId: primary?.simId ?? null,
+    primaryPhoneDigits: primary?.phoneDigits ?? null,
     primaryLabel: primary?.label ?? 'Primary WhatsApp SIM',
     primaryPairingCode,
     tone,

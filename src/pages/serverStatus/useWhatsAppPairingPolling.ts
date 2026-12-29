@@ -1,7 +1,7 @@
 // src/pages/serverStatus/useWhatsAppPairingPolling.ts (< 350 lines | AEG-042)
 import { useEffect } from 'react';
 import { authFetch } from '../../utils/authFetch';
-import { resolveCanonicalPairingSimId } from './useWaWebLoadTimer';
+import { resolveCanonicalPairingPhoneDigits } from './useWaWebLoadTimer';
 import type { WhatsAppFleetAccount } from './tuiCampaigns.fp';
 import type {
   PairingMachineAction,
@@ -30,14 +30,14 @@ export function useWhatsAppPairingPolling({
     if (!account || (phase !== 'CODE_READY' && phase !== 'QR_READY' && phase !== 'PREPARING')) {
       return;
     }
-    const canonicalId = resolveCanonicalPairingSimId(account);
+    const canonicalPhoneDigits = resolveCanonicalPairingPhoneDigits(account);
     let cancelled = false;
     let intervalId: number | null = null;
 
     const pollStatus = async () => {
       try {
         const res = await authFetch(
-          `/api/whatsapp/fleet/sims/${encodeURIComponent(canonicalId)}/pairing-status`
+          `/api/whatsapp/fleet/sims/${encodeURIComponent(canonicalPhoneDigits)}/pairing-status`
         );
         if (res.status === 429) {
           if (intervalId !== null) {

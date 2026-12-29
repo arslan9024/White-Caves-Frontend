@@ -32,13 +32,11 @@ vi.mock('socket.io-client', () => ({
 }));
 
 const MOCK_ACCOUNT: WhatsAppFleetAccount = {
-  id: 'sim-02-hunter',
-  name: 'Hunter SIM 02',
+  id: '971501234567',
+  label: 'Hunter SIM 02',
   phone: '+971501234567',
-  status: 'UNPAIRED',
-  messagesSent: 0,
-  messagesFailed: 0,
-  dailyLimit: 100,
+  role: 'HUNTER',
+  status: 'OFFLINE',
 };
 
 describe('useWhatsAppPairing', () => {
@@ -74,7 +72,7 @@ describe('useWhatsAppPairing', () => {
     });
 
     expect(mockAuthFetch).toHaveBeenCalledWith(
-      '/api/whatsapp/fleet/sim-02-hunter/pair',
+      '/api/whatsapp/fleet/971501234567/pair',
       expect.objectContaining({
         method: 'POST',
         body: JSON.stringify({ method: 'qr', phone: '+971501234567', forceFreshPair: true }),
@@ -82,7 +80,7 @@ describe('useWhatsAppPairing', () => {
     );
     expect(result.current.phase).toBe('QR_READY');
     expect(result.current.qrDataUrl).toBe('mock-qr-payload');
-    expect(result.current.maskedPhone).toBe('+971501234567');
+    expect(result.current.maskedPhone).toBe('+971***4567');
   });
 
   it('transitions to CODE_READY when Socket.io whatsapp:pairing_code arrives first', async () => {
@@ -100,7 +98,7 @@ describe('useWhatsAppPairing', () => {
     act(() => {
       const handlers = socketHandlers.get('whatsapp:pairing_code') ?? [];
       for (const h of handlers) {
-        h({ simId: 'sim-02-hunter', code: '87654321' });
+        h({ phoneDigits: '971501234567', code: '87654321' });
       }
     });
 
@@ -161,7 +159,7 @@ describe('useWhatsAppPairing', () => {
         success: true,
         inProgress: true,
         stage: {
-          simId: 'sim-02-hunter',
+          phoneDigits: '971501234567',
           stage: 'LAUNCHING_BROWSER',
           progressPct: 30,
           message: 'Launching headless browser...',
@@ -178,7 +176,7 @@ describe('useWhatsAppPairing', () => {
 
     expect(mockAuthFetch).toHaveBeenCalledTimes(1);
     expect(mockAuthFetch).toHaveBeenCalledWith(
-      '/api/whatsapp/fleet/sims/sim-02-hunter/pairing-status'
+      '/api/whatsapp/fleet/sims/971501234567/pairing-status'
     );
     expect(result.current.phase).toBe('PREPARING');
     expect(result.current.stage).toBe('LAUNCHING_BROWSER');
@@ -204,7 +202,7 @@ describe('useWhatsAppPairing', () => {
       const handlers = socketHandlers.get('whatsapp:session:stage') ?? [];
       for (const h of handlers) {
         h({
-          simId: 'sim-02-hunter',
+          phoneDigits: '971501234567',
           stage: 'CODE_READY',
           progressPct: 85,
           pairingCode: '11223344',

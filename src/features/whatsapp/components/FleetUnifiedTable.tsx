@@ -5,16 +5,17 @@
 
 import React from 'react';
 import type { FleetSim } from '../types/fleet.types';
+import { resolveSimSlotIndex } from '../logic/fleetMapStore.fp';
 import { FleetSimRow } from './FleetSimRow';
 import { AEGIS_TABLE } from '../../../styles/aegisTokens.styles';
 
 export interface FleetUnifiedTableProps {
   readonly sims: readonly FleetSim[];
-  readonly onPair: (simId: string) => void;
+  readonly onPair: (phoneDigits: string) => void;
   readonly onEdit: (sim: FleetSim) => void;
-  readonly onSyncVault: (simId: string) => void;
-  readonly onDisconnect: (simId: string) => void;
-  readonly onDelete: (simId: string) => void;
+  readonly onSyncVault: (phoneDigits: string) => void;
+  readonly onDisconnect: (phoneDigits: string) => void;
+  readonly onDelete: (phoneDigits: string) => void;
 }
 
 export const FleetUnifiedTable: React.FC<FleetUnifiedTableProps> = ({
@@ -45,18 +46,24 @@ export const FleetUnifiedTable: React.FC<FleetUnifiedTableProps> = ({
               </td>
             </tr>
           ) : (
-            sims.map((sim, idx) => (
-              <FleetSimRow
-                key={sim.simId}
-                sim={sim}
-                isPinnedMaster={idx === 0 && sim.role === 'MASTER' && sim.status === 'READY'}
-                onPair={onPair}
-                onEdit={onEdit}
-                onSyncVault={onSyncVault}
-                onDisconnect={onDisconnect}
-                onDelete={onDelete}
-              />
-            ))
+            sims.map(sim => {
+              const slotIndex = resolveSimSlotIndex(sims, sim.phoneDigits);
+              return (
+                <FleetSimRow
+                  key={sim.phoneDigits}
+                  sim={sim}
+                  slotIndex={slotIndex}
+                  isPinnedMaster={
+                    slotIndex === 0 && sim.role === 'MASTER' && sim.status === 'READY'
+                  }
+                  onPair={onPair}
+                  onEdit={onEdit}
+                  onSyncVault={onSyncVault}
+                  onDisconnect={onDisconnect}
+                  onDelete={onDelete}
+                />
+              );
+            })
           )}
         </tbody>
       </table>

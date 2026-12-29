@@ -24,10 +24,10 @@ const ACTIVE_END_MIN = 20 * 60; // 20:00 GST
 
 export function isSimUnderReviewLock(
   status?: string | null,
-  simIdOrPhone?: string | null
+  phoneOrMasked?: string | null
 ): boolean {
   if (String(status ?? '').toUpperCase() === 'UNDER_REVIEW') return true;
-  const digits = String(simIdOrPhone ?? '').replace(/\D/g, '');
+  const digits = String(phoneOrMasked ?? '').replace(/\D/g, '');
   return digits.endsWith('6136');
 }
 
@@ -48,12 +48,12 @@ export function resolveDubaiCurfewWindow(now: Date = new Date()): {
 
 export function resolveFleetDispatchBadge(input: {
   readonly status?: string | null;
-  readonly simIdOrPhone?: string | null;
+  readonly phoneOrMasked?: string | null;
   readonly serverDispatchMode?: FleetDispatchMode | null;
   readonly nextDispatchWindowLabel?: string | null;
   readonly now?: Date;
 }): FleetDispatchBadgeMeta {
-  const locked = isSimUnderReviewLock(input.status, input.simIdOrPhone);
+  const locked = isSimUnderReviewLock(input.status, input.phoneOrMasked);
   if (locked || input.serverDispatchMode === 'UNDER_REVIEW') {
     return {
       mode: 'UNDER_REVIEW',

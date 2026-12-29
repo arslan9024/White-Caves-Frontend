@@ -6,18 +6,18 @@ export type Inbox3HeatFilter = 'ALL' | Inbox3HeatTier;
 
 export interface Inbox3ThreadSummary {
   id: string;
-  simId: string;
+  phoneDigits: string;
   heatTier: Inbox3HeatTier;
   unreadCount: number;
 }
 
 export function filterInbox3Threads<T extends Inbox3ThreadSummary>(
   threads: readonly T[],
-  simFilter: string,
+  phoneDigitsFilter: string,
   heatFilter: Inbox3HeatFilter
 ): T[] {
   return threads.filter(t => {
-    const simMatch = simFilter === 'ALL' || t.simId === simFilter;
+    const simMatch = phoneDigitsFilter === 'ALL' || t.phoneDigits === phoneDigitsFilter;
     const heatMatch = heatFilter === 'ALL' || t.heatTier === heatFilter;
     return simMatch && heatMatch;
   });

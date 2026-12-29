@@ -1,13 +1,14 @@
-// src/components/whatsapp/Inbox3ControlBar.tsx (< 200 lines | AEG-042 & AEG-056)
+// src/components/WhatsApp/Inbox3ControlBar.tsx (< 200 lines | AEG-042 & AEG-056)
 import React from 'react';
 import { Flame, PauseCircle, Play, FlaskConical } from 'lucide-react';
+import { maskPhoneDigitsForDisplay } from '../../../shared/domain/whatsappPhoneDigits.fp';
 
 export interface Inbox3ControlBarProps {
-  readonly simIds: readonly string[];
+  readonly phoneDigitsList: readonly string[];
   readonly simFilter: string;
   readonly heatFilter: string;
   readonly quietHoursActive: boolean;
-  readonly onSimFilterChange: (simId: string) => void;
+  readonly onSimFilterChange: (phoneDigits: string) => void;
   readonly onHeatFilterChange: (heat: string) => void;
   readonly onRunDryRun: () => void;
   readonly onStartLiveDispatch: () => void;
@@ -16,7 +17,7 @@ export interface Inbox3ControlBarProps {
 const HEAT_TIERS = ['ALL', 'ICE_COLD', 'COLD', 'WARM', 'HOT'] as const;
 
 export const Inbox3ControlBar: React.FC<Inbox3ControlBarProps> = ({
-  simIds,
+  phoneDigitsList,
   simFilter,
   heatFilter,
   quietHoursActive,
@@ -33,9 +34,9 @@ export const Inbox3ControlBar: React.FC<Inbox3ControlBarProps> = ({
         className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-800 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
       >
         <option value="ALL">All SIMs</option>
-        {simIds.map(id => (
-          <option key={id} value={id}>
-            {id}
+        {phoneDigitsList.map(phoneDigits => (
+          <option key={phoneDigits} value={phoneDigits}>
+            {maskPhoneDigitsForDisplay(phoneDigits)}
           </option>
         ))}
       </select>

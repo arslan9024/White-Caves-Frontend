@@ -32,7 +32,7 @@ import {
   useWaWebLoadTimer,
   usePurgeCacheAndRetry,
   useRateLimitTicker,
-  resolveCanonicalPairingSimId as resolveCanonicalSimId,
+  resolveCanonicalPairingPhoneDigits,
 } from './useWaWebLoadTimer';
 import { reconcileSimOnClose } from '../../features/whatsapp/fleetSelectors.fp';
 
@@ -98,7 +98,7 @@ export function useWhatsAppPairing(
     clearHandshakeTimeout();
     abortActiveRequest();
     reconcileSimOnClose(
-      account ? resolveCanonicalSimId(account) : null,
+      account ? resolveCanonicalPairingPhoneDigits(account) : null,
       authFetch,
       onPairedRef.current
     );
@@ -127,17 +127,20 @@ export function useWhatsAppPairing(
       }, HANDSHAKE_TIMEOUT_MS);
 
       try {
-        const canonicalId = resolveCanonicalSimId(account);
-        const res = await authFetch(`/api/whatsapp/fleet/${encodeURIComponent(canonicalId)}/pair`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            method: tab,
-            phone: account.phone,
-            forceFreshPair: targetMode === 'pair',
-          }),
-          signal: controller.signal,
-        });
+        const canonicalPhoneDigits = resolveCanonicalPairingPhoneDigits(account);
+        const res = await authFetch(
+          `/api/whatsapp/fleet/${encodeURIComponent(canonicalPhoneDigits)}/pair`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              method: tab,
+              phone: account.phone,
+              forceFreshPair: targetMode === 'pair',
+            }),
+            signal: controller.signal,
+          }
+        );
 
         const json = (await res.json().catch(() => null)) as FleetPairApiResponse | null;
         const resolution = resolvePairApiResponse(res.status, res.ok, json, tab, targetMode);
@@ -245,10 +248,10 @@ export function useWhatsAppPairing(
 
     let cancelled = false;
     const initOrHydrate = async () => {
-      const canonicalId = resolveCanonicalSimId(currentAccount);
+      const canonicalPhoneDigits = resolveCanonicalPairingPhoneDigits(currentAccount);
       try {
         const res = await authFetch(
-          `/api/whatsapp/fleet/sims/${encodeURIComponent(canonicalId)}/pairing-status`
+          `/api/whatsapp/fleet/sims/${encodeURIComponent(canonicalPhoneDigits)}/pairing-status`
         );
         if (!cancelled && res.ok) {
           const statusJson = await res.json().catch(() => null);
@@ -317,7 +320,7 @@ export function useWhatsAppPairing(
   );
 
   const purgeCacheAndRetry = usePurgeCacheAndRetry(
-    account ? resolveCanonicalSimId(account) : null,
+    account ? resolveCanonicalPairingPhoneDigits(account) : null,
     retry
   );
 

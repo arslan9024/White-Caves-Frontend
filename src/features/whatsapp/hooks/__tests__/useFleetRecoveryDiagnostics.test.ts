@@ -37,7 +37,7 @@ describe('useFleetRecoveryDiagnostics', () => {
 
     act(() => {
       emitSocketEvent('whatsapp:fleet_recovery_error', {
-        sessionId: 'session-master',
+        sessionId: 'session-971505760056',
         maskedPhone: '***0056',
         errorCode: 'BROWSER_LAUNCH_FAILED',
         message: 'SingletonLock detected',
@@ -46,7 +46,7 @@ describe('useFleetRecoveryDiagnostics', () => {
 
     expect(result.current.error).toEqual(
       expect.objectContaining({
-        sessionId: 'session-master',
+        sessionId: 'session-971505760056',
         maskedPhone: '***0056',
         errorCode: 'BROWSER_LAUNCH_FAILED',
         message: 'SingletonLock detected',
@@ -66,7 +66,8 @@ describe('useFleetRecoveryDiagnostics', () => {
     act(() => {
       emitSocketEvent('whatsapp:fleet_health', {
         status: 'FAILED',
-        simId: '***9886',
+        phoneDigits: '971589969886',
+        maskedPhone: '***9886',
         errorDetail: 'Chromium exited unexpectedly',
       });
     });

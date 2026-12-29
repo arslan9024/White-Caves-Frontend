@@ -7,7 +7,7 @@ import { WHATSAPP_FLEET_API_ROUTES } from './whatsappFleetApi.constants';
 
 export interface FleetSimRow {
   id?: string;
-  simId?: string;
+  phoneDigits?: string;
   phone?: string;
   phoneNumber?: string;
   phoneE164?: string;
@@ -43,8 +43,8 @@ function getTimestampMs(value: string | number | null | undefined): number {
   return 0;
 }
 
-function resolveSimId(row: FleetSimRow): string {
-  return String(row.simId ?? row.id ?? '').trim();
+function resolvePhoneDigits(row: FleetSimRow): string {
+  return String(row.phoneDigits ?? row.id ?? '').trim();
 }
 
 function resolvePhoneDisplay(row: FleetSimRow): string {
@@ -58,23 +58,23 @@ function resolvePhoneSuffix(row: FleetSimRow): string {
 
 /**
  * Filters out ***0000 ghost rows (unless actively INITIALIZING/PAIRING),
- * deduplicates by normalized phone suffix + simId using a Map,
+ * deduplicates by normalized phone suffix + phoneDigits using a Map,
  * and sorts fresh-first (most recently connected/updated READY SIM at index 0).
  */
 export function selectSortedFleetRows<T extends FleetSimRow>(rows: readonly T[]): T[] {
   const deduped = new Map<string, T>();
 
   for (const row of rows) {
-    const simId = resolveSimId(row);
+    const phoneDigits = resolvePhoneDigits(row);
     const status = String(row.status ?? '').toUpperCase();
     const phone = resolvePhoneDisplay(row);
     const isActivelyPairing = status === 'INITIALIZING' || status === 'PAIRING';
 
-    if (!simId) continue;
+    if (!phoneDigits) continue;
     if (phone.endsWith('0000') && !isActivelyPairing) continue;
 
     const suffix = resolvePhoneSuffix(row);
-    const dedupeKey = suffix ? `${suffix}:${simId}` : simId;
+    const dedupeKey = suffix ? `${suffix}:${phoneDigits}` : phoneDigits;
 
     const existing = deduped.get(dedupeKey);
     if (!existing) {
@@ -128,7 +128,7 @@ export function selectSortedFleetRows<T extends FleetSimRow>(rows: readonly T[])
       return tsB - tsA;
     }
 
-    return resolveSimId(a).localeCompare(resolveSimId(b));
+    return resolvePhoneDigits(a).localeCompare(resolvePhoneDigits(b));
   });
 }
 
@@ -153,12 +153,12 @@ export function computeFleetTelemetry<T extends FleetSimRow>(
  * Triggers live socket + MSISDN reconciliation on pairing modal close.
  */
 export function reconcileSimOnClose(
-  simId: string | null | undefined,
+  phoneDigits: string | null | undefined,
   fetcher: (url: string, init?: RequestInit) => Promise<unknown>,
   onPaired?: () => void
 ): void {
-  if (!simId) return;
-  void fetcher(WHATSAPP_FLEET_API_ROUTES.simReconcile(simId), {
+  if (!phoneDigits) return;
+  void fetcher(WHATSAPP_FLEET_API_ROUTES.simReconcile(phoneDigits), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({}),
@@ -167,10 +167,13 @@ export function reconcileSimOnClose(
     .catch(() => undefined);
 }
 
-export const formatSimDisplayLabel = (simId: string): string => {
-  const match = /^sim-(\d+)$/i.exec(simId.trim());
-  if (match) {
-    return `SIM #${Number(match[1]) + 1}`;
+export const formatSimDisplayLabel = (phoneDigits: string, slotIndex?: number): string => {
+  if (typeof slotIndex === 'number' && slotIndex >= 0) {
+    return `Slot #${slotIndex + 1}`;
   }
-  return simId;
+  const digits = phoneDigits.replace(/\D/g, '');
+  if (digits.length >= 4) {
+    return `***${digits.slice(-4)}`;
+  }
+  return phoneDigits;
 };

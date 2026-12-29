@@ -45,12 +45,12 @@ export const Inbox3FleetStatusStrip: React.FC<Inbox3FleetStatusStripProps> = ({ 
   }, [apiBase]);
 
   const handleTriggerPair = useCallback(async () => {
-    if (!summary.primarySimId || pairingBusy) return;
+    if (!summary.primaryPhoneDigits || pairingBusy) return;
     setPairingBusy(true);
     setPairNotice(null);
     try {
       const res = await executeApiFetch<FleetPairTriggerResponse>({
-        url: `${apiBase}${buildFleetPairEndpoint(summary.primarySimId)}`,
+        url: `${apiBase}${buildFleetPairEndpoint(summary.primaryPhoneDigits)}`,
         method: 'POST',
         maxRetries: 0,
       });
@@ -67,7 +67,7 @@ export const Inbox3FleetStatusStrip: React.FC<Inbox3FleetStatusStripProps> = ({ 
     } finally {
       setPairingBusy(false);
     }
-  }, [apiBase, fetchFleetHealth, pairingBusy, summary.primarySimId]);
+  }, [apiBase, fetchFleetHealth, pairingBusy, summary.primaryPhoneDigits]);
 
   useEffect(() => {
     void fetchFleetHealth();
@@ -103,7 +103,7 @@ export const Inbox3FleetStatusStrip: React.FC<Inbox3FleetStatusStripProps> = ({ 
       </div>
 
       <div className="flex items-center gap-2">
-        {!summary.isLinkedOnline && summary.primarySimId && (
+        {!summary.isLinkedOnline && summary.primaryPhoneDigits && (
           <button
             type="button"
             onClick={() => void handleTriggerPair()}

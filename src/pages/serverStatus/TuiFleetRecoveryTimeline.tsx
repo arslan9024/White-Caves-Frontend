@@ -16,8 +16,8 @@ interface TuiFleetRecoveryTimelineProps {
   recoveryEvents: Record<string, WhatsAppSessionRecoveryEventDto[]>;
   actionBusySim: string | null;
   feedbackMsg: string | null;
-  onResetCooldown: (simId: string) => void;
-  onVerifyVault: (simId: string) => void;
+  onResetCooldown: (phoneDigits: string) => void;
+  onVerifyVault: (phoneDigits: string) => void;
 }
 
 export const TuiFleetRecoveryTimeline: React.FC<TuiFleetRecoveryTimelineProps> = React.memo(
@@ -39,13 +39,13 @@ export const TuiFleetRecoveryTimeline: React.FC<TuiFleetRecoveryTimelineProps> =
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
           {sims.map(sim => {
-            const underReview = sim.status === 'UNDER_REVIEW' || isSimUnderReview(sim.simId);
-            const busy = actionBusySim === sim.simId;
-            const events = recoveryEvents[sim.simId] ?? [];
+            const underReview = sim.status === 'UNDER_REVIEW' || isSimUnderReview(sim.phoneDigits);
+            const busy = actionBusySim === sim.phoneDigits;
+            const events = recoveryEvents[sim.phoneDigits] ?? [];
 
             return (
               <div
-                key={sim.simId}
+                key={sim.phoneDigits}
                 className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2.5 space-y-2"
               >
                 <div className="flex items-center justify-between gap-2">
@@ -72,7 +72,7 @@ export const TuiFleetRecoveryTimeline: React.FC<TuiFleetRecoveryTimelineProps> =
                   <button
                     type="button"
                     disabled={underReview || busy}
-                    onClick={() => onResetCooldown(sim.simId)}
+                    onClick={() => onResetCooldown(sim.phoneDigits)}
                     className="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1 rounded text-[10px] font-mono border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     {underReview ? (
@@ -85,7 +85,7 @@ export const TuiFleetRecoveryTimeline: React.FC<TuiFleetRecoveryTimelineProps> =
                   <button
                     type="button"
                     disabled={underReview || busy}
-                    onClick={() => onVerifyVault(sim.simId)}
+                    onClick={() => onVerifyVault(sim.phoneDigits)}
                     className="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1 rounded text-[10px] font-mono border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     <ShieldCheck className="w-3 h-3" />
@@ -97,7 +97,7 @@ export const TuiFleetRecoveryTimeline: React.FC<TuiFleetRecoveryTimelineProps> =
                   <div className="max-h-24 overflow-y-auto space-y-1 pt-1 border-t border-slate-100 dark:border-slate-800">
                     {events.slice(0, 5).map(ev => (
                       <div
-                        key={`${ev.simId}-${ev.pairingGeneration}`}
+                        key={`${ev.phoneDigits}-${ev.pairingGeneration}`}
                         className="flex items-center justify-between text-[10px] font-mono text-slate-500 dark:text-slate-400"
                       >
                         <span className="px-1 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">

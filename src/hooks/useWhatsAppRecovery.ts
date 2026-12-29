@@ -7,11 +7,14 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
+import { COMPANY_CONFIG } from '../../shared/contracts/company.config';
+import { toCanonicalPhoneDigits } from '../../shared/domain/whatsappPhoneDigits.fp';
 
 export type RecoveryStatusBadge =
   'IDLE' | 'RECOVERING' | 'READY' | 'NEEDS_PAIRING' | 'DISCONNECTED' | 'COOLDOWN';
 
 export interface WhatsAppRecoveryState {
+  readonly phoneDigits: string;
   readonly sessionId: string;
   readonly statusBadge: RecoveryStatusBadge;
   readonly progress: number;
@@ -24,10 +27,15 @@ export interface WhatsAppRecoveryState {
 }
 
 const WATCHDOG_TIMEOUT_MS = 30_000;
+const MASTER_PHONE_DIGITS = COMPANY_CONFIG.WHATSAPP_NUMBER.replace(/\D/g, '');
 
-export function useWhatsAppRecovery(simId = 'session-master', isOpen = true) {
+export function useWhatsAppRecovery(phoneDigits = MASTER_PHONE_DIGITS, isOpen = true) {
+  const canonicalPhoneDigits = toCanonicalPhoneDigits(phoneDigits, true) || MASTER_PHONE_DIGITS;
+  const targetSessionId = `session-${canonicalPhoneDigits}`;
+
   const [state, setState] = useState<WhatsAppRecoveryState>({
-    sessionId: simId,
+    phoneDigits: canonicalPhoneDigits,
+    sessionId: targetSessionId,
     statusBadge: 'IDLE',
     progress: 0,
     isRecovering: false,
@@ -69,7 +77,7 @@ export function useWhatsAppRecovery(simId = 'session-master', isOpen = true) {
       const json = (await res.json()) as {
         data?: {
           sims?: Array<{
-            simId?: string;
+            phoneDigits?: string;
             sessionId?: string;
             status?: string;
             lastHeartbeatAt?: string;
@@ -79,7 +87,12 @@ export function useWhatsAppRecovery(simId = 'session-master', isOpen = true) {
       };
       const sims = json.data?.sims ?? [];
       const target =
-        sims.find(s => s.sessionId === simId || s.simId === simId || s.isPrimaryMaster) ?? sims[0];
+        sims.find(
+          s =>
+            s.phoneDigits === canonicalPhoneDigits ||
+            s.sessionId === targetSessionId ||
+            s.isPrimaryMaster
+        ) ?? sims[0];
       if (!target) return;
 
       const rawStatus = String(
@@ -96,7 +109,7 @@ export function useWhatsAppRecovery(simId = 'session-master', isOpen = true) {
     } catch {
       // Non-fatal hydration failure; socket events will update state
     }
-  }, [simId]);
+  }, [canonicalPhoneDigits, targetSessionId]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -105,13 +118,15 @@ export function useWhatsAppRecovery(simId = 'session-master', isOpen = true) {
     const socket: Socket = io({ withCredentials: true, transports: ['websocket', 'polling'] });
 
     const handleStage = (payload: {
+      phoneDigits?: string;
       sessionId?: string;
       stage?: string;
       progress?: number;
       lastHeartbeatAt?: string;
       errorDetail?: string;
     }) => {
-      if (payload.sessionId && payload.sessionId !== simId) return;
+      if (payload.phoneDigits && payload.phoneDigits !== canonicalPhoneDigits) return;
+      if (payload.sessionId && payload.sessionId !== targetSessionId) return;
       const nextProgress = typeof payload.progress === 'number' ? payload.progress : 0;
       const stageUpper = String(payload.stage ?? 'RECOVERING').toUpperCase() as RecoveryStatusBadge;
       const recovering = stageUpper === 'RECOVERING' || (nextProgress > 0 && nextProgress < 100);
@@ -132,8 +147,13 @@ export function useWhatsAppRecovery(simId = 'session-master', isOpen = true) {
       }));
     };
 
-    const handlePairingCode = (payload: { sessionId?: string; code?: string }) => {
-      if (payload.sessionId && payload.sessionId !== simId) return;
+    const handlePairingCode = (payload: {
+      phoneDigits?: string;
+      sessionId?: string;
+      code?: string;
+    }) => {
+      if (payload.phoneDigits && payload.phoneDigits !== canonicalPhoneDigits) return;
+      if (payload.sessionId && payload.sessionId !== targetSessionId) return;
       clearWatchdog();
       setState(prev => ({
         ...prev,
@@ -155,7 +175,7 @@ export function useWhatsAppRecovery(simId = 'session-master', isOpen = true) {
       socket.off('whatsapp:pairing:code', handlePairingCode);
       socket.disconnect();
     };
-  }, [armWatchdog, clearWatchdog, hydrateHealth, isOpen, simId]);
+  }, [armWatchdog, canonicalPhoneDigits, clearWatchdog, hydrateHealth, isOpen, targetSessionId]);
 
   const triggerRecover = useCallback(async () => {
     setState(prev => ({
@@ -169,9 +189,9 @@ export function useWhatsAppRecovery(simId = 'session-master', isOpen = true) {
     armWatchdog();
 
     const endpoint =
-      simId === 'session-master'
+      canonicalPhoneDigits === MASTER_PHONE_DIGITS
         ? '/api/whatsapp/fleet/master/recover'
-        : `/api/whatsapp/fleet/${encodeURIComponent(simId)}/recover`;
+        : `/api/whatsapp/fleet/${encodeURIComponent(canonicalPhoneDigits)}/recover`;
 
     const res = await fetch(endpoint, { method: 'POST', credentials: 'include' });
     if (!res.ok && res.status !== 202) {
@@ -185,7 +205,7 @@ export function useWhatsAppRecovery(simId = 'session-master', isOpen = true) {
         errorDetail: `Recovery request failed (${res.status})`,
       }));
     }
-  }, [armWatchdog, clearWatchdog, simId]);
+  }, [armWatchdog, canonicalPhoneDigits, clearWatchdog]);
 
   const triggerForceUnlink = useCallback(async () => {
     clearWatchdog();
@@ -198,10 +218,13 @@ export function useWhatsAppRecovery(simId = 'session-master', isOpen = true) {
       errorDetail: null,
     }));
 
-    const res = await fetch(`/api/whatsapp/fleet/${encodeURIComponent(simId)}/force-unlink`, {
-      method: 'POST',
-      credentials: 'include',
-    });
+    const res = await fetch(
+      `/api/whatsapp/fleet/${encodeURIComponent(canonicalPhoneDigits)}/force-unlink`,
+      {
+        method: 'POST',
+        credentials: 'include',
+      }
+    );
     if (res.ok) {
       const json = (await res.json()) as { pairingResult?: { code?: string } };
       setState(prev => ({
@@ -213,7 +236,7 @@ export function useWhatsAppRecovery(simId = 'session-master', isOpen = true) {
         canForceUnlink: true,
       }));
     }
-  }, [clearWatchdog, simId]);
+  }, [canonicalPhoneDigits, clearWatchdog]);
 
   return {
     ...state,

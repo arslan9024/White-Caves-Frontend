@@ -17,7 +17,7 @@ const INITIAL_STATE: PostPairingLifecycleState = {
 };
 
 export function usePostPairingLiveSync(
-  targetSimId: string,
+  targetPhoneDigits: string,
   onRefreshHealth?: () => Promise<void> | void
 ) {
   const [lifecycle, setLifecycle] = useState<PostPairingLifecycleState>(INITIAL_STATE);
@@ -25,13 +25,21 @@ export function usePostPairingLiveSync(
 
   const handleEvent = useCallback(
     (payload: PostPairingFleetEvent) => {
-      const eventSim = String(payload.simId ?? payload.sessionId ?? '').trim();
-      if (targetSimId && eventSim && eventSim !== targetSimId && eventSim !== 'session-master') {
+      const normalizedTarget = targetPhoneDigits.replace(/^session-/, '').trim();
+      const eventPhoneDigits = String(payload.phoneDigits ?? payload.sessionId ?? '')
+        .replace(/^session-/, '')
+        .trim();
+      if (
+        normalizedTarget &&
+        eventPhoneDigits &&
+        eventPhoneDigits !== normalizedTarget &&
+        eventPhoneDigits !== 'master'
+      ) {
         return;
       }
       setLifecycle(prev => reconcilePostPairingState(prev, payload));
     },
-    [targetSimId]
+    [targetPhoneDigits]
   );
 
   useEffect(() => {

@@ -2,12 +2,19 @@
 // FILE: White-Caves-Frontend/src/features/whatsapp/WhatsAppFleetPage.tsx
 // AEGIS V6.0 | Unified Fleet Workspace + Map Sync (< 210 lines, AEG-042)
 import { WHATSAPP_FLEET_API_ROUTES } from './whatsappFleetApi.constants';
+import { maskPhoneDigitsForDisplay } from '../../../shared/domain/whatsappPhoneDigits.fp';
 // ============================================================================
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { authFetch } from '../../utils/authFetch';
 import { io, type Socket } from 'socket.io-client';
-import type { FleetFilterTab, FleetRoleFilter, FleetSim, FleetSimMap, PairingStageEvent } from './types/fleet.types';
+import type {
+  FleetFilterTab,
+  FleetRoleFilter,
+  FleetSim,
+  FleetSimMap,
+  PairingStageEvent,
+} from './types/fleet.types';
 import {
   applyLiveStatusEventToMap,
   applyStageEventToMap,
@@ -16,6 +23,7 @@ import {
   removeFleetSim,
   selectFilteredSortedSims,
   upsertFleetSim,
+  toFleetTelemetryEntityMap,
   type LiveFleetStatusPayload,
 } from './logic/fleetMapStore.fp';
 import { FleetCommandHeader } from './components/FleetCommandHeader';
@@ -24,7 +32,7 @@ import { FleetSimCrudModal } from './components/FleetSimCrudModal';
 import { FleetReconnectModal } from './components/FleetReconnectModal';
 import { FleetUnifiedTable } from './components/FleetUnifiedTable';
 import { TuiWhatsAppPairingModal } from '../../pages/serverStatus/TuiWhatsAppPairingModal';
-import { selectFleetTelemetry, type FleetSimEntity } from './store/fleetStore.fp';
+import { selectFleetTelemetry } from './store/fleetStore.fp';
 import './WhatsAppFleetPage.css';
 
 export const WhatsAppFleetPage: React.FC = () => {
@@ -35,8 +43,8 @@ export const WhatsAppFleetPage: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<FleetFilterTab>('ALL');
   const [roleFilter, setRoleFilter] = useState<FleetRoleFilter>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [pairingSimId, setPairingSimId] = useState<string | null>(null);
-  const [reconnectSimId, setReconnectSimId] = useState<string | null>(null);
+  const [pairingPhoneDigits, setPairingPhoneDigits] = useState<string | null>(null);
+  const [reconnectPhoneDigits, setReconnectPhoneDigits] = useState<string | null>(null);
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
   const [socket, setSocket] = useState<Socket | null>(null);
   const [socketConnected, setSocketConnected] = useState<boolean>(false);
@@ -59,7 +67,7 @@ export const WhatsAppFleetPage: React.FC = () => {
     const handleLiveStatus = (payload: LiveFleetStatusPayload & { sims?: FleetSim[] }) => {
       if (Array.isArray(payload?.sims)) {
         setFleetMap(hydrateFleetMap(payload.sims));
-      } else if (payload?.simId || payload?.sessionId) {
+      } else if (payload?.phoneDigits || payload?.sessionId) {
         setFleetMap(prev => applyLiveStatusEventToMap(prev, payload));
       } else {
         void fetchFleetHealth();
@@ -88,10 +96,10 @@ export const WhatsAppFleetPage: React.FC = () => {
     });
     s.on(
       'whatsapp:fleet:fallback-pairing',
-      (payload: { simId?: string; autoOpenDrawer?: boolean }) => {
-        if (payload?.simId && payload?.autoOpenDrawer) {
-          setReconnectSimId(null);
-          setPairingSimId(payload.simId);
+      (payload: { phoneDigits?: string; autoOpenDrawer?: boolean }) => {
+        if (payload?.phoneDigits && payload?.autoOpenDrawer) {
+          setReconnectPhoneDigits(null);
+          setPairingPhoneDigits(payload.phoneDigits);
         }
       }
     );
@@ -106,22 +114,23 @@ export const WhatsAppFleetPage: React.FC = () => {
     () => selectFilteredSortedSims(fleetMap, statusFilter, searchQuery, roleFilter),
     [fleetMap, statusFilter, searchQuery, roleFilter]
   );
-  const allSimsSorted = useMemo(() => selectFilteredSortedSims(fleetMap, 'ALL', ''), [fleetMap]);
-  const activePairingSim = pairingSimId ? (fleetMap.get(pairingSimId) ?? null) : null;
-  const activeReconnectSim = reconnectSimId ? (fleetMap.get(reconnectSimId) ?? null) : null;
+  const activePairingSim = pairingPhoneDigits ? (fleetMap.get(pairingPhoneDigits) ?? null) : null;
+  const activeReconnectSim = reconnectPhoneDigits
+    ? (fleetMap.get(reconnectPhoneDigits) ?? null)
+    : null;
   const pairingAccount = useMemo(
     () =>
       activePairingSim
         ? {
-            id: activePairingSim.simId,
+            id: activePairingSim.phoneDigits,
             phone: activePairingSim.phoneNumber ?? '',
-            label: activePairingSim.label ?? activePairingSim.simId,
+            label: activePairingSim.label ?? activePairingSim.phoneDigits,
             role: activePairingSim.role,
             status: activePairingSim.status,
           }
         : null,
     [
-      activePairingSim?.simId,
+      activePairingSim?.phoneDigits,
       activePairingSim?.phoneNumber,
       activePairingSim?.label,
       activePairingSim?.role,
@@ -129,27 +138,10 @@ export const WhatsAppFleetPage: React.FC = () => {
     ]
   );
 
-  const telemetry = useMemo(() => {
-    const entityMap = new Map<string, FleetSimEntity>();
-    for (const [id, sim] of fleetMap.entries()) {
-      entityMap.set(id, {
-        id,
-        slotIndex: 0,
-        label: sim.label,
-        role: (sim.role as FleetSimEntity['role']) || 'AGENT',
-        phoneMasked: sim.maskedPhone,
-        phoneHash: '',
-        status: (sim.status as FleetSimEntity['status']) || 'DISCONNECTED',
-        deviceLinked: sim.deviceLinked,
-        dailySent: 0,
-        dailyCap: 0,
-        vaultShards: '',
-        connectedAt: sim.updatedAt ? Date.parse(sim.updatedAt) : null,
-        lastHeartbeatAt: sim.updatedAt ? Date.parse(sim.updatedAt) : Date.now(),
-      });
-    }
-    return selectFleetTelemetry(entityMap);
-  }, [fleetMap]);
+  const telemetry = useMemo(
+    () => selectFleetTelemetry(toFleetTelemetryEntityMap(fleetMap)),
+    [fleetMap]
+  );
 
   const handleReconcile = useCallback(async () => {
     setIsReconciling(true);
@@ -160,13 +152,13 @@ export const WhatsAppFleetPage: React.FC = () => {
     }
   }, [fetchFleetHealth]);
 
-  const handleSyncVault = useCallback((simId: string) => {
-    setReconnectSimId(simId);
+  const handleSyncVault = useCallback((phoneDigits: string) => {
+    setReconnectPhoneDigits(phoneDigits);
   }, []);
 
   const handleExecuteReconnect = useCallback(
     async (
-      simId: string
+      phoneDigits: string
     ): Promise<{
       ok: boolean;
       status?: string;
@@ -176,7 +168,7 @@ export const WhatsAppFleetPage: React.FC = () => {
       error?: string;
     }> => {
       try {
-        const res = await authFetch(WHATSAPP_FLEET_API_ROUTES.fleetReconnect(simId), {
+        const res = await authFetch(WHATSAPP_FLEET_API_ROUTES.fleetReconnect(phoneDigits), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: '{}',
@@ -212,8 +204,8 @@ export const WhatsAppFleetPage: React.FC = () => {
   );
 
   const handleDisconnect = useCallback(
-    async (simId: string): Promise<{ ok: boolean; error?: string }> => {
-      const res = await authFetch(WHATSAPP_FLEET_API_ROUTES.simPairingAbort(simId), {
+    async (phoneDigits: string): Promise<{ ok: boolean; error?: string }> => {
+      const res = await authFetch(WHATSAPP_FLEET_API_ROUTES.simPairingAbort(phoneDigits), {
         method: 'POST',
       });
       if (!res.ok) {
@@ -228,19 +220,19 @@ export const WhatsAppFleetPage: React.FC = () => {
 
   const confirmDelete = useCallback(async () => {
     if (!deleteTargetId) return;
-    const simId = deleteTargetId;
+    const phoneDigits = deleteTargetId;
     setDeleteTargetId(null);
-    const res = await authFetch(WHATSAPP_FLEET_API_ROUTES.sim(simId), {
+    const res = await authFetch(WHATSAPP_FLEET_API_ROUTES.sim(phoneDigits), {
       method: 'DELETE',
     });
     if (res.ok) {
-      setFleetMap(prev => removeFleetSim(prev, simId));
+      setFleetMap(prev => removeFleetSim(prev, phoneDigits));
     }
   }, [deleteTargetId]);
 
   const handleModalClose = useCallback(
     (shouldReconcile: boolean) => {
-      setPairingSimId(null);
+      setPairingPhoneDigits(null);
       if (shouldReconcile) void fetchFleetHealth();
     },
     [fetchFleetHealth]
@@ -273,7 +265,7 @@ export const WhatsAppFleetPage: React.FC = () => {
         </div>
         <FleetUnifiedTable
           sims={visibleSims}
-          onPair={setPairingSimId}
+          onPair={setPairingPhoneDigits}
           onEdit={sim => setCrudModal({ mode: 'edit', sim })}
           onSyncVault={handleSyncVault}
           onDisconnect={handleDisconnect}
@@ -285,7 +277,6 @@ export const WhatsAppFleetPage: React.FC = () => {
         isOpen={crudModal !== null}
         mode={crudModal?.mode ?? 'create'}
         initialSim={crudModal?.sim ?? null}
-        simCount={allSimsSorted.length}
         onClose={() => setCrudModal(null)}
         onSimUpserted={sim => {
           setFleetMap(prev => upsertFleetSim(prev, sim));
@@ -301,9 +292,9 @@ export const WhatsAppFleetPage: React.FC = () => {
 
       <FleetReconnectModal
         sim={activeReconnectSim}
-        onClose={() => setReconnectSimId(null)}
+        onClose={() => setReconnectPhoneDigits(null)}
         onReconnect={handleExecuteReconnect}
-        onOpenPairing={simId => setPairingSimId(simId)}
+        onOpenPairing={phoneDigits => setPairingPhoneDigits(phoneDigits)}
       />
 
       {deleteTargetId && (
@@ -322,7 +313,10 @@ export const WhatsAppFleetPage: React.FC = () => {
             </h2>
             <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-400">
               This will permanently remove{' '}
-              <span className="font-mono font-semibold">{deleteTargetId}</span> from the fleet.
+              <span className="font-mono font-semibold">
+                {maskPhoneDigitsForDisplay(deleteTargetId)}
+              </span>{' '}
+              from the fleet.
             </p>
             <div className="mt-4 flex justify-end gap-2">
               <button

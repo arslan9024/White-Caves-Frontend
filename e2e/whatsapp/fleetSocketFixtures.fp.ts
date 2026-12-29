@@ -2,6 +2,9 @@
  * fleetSocketFixtures.fp.ts — Pure FP Socket.IO payload builders for WhatsApp fleet E2E specs.
  * AEG-042 (<350 lines), AEG-046 (pure FP), AEG-043-P (masked phone numbers only).
  */
+import { COMPANY_CONFIG } from '../../shared/contracts/company.config';
+
+const MASTER_PHONE_DIGITS = COMPANY_CONFIG.WHATSAPP_NUMBER.replace(/\D/g, '');
 
 export interface FleetRecoveryErrorFixture {
   readonly sessionId: string;
@@ -21,14 +24,14 @@ export interface FleetHealthFixture {
 }
 
 export interface FleetUpdateFixture {
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly sessionId: string;
   readonly maskedPhone: string;
   readonly status: 'RECOVERING' | 'NEEDS_PAIRING' | 'READY';
 }
 
 export interface PairingCodeFixture {
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly sessionId: string;
   readonly maskedPhone: string;
   readonly code: string;
@@ -40,7 +43,7 @@ export function buildFleetRecoveryErrorPayload(
   error = 'Master session requires 8-digit pairing'
 ): FleetRecoveryErrorFixture {
   return {
-    sessionId: 'session-master',
+    sessionId: `session-${MASTER_PHONE_DIGITS}`,
     maskedPhone,
     error,
     status: 'NEEDS_PAIRING',
@@ -51,7 +54,7 @@ export function buildFleetRecoveryErrorPayload(
 export function buildFleetHealthReadyPayload(maskedPhone = '***0056'): FleetHealthFixture {
   return {
     master: {
-      sessionId: 'session-master',
+      sessionId: `session-${MASTER_PHONE_DIGITS}`,
       maskedPhone,
       status: 'READY',
     },
@@ -60,26 +63,26 @@ export function buildFleetHealthReadyPayload(maskedPhone = '***0056'): FleetHeal
 }
 
 export function buildSecondaryFleetUpdatePayload(
-  simId: string,
+  phoneDigits: string,
   maskedPhone: string,
   status: 'RECOVERING' | 'NEEDS_PAIRING' | 'READY'
 ): FleetUpdateFixture {
   return {
-    simId,
-    sessionId: `session-${simId}`,
+    phoneDigits,
+    sessionId: `session-${phoneDigits}`,
     maskedPhone,
     status,
   };
 }
 
 export function buildPairingCodePayload(
-  simId: string,
+  phoneDigits: string,
   maskedPhone: string,
   code = 'ABCD1234'
 ): PairingCodeFixture {
   return {
-    simId,
-    sessionId: `session-${simId}`,
+    phoneDigits,
+    sessionId: `session-${phoneDigits}`,
     maskedPhone,
     code,
     expiresInSeconds: 180,

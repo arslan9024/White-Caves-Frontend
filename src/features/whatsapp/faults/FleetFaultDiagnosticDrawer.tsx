@@ -9,8 +9,8 @@ export interface FleetFaultDiagnosticDrawerProps {
   fault: FleetFaultRecord | null;
   onClose: () => void;
   onRefreshRows: () => void;
-  onGeneratePairingCode: (simId: string) => void;
-  onForceRelaunch: (simId: string) => void;
+  onGeneratePairingCode: (phoneDigits: string) => void;
+  onForceRelaunch: (phoneDigits: string) => void;
 }
 
 export const FleetFaultDiagnosticDrawer: React.FC<FleetFaultDiagnosticDrawerProps> = ({
@@ -35,7 +35,9 @@ export const FleetFaultDiagnosticDrawer: React.FC<FleetFaultDiagnosticDrawerProp
             <h2 className="text-base font-semibold text-slate-900 dark:text-white">
               Fleet Fault Diagnostics
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">SIM: {fault.simId}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              SIM: {fault.maskedPhone ?? fault.phoneDigits}
+            </p>
           </div>
           <button
             type="button"
@@ -50,7 +52,7 @@ export const FleetFaultDiagnosticDrawer: React.FC<FleetFaultDiagnosticDrawerProp
         <div className="mt-5 flex-1 overflow-y-auto">
           {fault.faultCode === 'SESSION_INVALIDATED' && (
             <SessionInvalidatedView
-              simId={fault.simId}
+              phoneDigits={fault.phoneDigits}
               maskedPhone={fault.maskedPhone}
               message={fault.message}
               onGeneratePairingCode={onGeneratePairingCode}
@@ -59,7 +61,7 @@ export const FleetFaultDiagnosticDrawer: React.FC<FleetFaultDiagnosticDrawerProp
 
           {fault.faultCode === 'BROWSER_CRASH' && (
             <BrowserCrashRecoveryView
-              simId={fault.simId}
+              phoneDigits={fault.phoneDigits}
               attempt={fault.attempt}
               maxAttempts={fault.maxAttempts}
               stage={fault.stage}
@@ -69,7 +71,7 @@ export const FleetFaultDiagnosticDrawer: React.FC<FleetFaultDiagnosticDrawerProp
 
           {(fault.faultCode === 'STALE_HEARTBEAT' || fault.faultCode === 'LOCK_CONFLICT') && (
             <HeartbeatAndLockStatusCard
-              simId={fault.simId}
+              phoneDigits={fault.phoneDigits}
               faultCode={fault.faultCode}
               lastHeartbeatMs={fault.lastHeartbeatMs}
               onRecovered={() => {

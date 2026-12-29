@@ -7,6 +7,7 @@
 import React, { useState } from 'react';
 import { AlertTriangle, CheckCircle2, Circle, RefreshCw, Smartphone, X } from 'lucide-react';
 import type { FleetSim } from '../types/fleet.types';
+import { maskPhoneDigitsForDisplay } from '../../../../shared/domain/whatsappPhoneDigits.fp';
 import { FleetSimQueueBadge } from './FleetSimQueueBadge';
 
 export interface ReconnectResult {
@@ -21,8 +22,8 @@ export interface ReconnectResult {
 export interface FleetReconnectModalProps {
   readonly sim: FleetSim | null;
   readonly onClose: () => void;
-  readonly onReconnect: (simId: string) => Promise<ReconnectResult>;
-  readonly onOpenPairing: (simId: string) => void;
+  readonly onReconnect: (phoneDigits: string) => Promise<ReconnectResult>;
+  readonly onOpenPairing: (phoneDigits: string) => void;
 }
 
 function resolveDisconnectReason(sim: FleetSim): string {
@@ -66,7 +67,7 @@ export const FleetReconnectModal: React.FC<FleetReconnectModalProps> = ({
     setResultOk(null);
     setLastResult(null);
     try {
-      const res = await onReconnect(sim.simId);
+      const res = await onReconnect(sim.phoneDigits);
       setLastResult(res);
       if (res.status === 'RECONNECTING') {
         setResultOk(null);
@@ -111,7 +112,7 @@ export const FleetReconnectModal: React.FC<FleetReconnectModalProps> = ({
               Reconnect {sim.label}
             </h2>
             <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-              {sim.maskedPhone} ({sim.simId})
+              {sim.maskedPhone || maskPhoneDigitsForDisplay(sim.phoneDigits)}
             </p>
           </div>
           <button
@@ -164,7 +165,7 @@ export const FleetReconnectModal: React.FC<FleetReconnectModalProps> = ({
                 <AlertTriangle className="h-3 w-3" />
                 {sim.status}
               </span>
-              <FleetSimQueueBadge simId={sim.simId} />
+              <FleetSimQueueBadge phoneDigits={sim.phoneDigits} />
             </div>
           </div>
 
@@ -259,7 +260,7 @@ export const FleetReconnectModal: React.FC<FleetReconnectModalProps> = ({
             type="button"
             onClick={() => {
               onClose();
-              onOpenPairing(sim.simId);
+              onOpenPairing(sim.phoneDigits);
             }}
             className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
           >

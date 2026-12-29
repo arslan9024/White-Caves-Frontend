@@ -17,7 +17,7 @@ vi.mock('socket.io-client', () => ({
 
 const MOCK_SIMS: readonly FleetVaultSimItem[] = [
   {
-    simId: 'sim-0056',
+    phoneDigits: '971505760056',
     maskedPhone: '***0056',
     status: 'READY',
     healthScore: 98,
@@ -31,7 +31,7 @@ const MOCK_SIMS: readonly FleetVaultSimItem[] = [
     recoveryThreshold: 15,
   },
   {
-    simId: 'sim-6136',
+    phoneDigits: '971509996136',
     maskedPhone: '***6136',
     status: 'UNDER_REVIEW',
     healthScore: 42,
@@ -66,9 +66,9 @@ describe('FleetVaultTelemetry', () => {
     expect(screen.getByText('***6136')).toBeTruthy();
 
     fireEvent.click(screen.getAllByText('Snapshot Now')[0]);
-    expect(onSnapshotNow).toHaveBeenCalledWith('sim-0056');
+    expect(onSnapshotNow).toHaveBeenCalledWith('971505760056');
 
     fireEvent.click(screen.getAllByText('Restore Vault')[0]);
-    expect(onRestoreVault).toHaveBeenCalledWith('sim-0056');
+    expect(onRestoreVault).toHaveBeenCalledWith('971505760056');
   });
 });

@@ -31,7 +31,7 @@ vi.mock('./useWhatsAppPairing', () => ({
 }));
 
 const sampleAccount: WhatsAppFleetAccount = {
-  id: 'session-sim-0',
+  id: '971505760056',
   label: 'Primary Master SIM',
   phone: '+97150***0056',
   status: 'NEEDS_PAIRING',

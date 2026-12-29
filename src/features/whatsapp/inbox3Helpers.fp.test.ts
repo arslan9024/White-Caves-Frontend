@@ -12,24 +12,24 @@ describe('inbox3Helpers.fp', () => {
     expect(formatMuteRemaining('2026-12-14T09:59:00.000Z', now)).toBe('');
   });
 
-  it('filters threads by SIM and heat tier', () => {
+  it('filters threads by phoneDigits and heat tier', () => {
     const threads: InboxThread[] = [
       {
         threadId: 't1',
-        simId: 'sim-1',
+        phoneDigits: '971501111111',
         heatTier: 'HOT',
         maskedPhone: '+97150***1111',
         muteUntilIso: null,
       },
       {
         threadId: 't2',
-        simId: 'sim-2',
+        phoneDigits: '971502222222',
         heatTier: 'COLD',
         maskedPhone: '+97150***2222',
         muteUntilIso: null,
       },
     ];
-    expect(filterThreadsBySimAndHeat(threads, 'sim-1', 'HOT')).toHaveLength(1);
+    expect(filterThreadsBySimAndHeat(threads, '971501111111', 'HOT')).toHaveLength(1);
     expect(filterThreadsBySimAndHeat(threads, 'ALL', 'ALL')).toHaveLength(2);
   });
 });

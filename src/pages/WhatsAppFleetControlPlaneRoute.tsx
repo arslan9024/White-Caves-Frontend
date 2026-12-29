@@ -9,8 +9,8 @@ const fetchControlPlaneFleet = async (): Promise<PoolAccountSummary[]> => {
   const data = await res.json();
   const sims = Array.isArray(data?.data?.sims) ? data.data.sims : [];
   return sims.map((s: Record<string, unknown>) => ({
-    simId: String(s.simId ?? ''),
-    maskedE164: String(s.maskedPhone ?? s.simId ?? ''),
+    phoneDigits: String(s.phoneDigits ?? ''),
+    maskedE164: String(s.maskedPhone ?? s.phoneDigits ?? ''),
     status: String(s.status ?? 'DISCONNECTED'),
     isPaused: Boolean(s.isPaused),
     consecutiveProbeFailures: Number(s.consecutiveErrors ?? 0),
@@ -18,8 +18,8 @@ const fetchControlPlaneFleet = async (): Promise<PoolAccountSummary[]> => {
   }));
 };
 
-const postControlPlaneSimAction = (simId: string, action: 'pause' | 'reconnect') => {
-  void authFetch(`/api/whatsapp/fleet/${encodeURIComponent(simId)}/${action}`, {
+const postControlPlaneSimAction = (phoneDigits: string, action: 'pause' | 'reconnect') => {
+  void authFetch(`/api/whatsapp/fleet/${encodeURIComponent(phoneDigits)}/${action}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: '{}',
@@ -34,7 +34,7 @@ export const WhatsAppFleetControlPlaneRoute: React.FC = () => (
       return () => {};
     }}
     fetchFleetFn={fetchControlPlaneFleet}
-    onPauseSession={simId => postControlPlaneSimAction(simId, 'pause')}
-    onResumeSession={simId => postControlPlaneSimAction(simId, 'reconnect')}
+    onPauseSession={phoneDigits => postControlPlaneSimAction(phoneDigits, 'pause')}
+    onResumeSession={phoneDigits => postControlPlaneSimAction(phoneDigits, 'reconnect')}
   />
 );

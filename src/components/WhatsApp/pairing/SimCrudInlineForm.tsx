@@ -1,6 +1,7 @@
 // src/components/WhatsApp/pairing/SimCrudInlineForm.tsx (< 150 lines | AEG-042)
 import React, { useState } from 'react';
 import { Plus, CheckCircle2, AlertCircle } from 'lucide-react';
+import { WHATSAPP_FLEET_API_ROUTES } from '../../../features/whatsapp/whatsappFleetApi.constants';
 import {
   formatPhoneInputE164,
   SIM_TIER_OPTIONS,
@@ -9,7 +10,7 @@ import {
 } from './simCrud.fp';
 
 export interface SimCrudInlineFormProps {
-  readonly onCreated?: (simId: string, phoneNumber: string, tier: SimTierOption) => void;
+  readonly onCreated?: (phoneDigits: string, phoneNumber: string, tier: SimTierOption) => void;
 }
 
 export const SimCrudInlineForm: React.FC<SimCrudInlineFormProps> = ({ onCreated }) => {
@@ -33,8 +34,8 @@ export const SimCrudInlineForm: React.FC<SimCrudInlineFormProps> = ({ onCreated 
 
     setSubmitting(true);
     try {
-      const targetId = tier === 'MASTER' ? 'sim-0' : validation.normalizedE164.replace(/\D/g, '');
-      const res = await fetch(`/api/whatsapp/fleet/${encodeURIComponent(targetId)}/pair`, {
+      const targetPhoneDigits = validation.normalizedE164.replace(/\D/g, '');
+      const res = await fetch(WHATSAPP_FLEET_API_ROUTES.fleetPair(targetPhoneDigits), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -45,7 +46,7 @@ export const SimCrudInlineForm: React.FC<SimCrudInlineFormProps> = ({ onCreated 
       });
       const json = (await res.json().catch(() => ({}))) as {
         success?: boolean;
-        simId?: string;
+        phoneDigits?: string;
         error?: string;
       };
       if (!res.ok || !json.success) {
@@ -53,7 +54,7 @@ export const SimCrudInlineForm: React.FC<SimCrudInlineFormProps> = ({ onCreated 
         return;
       }
       setSuccessMsg(`Added ${validation.normalizedE164} (${tier})`);
-      onCreated?.(json.simId ?? targetId, validation.normalizedE164, tier);
+      onCreated?.(json.phoneDigits ?? targetPhoneDigits, validation.normalizedE164, tier);
       setIsOpen(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Network error adding SIM');

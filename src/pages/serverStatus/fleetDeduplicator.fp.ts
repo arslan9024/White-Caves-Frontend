@@ -2,7 +2,7 @@
 // Pure functional E.164 normalization & deduplication for WhatsApp Fleet UI (AEG-042 / AEG-046)
 
 export interface DeduplicatableUiSim {
-  simId?: string;
+  phoneDigits?: string;
   phoneE164?: string;
   phoneNumber?: string;
   phone?: string;
@@ -32,7 +32,7 @@ export function deduplicateFleetSims<T extends DeduplicatableUiSim>(sims: readon
   const byE164 = new Map<string, T>();
 
   for (const sim of sims) {
-    const rawKey = sim.phoneE164 || sim.phoneNumber || sim.phone || sim.simId || '';
+    const rawKey = sim.phoneE164 || sim.phoneNumber || sim.phone || sim.phoneDigits || '';
     const canonical = normalizePhoneToE164(rawKey);
     if (!canonical) continue;
 

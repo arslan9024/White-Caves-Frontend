@@ -10,7 +10,7 @@ describe('FleetDispatchStatusBadge', () => {
     render(
       <FleetDispatchStatusBadge
         status="NEEDS_PAIRING"
-        simIdOrPhone="session-sim-0"
+        phoneOrMasked="session-971505760056"
         onNeedsPairingClick={onNeedsPairingClick}
       />
     );
@@ -22,7 +22,9 @@ describe('FleetDispatchStatusBadge', () => {
   });
 
   it('renders a non-clickable span for NEEDS_PAIRING when onNeedsPairingClick is omitted', () => {
-    render(<FleetDispatchStatusBadge status="NEEDS_PAIRING" simIdOrPhone="session-sim-0" />);
+    render(
+      <FleetDispatchStatusBadge status="NEEDS_PAIRING" phoneOrMasked="session-971505760056" />
+    );
 
     const badge = screen.getByTestId('fleet-dispatch-badge');
     expect(badge.tagName).toBe('SPAN');
@@ -33,7 +35,7 @@ describe('FleetDispatchStatusBadge', () => {
     render(
       <FleetDispatchStatusBadge
         status="READY"
-        simIdOrPhone="session-sim-1"
+        phoneOrMasked="session-971501112222"
         onNeedsPairingClick={onNeedsPairingClick}
       />
     );

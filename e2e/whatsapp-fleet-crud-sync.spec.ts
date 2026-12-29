@@ -8,7 +8,7 @@ import { test, expect, type Page } from '@playwright/test';
 const FLEET_ROUTE = '/server-status/tui-console/tui-campaigns/whatsapp-fleet';
 
 interface MockSimRecord {
-  simId: string;
+  phoneDigits: string;
   phoneNumber: string;
   maskedPhone: string;
   role: string;
@@ -48,7 +48,7 @@ test.describe('WhatsApp Fleet CRUD-to-Pairing & Teardown Sync', () => {
   }) => {
     let fleetState: MockSimRecord[] = [
       {
-        simId: 'sim-00-ghost',
+        phoneDigits: '971500000000',
         phoneNumber: '+971500000000',
         maskedPhone: '***0000',
         role: 'AGENT',
@@ -73,14 +73,15 @@ test.describe('WhatsApp Fleet CRUD-to-Pairing & Teardown Sync', () => {
     await page.route('**/api/whatsapp/fleet/sims', async route => {
       if (route.request().method() === 'POST') {
         const body = route.request().postDataJSON() as {
-          simId?: string;
+          phoneDigits?: string;
           phoneNumber?: string;
           role?: string;
           label?: string;
         };
         const phone = body.phoneNumber ?? '+971509998877';
+        const phoneDigits = body.phoneDigits ?? phone.replace(/\D/g, '');
         const created: MockSimRecord = {
-          simId: body.simId ?? 'sim-e2e-probe',
+          phoneDigits,
           phoneNumber: phone,
           maskedPhone: `***${phone.slice(-4)}`,
           role: body.role ?? 'AGENT',
@@ -103,11 +104,11 @@ test.describe('WhatsApp Fleet CRUD-to-Pairing & Teardown Sync', () => {
       await route.continue();
     });
 
-    await page.route('**/api/whatsapp/fleet/sims/*/pair', async route => {
+    await page.route('**/api/whatsapp/fleet/*/pair', async route => {
       const url = route.request().url();
-      const simId = url.split('/sims/')[1]?.split('/pair')[0] ?? 'sim-e2e-probe';
+      const phoneDigits = url.split('/fleet/')[1]?.split('/pair')[0] ?? '971509998877';
       fleetState = fleetState.map(s =>
-        s.simId === simId
+        s.phoneDigits === phoneDigits
           ? { ...s, status: 'PAIRING', deviceLinked: false, threeWayVerified: false }
           : s
       );
@@ -116,7 +117,7 @@ test.describe('WhatsApp Fleet CRUD-to-Pairing & Teardown Sync', () => {
         contentType: 'application/json',
         body: JSON.stringify({
           ok: true,
-          simId,
+          phoneDigits,
           stage: 'PAIRING',
           pairingCode: 'E2E9-8877',
         }),
@@ -125,12 +126,12 @@ test.describe('WhatsApp Fleet CRUD-to-Pairing & Teardown Sync', () => {
 
     await page.route('**/api/whatsapp/fleet/sims/*', async route => {
       if (route.request().method() === 'DELETE') {
-        const simId = route.request().url().split('/sims/')[1]?.split('?')[0] ?? '';
-        fleetState = fleetState.filter(s => s.simId !== simId);
+        const phoneDigits = route.request().url().split('/sims/')[1]?.split('?')[0] ?? '';
+        fleetState = fleetState.filter(s => s.phoneDigits !== phoneDigits);
         await route.fulfill({
           status: 200,
           contentType: 'application/json',
-          body: JSON.stringify({ ok: true, removed: true, simId }),
+          body: JSON.stringify({ ok: true, removed: true, phoneDigits }),
         });
         return;
       }
@@ -156,7 +157,7 @@ test.describe('WhatsApp Fleet CRUD-to-Pairing & Teardown Sync', () => {
     await page.getByRole('button', { name: 'Fleet Management' }).click();
     await expect(page.getByText('E2E Probe SIM')).toBeVisible();
     await expect(page.getByText('***8877')).toBeVisible();
-    await expect(page.getByText('sim-00-ghost')).toHaveCount(0);
+    await expect(page.getByText('***0000')).toHaveCount(0);
 
     // 4. Open pairing modal, assert pairing code/stage, and close cleanly
     await page.getByRole('button', { name: /Pair/i }).first().click();

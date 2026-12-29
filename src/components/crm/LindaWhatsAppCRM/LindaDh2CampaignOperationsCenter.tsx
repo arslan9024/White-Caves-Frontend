@@ -14,6 +14,7 @@ import React, { FC, useState } from 'react';
 import { Send, FileSpreadsheet, ShieldCheck, FlaskConical } from 'lucide-react';
 import { UnifiedControlPanel } from '../../ui/UnifiedControlPanel';
 import { apiClient } from '../../../utils/apiClient';
+import { COMPANY_CONFIG } from '../../../../shared/contracts/company.config';
 import { LindaMdFollowUpQueuePanel } from './LindaMdFollowUpQueuePanel';
 import { LindaWarmContactsPanel } from './LindaWarmContactsPanel';
 import { LindaDryRunPreviewPanel } from './LindaDryRunPreviewPanel';
@@ -66,8 +67,11 @@ export const LindaDh2CampaignOperationsCenter: FC<Props> = ({
     setDryRunLoading(true);
     setLaunchError(null);
     try {
-      const targetSimId = activeFailoverSim?.simId ?? poolSims[0]?.simId ?? 'default-sim';
-      const payload = { simId: targetSimId, messagePayload: previewText };
+      const targetPhoneDigits =
+        activeFailoverSim?.phoneDigits ??
+        poolSims[0]?.phoneDigits ??
+        COMPANY_CONFIG.WHATSAPP_NUMBER;
+      const payload = { phoneDigits: targetPhoneDigits, messagePayload: previewText };
       let resData: DryRunEvaluationResult | null = null;
       if (apiBaseUrl || authToken) {
         const headers: Record<string, string> = { 'Content-Type': 'application/json' };

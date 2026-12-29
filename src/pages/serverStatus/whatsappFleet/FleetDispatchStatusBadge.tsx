@@ -5,7 +5,7 @@ import { resolveFleetDispatchBadge, type FleetDispatchMode } from './fleetDispat
 
 export interface FleetDispatchStatusBadgeProps {
   status?: string | null;
-  simIdOrPhone?: string | null;
+  phoneOrMasked?: string | null;
   serverDispatchMode?: FleetDispatchMode | null;
   nextDispatchWindowLabel?: string | null;
   queuedCount?: number | null;
@@ -17,7 +17,7 @@ export interface FleetDispatchStatusBadgeProps {
 export const FleetDispatchStatusBadge: React.FC<FleetDispatchStatusBadgeProps> = React.memo(
   ({
     status,
-    simIdOrPhone,
+    phoneOrMasked,
     serverDispatchMode,
     nextDispatchWindowLabel,
     queuedCount,
@@ -27,7 +27,7 @@ export const FleetDispatchStatusBadge: React.FC<FleetDispatchStatusBadgeProps> =
   }) => {
     const meta = resolveFleetDispatchBadge({
       status,
-      simIdOrPhone,
+      phoneOrMasked,
       serverDispatchMode,
       nextDispatchWindowLabel,
     });

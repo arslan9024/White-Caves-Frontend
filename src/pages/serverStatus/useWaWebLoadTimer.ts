@@ -1,13 +1,11 @@
 // src/pages/serverStatus/useWaWebLoadTimer.ts (< 350 lines | AEG-042, AEG-046)
 import { useState, useEffect, useCallback } from 'react';
 import { authFetch } from '../../utils/authFetch';
-import { toCanonicalSimId } from './primaryMasterCard.fp';
+import { getCanonicalPairingPhoneDigits } from './pairingModalHelpers.fp';
 import type { WhatsAppFleetAccount } from './tuiCampaigns.fp';
 
-export const resolveCanonicalPairingSimId = (acc: WhatsAppFleetAccount): string =>
-  acc.role === 'PRIMARY_MASTER' || acc.role === 'MASTER' || acc.id === '***0056'
-    ? 'sim-0'
-    : toCanonicalSimId(acc.id, false);
+export const resolveCanonicalPairingPhoneDigits = (acc: WhatsAppFleetAccount): string =>
+  getCanonicalPairingPhoneDigits(acc);
 
 export function useWaWebLoadTimer(
   stage: string | null,
@@ -34,17 +32,20 @@ export function useWaWebLoadTimer(
 }
 
 export function usePurgeCacheAndRetry(
-  canonicalId: string | null,
+  canonicalPhoneDigits: string | null,
   retry: () => void
 ): () => Promise<void> {
   return useCallback(async () => {
-    if (canonicalId) {
-      await authFetch(`/api/whatsapp/fleet/${encodeURIComponent(canonicalId)}/purge-cache`, {
-        method: 'POST',
-      }).catch(() => undefined);
+    if (canonicalPhoneDigits) {
+      await authFetch(
+        `/api/whatsapp/fleet/${encodeURIComponent(canonicalPhoneDigits)}/purge-cache`,
+        {
+          method: 'POST',
+        }
+      ).catch(() => undefined);
     }
     retry();
-  }, [canonicalId, retry]);
+  }, [canonicalPhoneDigits, retry]);
 }
 
 export function useRateLimitTicker(

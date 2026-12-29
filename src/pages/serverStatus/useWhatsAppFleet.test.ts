@@ -28,7 +28,7 @@ describe('useWhatsAppFleet', () => {
         data: {
           accounts: [
             {
-              id: 'sim-1',
+              id: '971503869886',
               displayName: 'Hunter SIM 1',
               phoneNumber: '+971503869886',
               role: 'Hunter Outreach',
@@ -62,7 +62,7 @@ describe('useWhatsAppFleet', () => {
     expect(mockAuthFetch).toHaveBeenCalledTimes(3);
     expect(mockAuthFetch).toHaveBeenNthCalledWith(
       2,
-      '/api/whatsapp/fleet/sim-1/reconnect',
+      '/api/whatsapp/fleet/971503869886/reconnect',
       expect.objectContaining({ method: 'POST' })
     );
 

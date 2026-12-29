@@ -11,6 +11,7 @@ import {
 import { useCallback, useEffect, useState } from 'react';
 import type { Socket } from 'socket.io-client';
 import { authFetch } from '../../../utils/authFetch';
+import { maskPhoneDigitsForDisplay } from '../../../../shared/domain/whatsappPhoneDigits.fp';
 import type { FleetSim, FleetSimStatus, PairingStageEvent } from '../types/fleet.types';
 import type { PairingLogEntry } from '../components/PairingModalTabs';
 
@@ -59,12 +60,12 @@ export function useUnifiedFleetPairing(
       setQrDataUrl(null);
       setStage('INITIALIZING');
       setProgressPct(15);
-      const initMsg = `Initializing session for ${targetSim.simId} (${targetSim.maskedPhone})...`;
+      const initMsg = `Initializing session for ${maskPhoneDigitsForDisplay(targetSim.phoneDigits)} (${targetSim.maskedPhone})...`;
       setMessage(initMsg);
       appendLog('INITIALIZING', initMsg);
 
       try {
-        const encodedId = encodeURIComponent(targetSim.simId);
+        const encodedDigits = encodeURIComponent(targetSim.phoneDigits);
         const requestInit: RequestInit = {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -75,7 +76,7 @@ export function useUnifiedFleetPairing(
         };
 
         const res = await authFetch(
-          WHATSAPP_FLEET_API_ROUTES.fleetPair(encodedId, true),
+          WHATSAPP_FLEET_API_ROUTES.fleetPair(encodedDigits, true),
           requestInit
         );
 
@@ -129,7 +130,7 @@ export function useUnifiedFleetPairing(
   useEffect(() => {
     if (!sim || !socket) return;
     const handleStage = (evt: PairingStageEvent & { qrDataUrl?: string }) => {
-      if (evt.simId !== sim.simId) return;
+      if (evt.phoneDigits !== sim.phoneDigits) return;
       setStage(evt.stage);
       setProgressPct(evt.progressPct);
       setMessage(evt.message);

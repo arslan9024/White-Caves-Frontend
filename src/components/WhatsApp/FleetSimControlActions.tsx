@@ -2,16 +2,16 @@ import React from 'react';
 import { Pause, Play, AlertTriangle, Clock } from 'lucide-react';
 
 export interface FleetSimControlActionsProps {
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly isPaused: boolean;
   readonly consecutiveProbeFailures: number;
   readonly lastSnapshotAtMs: number | null;
-  readonly onPauseSession: (simId: string) => void;
-  readonly onResumeSession: (simId: string) => void;
+  readonly onPauseSession: (phoneDigits: string) => void;
+  readonly onResumeSession: (phoneDigits: string) => void;
 }
 
 export const FleetSimControlActions: React.FC<FleetSimControlActionsProps> = ({
-  simId,
+  phoneDigits,
   isPaused,
   consecutiveProbeFailures,
   lastSnapshotAtMs,
@@ -37,7 +37,7 @@ export const FleetSimControlActions: React.FC<FleetSimControlActionsProps> = ({
       {isPaused ? (
         <button
           type="button"
-          onClick={() => onResumeSession(simId)}
+          onClick={() => onResumeSession(phoneDigits)}
           className="inline-flex items-center gap-1 rounded bg-emerald-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-emerald-700"
         >
           <Play className="h-3.5 w-3.5" />
@@ -46,7 +46,7 @@ export const FleetSimControlActions: React.FC<FleetSimControlActionsProps> = ({
       ) : (
         <button
           type="button"
-          onClick={() => onPauseSession(simId)}
+          onClick={() => onPauseSession(phoneDigits)}
           className="inline-flex items-center gap-1 rounded bg-slate-700 px-2.5 py-1 text-xs font-medium text-white hover:bg-slate-800"
         >
           <Pause className="h-3.5 w-3.5" />

@@ -1,4 +1,5 @@
 // src/pages/serverStatus/whatsappFleet/fleetRoles.constants.ts (< 350 lines | AEG-042, AEG-043-P)
+import { COMPANY_CONFIG } from '../../../../shared/contracts/company.config';
 import type {
   EditableRoleTier,
   FleetSimApprovalStatus,
@@ -9,10 +10,26 @@ import type {
   WhatsAppFleetViewTab,
 } from './fleetRoles.types';
 
+export const FLEET_MASTER_PHONE_DIGITS = COMPANY_CONFIG.WHATSAPP_NUMBER.replace(/\D/g, '');
 export const FLEET_API_BASE = '/api/whatsapp/fleet';
+export const FLEET_SNAPSHOT_API = `${FLEET_API_BASE}/snapshot`;
+export const FLEET_MASTER_RECOVER_API = `${FLEET_API_BASE}/master/recover`;
+export const FLEET_SIMS_API = `${FLEET_API_BASE}/sims`;
 export const FLEET_ROLES_API_BASE = `${FLEET_API_BASE}/roles`;
 export const FLEET_ROLES_PRESETS_API_BASE = `${FLEET_ROLES_API_BASE}/presets`;
 export const FLEET_SOCKET_PATH = '/socket.io';
+
+export const buildFleetRolePatchUrl = (phoneDigits: string): string =>
+  `${FLEET_API_BASE}/${encodeURIComponent(phoneDigits)}/role`;
+
+export const buildFleetReconnectUrl = (phoneDigits: string): string =>
+  `${FLEET_API_BASE}/${encodeURIComponent(phoneDigits)}/reconnect`;
+
+export const buildFleetPairUrl = (phoneDigits: string): string =>
+  `${FLEET_API_BASE}/${encodeURIComponent(phoneDigits)}/pair`;
+
+export const buildFleetSimDeleteUrl = (phoneDigits: string): string =>
+  `${FLEET_SIMS_API}/${encodeURIComponent(phoneDigits)}`;
 
 export const FLEET_SOCKET_EVENTS = {
   SNAPSHOT: 'whatsapp:fleet:snapshot',
@@ -78,7 +95,7 @@ export const NINA_FEATURE_META: Record<NinaCampaignFeature, NinaFeatureMeta> = {
     key: 'FLEET_ADMIN_OVERRIDE',
     label: 'Fleet Admin Override',
     shortLabel: 'Admin Override',
-    description: 'Sovereign fleet control & emergency override (sim-0 exclusive).',
+    description: 'Sovereign fleet control & emergency override (Master exclusive).',
   },
 };
 
@@ -89,7 +106,7 @@ export const FLEET_ROLE_TIER_OPTIONS: readonly EditableRoleTier[] = [
 ];
 
 export const FLEET_ROLE_TIER_LABELS: Record<FleetSimRoleTier, string> = {
-  SOVEREIGN_MASTER: 'Sovereign Master (sim-0)',
+  SOVEREIGN_MASTER: 'Sovereign Master',
   MASTER_HELPER: 'Master Helper',
   SERVANT: 'Servant (Internal Staff)',
   HUNTER: 'Hunter (External Scoped)',
@@ -159,9 +176,9 @@ export const DEFAULT_TIER_FEATURES: Record<FleetSimRoleTier, NinaFeaturePermissi
 };
 
 export const FLEET_LOCK_REASON_LABELS = {
-  SOVEREIGN_MASTER_LOCKED: 'Locked: sim-0 Sovereign Master (permanent)',
+  SOVEREIGN_MASTER_LOCKED: 'Locked: Sovereign Master (permanent)',
   UNDER_REVIEW_READ_ONLY: 'Locked: UNDER_REVIEW read-only isolation',
-  MASTER_ONLY: 'Locked: sim-0 exclusive',
+  MASTER_ONLY: 'Locked: Sovereign Master exclusive',
   HUNTER_UNMASK_BLOCKED: 'Locked: AEG-043-P blocked for Hunter',
   POLICY_DISABLED: 'Locked by policy',
   SERVANT_EXPLICIT_TOGGLE: 'Admin explicit toggle',
@@ -169,7 +186,7 @@ export const FLEET_LOCK_REASON_LABELS = {
 
 export const FLEET_ROLES_UI_LABELS = {
   TITLE: 'Admin Roles & Nina Permission Matrix',
-  SUBTITLE: 'Control sim-0..N authority tiers, approval gates, presets, and 8 Nina switches.',
+  SUBTITLE: 'Control fleet authority tiers, approval gates, presets, and 8 Nina switches.',
   REFRESH: 'Refresh Matrix',
   PRESETS_HEADER: 'Role Presets & Templates',
   CREATE_PRESET_BTN: 'New Preset',

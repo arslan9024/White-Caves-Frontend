@@ -4,14 +4,14 @@ import { filterFleetSims, type FleetSimFilterable } from './filterFleetSims.fp';
 
 const SAMPLE_SIMS: readonly FleetSimFilterable[] = [
   {
-    simId: 'sim-02',
+    phoneDigits: '971589969886',
     maskedPhone: '***9886',
     label: 'Linda',
     role: 'AI_CAMPAIGN',
     status: 'READY',
   },
   {
-    simId: 'session-master',
+    phoneDigits: '971505760056',
     maskedPhone: '***0056',
     label: 'Master Sovereign',
     role: 'MASTER',
@@ -19,21 +19,21 @@ const SAMPLE_SIMS: readonly FleetSimFilterable[] = [
     isPrimaryMaster: true,
   },
   {
-    simId: 'sim-03',
+    phoneDigits: '971553633595',
     maskedPhone: '***3595',
     label: 'Yamina',
     role: 'AI_CAMPAIGN',
     status: 'NEEDS_PAIRING',
   },
   {
-    simId: 'sim-04',
+    phoneDigits: '971563616136',
     maskedPhone: '***6136',
     label: 'Dina',
     role: 'HUNTER',
     status: 'UNDER_REVIEW',
   },
   {
-    simId: 'sim-05',
+    phoneDigits: '971501230096',
     maskedPhone: '***0096',
     label: 'Grant Ward',
     role: 'AGENT_HUNTER',
@@ -42,45 +42,45 @@ const SAMPLE_SIMS: readonly FleetSimFilterable[] = [
 ];
 
 describe('filterFleetSims.fp', () => {
-  it('pins session-master (***0056) first when included by active filters', () => {
+  it('pins master (***0056) first when included by active filters', () => {
     const result = filterFleetSims(SAMPLE_SIMS, {
       searchQuery: '',
       status: 'ALL',
       roleTier: 'ALL',
     });
-    expect(result.map(s => s.simId)).toEqual([
-      'session-master',
-      'sim-02',
-      'sim-03',
-      'sim-04',
-      'sim-05',
+    expect(result.map(s => s.phoneDigits)).toEqual([
+      '971505760056',
+      '971589969886',
+      '971553633595',
+      '971563616136',
+      '971501230096',
     ]);
   });
 
-  it('filters case-insensitively by masked digits (***0056), SIM ID, and persona label', () => {
+  it('filters case-insensitively by masked digits (***0056), phoneDigits, and persona label', () => {
     expect(
       filterFleetSims(SAMPLE_SIMS, {
         searchQuery: '***0056',
         status: 'ALL',
         roleTier: 'ALL',
-      }).map(s => s.simId)
-    ).toEqual(['session-master']);
+      }).map(s => s.phoneDigits)
+    ).toEqual(['971505760056']);
 
     expect(
       filterFleetSims(SAMPLE_SIMS, {
         searchQuery: 'yamina',
         status: 'ALL',
         roleTier: 'ALL',
-      }).map(s => s.simId)
-    ).toEqual(['sim-03']);
+      }).map(s => s.phoneDigits)
+    ).toEqual(['971553633595']);
 
     expect(
       filterFleetSims(SAMPLE_SIMS, {
-        searchQuery: 'SIM-05',
+        searchQuery: '971501230096',
         status: 'ALL',
         roleTier: 'ALL',
-      }).map(s => s.simId)
-    ).toEqual(['sim-05']);
+      }).map(s => s.phoneDigits)
+    ).toEqual(['971501230096']);
   });
 
   it('filters by status dropdown values including backend status variants', () => {
@@ -89,16 +89,16 @@ describe('filterFleetSims.fp', () => {
         searchQuery: '',
         status: 'READY',
         roleTier: 'ALL',
-      }).map(s => s.simId)
-    ).toEqual(['sim-02', 'sim-05']);
+      }).map(s => s.phoneDigits)
+    ).toEqual(['971589969886', '971501230096']);
 
     expect(
       filterFleetSims(SAMPLE_SIMS, {
         searchQuery: '',
         status: 'UNDER_REVIEW',
         roleTier: 'ALL',
-      }).map(s => s.simId)
-    ).toEqual(['sim-04']);
+      }).map(s => s.phoneDigits)
+    ).toEqual(['971563616136']);
   });
 
   it('supports combined search, status, and role/tier filters', () => {
@@ -107,8 +107,8 @@ describe('filterFleetSims.fp', () => {
         searchQuery: 'grant',
         status: 'READY',
         roleTier: 'AGENT_HUNTER',
-      }).map(s => s.simId)
-    ).toEqual(['sim-05']);
+      }).map(s => s.phoneDigits)
+    ).toEqual(['971501230096']);
   });
 
   it('returns an empty array when 0 SIMs match active criteria', () => {

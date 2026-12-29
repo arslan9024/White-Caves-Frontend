@@ -5,14 +5,14 @@ import { executeApiFetch } from '../../../hooks/api/apiFetchCore.fp';
 import { mapFaultToPresentation, type WhatsAppFaultCode } from './faultPresentation.fp';
 
 export interface HeartbeatAndLockStatusCardProps {
-  simId: string;
+  phoneDigits: string;
   faultCode: Extract<WhatsAppFaultCode, 'STALE_HEARTBEAT' | 'LOCK_CONFLICT'>;
   lastHeartbeatMs?: number | null;
-  onRecovered?: (simId: string) => void;
+  onRecovered?: (phoneDigits: string) => void;
 }
 
 export const HeartbeatAndLockStatusCard: React.FC<HeartbeatAndLockStatusCardProps> = ({
-  simId,
+  phoneDigits,
   faultCode,
   lastHeartbeatMs,
   onRecovered,
@@ -29,11 +29,11 @@ export const HeartbeatAndLockStatusCard: React.FC<HeartbeatAndLockStatusCardProp
     setError(null);
     try {
       await executeApiFetch<{ ok: boolean }>({
-        url: WHATSAPP_FLEET_API_ROUTES.simRecover(simId),
+        url: WHATSAPP_FLEET_API_ROUTES.simRecover(phoneDigits),
         method: 'POST',
         body: JSON.stringify({ faultCode }),
       });
-      onRecovered?.(simId);
+      onRecovered?.(phoneDigits);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Recovery request failed');
     } finally {

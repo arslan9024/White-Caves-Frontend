@@ -1,17 +1,20 @@
 export const WHATSAPP_FLEET_API_ROUTES = {
   HEALTH: '/api/whatsapp/fleet/health',
   SIMS: '/api/whatsapp/fleet/sims',
-  sim: (simId: string) => `/api/whatsapp/fleet/sims/${encodeURIComponent(simId)}`,
-  simRecover: (simId: string) => `/api/whatsapp/fleet/sims/${encodeURIComponent(simId)}/recover`,
-  simReconcile: (simId: string) =>
-    `/api/whatsapp/fleet/sims/${encodeURIComponent(simId)}/reconcile`,
-  simPairingStatus: (simId: string) =>
-    `/api/whatsapp/fleet/sims/${encodeURIComponent(simId)}/pairing-status`,
-  simPairingAbort: (simId: string) =>
-    `/api/whatsapp/fleet/sims/${encodeURIComponent(simId)}/pairing/abort`,
-  fleetPair: (simIdOrEncoded: string, alreadyEncoded = false) =>
-    `/api/whatsapp/fleet/${alreadyEncoded ? simIdOrEncoded : encodeURIComponent(simIdOrEncoded)}/pair`,
-  fleetReconnect: (simId: string) => `/api/whatsapp/fleet/${encodeURIComponent(simId)}/reconnect`,
+  sim: (phoneDigits: string) => `/api/whatsapp/fleet/sims/${encodeURIComponent(phoneDigits)}`,
+  updateSim: (phoneDigits: string) => `/api/whatsapp/fleet/${encodeURIComponent(phoneDigits)}`,
+  simRecover: (phoneDigits: string) =>
+    `/api/whatsapp/fleet/sims/${encodeURIComponent(phoneDigits)}/recover`,
+  simReconcile: (phoneDigits: string) =>
+    `/api/whatsapp/fleet/sims/${encodeURIComponent(phoneDigits)}/reconcile`,
+  simPairingStatus: (phoneDigits: string) =>
+    `/api/whatsapp/fleet/sims/${encodeURIComponent(phoneDigits)}/pairing-status`,
+  simPairingAbort: (phoneDigits: string) =>
+    `/api/whatsapp/fleet/sims/${encodeURIComponent(phoneDigits)}/abort`,
+  fleetPair: (phoneDigitsOrEncoded: string, alreadyEncoded = false) =>
+    `/api/whatsapp/fleet/${alreadyEncoded ? phoneDigitsOrEncoded : encodeURIComponent(phoneDigitsOrEncoded)}/pair`,
+  fleetReconnect: (phoneDigits: string) =>
+    `/api/whatsapp/fleet/${encodeURIComponent(phoneDigits)}/reconnect`,
 } as const;
 
 export const COPY_FEEDBACK_RESET_MS = 1800;

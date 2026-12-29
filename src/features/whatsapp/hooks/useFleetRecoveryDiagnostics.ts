@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { invalidateApiCacheByTags, useOptimizedApi } from '../../../hooks/api';
+import { FLEET_MASTER_PHONE_DIGITS, FLEET_MASTER_SESSION_ID } from '../fleet.constants';
 import type { FleetRecoveryDiagnosticError, FleetRecoverySocketPayload } from '../fleet.types';
 import { WHATSAPP_FLEET_API_ROUTES } from '../whatsappFleetApi.constants';
 
@@ -37,9 +38,16 @@ export function useFleetRecoveryDiagnostics() {
       invalidateApiCacheByTags(['whatsapp-fleet', 'linda']);
       const msg = payload.message ?? payload.errorDetail;
       if (!msg) return;
+      const fallbackMask = payload.phoneDigits
+        ? payload.phoneDigits.startsWith('***')
+          ? payload.phoneDigits
+          : `***${payload.phoneDigits.slice(-4)}`
+        : '***';
       setError({
-        sessionId: payload.sessionId ?? payload.simId ?? 'session-master',
-        maskedPhone: payload.maskedPhone ?? payload.simId ?? '***',
+        sessionId:
+          payload.sessionId ??
+          (payload.phoneDigits ? `session-${payload.phoneDigits}` : FLEET_MASTER_SESSION_ID),
+        maskedPhone: payload.maskedPhone ?? fallbackMask,
         errorCode: payload.code ?? payload.errorCode ?? 'BROWSER_LAUNCH_FAILED',
         message: msg,
         timestamp: payload.timestamp ?? new Date().toISOString(),
@@ -57,10 +65,8 @@ export function useFleetRecoveryDiagnostics() {
       invalidateApiCacheByTags(['whatsapp-fleet', 'linda']);
       const isMaster =
         !payload.sessionId ||
-        payload.sessionId === 'session-master' ||
-        payload.sessionId === 'sim-0' ||
-        payload.simId === 'sim-0' ||
-        payload.simId === 'session-master';
+        payload.sessionId === FLEET_MASTER_SESSION_ID ||
+        payload.phoneDigits === FLEET_MASTER_PHONE_DIGITS;
       if (
         isMaster &&
         (payload.status === 'READY' || payload.status === 'ONLINE' || payload.deviceLinked === true)

@@ -2,6 +2,7 @@
 // FILE: White-Caves-Frontend/src/features/whatsapp/components/FleetSimCrudModal.tsx
 // AEGIS V6.0 | Unified Create / Edit SIM Modal (< 160 lines, AEG-042)
 import { WHATSAPP_FLEET_API_ROUTES } from '../whatsappFleetApi.constants';
+import { maskPhoneDigitsForDisplay } from '../../../../shared/domain/whatsappPhoneDigits.fp';
 // ============================================================================
 
 import React, { useEffect, useState } from 'react';
@@ -15,7 +16,6 @@ export interface FleetSimCrudModalProps {
   readonly isOpen: boolean;
   readonly mode: 'create' | 'edit';
   readonly initialSim?: FleetSim | null;
-  readonly simCount: number;
   readonly onClose: () => void;
   readonly onSimUpserted: (sim: FleetSim) => void;
 }
@@ -24,12 +24,11 @@ export const FleetSimCrudModal: React.FC<FleetSimCrudModalProps> = ({
   isOpen,
   mode,
   initialSim,
-  simCount,
   onClose,
   onSimUpserted,
 }) => {
   const [form, setForm] = useState<CreateFleetSimInput>({
-    simId: '',
+    phoneDigits: '',
     phoneNumber: '',
     role: 'AGENT',
     label: '',
@@ -42,20 +41,20 @@ export const FleetSimCrudModal: React.FC<FleetSimCrudModalProps> = ({
     setError(null);
     if (mode === 'edit' && initialSim) {
       setForm({
-        simId: initialSim.simId,
+        phoneDigits: initialSim.phoneDigits,
         phoneNumber: initialSim.phoneNumber ?? '',
         role: initialSim.role,
         label: initialSim.label ?? '',
       });
     } else {
-      setForm({ simId: '', phoneNumber: '', role: 'AGENT', label: '' });
+      setForm({ phoneDigits: '', phoneNumber: '', role: 'AGENT', label: '' });
     }
   }, [isOpen, mode, initialSim]);
 
   if (!isOpen) return null;
 
-  const nextSimId = `sim-${String(simCount + 1).padStart(2, '0')}-${form.role.toLowerCase()}`;
-  const displaySimId = mode === 'edit' ? form.simId : form.simId.trim() || nextSimId;
+  const derivedPhoneDigits =
+    mode === 'edit' && initialSim ? initialSim.phoneDigits : form.phoneNumber.replace(/\D/g, '');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -65,12 +64,12 @@ export const FleetSimCrudModal: React.FC<FleetSimCrudModalProps> = ({
     try {
       const isEdit = mode === 'edit' && initialSim;
       const url = isEdit
-        ? WHATSAPP_FLEET_API_ROUTES.sim(initialSim.simId)
+        ? WHATSAPP_FLEET_API_ROUTES.updateSim(initialSim.phoneDigits)
         : WHATSAPP_FLEET_API_ROUTES.SIMS;
       const method = isEdit ? 'PATCH' : 'POST';
       const body = isEdit
         ? { phoneNumber: form.phoneNumber.trim(), role: form.role, label: form.label.trim() }
-        : { ...form, simId: displaySimId };
+        : { ...form, phoneDigits: derivedPhoneDigits };
 
       const res = await authFetch(url, {
         method,
@@ -81,7 +80,7 @@ export const FleetSimCrudModal: React.FC<FleetSimCrudModalProps> = ({
       if (!res.ok) throw new Error(data?.error || 'Failed to save SIM');
 
       const savedSim: FleetSim | undefined = data?.sim ?? data?.data;
-      if (!savedSim?.simId) throw new Error('Invalid server response: missing SIM payload');
+      if (!savedSim?.phoneDigits) throw new Error('Invalid server response: missing SIM payload');
 
       onSimUpserted(savedSim);
       onClose();
@@ -105,7 +104,9 @@ export const FleetSimCrudModal: React.FC<FleetSimCrudModalProps> = ({
             id="fleet-sim-crud-modal-title"
             className="text-sm font-semibold text-slate-900 dark:text-white"
           >
-            {mode === 'edit' ? `Edit SIM · ${initialSim?.simId}` : 'Add New SIM Slot'}
+            {mode === 'edit' && initialSim
+              ? `Edit SIM · ${initialSim.maskedPhone || maskPhoneDigitsForDisplay(initialSim.phoneDigits)}`
+              : 'Add New SIM Slot'}
           </h2>
           <button
             type="button"
@@ -120,11 +121,12 @@ export const FleetSimCrudModal: React.FC<FleetSimCrudModalProps> = ({
         <form onSubmit={e => void handleSubmit(e)} className="space-y-3">
           <div>
             <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
-              SIM ID
+              Canonical Phone Key
             </label>
             <input
               readOnly
-              value={displaySimId}
+              value={derivedPhoneDigits}
+              placeholder="Derived from E.164 phone number"
               className="w-full rounded-md border border-slate-200 bg-slate-50 px-3 py-1.5 font-mono text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-400"
             />
           </div>

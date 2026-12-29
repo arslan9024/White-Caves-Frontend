@@ -9,7 +9,7 @@ describe('fleetDispatchBadge.fp', () => {
   it('returns ONLINE · DISPATCHING when READY during active GST hours', () => {
     const badge = resolveFleetDispatchBadge({
       status: 'READY',
-      simIdOrPhone: '***0056',
+      phoneOrMasked: '***0056',
       now: activeGst,
     });
     expect(badge.mode).toBe('DISPATCHING');
@@ -20,7 +20,7 @@ describe('fleetDispatchBadge.fp', () => {
   it('returns ONLINE · STANDBY (CURFEW) with 15:00 GST during midday break', () => {
     const badge = resolveFleetDispatchBadge({
       status: 'READY',
-      simIdOrPhone: '***0056',
+      phoneOrMasked: '***0056',
       now: breakGst,
     });
     expect(badge.mode).toBe('STANDBY_CURFEW');
@@ -31,7 +31,7 @@ describe('fleetDispatchBadge.fp', () => {
   it('returns ONLINE · STANDBY (CURFEW) with 08:00 GST during night curfew', () => {
     const badge = resolveFleetDispatchBadge({
       status: 'READY',
-      simIdOrPhone: '***0056',
+      phoneOrMasked: '***0056',
       now: nightGst,
     });
     expect(badge.mode).toBe('STANDBY_CURFEW');
@@ -41,7 +41,7 @@ describe('fleetDispatchBadge.fp', () => {
   it('returns UNDER_REVIEW (LOCKED) for ***6136 even if status were READY', () => {
     const badge = resolveFleetDispatchBadge({
       status: 'READY',
-      simIdOrPhone: '+971563616136',
+      phoneOrMasked: '+971563616136',
       now: activeGst,
     });
     expect(badge.mode).toBe('UNDER_REVIEW');

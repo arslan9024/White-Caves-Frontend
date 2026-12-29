@@ -3,13 +3,14 @@ import { Wifi, WifiOff, ShieldAlert } from 'lucide-react';
 import { useFleetTelemetrySocket } from '../hooks/whatsapp/useFleetTelemetrySocket';
 import { useWhatsAppFleet, type PoolAccountSummary } from '../hooks/whatsapp/useWhatsAppFleet';
 import { FleetSimControlActions } from '../components/WhatsApp/FleetSimControlActions';
+import { maskPhoneDigitsForDisplay } from '../../shared/domain/whatsappPhoneDigits.fp';
 
 export interface WhatsAppFleetPageProps {
   readonly socketUrl: string;
   readonly subscribeSocketAuthToken: (cb: (token: string | null) => void) => () => void;
   readonly fetchFleetFn: () => Promise<PoolAccountSummary[]>;
-  readonly onPauseSession: (simId: string) => void;
-  readonly onResumeSession: (simId: string) => void;
+  readonly onPauseSession: (phoneDigits: string) => void;
+  readonly onResumeSession: (phoneDigits: string) => void;
 }
 
 export const WhatsAppFleetPage: React.FC<WhatsAppFleetPageProps> = ({
@@ -63,21 +64,21 @@ export const WhatsAppFleetPage: React.FC<WhatsAppFleetPageProps> = ({
       )}
 
       <div className="space-y-2">
-        {fleet.poolAccounts.map(acc => (
+        {fleet.poolAccounts.map((acc, idx) => (
           <div
-            key={acc.simId}
+            key={acc.phoneDigits}
             className="flex items-center justify-between rounded border border-slate-200 bg-white p-3"
           >
             <div>
               <div className="font-medium text-slate-900">
-                {acc.simId} ({acc.maskedE164})
+                Slot #{idx} ({acc.maskedE164 || maskPhoneDigitsForDisplay(acc.phoneDigits)})
               </div>
               <div className="text-xs text-slate-500">
-                Status: {telemetry.latestSimStatuses[acc.simId] ?? acc.status}
+                Status: {telemetry.latestSimStatuses[acc.phoneDigits] ?? acc.status}
               </div>
             </div>
             <FleetSimControlActions
-              simId={acc.simId}
+              phoneDigits={acc.phoneDigits}
               isPaused={acc.isPaused}
               consecutiveProbeFailures={acc.consecutiveProbeFailures}
               lastSnapshotAtMs={acc.lastSnapshotAtMs}

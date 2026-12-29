@@ -13,7 +13,7 @@ const runFleetDuoSmoke = (viewportLabel: string) => {
   }) => {
     let sims = [
       {
-        simId: 'sim-00-ghost',
+        phoneDigits: '971500000000',
         phoneNumber: '+971500000000',
         maskedPhone: '***0000',
         role: 'AGENT',
@@ -26,7 +26,7 @@ const runFleetDuoSmoke = (viewportLabel: string) => {
         updatedAt: new Date().toISOString(),
       },
       {
-        simId: 'sim-01-linda',
+        phoneDigits: '971505760056',
         phoneNumber: '+971505760056',
         maskedPhone: '***0056',
         role: 'MASTER',
@@ -39,7 +39,7 @@ const runFleetDuoSmoke = (viewportLabel: string) => {
         updatedAt: new Date().toISOString(),
       },
       {
-        simId: 'sim-02-captain',
+        phoneDigits: '971509996136',
         phoneNumber: '+971509996136',
         maskedPhone: '***6136',
         role: 'CAPTAIN',
@@ -61,9 +61,9 @@ const runFleetDuoSmoke = (viewportLabel: string) => {
       });
     });
 
-    await page.route('**/api/whatsapp/fleet/sims/sim-02-captain/pair', async route => {
+    await page.route('**/api/whatsapp/fleet/971509996136/pair', async route => {
       sims = sims.map(s =>
-        s.simId === 'sim-02-captain'
+        s.phoneDigits === '971509996136'
           ? { ...s, status: 'READY', deviceLinked: true, threeWayVerified: true }
           : s
       );
@@ -72,7 +72,7 @@ const runFleetDuoSmoke = (viewportLabel: string) => {
         contentType: 'application/json',
         body: JSON.stringify({
           ok: true,
-          simId: 'sim-02-captain',
+          phoneDigits: '971509996136',
           stage: 'PAIRING',
           pairingCode: '9876-5432',
         }),
@@ -81,7 +81,7 @@ const runFleetDuoSmoke = (viewportLabel: string) => {
 
     await page.goto(FLEET_ROUTE);
 
-    await expect(page.getByText('sim-00-ghost')).toHaveCount(0);
+    await expect(page.getByText('***0000')).toHaveCount(0);
     await expect(page.getByText('***0056')).toBeVisible();
     await expect(page.getByText('YES', { exact: true }).first()).toBeVisible();
 

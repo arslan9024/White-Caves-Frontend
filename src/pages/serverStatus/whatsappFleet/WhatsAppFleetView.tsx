@@ -20,10 +20,10 @@ export const WhatsAppFleetView: React.FC<WhatsAppFleetViewProps> = ({ socket = n
   const [activeTab, setActiveTab] = useState<WhatsAppFleetViewTab>(() =>
     resolveInitialFleetViewTab(typeof window !== 'undefined' ? window.location.search : '')
   );
-  const [dismissedSimId, setDismissedSimId] = useState<string | null>(null);
+  const [dismissedPhoneDigits, setDismissedPhoneDigits] = useState<string | null>(null);
   const { faultsBySim } = useFleetFaultStream(socket);
   const activeFault =
-    Array.from(faultsBySim.values()).find(f => f.simId !== dismissedSimId) ?? null;
+    Array.from(faultsBySim.values()).find(f => f.phoneDigits !== dismissedPhoneDigits) ?? null;
 
   return (
     <div className="space-y-4">
@@ -63,10 +63,10 @@ export const WhatsAppFleetView: React.FC<WhatsAppFleetViewProps> = ({ socket = n
 
       <FleetFaultDiagnosticDrawer
         fault={activeFault}
-        onClose={() => setDismissedSimId(activeFault?.simId ?? null)}
-        onRefreshRows={() => setDismissedSimId(null)}
-        onGeneratePairingCode={() => setDismissedSimId(null)}
-        onForceRelaunch={() => setDismissedSimId(null)}
+        onClose={() => setDismissedPhoneDigits(activeFault?.phoneDigits ?? null)}
+        onRefreshRows={() => setDismissedPhoneDigits(null)}
+        onGeneratePairingCode={() => setDismissedPhoneDigits(null)}
+        onForceRelaunch={() => setDismissedPhoneDigits(null)}
       />
     </div>
   );

@@ -5,7 +5,7 @@
 export type LeadHeatTier = 'ICE_COLD' | 'COLD' | 'WARM' | 'HOT';
 
 export interface SimFleetPill {
-  id: string;
+  phoneDigits: string;
   label: string;
   phone: string;
   status: 'READY' | 'QR' | 'OFFLINE';
@@ -49,7 +49,7 @@ export function extractDh2CampaignTag(tags?: string[]): string | null {
 
 export interface Inbox3FilterableThread {
   readonly id: string;
-  readonly simId?: string | null;
+  readonly phoneDigits?: string | null;
   readonly leadHeatTier?: LeadHeatTier | null;
   readonly unreadCount?: number;
 }
@@ -57,13 +57,13 @@ export interface Inbox3FilterableThread {
 export function filterInbox3Threads<T extends Inbox3FilterableThread>(
   threads: readonly T[],
   criteria: {
-    selectedSimId?: string | 'ALL';
+    selectedPhoneDigits?: string | 'ALL';
     selectedHeatTier?: LeadHeatTier | 'ALL';
   }
 ): T[] {
-  const { selectedSimId = 'ALL', selectedHeatTier = 'ALL' } = criteria;
+  const { selectedPhoneDigits = 'ALL', selectedHeatTier = 'ALL' } = criteria;
   return threads.filter(t => {
-    if (selectedSimId !== 'ALL' && t.simId !== selectedSimId) return false;
+    if (selectedPhoneDigits !== 'ALL' && t.phoneDigits !== selectedPhoneDigits) return false;
     if (selectedHeatTier !== 'ALL' && t.leadHeatTier !== selectedHeatTier) return false;
     return true;
   });
@@ -91,9 +91,9 @@ export function computeInbox3FilterCounts(
   for (const t of threads) {
     const u = t.unreadCount ?? 0;
     unread += u;
-    if (t.simId) {
-      const curr = bySim[t.simId] ?? { total: 0, unread: 0 };
-      bySim[t.simId] = { total: curr.total + 1, unread: curr.unread + u };
+    if (t.phoneDigits) {
+      const curr = bySim[t.phoneDigits] ?? { total: 0, unread: 0 };
+      bySim[t.phoneDigits] = { total: curr.total + 1, unread: curr.unread + u };
     }
     if (t.leadHeatTier && byHeatTier[t.leadHeatTier]) {
       byHeatTier[t.leadHeatTier] = {

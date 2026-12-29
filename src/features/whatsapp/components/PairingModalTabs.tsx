@@ -45,8 +45,10 @@ export const PairingDiagnosticsTab: React.FC<PairingDiagnosticsTabProps> = ({
         <div className="font-semibold text-slate-900 dark:text-white">SIM Identity</div>
         <dl className="mt-2.5 space-y-1.5 text-slate-600 dark:text-slate-400">
           <div className="flex items-center justify-between">
-            <dt>SIM ID</dt>
-            <dd className="font-mono font-medium text-slate-900 dark:text-white">{sim.simId}</dd>
+            <dt>Phone Key</dt>
+            <dd className="font-mono font-medium text-slate-900 dark:text-white">
+              {sim.phoneDigits}
+            </dd>
           </div>
           <div className="flex items-center justify-between">
             <dt>Role</dt>

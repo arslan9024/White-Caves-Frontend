@@ -8,22 +8,22 @@ import {
 
 describe('inbox3ThreadMeta.fp', () => {
   const threads: Inbox3FilterableThread[] = [
-    { id: '1', simId: 'sim-a', leadHeatTier: 'HOT', unreadCount: 2 },
-    { id: '2', simId: 'sim-a', leadHeatTier: 'WARM', unreadCount: 0 },
-    { id: '3', simId: 'sim-b', leadHeatTier: 'ICE_COLD', unreadCount: 5 },
-    { id: '4', simId: 'sim-b', leadHeatTier: 'COLD', unreadCount: 1 },
+    { id: '1', phoneDigits: '971505760056', leadHeatTier: 'HOT', unreadCount: 2 },
+    { id: '2', phoneDigits: '971505760056', leadHeatTier: 'WARM', unreadCount: 0 },
+    { id: '3', phoneDigits: '971505110636', leadHeatTier: 'ICE_COLD', unreadCount: 5 },
+    { id: '4', phoneDigits: '971505110636', leadHeatTier: 'COLD', unreadCount: 1 },
   ];
 
-  it('filters by simId and leadHeatTier', () => {
-    expect(filterInbox3Threads(threads, { selectedSimId: 'sim-a' }).map(t => t.id)).toEqual([
-      '1',
-      '2',
-    ]);
+  it('filters by phoneDigits and leadHeatTier', () => {
+    expect(
+      filterInbox3Threads(threads, { selectedPhoneDigits: '971505760056' }).map(t => t.id)
+    ).toEqual(['1', '2']);
     expect(filterInbox3Threads(threads, { selectedHeatTier: 'HOT' }).map(t => t.id)).toEqual(['1']);
     expect(
-      filterInbox3Threads(threads, { selectedSimId: 'sim-b', selectedHeatTier: 'COLD' }).map(
-        t => t.id
-      )
+      filterInbox3Threads(threads, {
+        selectedPhoneDigits: '971505110636',
+        selectedHeatTier: 'COLD',
+      }).map(t => t.id)
     ).toEqual(['4']);
   });
 
@@ -31,8 +31,8 @@ describe('inbox3ThreadMeta.fp', () => {
     const counts = computeInbox3FilterCounts(threads);
     expect(counts.total).toBe(4);
     expect(counts.unread).toBe(8);
-    expect(counts.bySim['sim-a']).toEqual({ total: 2, unread: 2 });
-    expect(counts.bySim['sim-b']).toEqual({ total: 2, unread: 6 });
+    expect(counts.bySim['971505760056']).toEqual({ total: 2, unread: 2 });
+    expect(counts.bySim['971505110636']).toEqual({ total: 2, unread: 6 });
     expect(counts.byHeatTier.HOT).toEqual({ total: 1, unread: 2 });
     expect(counts.byHeatTier.ICE_COLD).toEqual({ total: 1, unread: 5 });
   });

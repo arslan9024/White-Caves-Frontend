@@ -7,6 +7,7 @@ import React, { useEffect, useState } from 'react';
 import { Activity, BookOpen, RefreshCw, Smartphone, Wifi, X } from 'lucide-react';
 import type { Socket } from 'socket.io-client';
 import type { FleetSim, PairingStageEvent } from '../types/fleet.types';
+import { maskPhoneDigitsForDisplay } from '../../../../shared/domain/whatsappPhoneDigits.fp';
 import { PairingStageStepper } from './PairingStageStepper';
 import { AEGIS_MODAL } from '../../../styles/aegisTokens.styles';
 import { PairingDiagnosticsTab, PairingGuideTab, type PairingLogEntry } from './PairingModalTabs';
@@ -18,7 +19,7 @@ type ModalTab = 'PAIR' | 'DIAGNOSTICS' | 'GUIDE';
 interface UnifiedFleetPairingModalProps {
   readonly sim: FleetSim | null;
   readonly socket: Socket | null;
-  readonly onClose: (shouldReconcile: boolean, simId?: string) => void;
+  readonly onClose: (shouldReconcile: boolean, phoneDigits?: string) => void;
   readonly onStageEvent: (event: PairingStageEvent) => void;
 }
 
@@ -72,12 +73,13 @@ const UnifiedFleetPairingModal: React.FC<UnifiedFleetPairingModalProps> = ({
               {socket?.connected ? 'Live' : 'Connecting'}
             </span>
             <span className="text-xs text-slate-500">
-              ID: <span className="font-mono">{sim.simId}</span> · {sim.maskedPhone}
+              Key: <span className="font-mono">{maskPhoneDigitsForDisplay(sim.phoneDigits)}</span> ·{' '}
+              {sim.maskedPhone}
             </span>
           </div>
           <button
             type="button"
-            onClick={() => onClose(true, sim.simId)}
+            onClick={() => onClose(true, sim.phoneDigits)}
             className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-900"
             aria-label="Close pairing modal"
           >
@@ -214,7 +216,7 @@ const UnifiedFleetPairingModal: React.FC<UnifiedFleetPairingModalProps> = ({
           )}
           <button
             type="button"
-            onClick={() => onClose(true, sim.simId)}
+            onClick={() => onClose(true, sim.phoneDigits)}
             className="rounded-md bg-slate-900 px-4 py-1.5 text-xs font-medium text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950"
           >
             {isLiveReady ? 'Done & View in Fleet' : 'Close & Sync Row'}

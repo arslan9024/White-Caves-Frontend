@@ -31,18 +31,20 @@ import type {
 
 interface FleetSimRoleMatrixRowProps {
   readonly sim: FleetSimRoleDTO;
+  readonly slotIndex: number;
   readonly presets: readonly WhatsAppFleetRolePresetDTO[];
   readonly mutating: boolean;
-  readonly onUpdateRole: (simIndex: number, patch: FleetRolePatchPayload) => Promise<boolean>;
+  readonly onUpdateRole: (phoneDigits: string, patch: FleetRolePatchPayload) => Promise<boolean>;
   readonly onToggleFeature: (
     sim: FleetSimRoleDTO,
     feature: NinaCampaignFeature
   ) => Promise<boolean>;
-  readonly onApplyPreset: (simIndex: number, presetId: string) => Promise<boolean>;
+  readonly onApplyPreset: (phoneDigits: string, presetId: string) => Promise<boolean>;
 }
 
 export const FleetSimRoleMatrixRow: React.FC<FleetSimRoleMatrixRowProps> = ({
   sim,
+  slotIndex,
   presets,
   mutating,
   onUpdateRole,
@@ -54,10 +56,11 @@ export const FleetSimRoleMatrixRow: React.FC<FleetSimRoleMatrixRowProps> = ({
   const isUnderReview = isUnderReviewSim(sim);
   const controlsLocked = mutating || lockSummary.locked;
   const maskedPhone = resolveSafeMaskedPhone(sim);
+  const slotLabel = slotIndex >= 0 ? `Slot #${slotIndex}` : 'Unindexed';
 
   return (
     <div
-      data-testid={`fleet-role-row-${sim.simId}`}
+      data-testid={`fleet-role-row-${sim.phoneDigits}`}
       className={`rounded-lg border p-4 space-y-3 ${
         isMaster
           ? 'border-red-700/70 bg-white dark:bg-slate-950'
@@ -78,7 +81,7 @@ export const FleetSimRoleMatrixRow: React.FC<FleetSimRoleMatrixRowProps> = ({
               {sim.displayName}
             </span>
             <span className="rounded bg-slate-100 dark:bg-slate-900 px-2 py-0.5 font-mono text-[11px] font-semibold text-cyan-700 dark:text-cyan-300">
-              {sim.simId}
+              {slotLabel}
             </span>
             <span className="font-mono text-xs text-slate-600 dark:text-slate-300">
               {maskedPhone}
@@ -97,7 +100,7 @@ export const FleetSimRoleMatrixRow: React.FC<FleetSimRoleMatrixRowProps> = ({
 
           {lockSummary.locked && lockSummary.reasonLabel && (
             <div
-              data-testid={`sim-lock-badge-${sim.simId}`}
+              data-testid={`sim-lock-badge-${sim.phoneDigits}`}
               className="inline-flex items-center gap-1.5 rounded border border-amber-700/60 bg-amber-950/40 px-2 py-0.5 font-mono text-[11px] text-amber-200"
             >
               <Lock className="h-3 w-3 shrink-0" />
@@ -108,12 +111,12 @@ export const FleetSimRoleMatrixRow: React.FC<FleetSimRoleMatrixRowProps> = ({
 
         <div className="flex flex-wrap items-center gap-2">
           <select
-            data-testid={`sim-approval-select-${sim.simId}`}
-            aria-label={`Approval status for ${sim.simId}`}
+            data-testid={`sim-approval-select-${sim.phoneDigits}`}
+            aria-label={`Approval status for ${maskedPhone}`}
             value={sim.approvalStatus}
             disabled={controlsLocked}
             onChange={e =>
-              void onUpdateRole(sim.simIndex, {
+              void onUpdateRole(sim.phoneDigits, {
                 approvalStatus: e.target.value as Exclude<FleetSimApprovalStatus, 'UNDER_REVIEW'>,
               })
             }
@@ -130,12 +133,12 @@ export const FleetSimRoleMatrixRow: React.FC<FleetSimRoleMatrixRowProps> = ({
           </select>
 
           <select
-            data-testid={`sim-tier-select-${sim.simId}`}
-            aria-label={`Role tier for ${sim.simId}`}
+            data-testid={`sim-tier-select-${sim.phoneDigits}`}
+            aria-label={`Role tier for ${maskedPhone}`}
             value={sim.roleTier}
             disabled={controlsLocked}
             onChange={e =>
-              void onUpdateRole(sim.simIndex, {
+              void onUpdateRole(sim.phoneDigits, {
                 roleTier: e.target.value as EditableRoleTier,
               })
             }
@@ -152,13 +155,13 @@ export const FleetSimRoleMatrixRow: React.FC<FleetSimRoleMatrixRowProps> = ({
           </select>
 
           <select
-            data-testid={`sim-preset-select-${sim.simId}`}
-            aria-label={`Apply preset to ${sim.simId}`}
+            data-testid={`sim-preset-select-${sim.phoneDigits}`}
+            aria-label={`Apply preset to ${maskedPhone}`}
             value=""
             disabled={controlsLocked || presets.length === 0}
             onChange={e => {
               const presetId = e.target.value;
-              if (presetId) void onApplyPreset(sim.simIndex, presetId);
+              if (presetId) void onApplyPreset(sim.phoneDigits, presetId);
             }}
             className="rounded border border-cyan-700/70 bg-cyan-950/30 px-2.5 py-1 font-mono text-xs text-cyan-900 dark:text-cyan-200 disabled:cursor-not-allowed disabled:opacity-50"
           >
@@ -187,9 +190,9 @@ export const FleetSimRoleMatrixRow: React.FC<FleetSimRoleMatrixRowProps> = ({
               key={feature}
               type="button"
               role="switch"
-              data-testid={`feature-switch-${sim.simId}-${feature}`}
+              data-testid={`feature-switch-${sim.phoneDigits}-${feature}`}
               aria-checked={checked}
-              aria-label={`${sim.simId} ${meta.label}`}
+              aria-label={`${maskedPhone} ${meta.label}`}
               disabled={mutating || switchState.disabled}
               title={switchState.reason ?? meta.description}
               onClick={() => void onToggleFeature(sim, feature)}

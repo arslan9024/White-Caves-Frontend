@@ -3,16 +3,21 @@ import React, { useEffect, useState } from 'react';
 import { QrCode, RefreshCw, ShieldAlert, Smartphone } from 'lucide-react';
 import { executeApiFetch } from '../../hooks/api/apiFetchCore.fp';
 import { useSimPairing } from '../../features/whatsapp/useSimPairing';
+import { WHATSAPP_FLEET_API_ROUTES } from '../../features/whatsapp/whatsappFleetApi.constants';
 import { maskWhatsAppPhone } from '../../utils/whatsapp/pairingState.fp';
 import { PairingCodePanel } from './PairingCodePanel';
 
 export interface SimPairingModalProps {
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly phone: string;
   readonly onClose: () => void;
 }
 
-export const SimPairingModal: React.FC<SimPairingModalProps> = ({ simId, phone, onClose }) => {
+export const SimPairingModal: React.FC<SimPairingModalProps> = ({
+  phoneDigits,
+  phone,
+  onClose,
+}) => {
   const {
     phase,
     pairingCode,
@@ -23,7 +28,7 @@ export const SimPairingModal: React.FC<SimPairingModalProps> = ({ simId, phone, 
     isUnderReview,
     qrCode,
     requestPairingCode,
-  } = useSimPairing(simId, phone);
+  } = useSimPairing(phoneDigits, phone);
   const [forceFreshPair, setForceFreshPair] = useState(true);
   const [method, setMethod] = useState<'code' | 'qr'>('code');
   const [isRecoveringSession, setIsRecoveringSession] = useState(true);
@@ -37,7 +42,7 @@ export const SimPairingModal: React.FC<SimPairingModalProps> = ({ simId, phone, 
     const checkRecovery = async () => {
       try {
         const res = await executeApiFetch<{ status?: string; sessionExists?: boolean }>({
-          url: `/api/whatsapp/fleet/sims/${encodeURIComponent(simId)}/pairing-context`,
+          url: `${WHATSAPP_FLEET_API_ROUTES.sim(phoneDigits)}/pairing-context`,
           method: 'GET',
           timeoutMs: 5_000,
           maxRetries: 0,
@@ -60,7 +65,7 @@ export const SimPairingModal: React.FC<SimPairingModalProps> = ({ simId, phone, 
     return () => {
       active = false;
     };
-  }, [simId, onClose]);
+  }, [phoneDigits, onClose]);
 
   const handleMethodChange = (nextMethod: 'code' | 'qr') => {
     setMethod(nextMethod);
@@ -78,7 +83,7 @@ export const SimPairingModal: React.FC<SimPairingModalProps> = ({ simId, phone, 
       const res = await executeApiFetch<{
         data?: { mode?: string; status?: string };
       }>({
-        url: `/api/whatsapp/fleet/${encodeURIComponent(simId)}/reconnect`,
+        url: WHATSAPP_FLEET_API_ROUTES.fleetReconnect(phoneDigits),
         method: 'POST',
         body: JSON.stringify({ forceNewPairing: false }),
         timeoutMs: 95_000,

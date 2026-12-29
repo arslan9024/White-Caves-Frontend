@@ -1,8 +1,10 @@
 // src/pages/serverStatus/sequentialPairingQueue.fp.ts
 // Pure FP helpers for sequential 8-digit WhatsApp pairing queue (Master-first).
 
+import { MASTER_PHONE_DIGITS } from './pairingModalHelpers.fp';
+
 export interface PairingQueueSim {
-  simId: string;
+  phoneDigits: string;
   role?: string;
   tier?: string;
   isPrimary?: boolean;
@@ -23,18 +25,32 @@ export const PAIRING_REQUEST_COOLDOWN_MS = 15_000;
 export function isMasterPairingSim(sim: PairingQueueSim): boolean {
   return (
     sim.isPrimary === true ||
+    sim.phoneDigits === MASTER_PHONE_DIGITS ||
     sim.role?.toUpperCase() === 'MASTER' ||
+    sim.role?.toUpperCase() === 'PRIMARY_MASTER' ||
     sim.tier === 'PRIMARY_MASTER_CLOSER'
   );
+}
+
+export function resolvePairingSlotIndex<T extends { readonly phoneDigits: string }>(
+  sims: readonly T[],
+  phoneDigits: string
+): number {
+  return sims.findIndex(s => s.phoneDigits === phoneDigits);
 }
 
 export function buildSequentialPairingQueue<T extends PairingQueueSim>(sims: readonly T[]): T[] {
   const needsPairing = sims.filter(
     s => s.status === 'NEEDS_PAIRING' || s.status === 'AUTH_EXPIRED'
   );
-  const masters = needsPairing.filter(isMasterPairingSim);
-  const pool = needsPairing.filter(s => !isMasterPairingSim(s));
-  return [...masters, ...pool];
+  return [...needsPairing].sort((a, b) => {
+    const aMaster = isMasterPairingSim(a) ? 0 : 1;
+    const bMaster = isMasterPairingSim(b) ? 0 : 1;
+    if (aMaster !== bMaster) return aMaster - bMaster;
+    return (
+      resolvePairingSlotIndex(sims, a.phoneDigits) - resolvePairingSlotIndex(sims, b.phoneDigits)
+    );
+  });
 }
 
 export function formatPairingCountdown(remainingSec: number): string {

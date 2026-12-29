@@ -13,11 +13,11 @@ import {
 
 function makeSim(overrides: Partial<FleetSimSnapshotDTO> = {}): FleetSimSnapshotDTO {
   return {
-    simId: 'sim-1',
-    sessionId: 'session-1',
+    phoneDigits: '971501234567',
+    sessionId: 'session-971501234567',
     maskedMsisdn: '+97150***1234',
     displayPhone: '+97150***1234',
-    label: 'SIM 1',
+    label: 'Line 1',
     role: 'SECONDARY',
     tier: 'SECONDARY_SIM',
     status: 'READY',
@@ -81,12 +81,12 @@ describe('fleetLifecycle.fp', () => {
   it('computes fleet summary stats accurately', () => {
     const now = 1_700_000_000_000;
     const sims = [
-      makeSim({ simId: 's1', status: 'READY' }),
-      makeSim({ simId: 's2', status: 'CONNECTED' }),
-      makeSim({ simId: 's3', status: 'PAIRING' }),
-      makeSim({ simId: 's4', status: 'NEEDS_PAIRING' }),
-      makeSim({ simId: 's5', status: 'DISCONNECTED' }),
-      makeSim({ simId: 's6', status: 'DISCONNECTED', retryAfterSeconds: 30 }),
+      makeSim({ phoneDigits: '971500000001', status: 'READY' }),
+      makeSim({ phoneDigits: '971500000002', status: 'CONNECTED' }),
+      makeSim({ phoneDigits: '971500000003', status: 'PAIRING' }),
+      makeSim({ phoneDigits: '971500000004', status: 'NEEDS_PAIRING' }),
+      makeSim({ phoneDigits: '971500000005', status: 'DISCONNECTED' }),
+      makeSim({ phoneDigits: '971500000006', status: 'DISCONNECTED', retryAfterSeconds: 30 }),
     ];
 
     expect(computeFleetSummaryStats(sims, now)).toEqual({
@@ -101,15 +101,19 @@ describe('fleetLifecycle.fp', () => {
   it('filters sims by active filter pill', () => {
     const now = 1_700_000_000_000;
     const sims = [
-      makeSim({ simId: 's1', status: 'READY' }),
-      makeSim({ simId: 's2', status: 'NEEDS_PAIRING' }),
-      makeSim({ simId: 's3', status: 'DISCONNECTED', retryAfterSeconds: 45 }),
+      makeSim({ phoneDigits: '971500000001', status: 'READY' }),
+      makeSim({ phoneDigits: '971500000002', status: 'NEEDS_PAIRING' }),
+      makeSim({ phoneDigits: '971500000003', status: 'DISCONNECTED', retryAfterSeconds: 45 }),
     ];
 
     expect(filterFleetSims(sims, 'ALL', now)).toHaveLength(3);
-    expect(filterFleetSims(sims, 'READY', now).map(s => s.simId)).toEqual(['s1']);
-    expect(filterFleetSims(sims, 'NEEDS_PAIRING', now).map(s => s.simId)).toEqual(['s2']);
-    expect(filterFleetSims(sims, 'COOLDOWN', now).map(s => s.simId)).toEqual(['s3']);
+    expect(filterFleetSims(sims, 'READY', now).map(s => s.phoneDigits)).toEqual(['971500000001']);
+    expect(filterFleetSims(sims, 'NEEDS_PAIRING', now).map(s => s.phoneDigits)).toEqual([
+      '971500000002',
+    ]);
+    expect(filterFleetSims(sims, 'COOLDOWN', now).map(s => s.phoneDigits)).toEqual([
+      '971500000003',
+    ]);
   });
 
   it('resolves deterministic pair and recover button labels', () => {

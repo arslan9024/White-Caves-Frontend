@@ -1,16 +1,31 @@
+import { COMPANY_CONFIG } from '../../../shared/contracts/company.config';
 import type { WhatsAppFleetAccount } from './tuiCampaigns.fp';
-import { toCanonicalSimId } from './primaryMasterCard.fp';
+import { toCanonicalPhoneDigits } from './primaryMasterCard.fp';
 
 /**
  * Pure FP helpers for TuiWhatsAppPairingModal (AEG-046 / AEG-042).
  */
 
+export const MASTER_PHONE_DIGITS = COMPANY_CONFIG.WHATSAPP_NUMBER.replace(/\D/g, '');
+
 export function isMasterFleetAccount(acc: WhatsAppFleetAccount): boolean {
-  return acc.role === 'PRIMARY_MASTER' || acc.role === 'MASTER' || acc.id === '***0056';
+  return (
+    acc.role === 'PRIMARY_MASTER' ||
+    acc.role === 'MASTER' ||
+    acc.id === '***0056' ||
+    toCanonicalPhoneDigits(acc.phone || acc.id) === MASTER_PHONE_DIGITS
+  );
 }
 
-export function getCanonicalPairingSimId(acc: WhatsAppFleetAccount): string {
-  return isMasterFleetAccount(acc) ? 'sim-0' : toCanonicalSimId(acc.id, false);
+export function getCanonicalPairingPhoneDigits(acc: WhatsAppFleetAccount): string {
+  if (isMasterFleetAccount(acc)) {
+    return MASTER_PHONE_DIGITS;
+  }
+  return (
+    toCanonicalPhoneDigits(acc.id, false) ||
+    toCanonicalPhoneDigits(acc.phone ?? '', false) ||
+    acc.id
+  );
 }
 
 export type PairingTab = 'code' | 'qr';

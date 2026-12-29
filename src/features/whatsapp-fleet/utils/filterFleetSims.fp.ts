@@ -1,5 +1,7 @@
 // src/features/whatsapp-fleet/utils/filterFleetSims.fp.ts (< 350 lines | AEG-042, AEG-046, AEG-043-P)
 
+import { FLEET_MASTER_PHONE_DIGITS } from '../../whatsapp/fleet.constants';
+
 export type FleetStatusFilter = 'ALL' | 'READY' | 'NEEDS_PAIRING' | 'DISCONNECTED' | 'UNDER_REVIEW';
 
 export type FleetRoleTierFilter = 'ALL' | 'MASTER' | 'AI_CAMPAIGN' | 'AGENT_HUNTER';
@@ -11,7 +13,7 @@ export interface FleetSimFilterCriteria {
 }
 
 export interface FleetSimFilterable {
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly accountKey?: string;
   readonly maskedPhone?: string | null;
   readonly label?: string | null;
@@ -36,12 +38,11 @@ function normalizeToken(value: string | null | undefined): string {
   return (value ?? '').trim().toUpperCase();
 }
 
-export function isMasterSim(sim: FleetSimFilterable): boolean {
+function isMasterSim(sim: FleetSimFilterable): boolean {
   if (sim.isPrimaryMaster || sim.isPinnedMaster) return true;
-  const id = (sim.simId ?? '').trim().toLowerCase();
+  const digits = (sim.phoneDigits ?? '').replace(/\D/g, '');
   const phone = (sim.maskedPhone ?? '').trim();
-  if (id === 'session-master' || id === 'session-971505760056' || id === '***0056') return true;
-  if (phone === '***0056') return true;
+  if (digits === FLEET_MASTER_PHONE_DIGITS || phone === '***0056') return true;
   const role = normalizeToken(sim.role ?? sim.roleTier ?? sim.tier);
   return role === 'MASTER' || role === 'SOVEREIGN_MASTER' || role === 'PRIMARY_MASTER';
 }
@@ -91,7 +92,7 @@ function matchesFleetSearchQuery(sim: FleetSimFilterable, searchQuery: string): 
   if (!needle) return true;
 
   const haystack = [
-    sim.simId,
+    sim.phoneDigits,
     sim.accountKey,
     sim.maskedPhone,
     sim.label,

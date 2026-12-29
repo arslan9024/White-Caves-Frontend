@@ -33,8 +33,7 @@ export interface FleetSimVaultDTO {
 }
 
 export interface FleetSimSnapshotDTO {
-  simIndex?: number;
-  simId: string;
+  phoneDigits: string;
   sessionId: string;
   maskedMsisdn: string;
   displayPhone: string;
@@ -61,7 +60,7 @@ export interface FleetSimSnapshotDTO {
 
 export interface FleetBootQueueDTO {
   active: boolean;
-  currentSimId: string | null;
+  currentPhoneDigits: string | null;
   completed: number;
   total: number;
 }

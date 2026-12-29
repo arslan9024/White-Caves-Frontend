@@ -17,8 +17,7 @@ export type NinaCampaignFeature =
 export type NinaFeaturePermissions = Record<NinaCampaignFeature, boolean>;
 
 export interface FleetSimRoleDTO {
-  readonly simIndex: number;
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly sessionId: string;
   readonly maskedMsisdn: string;
   readonly displayName: string;

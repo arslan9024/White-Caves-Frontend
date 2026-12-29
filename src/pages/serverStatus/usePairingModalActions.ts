@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback } from 'react';
 import type { WhatsAppFleetAccount } from './tuiCampaigns.fp';
 import { authFetch } from '../../utils/authFetch';
 import { isPairingStageInFlight, type PairingModalView } from '../../utils/pairingModalResolver.fp';
-import { getCanonicalPairingSimId, isMasterFleetAccount } from './pairingModalHelpers.fp';
+import { getCanonicalPairingPhoneDigits, isMasterFleetAccount } from './pairingModalHelpers.fp';
 
 interface UsePairingModalActionsParams {
   readonly account: WhatsAppFleetAccount | null;
@@ -40,8 +40,8 @@ export function usePairingModalActions({
     if (isPairingStageInFlight(activeStage)) {
       setIsActionBusy(true);
       try {
-        const simId = getCanonicalPairingSimId(account);
-        await authFetch(`/api/whatsapp/fleet/sims/${encodeURIComponent(simId)}/abort`, {
+        const phoneDigits = getCanonicalPairingPhoneDigits(account);
+        await authFetch(`/api/whatsapp/fleet/sims/${encodeURIComponent(phoneDigits)}/abort`, {
           method: 'POST',
         });
       } catch (err) {
@@ -57,8 +57,8 @@ export function usePairingModalActions({
     if (!account) return;
     setIsActionBusy(true);
     try {
-      const simId = getCanonicalPairingSimId(account);
-      await authFetch(`/api/whatsapp/fleet/sims/${encodeURIComponent(simId)}/reject`, {
+      const phoneDigits = getCanonicalPairingPhoneDigits(account);
+      await authFetch(`/api/whatsapp/fleet/sims/${encodeURIComponent(phoneDigits)}/reject`, {
         method: 'POST',
       });
       onSimUpdated?.({ ...account, status: 'OFFLINE' });
@@ -71,8 +71,8 @@ export function usePairingModalActions({
 
   const handleConfirmSync = useCallback(async () => {
     if (account) {
-      const simId = getCanonicalPairingSimId(account);
-      await authFetch(`/api/whatsapp/fleet/sims/${encodeURIComponent(simId)}/reconcile`, {
+      const phoneDigits = getCanonicalPairingPhoneDigits(account);
+      await authFetch(`/api/whatsapp/fleet/sims/${encodeURIComponent(phoneDigits)}/reconcile`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: '{}',
@@ -92,10 +92,10 @@ export function usePairingModalActions({
 
   const handleResumeSession = useCallback(async () => {
     if (!account) return;
-    const simId = getCanonicalPairingSimId(account);
+    const phoneDigits = getCanonicalPairingPhoneDigits(account);
     const endpoint = isMasterFleetAccount(account)
       ? '/api/whatsapp/fleet/master/recover'
-      : `/api/whatsapp/fleet/${encodeURIComponent(simId)}/reconnect`;
+      : `/api/whatsapp/fleet/${encodeURIComponent(phoneDigits)}/reconnect`;
 
     setIsActionBusy(true);
     setRecoveryError(null);
@@ -141,10 +141,13 @@ export function usePairingModalActions({
     if (!account) return;
     setIsActionBusy(true);
     try {
-      const simId = getCanonicalPairingSimId(account);
-      const res = await authFetch(`/api/whatsapp/fleet/${encodeURIComponent(simId)}/sync-status`, {
-        method: 'POST',
-      });
+      const phoneDigits = getCanonicalPairingPhoneDigits(account);
+      const res = await authFetch(
+        `/api/whatsapp/fleet/${encodeURIComponent(phoneDigits)}/sync-status`,
+        {
+          method: 'POST',
+        }
+      );
       setPingStatus(res.ok ? 'Ping OK — Session responsive' : 'Ping failed — Check connection');
     } catch (err) {
       console.warn('[usePairingModalActions] Test ping failed', err);

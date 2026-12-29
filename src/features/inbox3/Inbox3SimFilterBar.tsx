@@ -8,8 +8,8 @@ import {
 
 interface Inbox3SimFilterBarProps {
   sims: SimFleetPill[];
-  selectedSimId: string | 'ALL';
-  onSelectSim: (simId: string | 'ALL') => void;
+  selectedPhoneDigits: string | 'ALL';
+  onSelectSim: (phoneDigits: string | 'ALL') => void;
   selectedHeatTier?: LeadHeatTier | 'ALL';
   onSelectHeatTier?: (tier: LeadHeatTier | 'ALL') => void;
   counts?: Inbox3FilterCounts;
@@ -26,7 +26,7 @@ const STATUS_DOT: Record<SimFleetPill['status'], string> = {
 // @public-api
 export const Inbox3SimFilterBar: React.FC<Inbox3SimFilterBarProps> = ({
   sims,
-  selectedSimId,
+  selectedPhoneDigits,
   onSelectSim,
   selectedHeatTier = 'ALL',
   onSelectHeatTier,
@@ -39,7 +39,7 @@ export const Inbox3SimFilterBar: React.FC<Inbox3SimFilterBarProps> = ({
           type="button"
           onClick={() => onSelectSim('ALL')}
           className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
-            selectedSimId === 'ALL'
+            selectedPhoneDigits === 'ALL'
               ? 'bg-red-500 text-white'
               : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
           }`}
@@ -47,13 +47,13 @@ export const Inbox3SimFilterBar: React.FC<Inbox3SimFilterBarProps> = ({
           All Fleet ({counts ? counts.total : sims.length})
         </button>
         {sims.map(sim => {
-          const active = selectedSimId === sim.id;
-          const simCount = counts?.bySim[sim.id];
+          const active = selectedPhoneDigits === sim.phoneDigits;
+          const simCount = counts?.bySim[sim.phoneDigits];
           return (
             <button
-              key={sim.id}
+              key={sim.phoneDigits}
               type="button"
-              onClick={() => onSelectSim(sim.id)}
+              onClick={() => onSelectSim(sim.phoneDigits)}
               className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition ${
                 active
                   ? 'border-red-500 bg-red-500/20 text-white'

@@ -3,6 +3,8 @@
 // AEGIS V6.0 | Pure FP Map Reducers & Ghost-Row Rejector
 // ============================================================================
 
+import { FLEET_MASTER_PHONE_DIGITS } from '../fleet.constants';
+import type { FleetSimEntity } from '../store/fleetStore.fp';
 import type {
   FleetFilterTab,
   FleetRoleFilter,
@@ -19,11 +21,12 @@ const ROLE_PRIORITY: Record<FleetSimRole, number> = {
   AGENT: 3,
 };
 
-/** Rejects legacy hardcoded `00000` ghost rows or malformed IDs */
+/** Rejects legacy hardcoded `00000` ghost rows or malformed phoneDigits */
 export const isValidFleetSim = (sim: Partial<FleetSim>): sim is FleetSim => {
-  if (!sim.simId || (!sim.phoneNumber && !sim.maskedPhone)) return false;
-  if (sim.simId.includes('00000')) return false;
-  if (/(?:^|\D)0000$/.test(sim.simId.trim())) return false;
+  const digits = (sim.phoneDigits ?? '').replace(/\D/g, '');
+  if (!digits || !/^[1-9]\d{6,14}$/.test(digits)) return false;
+  if (!sim.phoneNumber && !sim.maskedPhone) return false;
+  if (digits.includes('00000') || digits.endsWith('0000')) return false;
   if (sim.maskedPhone && /(?:^|\D)0000$/.test(sim.maskedPhone.trim())) return false;
   if (sim.phoneNumber) {
     if (sim.phoneNumber.endsWith('00000')) return false;
@@ -32,28 +35,31 @@ export const isValidFleetSim = (sim: Partial<FleetSim>): sim is FleetSim => {
   return true;
 };
 
-/** Hydrates an O(1) Map<simId, FleetSim> from API payload, deduplicating by simId & phone */
+/** Hydrates an O(1) Map<phoneDigits, FleetSim> from API payload, deduplicating by phoneDigits & phone */
 export const hydrateFleetMap = (sims: readonly FleetSim[]): FleetSimMap => {
   const next = new Map<string, FleetSim>();
   const seenPhones = new Set<string>();
 
   for (const raw of sims) {
     if (!isValidFleetSim(raw)) continue;
-    const normalizedPhone = (raw.phoneNumber || raw.maskedPhone || raw.simId).replace(/\s+/g, '');
-    if (seenPhones.has(normalizedPhone)) continue;
+    const digits = raw.phoneDigits.replace(/\D/g, '');
+    const normalizedPhone = (raw.phoneNumber || raw.maskedPhone || digits).replace(/\s+/g, '');
+    if (next.has(digits) || seenPhones.has(normalizedPhone)) continue;
 
     seenPhones.add(normalizedPhone);
-    const isMasterSim =
-      raw.simId === 'sim-0' ||
-      raw.simId === 'session-master' ||
-      normalizedPhone.endsWith('0056') ||
-      (raw.maskedPhone ?? '').endsWith('0056');
-    next.set(raw.simId, {
+    const normalizedPhoneDigits = normalizedPhone.replace(/\D/g, '');
+    const isMasterAccount =
+      digits === FLEET_MASTER_PHONE_DIGITS ||
+      normalizedPhoneDigits === FLEET_MASTER_PHONE_DIGITS ||
+      raw.role === 'MASTER';
+    const fallbackMask = `***${digits.slice(-4)}`;
+    next.set(digits, {
       ...raw,
+      phoneDigits: digits,
       phoneNumber: normalizedPhone,
-      maskedPhone: raw.maskedPhone ?? raw.simId,
-      role: isMasterSim ? 'MASTER' : (raw.role ?? 'HUNTER'),
-      label: raw.label ?? raw.maskedPhone ?? raw.simId,
+      maskedPhone: raw.maskedPhone ?? fallbackMask,
+      role: isMasterAccount ? 'MASTER' : (raw.role ?? 'HUNTER'),
+      label: raw.label ?? raw.maskedPhone ?? digits,
       deviceLinked: raw.deviceLinked ?? raw.status === 'READY',
       threeWayVerified: raw.threeWayVerified ?? false,
       updatedAt: raw.updatedAt ?? '',
@@ -70,19 +76,25 @@ const extractLast4 = (value?: string | null): string => {
 
 const resolveFleetSimKey = (
   current: FleetSimMap,
-  simId?: string | null,
+  phoneDigits?: string | null,
   sessionId?: string | null
 ): string | null => {
-  if (simId && current.has(simId)) return simId;
-  if (sessionId && current.has(sessionId)) return sessionId;
-  if (simId === 'session-master' && current.has('sim-0')) return 'sim-0';
-  if (simId === 'sim-0' && current.has('session-master')) return 'session-master';
+  if (phoneDigits && current.has(phoneDigits)) return phoneDigits;
+  const normalizedDigits = phoneDigits ? phoneDigits.replace(/\D/g, '') : '';
+  if (normalizedDigits && current.has(normalizedDigits)) return normalizedDigits;
 
-  const targetLast4 = extractLast4(simId) || extractLast4(sessionId);
+  const sessionDigits = sessionId ? sessionId.replace(/^session-/i, '').replace(/\D/g, '') : '';
+  if (sessionDigits && current.has(sessionDigits)) return sessionDigits;
+  if (sessionId && current.has(sessionId)) return sessionId;
+
+  const targetLast4 = extractLast4(phoneDigits) || extractLast4(sessionId);
   if (targetLast4 && targetLast4 !== '0000') {
     for (const [key, sim] of current.entries()) {
       const simLast4 =
-        extractLast4(sim.phoneNumber) || extractLast4(sim.maskedPhone) || extractLast4(key);
+        extractLast4(sim.phoneDigits) ||
+        extractLast4(sim.phoneNumber) ||
+        extractLast4(sim.maskedPhone) ||
+        extractLast4(key);
       if (simLast4 === targetLast4) {
         return key;
       }
@@ -110,7 +122,7 @@ const normalizeLiveStatus = (raw?: string | null): FleetSim['status'] | undefine
 };
 
 export interface LiveFleetStatusPayload {
-  readonly simId?: string | null;
+  readonly phoneDigits?: string | null;
   readonly sessionId?: string | null;
   readonly status?: string | null;
   readonly state?: string | null;
@@ -126,7 +138,7 @@ export const applyLiveStatusEventToMap = (
   current: FleetSimMap,
   payload: LiveFleetStatusPayload
 ): FleetSimMap => {
-  const key = resolveFleetSimKey(current, payload.simId, payload.sessionId);
+  const key = resolveFleetSimKey(current, payload.phoneDigits, payload.sessionId);
   if (!key) return current;
   const existing = current.get(key);
   if (!existing) return current;
@@ -159,7 +171,7 @@ export const applyStageEventToMap = (
   current: FleetSimMap,
   event: PairingStageEvent
 ): FleetSimMap => {
-  const key = resolveFleetSimKey(current, event.simId);
+  const key = resolveFleetSimKey(current, event.phoneDigits);
   if (!key) return current;
   const existing = current.get(key);
   if (!existing) return current;
@@ -183,16 +195,18 @@ export const applyStageEventToMap = (
 /** Upserts a single SIM record (used after CRUD add/edit or modal close reconciliation) */
 export const upsertFleetSim = (current: FleetSimMap, sim: FleetSim): FleetSimMap => {
   if (!isValidFleetSim(sim)) return current;
+  const digits = sim.phoneDigits.replace(/\D/g, '');
   const next = new Map(current);
-  next.set(sim.simId, sim);
+  next.set(digits, { ...sim, phoneDigits: digits });
   return next;
 };
 
 /** Removes a deleted SIM from the Map */
-export const removeFleetSim = (current: FleetSimMap, simId: string): FleetSimMap => {
-  if (!current.has(simId)) return current;
+export const removeFleetSim = (current: FleetSimMap, phoneDigits: string): FleetSimMap => {
+  const digits = phoneDigits.replace(/\D/g, '') || phoneDigits;
+  if (!current.has(digits)) return current;
   const next = new Map(current);
-  next.delete(simId);
+  next.delete(digits);
   return next;
 };
 
@@ -219,7 +233,13 @@ export const computeFleetStatusCounts = (map: FleetSimMap): Record<FleetFilterTa
   return counts;
 };
 
-/** Filters and sorts Map entries deterministically by Role Priority -> simId */
+/** Resolves 0-based positional slot index via findIndex(phoneDigits) */
+export const resolveSimSlotIndex = (
+  sims: readonly { readonly phoneDigits: string }[],
+  phoneDigits: string
+): number => sims.findIndex(item => item.phoneDigits === phoneDigits);
+
+/** Filters and sorts Map entries deterministically by Role Priority -> phoneDigits / findIndex */
 export const selectFilteredSortedSims = (
   map: FleetSimMap,
   activeFilter: FleetFilterTab,
@@ -227,6 +247,7 @@ export const selectFilteredSortedSims = (
   roleFilter: FleetRoleFilter = 'ALL'
 ): readonly FleetSim[] => {
   const q = searchQuery.trim().toLowerCase();
+  const orderedKeys = Array.from(map.keys());
   const result: FleetSim[] = [];
 
   for (const sim of map.values()) {
@@ -238,7 +259,7 @@ export const selectFilteredSortedSims = (
     if (!matchesFilter) continue;
     if (
       q &&
-      !sim.simId.toLowerCase().includes(q) &&
+      !sim.phoneDigits.toLowerCase().includes(q) &&
       !sim.maskedPhone.toLowerCase().includes(q) &&
       !sim.label.toLowerCase().includes(q) &&
       !sim.role.toLowerCase().includes(q)
@@ -250,6 +271,40 @@ export const selectFilteredSortedSims = (
 
   return result.sort((a, b) => {
     const roleDiff = ROLE_PRIORITY[a.role] - ROLE_PRIORITY[b.role];
-    return roleDiff !== 0 ? roleDiff : a.simId.localeCompare(b.simId);
+    if (roleDiff !== 0) return roleDiff;
+    const phoneDiff = a.phoneDigits.localeCompare(b.phoneDigits);
+    if (phoneDiff !== 0) return phoneDiff;
+    return (
+      orderedKeys.findIndex(key => key === a.phoneDigits) -
+      orderedKeys.findIndex(key => key === b.phoneDigits)
+    );
   });
+};
+
+/** Projects the fleet Map into telemetry entities; slotIndex = findIndex(phoneDigits) in Map order */
+export const toFleetTelemetryEntityMap = (
+  fleetMap: FleetSimMap,
+  nowMs: number = Date.now()
+): Map<string, FleetSimEntity> => {
+  const order = Array.from(fleetMap.keys());
+  const entityMap = new Map<string, FleetSimEntity>();
+  for (const [id, sim] of fleetMap.entries()) {
+    const updatedMs = sim.updatedAt ? Date.parse(sim.updatedAt) : null;
+    entityMap.set(id, {
+      id,
+      slotIndex: order.findIndex(key => key === id),
+      label: sim.label,
+      role: (sim.role as FleetSimEntity['role']) || 'AGENT',
+      phoneMasked: sim.maskedPhone,
+      phoneHash: '',
+      status: (sim.status as FleetSimEntity['status']) || 'DISCONNECTED',
+      deviceLinked: sim.deviceLinked,
+      dailySent: 0,
+      dailyCap: 0,
+      vaultShards: '',
+      connectedAt: updatedMs,
+      lastHeartbeatAt: updatedMs ?? nowMs,
+    });
+  }
+  return entityMap;
 };

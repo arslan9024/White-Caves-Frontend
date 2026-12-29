@@ -4,6 +4,7 @@
 // ============================================================================
 
 import React, { useState } from 'react';
+import { FLEET_MASTER_PHONE_DIGITS } from '../fleet.constants';
 import { formatSimDisplayLabel } from '../fleetSelectors.fp';
 import {
   SIM_TIER_OPTIONS,
@@ -25,16 +26,18 @@ const ROLE_BADGE_STYLES: Record<FleetSimRole, string> = {
 
 export interface FleetSimRowProps {
   readonly sim: FleetSim;
+  readonly slotIndex: number;
   readonly isPinnedMaster?: boolean;
-  readonly onPair: (simId: string) => void;
+  readonly onPair: (phoneDigits: string) => void;
   readonly onEdit: (sim: FleetSim) => void;
-  readonly onSyncVault: (simId: string) => void;
-  readonly onDisconnect: (simId: string) => void;
-  readonly onDelete: (simId: string) => void;
+  readonly onSyncVault: (phoneDigits: string) => void;
+  readonly onDisconnect: (phoneDigits: string) => void;
+  readonly onDelete: (phoneDigits: string) => void;
 }
 
 export const FleetSimRow: React.FC<FleetSimRowProps> = ({
   sim,
+  slotIndex,
   isPinnedMaster = false,
   onPair,
   onEdit,
@@ -47,14 +50,14 @@ export const FleetSimRow: React.FC<FleetSimRowProps> = ({
   const [isQueuedOrLaunching, setIsQueuedOrLaunching] = useState(false);
   const [simTier, setSimTier] = useState<SimTier>(() => {
     try {
-      const saved = localStorage.getItem(`${SIM_TIER_STORAGE_KEY_PREFIX}${sim.simId}`);
+      const saved = localStorage.getItem(`${SIM_TIER_STORAGE_KEY_PREFIX}${sim.phoneDigits}`);
       if (saved && (SIM_TIER_OPTIONS as readonly string[]).includes(saved)) {
         return saved as SimTier;
       }
     } catch {
       // ignore storage errors
     }
-    return sim.simId === 'sim-0' ? 'PRIMARY_MASTER' : 'OUTREACH';
+    return sim.phoneDigits === FLEET_MASTER_PHONE_DIGITS ? 'PRIMARY_MASTER' : 'OUTREACH';
   });
 
   const handleCycleTier = () => {
@@ -62,7 +65,7 @@ export const FleetSimRow: React.FC<FleetSimRowProps> = ({
     const nextTier = SIM_TIER_OPTIONS[nextIdx];
     setSimTier(nextTier);
     try {
-      localStorage.setItem(`${SIM_TIER_STORAGE_KEY_PREFIX}${sim.simId}`, nextTier);
+      localStorage.setItem(`${SIM_TIER_STORAGE_KEY_PREFIX}${sim.phoneDigits}`, nextTier);
     } catch {
       // ignore storage errors
     }
@@ -89,7 +92,7 @@ export const FleetSimRow: React.FC<FleetSimRowProps> = ({
 
   return (
     <tr
-      data-testid={`fleet-sim-row-${sim.simId}`}
+      data-testid={`fleet-sim-row-${sim.phoneDigits}`}
       className="hover:bg-slate-50/70 dark:hover:bg-slate-900/40"
     >
       {/* 1. SIM Identity & Role */}
@@ -108,7 +111,7 @@ export const FleetSimRow: React.FC<FleetSimRowProps> = ({
               </span>
             </div>
             <div className="mt-0.5 flex items-center gap-1.5 font-mono text-[11px] text-slate-500">
-              <span>{formatSimDisplayLabel(sim.simId)} ·</span>
+              <span>{formatSimDisplayLabel(sim.phoneDigits, slotIndex)} ·</span>
               <button
                 type="button"
                 onClick={handleCycleTier}
@@ -130,13 +133,13 @@ export const FleetSimRow: React.FC<FleetSimRowProps> = ({
             <button
               type="button"
               disabled={isQueuedOrLaunching}
-              onClick={() => onPair(sim.simId)}
+              onClick={() => onPair(sim.phoneDigits)}
               title={
                 isQueuedOrLaunching
                   ? 'SIM is currently queued or launching'
                   : 'Click to recover session or pair device'
               }
-              data-testid={`fleet-sim-status-${sim.simId}`}
+              data-testid={`fleet-sim-status-${sim.phoneDigits}`}
               className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition ${
                 isQueuedOrLaunching
                   ? 'cursor-not-allowed opacity-60'
@@ -147,13 +150,16 @@ export const FleetSimRow: React.FC<FleetSimRowProps> = ({
             </button>
           ) : (
             <span
-              data-testid={`fleet-sim-status-${sim.simId}`}
+              data-testid={`fleet-sim-status-${sim.phoneDigits}`}
               className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${statusClass}`}
             >
               {statusLabel}
             </span>
           )}
-          <FleetSimQueueBadge simId={sim.simId} onQueueStateChange={setIsQueuedOrLaunching} />
+          <FleetSimQueueBadge
+            phoneDigits={sim.phoneDigits}
+            onQueueStateChange={setIsQueuedOrLaunching}
+          />
         </div>
         <div className="mt-1 text-[11px] text-slate-500">
           {sim.updatedAt ? new Date(sim.updatedAt).toLocaleTimeString() : 'Just now'}
@@ -191,14 +197,14 @@ export const FleetSimRow: React.FC<FleetSimRowProps> = ({
             <>
               <button
                 type="button"
-                onClick={() => onSyncVault(sim.simId)}
+                onClick={() => onSyncVault(sim.phoneDigits)}
                 className="rounded-md border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
               >
                 Sync Vault
               </button>
               <button
                 type="button"
-                onClick={() => onPair(sim.simId)}
+                onClick={() => onPair(sim.phoneDigits)}
                 className="rounded-md bg-slate-900 px-2.5 py-1 text-xs font-medium text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950"
               >
                 Re-Pair
@@ -218,14 +224,14 @@ export const FleetSimRow: React.FC<FleetSimRowProps> = ({
             <>
               <button
                 type="button"
-                onClick={() => onPair(sim.simId)}
+                onClick={() => onPair(sim.phoneDigits)}
                 className="rounded-md bg-emerald-600 px-3 py-1 text-xs font-medium text-white hover:bg-emerald-700"
               >
                 Pair Device
               </button>
               <button
                 type="button"
-                onClick={() => onSyncVault(sim.simId)}
+                onClick={() => onSyncVault(sim.phoneDigits)}
                 className="inline-flex items-center gap-1 rounded-md border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300"
               >
                 <RefreshCw className="h-3 w-3" />
@@ -241,7 +247,7 @@ export const FleetSimRow: React.FC<FleetSimRowProps> = ({
               </button>
               <button
                 type="button"
-                onClick={() => onDelete(sim.simId)}
+                onClick={() => onDelete(sim.phoneDigits)}
                 aria-label={`Delete ${sim.label}`}
                 className="rounded-md border border-red-200 p-1 text-red-600 hover:bg-red-50 dark:border-red-900/60 dark:hover:bg-red-950/40"
               >
@@ -258,7 +264,7 @@ export const FleetSimRow: React.FC<FleetSimRowProps> = ({
               </span>
               <button
                 type="button"
-                onClick={() => onPair(sim.simId)}
+                onClick={() => onPair(sim.phoneDigits)}
                 className="rounded-md border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300"
               >
                 Inspect
@@ -283,7 +289,7 @@ export const FleetSimRow: React.FC<FleetSimRowProps> = ({
               type="button"
               onClick={() => {
                 setMenuOpen(false);
-                onDisconnect(sim.simId);
+                onDisconnect(sim.phoneDigits);
               }}
               className="block w-full px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-900"
             >
@@ -293,7 +299,7 @@ export const FleetSimRow: React.FC<FleetSimRowProps> = ({
               type="button"
               onClick={() => {
                 setMenuOpen(false);
-                onDelete(sim.simId);
+                onDelete(sim.phoneDigits);
               }}
               className="block w-full px-3 py-1.5 text-xs text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40"
             >

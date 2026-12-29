@@ -24,7 +24,7 @@ export default defineConfig({
     hookTimeout: 15000,
     teardownTimeout: 5000,
     pool: 'forks',
-    include: ['src/**/*.{test,spec}.{ts,tsx}'],
+    include: ['src/**/*.{test,spec}.{ts,tsx}', 'shared/**/*.{test,spec}.{ts,tsx}'],
     exclude: [
       'e2e/**',
       'src/e2e/**',

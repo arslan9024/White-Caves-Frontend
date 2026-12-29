@@ -11,14 +11,21 @@ describe('fleetLinkSync.fp', () => {
       success: true,
       data: {
         summary: { total: 3, ready: 1, syncing: 1, needsPairing: 1 },
-        sims: [{ simId: 'sim-1', label: 'Master SIM', status: 'READY', isPrimaryMaster: true }],
+        sims: [
+          {
+            phoneDigits: '971505760056',
+            label: 'Master SIM',
+            status: 'READY',
+            isPrimaryMaster: true,
+          },
+        ],
       },
     });
     expect(res.isLinkedOnline).toBe(true);
     expect(res.online).toBe(1);
     expect(res.total).toBe(3);
     expect(res.tone).toBe('emerald');
-    expect(res.primarySimId).toBe('sim-1');
+    expect(res.primaryPhoneDigits).toBe('971505760056');
     expect(res.primaryLabel).toBe('Master SIM');
   });
 
@@ -28,7 +35,7 @@ describe('fleetLinkSync.fp', () => {
       data: {
         summary: { total: 1, ready: 0, syncing: 0, needsPairing: 1 },
         masterAccount: {
-          simId: 'sim-0',
+          phoneDigits: '971505760056',
           label: 'Primary Master',
           status: 'NEEDS_PAIRING',
           isPrimaryMaster: true,
@@ -41,12 +48,12 @@ describe('fleetLinkSync.fp', () => {
     });
     expect(res.isLinkedOnline).toBe(false);
     expect(res.tone).toBe('amber');
-    expect(res.primarySimId).toBe('sim-0');
+    expect(res.primaryPhoneDigits).toBe('971505760056');
     expect(res.primaryPairingCode).toBe('ABCD-1234');
   });
 
   it('builds encoded pair endpoint and extracts pairing codes safely', () => {
-    expect(buildFleetPairEndpoint('sim-0')).toBe('/api/whatsapp/fleet/sim-0/pair');
+    expect(buildFleetPairEndpoint('971505760056')).toBe('/api/whatsapp/fleet/971505760056/pair');
     expect(extractPairingCodeFromResponse({ data: { pairingCode: '1234-5678' } })).toBe(
       '1234-5678'
     );
@@ -58,7 +65,7 @@ describe('fleetLinkSync.fp', () => {
     const res = normalizeFleetHealthSnapshot(null);
     expect(res.total).toBe(0);
     expect(res.online).toBe(0);
-    expect(res.primarySimId).toBeNull();
+    expect(res.primaryPhoneDigits).toBeNull();
     expect(res.tone).toBe('slate');
   });
 });

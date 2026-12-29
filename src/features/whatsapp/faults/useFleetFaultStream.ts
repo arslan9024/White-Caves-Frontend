@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { WhatsAppFaultCode } from './faultPresentation.fp';
 
 export interface FleetFaultRecord {
-  simId: string;
+  phoneDigits: string;
   faultCode: WhatsAppFaultCode;
   maskedPhone?: string | null;
   requiresRelink?: boolean;
@@ -29,31 +29,31 @@ export function useFleetFaultStream(socket: FleetSocketLike | null | undefined) 
     if (!socket) return;
 
     const handleFault = (payload: FleetFaultRecord) => {
-      if (!payload?.simId) return;
+      if (!payload?.phoneDigits) return;
       setFaultsBySim(prev => {
         const next = new Map(prev);
-        next.set(payload.simId, payload);
+        next.set(payload.phoneDigits, payload);
         return next;
       });
     };
 
     const handleRecovered = (payload: FleetFaultRecord) => {
-      if (!payload?.simId) return;
+      if (!payload?.phoneDigits) return;
       setFaultsBySim(prev => {
-        if (!prev.has(payload.simId)) return prev;
+        if (!prev.has(payload.phoneDigits)) return prev;
         const next = new Map(prev);
-        next.delete(payload.simId);
+        next.delete(payload.phoneDigits);
         return next;
       });
     };
 
     const handleUpdate = (payload: FleetFaultRecord) => {
-      if (!payload?.simId) return;
+      if (!payload?.phoneDigits) return;
       setFaultsBySim(prev => {
-        if (!prev.has(payload.simId)) return prev;
+        if (!prev.has(payload.phoneDigits)) return prev;
         const next = new Map(prev);
-        const existing = next.get(payload.simId)!;
-        next.set(payload.simId, { ...existing, ...payload });
+        const existing = next.get(payload.phoneDigits)!;
+        next.set(payload.phoneDigits, { ...existing, ...payload });
         return next;
       });
     };

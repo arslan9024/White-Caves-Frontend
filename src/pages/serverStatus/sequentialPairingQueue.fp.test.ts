@@ -3,20 +3,23 @@ import {
   buildSequentialPairingQueue,
   computePairingCooldown,
   formatPairingCountdown,
+  resolvePairingSlotIndex,
   type PairingQueueSim,
 } from './sequentialPairingQueue.fp';
 
 describe('sequentialPairingQueue.fp', () => {
-  it('pins Master SIM first and filters only NEEDS_PAIRING / AUTH_EXPIRED SIMs', () => {
+  it('pins Master SIM first, orders via findIndex(phoneDigits), and filters only NEEDS_PAIRING / AUTH_EXPIRED', () => {
     const sims: PairingQueueSim[] = [
-      { simId: '***1111', status: 'READY' },
-      { simId: '***2222', status: 'NEEDS_PAIRING', role: 'HUNTER' },
-      { simId: '***3333', status: 'AUTH_EXPIRED', role: 'MASTER', isPrimary: true },
-      { simId: '***4444', status: 'AUTH_EXPIRED', role: 'HUNTER' },
+      { phoneDigits: '971501111111', status: 'READY' },
+      { phoneDigits: '971502222222', status: 'NEEDS_PAIRING', role: 'HUNTER' },
+      { phoneDigits: '971505760056', status: 'AUTH_EXPIRED', role: 'MASTER', isPrimary: true },
+      { phoneDigits: '971504444444', status: 'AUTH_EXPIRED', role: 'HUNTER' },
     ];
 
     const queue = buildSequentialPairingQueue(sims);
-    expect(queue.map(s => s.simId)).toEqual(['***3333', '***2222', '***4444']);
+    expect(queue.map(s => s.phoneDigits)).toEqual(['971505760056', '971502222222', '971504444444']);
+    expect(resolvePairingSlotIndex(queue, '971505760056')).toBe(0);
+    expect(resolvePairingSlotIndex(queue, '971504444444')).toBe(2);
   });
 
   it('formats pairing countdown and enforces cooldown protection', () => {

@@ -6,16 +6,16 @@ import { Clock, ShieldCheck, AlertTriangle } from 'lucide-react';
 export interface PairingCooldownBadgeProps {
   remainingSeconds: number;
   reason?: string | null;
-  maskedSimId?: string | null;
+  maskedPhone?: string | null;
 }
 
 export const PairingCooldownBadge: React.FC<PairingCooldownBadgeProps> = React.memo(
-  ({ remainingSeconds, reason, maskedSimId }) => {
+  ({ remainingSeconds, reason, maskedPhone }) => {
     if (remainingSeconds <= 0 && !reason) {
       return null;
     }
 
-    const simLabel = maskedSimId ? ` (${maskedSimId})` : '';
+    const phoneLabel = maskedPhone ? ` (${maskedPhone})` : '';
 
     if (remainingSeconds > 0) {
       return (
@@ -24,7 +24,7 @@ export const PairingCooldownBadge: React.FC<PairingCooldownBadgeProps> = React.m
           data-testid="pairing-cooldown-badge"
         >
           <Clock className="h-3.5 w-3.5" />
-          <span>{`PAIRING_COOLDOWN: ${remainingSeconds}s remaining${simLabel}`}</span>
+          <span>{`PAIRING_COOLDOWN: ${remainingSeconds}s remaining${phoneLabel}`}</span>
         </span>
       );
     }
@@ -44,7 +44,7 @@ export const PairingCooldownBadge: React.FC<PairingCooldownBadgeProps> = React.m
         ) : (
           <AlertTriangle className="h-3.5 w-3.5" />
         )}
-        <span>{`${reason}${simLabel}`}</span>
+        <span>{`${reason}${phoneLabel}`}</span>
       </span>
     );
   }

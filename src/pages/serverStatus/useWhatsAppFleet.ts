@@ -14,6 +14,8 @@ import {
   POST_RECONNECT_POLL_DELAYS_MS,
   type FleetFilter,
 } from './whatsappFleet.constants';
+import { toCanonicalPhoneDigits } from './primaryMasterCard.fp';
+import { MASTER_PHONE_DIGITS } from './pairingModalHelpers.fp';
 
 export function useWhatsAppFleet() {
   const [poolAccounts, setPoolAccounts] = useState<WhatsAppFleetAccount[]>([]);
@@ -45,16 +47,24 @@ export function useWhatsAppFleet() {
       };
       const pool = json?.data?.accounts ?? [];
       setPoolAccounts(
-        pool.map((acc, idx) => ({
-          id: acc.id || `sim-${idx}`,
-          label: acc.displayName || (idx === 0 ? 'AI Linda (Primary)' : `Hunter SIM ${idx}`),
-          phone: acc.phoneNumber || '—',
-          role: acc.role || (idx === 0 ? 'Primary Master' : DEFAULT_HUNTER_ROLE),
-          status: mapPoolStatus(acc),
-          cooldownRemainingSeconds: acc.cooldownRemainingSeconds ?? 0,
-          microBreakActive: Boolean(acc.microBreakActive),
-          nextSendEtaSeconds: acc.nextSendEtaSeconds ?? 0,
-        }))
+        pool.map((acc, idx) => {
+          const accWithDigits = acc as PoolAccountDto & { phoneDigits?: string };
+          const resolvedPhoneDigits = toCanonicalPhoneDigits(
+            accWithDigits.phoneDigits || acc.id || acc.phoneNumber || '',
+            idx === 0
+          );
+          const isMaster = idx === 0 || resolvedPhoneDigits === MASTER_PHONE_DIGITS;
+          return {
+            id: resolvedPhoneDigits || acc.id || `unassigned-${idx}`,
+            label: acc.displayName || (isMaster ? 'AI Linda (Primary)' : `Hunter SIM ${idx}`),
+            phone: acc.phoneNumber || '—',
+            role: acc.role || (isMaster ? 'Primary Master' : DEFAULT_HUNTER_ROLE),
+            status: mapPoolStatus(acc),
+            cooldownRemainingSeconds: acc.cooldownRemainingSeconds ?? 0,
+            microBreakActive: Boolean(acc.microBreakActive),
+            nextSendEtaSeconds: acc.nextSendEtaSeconds ?? 0,
+          };
+        })
       );
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Failed to load fleet');

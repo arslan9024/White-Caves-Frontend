@@ -17,7 +17,7 @@ export interface DryRunEvaluationResult {
 }
 
 export interface DryRunPoolSim {
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly maskedPhone: string;
   readonly status: 'READY' | 'PROBATION' | 'UNDER_REVIEW' | 'NEEDS_REPAIR';
   readonly pacingMode: PacingMode;
@@ -27,7 +27,7 @@ export interface DryRunPoolSim {
 
 export const DEFAULT_CAMPAIGN_POOL: readonly DryRunPoolSim[] = [
   {
-    simId: '971505760056',
+    phoneDigits: '971505760056',
     maskedPhone: '+971-50-***-0056',
     status: 'READY',
     pacingMode: 'STANDARD',
@@ -35,7 +35,7 @@ export const DEFAULT_CAMPAIGN_POOL: readonly DryRunPoolSim[] = [
     sentToday: 0,
   },
   {
-    simId: '971505110636',
+    phoneDigits: '971505110636',
     maskedPhone: '+971-50-***-0636',
     status: 'READY',
     pacingMode: 'PROBATION_2X_STRICT',

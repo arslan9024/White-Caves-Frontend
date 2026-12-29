@@ -2,11 +2,12 @@
 // @public-api (consumed by src/pages/serverStatus/PrimaryMasterAccountCard.tsx)
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { io } from 'socket.io-client';
+import { ONE_SECOND_INTERVAL_MS } from '../whatsappFleetApi.constants';
 
 export interface PairingCooldownState {
   remainingSeconds: number;
   reason: string | null;
-  maskedSimId: string | null;
+  maskedPhone: string | null;
 }
 
 export interface UsePairingCooldownTimerOptions {
@@ -14,12 +15,18 @@ export interface UsePairingCooldownTimerOptions {
   socketUrl?: string;
 }
 
+function formatMaskedPhone(phoneDigits?: string, maskedPhone?: string): string | null {
+  if (maskedPhone) return maskedPhone;
+  if (!phoneDigits) return null;
+  return phoneDigits.startsWith('***') ? phoneDigits : `***${phoneDigits.slice(-4)}`;
+}
+
 export function usePairingCooldownTimer(options: UsePairingCooldownTimerOptions = {}) {
   const { onCooldownExpired, socketUrl } = options;
   const [state, setState] = useState<PairingCooldownState>({
     remainingSeconds: 0,
     reason: null,
-    maskedSimId: null,
+    maskedPhone: null,
   });
   const wasActiveRef = useRef(false);
   const onExpiredRef = useRef(onCooldownExpired);
@@ -28,7 +35,7 @@ export function usePairingCooldownTimer(options: UsePairingCooldownTimerOptions 
   }, [onCooldownExpired]);
 
   const triggerCooldown = useCallback(
-    (retryAfterSeconds: number, reason = 'PAIRING_COOLDOWN', maskedSimId: string | null = null) => {
+    (retryAfterSeconds: number, reason = 'PAIRING_COOLDOWN', maskedPhone: string | null = null) => {
       const safeSec = Math.max(0, Math.ceil(retryAfterSeconds));
       if (safeSec > 0) {
         wasActiveRef.current = true;
@@ -36,7 +43,7 @@ export function usePairingCooldownTimer(options: UsePairingCooldownTimerOptions 
       setState({
         remainingSeconds: safeSec,
         reason,
-        maskedSimId,
+        maskedPhone,
       });
     },
     []
@@ -45,7 +52,8 @@ export function usePairingCooldownTimer(options: UsePairingCooldownTimerOptions 
   useEffect(() => {
     const socket = io(socketUrl ?? '', { transports: ['websocket', 'polling'] });
     const handleCooldown = (payload: {
-      simId?: string;
+      phoneDigits?: string;
+      maskedPhone?: string;
       remainingSeconds?: number;
       reason?: string;
     }) => {
@@ -53,17 +61,22 @@ export function usePairingCooldownTimer(options: UsePairingCooldownTimerOptions 
         triggerCooldown(
           payload.remainingSeconds,
           payload.reason ?? 'PAIRING_COOLDOWN',
-          payload.simId ?? null
+          formatMaskedPhone(payload.phoneDigits, payload.maskedPhone)
         );
       }
     };
 
-    const handleWarmup = (payload: { simId?: string; reason?: string }) => {
+    const handleWarmup = (payload: {
+      phoneDigits?: string;
+      maskedPhone?: string;
+      reason?: string;
+    }) => {
       if (payload?.reason) {
         setState(prev => ({
           ...prev,
           reason: payload.reason ?? prev.reason,
-          maskedSimId: payload.simId ?? prev.maskedSimId,
+          maskedPhone:
+            formatMaskedPhone(payload.phoneDigits, payload.maskedPhone) ?? prev.maskedPhone,
         }));
       }
     };
@@ -91,7 +104,7 @@ export function usePairingCooldownTimer(options: UsePairingCooldownTimerOptions 
         ...prev,
         remainingSeconds: Math.max(0, prev.remainingSeconds - 1),
       }));
-    }, 1000);
+    }, ONE_SECOND_INTERVAL_MS);
 
     return () => window.clearTimeout(timer);
   }, [state.remainingSeconds]);
@@ -99,7 +112,7 @@ export function usePairingCooldownTimer(options: UsePairingCooldownTimerOptions 
   return {
     remainingSeconds: state.remainingSeconds,
     reason: state.reason,
-    maskedSimId: state.maskedSimId,
+    maskedPhone: state.maskedPhone,
     triggerCooldown,
   };
 }

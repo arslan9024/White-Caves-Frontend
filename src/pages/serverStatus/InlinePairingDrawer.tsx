@@ -1,16 +1,16 @@
 import React, { useState } from 'react';
 import { KeyRound, X, Copy } from 'lucide-react';
-import { maskSimId } from './primaryMasterCard.fp';
+import { maskPhoneDigits } from './primaryMasterCard.fp';
 
 interface InlinePairingDrawerProps {
-  simId: string;
+  phoneDigits: string;
   status: string;
   pairingCode?: string | null;
   onClose: () => void;
 }
 
 export const InlinePairingDrawer: React.FC<InlinePairingDrawerProps> = ({
-  simId,
+  phoneDigits,
   status,
   pairingCode,
   onClose,
@@ -26,7 +26,7 @@ export const InlinePairingDrawer: React.FC<InlinePairingDrawerProps> = ({
         <div className="flex items-center gap-2 text-amber-300">
           <KeyRound className="h-4 w-4" />
           <span className="text-xs font-semibold">
-            Pairing Required ({maskSimId(simId)} — {status})
+            Pairing Required ({maskPhoneDigits(phoneDigits)} — {status})
           </span>
         </div>
         <button

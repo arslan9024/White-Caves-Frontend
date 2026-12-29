@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
 import { RefreshCw, Flame, Snowflake, ThermometerSun, ShieldCheck } from 'lucide-react';
+import { maskPhoneDigitsForDisplay } from '../../../shared/domain/whatsappPhoneDigits.fp';
 
 export interface FleetReconcileResult {
   dryRun: boolean;
@@ -24,7 +25,7 @@ export const TuiFleetReconcileCard: React.FC = () => {
 
   useEffect(() => {
     const socket = io({ path: '/socket.io', transports: ['websocket', 'polling'] });
-    socket.on('fleet:lead:promoted', (payload: { toTemp?: string; simId?: string }) => {
+    socket.on('fleet:lead:promoted', (payload: { toTemp?: string; phoneDigits?: string }) => {
       setLivePromotions(prev => prev + 1);
       setResult(prev => {
         if (!prev) return prev;
@@ -156,9 +157,11 @@ export const TuiFleetReconcileCard: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 bg-white">
-                {Object.entries(result.fleetSummary.perSimCounts).map(([simId, counts]) => (
-                  <tr key={simId} className="hover:bg-slate-50">
-                    <td className="px-3 py-1.5 font-mono font-medium text-slate-800">{simId}</td>
+                {Object.entries(result.fleetSummary.perSimCounts).map(([phoneDigits, counts]) => (
+                  <tr key={phoneDigits} className="hover:bg-slate-50">
+                    <td className="px-3 py-1.5 font-mono font-medium text-slate-800">
+                      {maskPhoneDigitsForDisplay(phoneDigits)}
+                    </td>
                     <td className="px-3 py-1.5 text-right text-slate-600">{counts.ICE_COLD}</td>
                     <td className="px-3 py-1.5 text-right text-blue-600">{counts.COLD}</td>
                     <td className="px-3 py-1.5 text-right text-amber-600">{counts.WARM}</td>

@@ -2,7 +2,7 @@
 import React from 'react';
 import { RefreshCw, Shield, Wifi, WifiOff } from 'lucide-react';
 import { FLEET_ROLES_UI_LABELS } from './fleetRoles.constants';
-import { summarizeFleetRoles } from './fleetRoles.fp';
+import { resolveSimSlotIndex, summarizeFleetRoles } from './fleetRoles.fp';
 import { FleetRolesPresetPanel } from './FleetRolesPresetPanel';
 import { FleetSimRoleMatrixRow } from './FleetSimRoleMatrixRow';
 import { useFleetRoles } from './useFleetRoles';
@@ -134,8 +134,9 @@ export const FleetRolesAdminTab: React.FC = () => {
         <div className="space-y-3">
           {sims.map(sim => (
             <FleetSimRoleMatrixRow
-              key={sim.simId}
+              key={sim.phoneDigits}
               sim={sim}
+              slotIndex={resolveSimSlotIndex(sims, sim.phoneDigits)}
               presets={presets}
               mutating={mutating}
               onUpdateRole={updateSimRole}

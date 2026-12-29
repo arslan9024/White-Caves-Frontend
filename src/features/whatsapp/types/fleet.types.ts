@@ -29,7 +29,7 @@ export type FleetFilterTab =
     >;
 
 export interface FleetSim {
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly phoneNumber: string; // Canonical E.164 (e.g., "+971505760056")
   readonly maskedPhone: string; // AEG-043-P masked display (e.g., "***0056")
   readonly role: FleetSimRole;
@@ -37,13 +37,13 @@ export interface FleetSim {
   readonly status: FleetSimStatus;
   readonly deviceLinked: boolean;
   readonly threeWayVerified: boolean;
-  readonly healthScore: number;
-  readonly cooldownUntil: string | null;
+  readonly healthScore?: number;
+  readonly cooldownUntil?: string | null;
   readonly updatedAt: string;
 }
 
 export interface PairingStageEvent {
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly stage: FleetSimStatus;
   readonly pairingCode?: string;
   readonly progressPct: number;
@@ -53,7 +53,7 @@ export interface PairingStageEvent {
 }
 
 export interface CreateFleetSimInput {
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly phoneNumber: string;
   readonly role: FleetSimRole;
   readonly label: string;

@@ -10,6 +10,7 @@ import { authFetch } from '../../utils/authFetch';
 import { resolveSocketUrl } from '../../config/socketConfig';
 import { getActiveSocketAuthToken, subscribeSocketAuthToken } from '../../services/socketAuthSync';
 import { FLEET_SOCKET_PATH } from './whatsappFleet/fleetRoles.constants';
+import { maskPhoneDigitsForDisplay } from '../../../shared/domain/whatsappPhoneDigits.fp';
 import {
   appendBoundedRecoveryEvent,
   isNewerFleetSnapshot,
@@ -23,8 +24,9 @@ export type FleetBootStageDto =
   'CLEANING_LOCKS' | 'RESTORING_VAULT' | 'RECONNECTING' | 'READY' | 'NEEDS_PAIRING';
 
 export interface FleetBootProgressDto {
-  simId: string;
-  maskedSimId: string;
+  phoneDigits: string;
+  maskedPhoneDigits?: string;
+  maskedPhone?: string;
   stage: FleetBootStageDto;
   isPrimaryMaster: boolean;
   attempt: number;
@@ -99,21 +101,25 @@ export function useFleetTelemetrySocket() {
     });
 
     socket.on('whatsapp:session:recovery', (incoming: WhatsAppSessionRecoveryEventDto) => {
-      if (!incoming?.simId) return;
-      const prevGen = lastRecoveryGenBySimRef.current[incoming.simId] ?? 0;
+      if (!incoming?.phoneDigits) return;
+      const prevGen = lastRecoveryGenBySimRef.current[incoming.phoneDigits] ?? 0;
       if (!isNewerRecoveryEvent(incoming.pairingGeneration, prevGen)) return;
-      lastRecoveryGenBySimRef.current[incoming.simId] = incoming.pairingGeneration;
+      lastRecoveryGenBySimRef.current[incoming.phoneDigits] = incoming.pairingGeneration;
       setRecoveryEvents(prev => ({
         ...prev,
-        [incoming.simId]: appendBoundedRecoveryEvent(prev[incoming.simId] ?? [], incoming),
+        [incoming.phoneDigits]: appendBoundedRecoveryEvent(
+          prev[incoming.phoneDigits] ?? [],
+          incoming
+        ),
       }));
     });
 
     socket.on('whatsapp:fleet:boot-progress', (incoming: FleetBootProgressDto) => {
-      if (!incoming?.maskedSimId) return;
+      const bootKey = incoming?.maskedPhoneDigits ?? incoming?.maskedPhone ?? incoming?.phoneDigits;
+      if (!bootKey) return;
       setBootProgressBySim(prev => ({
         ...prev,
-        [incoming.maskedSimId]: incoming,
+        [bootKey]: incoming,
       }));
     });
 
@@ -123,12 +129,12 @@ export function useFleetTelemetrySocket() {
     };
   }, [fetchInitialSnapshot]);
 
-  const resetCooldown = useCallback(async (simId: string) => {
-    setActionBusySim(simId);
+  const resetCooldown = useCallback(async (phoneDigits: string) => {
+    setActionBusySim(phoneDigits);
     setFeedbackMsg(null);
     try {
       const res = await authFetch(
-        `/api/whatsapp/fleet/${encodeURIComponent(simId)}/cooldown/reset`,
+        `/api/whatsapp/fleet/${encodeURIComponent(phoneDigits)}/cooldown/reset`,
         { method: 'POST' }
       );
       const json = (await res.json()) as {
@@ -144,7 +150,7 @@ export function useFleetTelemetrySocket() {
         lastSnapshotGenRef.current = json.data.snapshot.generation;
         setSnapshot(json.data.snapshot);
       }
-      setFeedbackMsg(`Cooldown cleared for ${simId}`);
+      setFeedbackMsg(`Cooldown cleared for ${maskPhoneDigitsForDisplay(phoneDigits)}`);
     } catch (err) {
       setFeedbackMsg(err instanceof Error ? err.message : 'Cooldown reset failed');
     } finally {
@@ -152,13 +158,16 @@ export function useFleetTelemetrySocket() {
     }
   }, []);
 
-  const verifyVault = useCallback(async (simId: string) => {
-    setActionBusySim(simId);
+  const verifyVault = useCallback(async (phoneDigits: string) => {
+    setActionBusySim(phoneDigits);
     setFeedbackMsg(null);
     try {
-      const res = await authFetch(`/api/whatsapp/fleet/${encodeURIComponent(simId)}/vault/verify`, {
-        method: 'POST',
-      });
+      const res = await authFetch(
+        `/api/whatsapp/fleet/${encodeURIComponent(phoneDigits)}/vault/verify`,
+        {
+          method: 'POST',
+        }
+      );
       const json = (await res.json()) as {
         success?: boolean;
         error?: string;
@@ -169,10 +178,11 @@ export function useFleetTelemetrySocket() {
         return;
       }
       const { valid, generationsAvailable, issues } = json.data;
+      const masked = maskPhoneDigitsForDisplay(phoneDigits);
       setFeedbackMsg(
         valid
-          ? `Vault OK (${simId}): ${generationsAvailable.join(', ')}`
-          : `Vault issues (${simId}): ${issues.join(', ')}`
+          ? `Vault OK (${masked}): ${generationsAvailable.join(', ')}`
+          : `Vault issues (${masked}): ${issues.join(', ')}`
       );
     } catch (err) {
       setFeedbackMsg(err instanceof Error ? err.message : 'Vault verify failed');

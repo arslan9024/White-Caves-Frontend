@@ -10,26 +10,26 @@ import socketService from '../../../services/socketService';
 export type SimQueueStage = 'QUEUED_BEHIND_MASTER' | 'LAUNCHING' | 'COMPLETED';
 
 export interface SimQueueTelemetryEvent {
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly position: number;
   readonly totalQueued: number;
   readonly status: SimQueueStage;
 }
 
 export interface FleetSimQueueBadgeProps {
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly onQueueStateChange?: (isQueuedOrLaunching: boolean) => void;
 }
 
 export const FleetSimQueueBadge: React.FC<FleetSimQueueBadgeProps> = ({
-  simId,
+  phoneDigits,
   onQueueStateChange,
 }) => {
   const [queueEvent, setQueueEvent] = useState<SimQueueTelemetryEvent | null>(null);
 
   useEffect(() => {
     const handleQueue = (payload: SimQueueTelemetryEvent) => {
-      if (payload.simId !== simId) return;
+      if (payload.phoneDigits !== phoneDigits) return;
       if (payload.status === 'COMPLETED') {
         setQueueEvent(null);
         onQueueStateChange?.(false);
@@ -53,7 +53,7 @@ export const FleetSimQueueBadge: React.FC<FleetSimQueueBadgeProps> = ({
     return () => {
       socket.off('whatsapp:fleet:queue', handleQueue);
     };
-  }, [simId, onQueueStateChange]);
+  }, [phoneDigits, onQueueStateChange]);
 
   if (!queueEvent) return null;
 
@@ -64,7 +64,7 @@ export const FleetSimQueueBadge: React.FC<FleetSimQueueBadgeProps> = ({
 
   return (
     <span
-      data-testid={`fleet-sim-queue-badge-${simId}`}
+      data-testid={`fleet-sim-queue-badge-${phoneDigits}`}
       className={`mt-1 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
         isLaunching
           ? 'border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-900/60 dark:bg-sky-950/50 dark:text-sky-300'

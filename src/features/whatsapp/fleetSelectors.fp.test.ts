@@ -10,22 +10,22 @@ import {
 } from './fleetSelectors.fp';
 
 describe('fleetSelectors.fp', () => {
-  it('purges ***0000 ghost rows and moves newly paired sim-5 to index 0', () => {
+  it('purges ***0000 ghost rows and moves newly paired 971553633595 to index 0', () => {
     const rows: FleetSimRow[] = [
       {
-        simId: 'sim-4',
+        phoneDigits: '971500000000',
         phone: '***0000',
         status: 'DISCONNECTED',
         connectedAt: '2026-12-21T10:00:00.000Z',
       },
       {
-        simId: 'sim-1',
+        phoneDigits: '971501111111',
         phone: '***1111',
         status: 'READY',
         connectedAt: '2026-12-21T09:00:00.000Z',
       },
       {
-        simId: 'sim-5',
+        phoneDigits: '971553633595',
         phone: '***3595',
         status: 'READY',
         connectedAt: '2026-12-21T11:30:00.000Z',
@@ -35,8 +35,8 @@ describe('fleetSelectors.fp', () => {
 
     const sorted = selectSortedFleetRows(rows);
     expect(sorted).toHaveLength(2);
-    expect(sorted[0].simId).toBe('sim-5');
-    expect(sorted[1].simId).toBe('sim-1');
+    expect(sorted[0].phoneDigits).toBe('971553633595');
+    expect(sorted[1].phoneDigits).toBe('971501111111');
 
     const telemetry = computeFleetTelemetry(rows);
     expect(telemetry).toEqual({ connectedCount: 2, totalCount: 2 });

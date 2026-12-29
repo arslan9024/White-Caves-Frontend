@@ -12,11 +12,12 @@ export const FLEET_API_ENDPOINTS = {
   CONNECT_ALL: '/api/linda/pool/connect-all',
   RECONNECT_ALL: '/api/whatsapp/fleet/reconnect-all',
   connectOne: (phone: string) => `/api/linda/pool/${encodeURIComponent(phone)}/connect`,
-  reconnectOne: (simId: string) => `/api/whatsapp/fleet/${encodeURIComponent(simId)}/reconnect`,
+  reconnectOne: (phoneDigits: string) =>
+    `/api/whatsapp/fleet/${encodeURIComponent(phoneDigits)}/reconnect`,
   FLEET_BASE: '/api/whatsapp/fleet',
-  updateSim: (simId: string) => `/api/whatsapp/fleet/${encodeURIComponent(simId)}`,
+  updateSim: (phoneDigits: string) => `/api/whatsapp/fleet/${encodeURIComponent(phoneDigits)}`,
   SIMS: '/api/whatsapp/fleet/sims',
-  deleteSim: (simId: string) => `/api/whatsapp/fleet/sims/${encodeURIComponent(simId)}`,
+  deleteSim: (phoneDigits: string) => `/api/whatsapp/fleet/sims/${encodeURIComponent(phoneDigits)}`,
 } as const;
 
 export const FLEET_SIM_ROLES = ['hunter', 'servant', 'probation', 'master'] as const;

@@ -3,14 +3,14 @@ import { KeyRound, ShieldAlert } from 'lucide-react';
 import { mapFaultToPresentation } from './faultPresentation.fp';
 
 export interface SessionInvalidatedViewProps {
-  simId: string;
+  phoneDigits: string;
   maskedPhone?: string | null;
   message?: string;
-  onGeneratePairingCode: (simId: string) => void;
+  onGeneratePairingCode: (phoneDigits: string) => void;
 }
 
 export const SessionInvalidatedView: React.FC<SessionInvalidatedViewProps> = ({
-  simId,
+  phoneDigits,
   maskedPhone,
   message,
   onGeneratePairingCode,
@@ -29,7 +29,7 @@ export const SessionInvalidatedView: React.FC<SessionInvalidatedViewProps> = ({
             <span
               className={`rounded-full border px-2 py-0.5 text-xs font-medium ${vm.badgeClass}`}
             >
-              {simId} {maskedPhone ? `(${maskedPhone})` : ''}
+              {maskedPhone || phoneDigits}
             </span>
           </div>
           <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-300">{vm.summary}</p>
@@ -37,7 +37,7 @@ export const SessionInvalidatedView: React.FC<SessionInvalidatedViewProps> = ({
           <div className="mt-4">
             <button
               type="button"
-              onClick={() => onGeneratePairingCode(simId)}
+              onClick={() => onGeneratePairingCode(phoneDigits)}
               className="inline-flex items-center gap-2 rounded-lg bg-red-500 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-red-600"
             >
               <KeyRound className="h-4 w-4" />

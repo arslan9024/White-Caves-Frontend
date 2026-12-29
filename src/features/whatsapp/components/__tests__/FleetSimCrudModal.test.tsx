@@ -9,7 +9,7 @@ vi.mock('../../../../utils/authFetch', () => ({
 }));
 
 const sampleSim: FleetSim = {
-  simId: 'sim-01-master',
+  phoneDigits: '971505760056',
   phoneNumber: '+971505760056',
   maskedPhone: '+97150***0056',
   role: 'MASTER',
@@ -29,7 +29,9 @@ describe('FleetSimCrudModal', () => {
   it('submits POST to create a new SIM and calls onSimUpserted', async () => {
     const created: FleetSim = {
       ...sampleSim,
-      simId: 'sim-02-agent',
+      phoneDigits: '971501234567',
+      phoneNumber: '+971501234567',
+      maskedPhone: '+97150***4567',
       role: 'AGENT',
       label: 'Agent 2',
     };
@@ -42,13 +44,7 @@ describe('FleetSimCrudModal', () => {
     const onClose = vi.fn();
 
     render(
-      <FleetSimCrudModal
-        isOpen
-        mode="create"
-        simCount={1}
-        onClose={onClose}
-        onSimUpserted={onSimUpserted}
-      />
+      <FleetSimCrudModal isOpen mode="create" onClose={onClose} onSimUpserted={onSimUpserted} />
     );
 
     fireEvent.change(screen.getByPlaceholderText('+97150...'), {
@@ -84,7 +80,6 @@ describe('FleetSimCrudModal', () => {
         isOpen
         mode="edit"
         initialSim={sampleSim}
-        simCount={1}
         onClose={onClose}
         onSimUpserted={onSimUpserted}
       />
@@ -97,7 +92,7 @@ describe('FleetSimCrudModal', () => {
 
     await waitFor(() => {
       expect(mockAuthFetch).toHaveBeenCalledWith(
-        '/api/whatsapp/fleet/sims/sim-01-master',
+        '/api/whatsapp/fleet/971505760056',
         expect.objectContaining({ method: 'PATCH' })
       );
       expect(onSimUpserted).toHaveBeenCalledWith(updated);
