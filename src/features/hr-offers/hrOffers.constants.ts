@@ -51,6 +51,8 @@ export const DEFAULT_OFFER_FORM_VALUES: JobOfferFormValues = {
     brokerCardSponsored: true,
   },
   probationMonths: 6,
+  candidateTrack: 'FRESHER',
+  requiredDealsInProbation: 1,
   sponsorshipReviewMonths: 12,
   annualLeaveRule: { daysAfter6Months: 15, daysAfter1Year: 30 },
   proposedJoiningDate: new Date(Date.now() + 14 * 86_400_000).toISOString().slice(0, 10),

@@ -210,6 +210,17 @@ export const OfferLetterForm: React.FC<OfferLetterFormProps> = ({
         </div>
         <div className="hr-offer-grid-3">
           <label className="hr-offer-field">
+            <span>Candidate Track</span>
+            <select
+              className="hr-offer-input"
+              value={values.candidateTrack ?? 'FRESHER'}
+              onChange={e => update('candidateTrack', e.target.value as 'EXPERIENCED' | 'FRESHER')}
+            >
+              <option value="FRESHER">FRESHER (Mandatory Training Gate)</option>
+              <option value="EXPERIENCED">EXPERIENCED (Deal-Closing Probation Gate)</option>
+            </select>
+          </label>
+          <label className="hr-offer-field">
             <span>Probation Check-In (Months)</span>
             <input
               type="number"
