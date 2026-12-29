@@ -1,53 +1,44 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { executeApiFetch } from '../../hooks/api/apiFetchCore.fp';
 import { useSimPairing } from './useSimPairing';
 
-function jsonResponse(body: unknown) {
-  return new Response(JSON.stringify(body), {
-    status: 200,
-    headers: { 'Content-Type': 'application/json' },
-  });
-}
+vi.mock('../../hooks/api/apiFetchCore.fp', () => ({
+  executeApiFetch: vi.fn(),
+}));
+
+const mockedExecuteApiFetch = vi.mocked(executeApiFetch);
 
 describe('useSimPairing', () => {
   beforeEach(() => {
     vi.useFakeTimers();
+    mockedExecuteApiFetch.mockReset();
   });
 
   afterEach(() => {
-    vi.restoreAllMocks();
     vi.useRealTimers();
   });
 
   it('transitions from CODE_READY -> LOGGING_IN -> READY during status polling', async () => {
-    let call = 0;
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
-      call += 1;
-      if (call === 1) {
-        return jsonResponse({
-          success: true,
-          code: '1234-5678',
-          expiresAt: new Date(Date.now() + 60_000).toISOString(),
-        });
-      }
-      if (call === 2) {
-        return jsonResponse({
-          status: 'AUTHENTICATED',
-          stage: 'AUTHENTICATED',
-          stageMessage: 'Authenticating WhatsApp session...',
-          progressPct: 60,
-        });
-      }
-      if (call === 3) {
-        return jsonResponse({
-          status: 'SYNCING',
-          stage: 'SYNCING',
-          stageMessage: 'Syncing chats...',
-          progressPct: 80,
-        });
-      }
-      return jsonResponse({ status: 'READY', paired: true });
-    });
+    mockedExecuteApiFetch
+      .mockResolvedValueOnce({
+        success: true,
+        code: '1234-5678',
+        expiresAt: new Date(Date.now() + 60_000).toISOString(),
+      })
+      .mockResolvedValueOnce({
+        status: 'AUTHENTICATED',
+        stage: 'AUTHENTICATED',
+        stageMessage: 'Authenticating WhatsApp session...',
+        progressPct: 60,
+      })
+      .mockResolvedValueOnce({
+        status: 'SYNCING',
+        stage: 'SYNCING',
+        stageMessage: 'Syncing chats...',
+        progressPct: 80,
+      })
+      .mockResolvedValueOnce({ status: 'READY', paired: true });
 
     const { result } = renderHook(() => useSimPairing('971505110636', '+971505110636'));
 
@@ -81,17 +72,10 @@ describe('useSimPairing', () => {
   });
 
   it('transitions from QR_READY -> LOGGING_IN (RECONNECT_VERIFY) -> READY (ONLINE)', async () => {
-    let call = 0;
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
-      call += 1;
-      if (call === 1) {
-        return jsonResponse({ success: true, qr: 'mock-qr-payload' });
-      }
-      if (call === 2) {
-        return jsonResponse({ status: 'RECONNECT_VERIFY' });
-      }
-      return jsonResponse({ status: 'ONLINE' });
-    });
+    mockedExecuteApiFetch
+      .mockResolvedValueOnce({ success: true, qr: 'mock-qr-payload' })
+      .mockResolvedValueOnce({ status: 'RECONNECT_VERIFY' })
+      .mockResolvedValueOnce({ status: 'ONLINE' });
 
     const { result } = renderHook(() => useSimPairing('971553633595', '+971553633595'));
 

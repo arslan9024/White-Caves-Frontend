@@ -141,45 +141,90 @@ export function createLindaActionHandlers(deps: LindaActionHandlersDeps) {
     let statusMessage = 'Initializing Chromium WhatsApp Web — waiting for live QR...';
 
     try {
-      await apiClient.post(`/whatsapp/fleet/${encodeURIComponent(phoneDigits)}/pair`, {
-        phone: cleanPhone,
-        method: 'qr',
-        forceFreshPair: true,
-      });
+      const pairRes = (await apiClient.post(
+        `/whatsapp/fleet/${encodeURIComponent(phoneDigits)}/pair`,
+        {
+          phone: cleanPhone,
+          method: 'qr',
+          forceFreshPair: true,
+        }
+      )) as {
+        success?: boolean;
+        qr?: string | null;
+        data?: { qr?: string | null; qrCode?: string | null };
+      };
 
-      for (let attempt = 0; attempt < 6; attempt++) {
-        const res = (await apiClient
-          .get(`/linda/pool/${encodeURIComponent(cleanPhone)}/qr`)
-          .catch(() => apiClient.get('/linda/qr'))) as {
-          success?: boolean;
-          data?: {
-            qrCode?: string | null;
-            rawQr?: string | null;
+      const directQr = pairRes?.qr ?? pairRes?.data?.qr ?? null;
+      if (directQr) {
+        const qrUrl = await QRCode.toDataURL(String(directQr), {
+          width: 220,
+          margin: 1,
+        });
+        setQrCodeDataUrl(qrUrl);
+        statusMessage = 'Live QR ready — scan with WhatsApp (Linked Devices -> Link a Device).';
+      } else {
+        for (let attempt = 0; attempt < 10; attempt++) {
+          const res = (await apiClient.get(
+            `/whatsapp/fleet/sims/${encodeURIComponent(phoneDigits)}/pairing-status`
+          )) as {
+            success?: boolean;
+            status?: string;
+            paired?: boolean;
             qr?: string | null;
-            isConnected?: boolean;
-            message?: string;
+            result?: {
+              status?: string;
+              qr?: string | null;
+              error?: string | null;
+            };
+            stage?: {
+              stage?: string;
+              message?: string;
+              error?: string | null;
+            };
+            data?: {
+              qrCode?: string | null;
+              rawQr?: string | null;
+              qr?: string | null;
+              isConnected?: boolean;
+              message?: string;
+            };
           };
-        };
-        if (res?.data?.isConnected) {
-          statusMessage = 'Already paired & authenticated — LocalAuth session active.';
-          break;
+          if (
+            res?.data?.isConnected ||
+            res?.paired ||
+            res?.status === 'READY' ||
+            res?.result?.status === 'READY'
+          ) {
+            statusMessage = 'Already paired & authenticated — LocalAuth session active.';
+            break;
+          }
+          if (res?.data?.qrCode) {
+            setQrCodeDataUrl(res.data.qrCode);
+            statusMessage = 'Live QR ready — scan with WhatsApp (Linked Devices -> Link a Device).';
+            break;
+          }
+          const polledQr = res?.result?.qr ?? res?.qr ?? res?.data?.rawQr ?? res?.data?.qr ?? null;
+          if (polledQr) {
+            const qrUrl = await QRCode.toDataURL(String(polledQr), {
+              width: 220,
+              margin: 1,
+            });
+            setQrCodeDataUrl(qrUrl);
+            statusMessage = 'Live QR ready — scan with WhatsApp (Linked Devices -> Link a Device).';
+            break;
+          }
+          if (res?.result?.status === 'ERROR' || res?.stage?.stage === 'ERROR') {
+            statusMessage =
+              res?.result?.error ??
+              res?.stage?.error ??
+              res?.stage?.message ??
+              'WhatsApp pairing failed — retry in a few seconds.';
+            break;
+          }
+          if (res?.stage?.message) statusMessage = res.stage.message;
+          else if (res?.data?.message) statusMessage = res.data.message;
+          if (attempt < 9) await new Promise(resolve => setTimeout(resolve, 2000));
         }
-        if (res?.data?.qrCode) {
-          setQrCodeDataUrl(res.data.qrCode);
-          statusMessage = 'Live QR ready — scan with WhatsApp (Linked Devices -> Link a Device).';
-          break;
-        }
-        if (res?.data?.rawQr || res?.data?.qr) {
-          const qrUrl = await QRCode.toDataURL(String(res.data.rawQr || res.data.qr), {
-            width: 220,
-            margin: 1,
-          });
-          setQrCodeDataUrl(qrUrl);
-          statusMessage = 'Live QR ready — scan with WhatsApp (Linked Devices -> Link a Device).';
-          break;
-        }
-        if (res?.data?.message) statusMessage = res.data.message;
-        if (attempt < 5) await new Promise(resolve => setTimeout(resolve, 2000));
       }
     } catch (err) {
       statusMessage =
