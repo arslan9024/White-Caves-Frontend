@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import DOMPurify from 'dompurify';
 import mermaid from 'mermaid';
 
 /**
@@ -19,7 +20,7 @@ const ERMSDiagramViewer: React.FC<{ diagram: string }> = ({ diagram }) => {
     if (containerRef.current) {
       // Render the diagram into the container
       mermaid.render('generatedDiagram', diagram, (svgCode: string) => {
-        containerRef.current!.innerHTML = svgCode;
+        containerRef.current!.innerHTML = DOMPurify.sanitize(svgCode);
       });
     }
   }, [diagram]);
@@ -28,5 +29,3 @@ const ERMSDiagramViewer: React.FC<{ diagram: string }> = ({ diagram }) => {
 };
 
 export default ERMSDiagramViewer;
-
-

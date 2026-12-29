@@ -1,4 +1,5 @@
 import React from 'react';
+import DOMPurify from 'dompurify';
 import { ContractTemplate, ContractFormData } from './ContractBuilder.types';
 
 interface TemplateSelectPanelProps {
@@ -238,7 +239,10 @@ export const ContractReviewPanel: React.FC<ContractReviewPanelProps> = ({
     <h3>Review Contract</h3>
 
     <div className="contract-preview">
-      <div className="preview-content" dangerouslySetInnerHTML={{ __html: preview }} />
+      <div
+        className="preview-content"
+        dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(preview) }}
+      />
     </div>
 
     <div className="form-actions">
@@ -256,4 +260,3 @@ export const ContractReviewPanel: React.FC<ContractReviewPanelProps> = ({
     </div>
   </div>
 );
-

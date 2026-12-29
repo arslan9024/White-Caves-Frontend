@@ -32,6 +32,7 @@ import { TenantManagerView } from '../../components/crm/TenantManager';
 import { BrokerManagerView } from '../../components/crm/BrokerManager';
 import { DashboardLiveTicker } from '../../components/dashboard/header/DashboardLiveTicker';
 import { MdExecutiveCockpit } from '../../components/dashboard/cockpit/MdExecutiveCockpit';
+import { PendingLeaseTasksWidget } from '../../components/dashboard/PendingLeaseTasksWidget';
 import { ProfileDashboardView } from './ProfileDashboardView';
 import { LegacyDomainRouter } from './LegacyDomainRouter';
 import { checkDashboardRoleGuard } from './DashboardRoleGuards';
@@ -88,8 +89,9 @@ export const DashboardContentRouter: FC<DashboardContentRouterProps> = ({
   // Managing Director Apex Executive Cockpit (ONLY on exact /dashboard or /dashboard/overview)
   if (isMdOrFounder && (activeTab === 'overview' || !activeTab)) {
     return (
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflowY: 'auto' }}>
+      <div className="flex-1 flex flex-col overflow-y-auto">
         <DashboardLiveTicker />
+        <PendingLeaseTasksWidget />
         <MdExecutiveCockpit
           onNavigate={navigate}
           onSelectAssistant={asst => navigate(`/dashboard/aiams/${asst.id}`)}
@@ -278,7 +280,7 @@ export const DashboardContentRouter: FC<DashboardContentRouterProps> = ({
       return <BrokerManagerView />;
     default:
       return (
-        <div style={{ flex: 1, padding: '32px', textAlign: 'center', color: '#94a3b8' }}>
+        <div className="flex-1 p-8 text-center text-slate-400">
           <span>🎯 {activeTab.toUpperCase()} Viewport Initialized</span>
         </div>
       );
