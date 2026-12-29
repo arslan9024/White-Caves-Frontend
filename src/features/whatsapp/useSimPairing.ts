@@ -30,11 +30,23 @@ export function useSimPairing(phoneDigits: string, phone: string) {
   }, [expiresAtIso]);
 
   useEffect(() => {
-    if (machine.phase !== 'CODE_READY' && machine.phase !== 'QR_READY') return;
+    if (
+      machine.phase !== 'CODE_READY' &&
+      machine.phase !== 'QR_READY' &&
+      machine.phase !== 'LOGGING_IN'
+    ) {
+      return;
+    }
     let active = true;
     const poll = async () => {
       try {
-        const res = await executeApiFetch<{ status?: string; paired?: boolean }>({
+        const res = await executeApiFetch<{
+          status?: string;
+          paired?: boolean;
+          stage?: string | null;
+          stageMessage?: string | null;
+          progressPct?: number;
+        }>({
           url: WHATSAPP_FLEET_API_ROUTES.simPairingStatus(phoneDigits),
           method: 'GET',
           timeoutMs: 5_000,
@@ -44,6 +56,21 @@ export function useSimPairing(phoneDigits: string, phone: string) {
         const s = res?.status?.toUpperCase();
         if (res?.paired || s === 'ONLINE' || s === 'CONNECTED' || s === 'READY' || s === 'PAIRED') {
           setIsLinked(true);
+          dispatch({ type: 'READY' });
+        } else if (
+          s === 'AUTHENTICATED' ||
+          s === 'SYNCING' ||
+          s === 'GRACEFUL_SHUTDOWN' ||
+          s === 'RECONNECT_VERIFY' ||
+          s === 'LOGGING_IN'
+        ) {
+          dispatch({
+            type: 'LOGGING_IN',
+            stage: res?.stage ?? s,
+            stageMessage: res?.stageMessage ?? null,
+            progressPct:
+              res?.progressPct ?? (s === 'AUTHENTICATED' ? 60 : s === 'SYNCING' ? 80 : 90),
+          });
         }
       } catch (err) {
         console.warn('[useSimPairing] Pairing status poll failed', err);
@@ -154,6 +181,9 @@ export function useSimPairing(phoneDigits: string, phone: string) {
     pairingCode: machine.code,
     qrCode: machine.qr,
     error: machine.error,
+    stage: machine.stage,
+    stageMessage: machine.stageMessage,
+    progressPct: machine.progressPct,
     remainingSeconds,
     retryAfterSeconds,
     isLoading,

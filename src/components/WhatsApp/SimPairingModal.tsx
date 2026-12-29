@@ -27,6 +27,9 @@ export const SimPairingModal: React.FC<SimPairingModalProps> = ({
     error,
     isUnderReview,
     qrCode,
+    stage,
+    stageMessage,
+    progressPct,
     requestPairingCode,
   } = useSimPairing(phoneDigits, phone);
   const [forceFreshPair, setForceFreshPair] = useState(true);
@@ -166,31 +169,33 @@ export const SimPairingModal: React.FC<SimPairingModalProps> = ({
               </div>
             )}
 
-            <div className="mb-3 grid grid-cols-2 gap-2 rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
-              <button
-                type="button"
-                onClick={() => handleMethodChange('code')}
-                className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${
-                  method === 'code'
-                    ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-white'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                }`}
-              >
-                8-Digit Code
-              </button>
-              <button
-                type="button"
-                onClick={() => handleMethodChange('qr')}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
-                  method === 'qr'
-                    ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-white'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                }`}
-              >
-                <QrCode className="h-3.5 w-3.5" />
-                QR Code
-              </button>
-            </div>
+            {phase !== 'LOGGING_IN' && phase !== 'READY' && (
+              <div className="mb-3 grid grid-cols-2 gap-2 rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
+                <button
+                  type="button"
+                  onClick={() => handleMethodChange('code')}
+                  className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${
+                    method === 'code'
+                      ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-white'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  }`}
+                >
+                  8-Digit Code
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleMethodChange('qr')}
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
+                    method === 'qr'
+                      ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-white'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  }`}
+                >
+                  <QrCode className="h-3.5 w-3.5" />
+                  QR Code
+                </button>
+              </div>
+            )}
 
             {isPlaceholderPhone && method === 'code' && (
               <div className="mb-3 flex items-center justify-between gap-2 rounded-lg border border-amber-300 bg-amber-50 p-2.5 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200">
@@ -215,23 +220,28 @@ export const SimPairingModal: React.FC<SimPairingModalProps> = ({
               remainingSeconds={remainingSeconds}
               retryAfterSeconds={retryAfterSeconds}
               error={error}
+              stage={stage}
+              stageMessage={stageMessage}
+              progressPct={progressPct}
               onRetry={() => requestPairingCode(forceFreshPair, method)}
               onForceFreshRetry={handleForceFreshRetry}
             />
 
-            {method === 'qr' ? (
-              <ol className="mb-4 list-inside list-decimal space-y-1 text-xs text-slate-600 dark:text-slate-400">
-                <li>Open WhatsApp on your phone &rarr; Linked Devices</li>
-                <li>Tap Link a Device</li>
-                <li>Point your phone camera at the QR code above</li>
-              </ol>
-            ) : (
-              <ol className="mb-4 list-inside list-decimal space-y-1 text-xs text-slate-600 dark:text-slate-400">
-                <li>Open WhatsApp on your phone &rarr; Linked Devices</li>
-                <li>Tap Link a Device &rarr; Link with phone number instead</li>
-                <li>Enter the 8-character code above</li>
-              </ol>
-            )}
+            {phase !== 'LOGGING_IN' &&
+              phase !== 'READY' &&
+              (method === 'qr' ? (
+                <ol className="mb-4 list-inside list-decimal space-y-1 text-xs text-slate-600 dark:text-slate-400">
+                  <li>Open WhatsApp on your phone &rarr; Linked Devices</li>
+                  <li>Tap Link a Device</li>
+                  <li>Point your phone camera at the QR code above</li>
+                </ol>
+              ) : (
+                <ol className="mb-4 list-inside list-decimal space-y-1 text-xs text-slate-600 dark:text-slate-400">
+                  <li>Open WhatsApp on your phone &rarr; Linked Devices</li>
+                  <li>Tap Link a Device &rarr; Link with phone number instead</li>
+                  <li>Enter the 8-character code above</li>
+                </ol>
+              ))}
           </>
         )}
 

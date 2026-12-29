@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { Check, Copy, RefreshCw, AlertTriangle, Clock } from 'lucide-react';
 import type { PairingPhase } from '../../utils/whatsapp/pairingState.fp';
+import { PairingLoadingView, PairingReadyView } from '../../pages/serverStatus/PairingStepViews';
 
 function formatCooldownTimer(seconds: number): string {
   const safe = Math.max(0, Math.floor(seconds));
@@ -17,6 +18,9 @@ export interface PairingCodePanelProps {
   readonly remainingSeconds: number;
   readonly retryAfterSeconds: number;
   readonly error: string | null;
+  readonly stage?: string | null;
+  readonly stageMessage?: string | null;
+  readonly progressPct?: number;
   readonly onRetry: () => void;
   readonly onForceFreshRetry?: () => void;
 }
@@ -28,6 +32,9 @@ export const PairingCodePanel: React.FC<PairingCodePanelProps> = ({
   remainingSeconds,
   retryAfterSeconds,
   error,
+  stage,
+  stageMessage,
+  progressPct,
   onRetry,
   onForceFreshRetry,
 }) => {
@@ -67,6 +74,26 @@ export const PairingCodePanel: React.FC<PairingCodePanelProps> = ({
             3. Ready to Pair
           </div>
         </div>
+      </div>
+    );
+  }
+
+  if (phase === 'LOGGING_IN') {
+    return (
+      <div className="mb-4 rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
+        <PairingLoadingView
+          stage={stage ?? 'AUTHENTICATED'}
+          message={stageMessage ?? 'Logging in & syncing WhatsApp session...'}
+          progressPct={progressPct ?? 75}
+        />
+      </div>
+    );
+  }
+
+  if (phase === 'READY') {
+    return (
+      <div className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50/60 p-4 dark:border-emerald-900 dark:bg-emerald-950/30">
+        <PairingReadyView />
       </div>
     );
   }
