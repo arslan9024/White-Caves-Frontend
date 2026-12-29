@@ -79,6 +79,29 @@ export interface JobOfferFormValues {
   customNotes: string;
 }
 
+export interface HrRoleCatalogItem {
+  code: string;
+  title: string;
+  allowedTracks: CandidateTrack[];
+}
+
+export interface EvaluateTrackPayload {
+  track: CandidateTrack;
+  completedModules?: number;
+  totalRequiredModules?: number;
+  dealsClosedInProbation?: number;
+  requiredDeals?: number;
+  probationEndsAtIso?: string;
+}
+
+export interface TrackEvaluationResult {
+  ok: boolean;
+  status: string;
+  eligible?: boolean;
+  reason?: string;
+  data?: Record<string, unknown>;
+}
+
 export interface JobOfferRecord extends JobOfferFormValues {
   id: string;
   offerCode: string;

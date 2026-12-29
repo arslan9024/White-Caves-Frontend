@@ -2,14 +2,20 @@
  * OfferLetterForm.tsx — Structured Floor 3 HR Offer Letter Configuration Form (AEG-042)
  */
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Briefcase, Calendar, ShieldCheck, User } from 'lucide-react';
+import { fetchHrOfferRoles, evaluateCandidateTrack } from './hrOffers.api';
 import {
   HIRING_DEPARTMENT_OPTIONS,
   HIRING_DIVISION_OPTIONS,
   JOB_ROLE_OPTIONS,
 } from './hrOffers.constants';
-import type { JobOfferFormValues, RemunerationModel } from './hrOffers.types';
+import type {
+  HrRoleCatalogItem,
+  JobOfferFormValues,
+  RemunerationModel,
+  TrackEvaluationResult,
+} from './hrOffers.types';
 
 interface OfferLetterFormProps {
   values: JobOfferFormValues;
@@ -24,6 +30,38 @@ export const OfferLetterForm: React.FC<OfferLetterFormProps> = ({
   onSubmit,
   isSubmitting,
 }) => {
+  const [apiRoles, setApiRoles] = useState<HrRoleCatalogItem[]>([]);
+  const [trackEval, setTrackEval] = useState<TrackEvaluationResult | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const track = values.candidateTrack ?? 'EXPERIENCED';
+    fetchHrOfferRoles(track)
+      .then(roles => {
+        if (active && roles.length > 0) setApiRoles(roles);
+      })
+      .catch(() => {
+        if (active) setApiRoles([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [values.candidateTrack]);
+
+  const handleEvaluateTrack = async () => {
+    const track = values.candidateTrack ?? 'EXPERIENCED';
+    try {
+      const result = await evaluateCandidateTrack({
+        track,
+        requiredDeals: values.requiredDealsInProbation ?? 1,
+        dealsClosedInProbation: 0,
+      });
+      setTrackEval(result);
+    } catch (err) {
+      setTrackEval({ ok: false, status: err instanceof Error ? err.message : 'Evaluation failed' });
+    }
+  };
+
   const update = <K extends keyof JobOfferFormValues>(key: K, val: JobOfferFormValues[K]) => {
     onChange({ ...values, [key]: val });
   };
@@ -112,13 +150,26 @@ export const OfferLetterForm: React.FC<OfferLetterFormProps> = ({
               value={values.jobRole}
               onChange={e => update('jobRole', e.target.value)}
             >
-              {JOB_ROLE_OPTIONS.map(r => (
-                <option key={r.title} value={r.title}>
-                  {r.title} ({r.trackNote})
-                </option>
-              ))}
+              {apiRoles.length > 0
+                ? apiRoles.map(r => (
+                    <option key={r.code} value={r.title}>
+                      {r.title} ({r.allowedTracks.join(' / ')})
+                    </option>
+                  ))
+                : JOB_ROLE_OPTIONS.map(r => (
+                    <option key={r.title} value={r.title}>
+                      {r.title} ({r.trackNote})
+                    </option>
+                  ))}
             </select>
           </label>
+          <div className="hr-offer-field">
+            <span>Track Gate Check</span>
+            <button type="button" className="hr-offer-btn-secondary" onClick={handleEvaluateTrack}>
+              Evaluate Track Gate
+            </button>
+            {trackEval && <small>{trackEval.status}</small>}
+          </div>
           <label className="hr-offer-field">
             <span>Hiring Department</span>
             <select
