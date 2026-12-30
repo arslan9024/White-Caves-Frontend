@@ -71,7 +71,7 @@ export const TuiWhatsAppPairingModalView: React.FC<TuiWhatsAppPairingModalViewPr
   onRejectUnlink,
 }) => (
   <div
-    className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/70 p-4 pt-20 backdrop-blur-md"
+    className="fixed inset-0 z-[9999] flex justify-end bg-slate-950/50 backdrop-blur-[2px]"
     role="dialog"
     aria-modal="true"
     aria-labelledby="pairing-modal-title"
@@ -83,61 +83,45 @@ export const TuiWhatsAppPairingModalView: React.FC<TuiWhatsAppPairingModalViewPr
       if (e.target === e.currentTarget && !isActionBusy) onAbortAndClose();
     }}
   >
-    <div className="max-h-[calc(100vh-6rem)] w-full max-w-4xl overflow-y-auto rounded-2xl border border-slate-200/90 bg-white text-slate-900 shadow-2xl ring-1 ring-slate-900/5 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:ring-white/10">
+    <div className="flex h-full w-full max-w-[480px] flex-col border-l border-slate-200/90 bg-white text-slate-900 shadow-2xl dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100">
       {/* Top Brand Accent */}
-      <div className="h-1 w-full bg-gradient-to-r from-red-500 via-red-600 to-slate-900" />
+      <div className="h-1 w-full shrink-0 bg-gradient-to-r from-red-500 via-red-600 to-slate-900" />
 
-      {/* Modal Header */}
-      <div className="flex items-center justify-between gap-4 border-b border-slate-200/80 px-6 py-4 dark:border-slate-800">
-        <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-xs font-bold tracking-wider text-white shadow-sm dark:bg-red-500">
+      {/* Drawer Header */}
+      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200/80 px-4 py-3 dark:border-slate-800">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-xs font-bold tracking-wider text-white shadow-sm dark:bg-red-500">
             WA
           </div>
-          <div>
+          <div className="min-w-0">
             <h3
               id="pairing-modal-title"
-              className="text-base font-bold tracking-tight text-slate-900 dark:text-white"
+              className="truncate text-sm font-bold tracking-tight text-slate-900 dark:text-white"
             >
               {activeView === 'ONBOARDING' && 'Pair WhatsApp Account'}
               {activeView === 'RECOVERY' && 'Recover WhatsApp Session'}
               {activeView === 'HEALTH' && 'WhatsApp Session Health'}
             </h3>
-            <p className="font-mono text-xs text-slate-500 dark:text-slate-400">
+            <p className="truncate font-mono text-[11px] text-slate-500 dark:text-slate-400">
               {account.id} · {displayMaskedPhone}
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2.5">
-          <div
-            className="hidden items-center gap-2 rounded-full border border-slate-200/90 bg-slate-50 px-3 py-1 font-mono text-[11px] shadow-xs sm:flex dark:border-slate-800 dark:bg-slate-950"
-            data-testid="pairing-live-action-row"
-          >
-            <span
-              className={`h-2 w-2 rounded-full ${
-                isActionBusy ? 'animate-pulse bg-red-500' : 'bg-emerald-500'
-              }`}
-            />
-            <span className="max-w-[240px] truncate font-semibold text-slate-700 dark:text-slate-200">
-              {stage ?? phase}
-              {stageMessage ? ` — ${stageMessage}` : ''}
-            </span>
-            <span className="shrink-0 rounded-md bg-slate-200/70 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-              {isActionBusy ? `Working · ${progressPct}%` : `${progressPct}%`}
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={onAbortAndClose}
-            className="rounded-xl p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-white"
-            aria-label="Close pairing modal"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={onAbortAndClose}
+          className="shrink-0 rounded-xl p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-white"
+          aria-label="Close pairing modal"
+        >
+          <X className="h-5 w-5" />
+        </button>
       </div>
 
-      {/* Mobile Live Stage Bar */}
-      <div className="flex items-center justify-between gap-2 border-b border-slate-200/80 bg-slate-50 px-6 py-2 font-mono text-[11px] sm:hidden dark:border-slate-800 dark:bg-slate-950">
+      {/* Live Stage Bar */}
+      <div
+        className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-200/80 bg-slate-50 px-4 py-2 font-mono text-[11px] dark:border-slate-800 dark:bg-slate-950"
+        data-testid="pairing-live-action-row"
+      >
         <div className="flex min-w-0 items-center gap-2">
           <span
             className={`h-2 w-2 shrink-0 rounded-full ${
@@ -150,12 +134,12 @@ export const TuiWhatsAppPairingModalView: React.FC<TuiWhatsAppPairingModalViewPr
           </span>
         </div>
         <span className="shrink-0 rounded-md bg-slate-200/70 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-          {progressPct}%
+          {isActionBusy ? `Working · ${progressPct}%` : `${progressPct}%`}
         </span>
       </div>
 
-      {/* Modal Body */}
-      <div className="p-6">
+      {/* Drawer Body */}
+      <div className="flex-1 overflow-y-auto p-4">
         {activeView === 'ONBOARDING' && (
           <PairingOnboardingView
             activeTab={activeTab}
@@ -199,8 +183,8 @@ export const TuiWhatsAppPairingModalView: React.FC<TuiWhatsAppPairingModalViewPr
         )}
       </div>
 
-      {/* Modal Footer */}
-      <div className="flex flex-nowrap items-center justify-between gap-3 overflow-x-auto border-t border-slate-200/80 bg-slate-50/70 px-6 py-3.5 dark:border-slate-800 dark:bg-slate-950/50">
+      {/* Drawer Footer */}
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2.5 border-t border-slate-200/80 bg-slate-50/70 px-4 py-3 dark:border-slate-800 dark:bg-slate-950/50">
         <SimCrudInlineForm />
         <PairingModalFooter
           actions={footerActions}

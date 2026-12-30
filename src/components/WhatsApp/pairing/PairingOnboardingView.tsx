@@ -58,110 +58,95 @@ export const PairingOnboardingView: React.FC<PairingOnboardingViewProps> = ({
   const showMethodSwitcher = phase === 'CODE_READY' || phase === 'QR_READY';
 
   return (
-    <div className="grid grid-cols-1 items-stretch gap-5 md:grid-cols-12">
-      {/* Left Column: Method Switcher, 4-Stage Stepper & Refresh Control */}
-      <div className="flex min-w-0 flex-col justify-between gap-4 md:col-span-5">
-        <div className="space-y-3.5">
-          {showMethodSwitcher && (
-            <div className="grid grid-cols-2 gap-1 rounded-xl border border-slate-200/80 bg-slate-100/90 p-1 dark:border-slate-800 dark:bg-slate-800/70">
-              <button
-                type="button"
-                onClick={() => onSelectTab('code')}
-                className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-all ${
-                  activeTab === 'code'
-                    ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-900/5 dark:bg-slate-700 dark:text-white'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
-                }`}
-              >
-                <KeyRound className={`h-3.5 w-3.5 ${activeTab === 'code' ? 'text-red-500' : ''}`} />
-                8-Digit Code
-              </button>
-              <button
-                type="button"
-                onClick={() => onSelectTab('qr')}
-                className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-all ${
-                  activeTab === 'qr'
-                    ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-900/5 dark:bg-slate-700 dark:text-white'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
-                }`}
-              >
-                <QrCode className={`h-3.5 w-3.5 ${activeTab === 'qr' ? 'text-red-500' : ''}`} />
-                Live QR
-              </button>
-            </div>
-          )}
-
-          {/* Sleek 7-Stage Stepper */}
-          <div className="space-y-3 rounded-2xl border border-slate-200/90 bg-slate-50/80 p-3.5 dark:border-slate-800 dark:bg-slate-950/40">
-            <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-              <span>Connection Progress</span>
-              <span className="font-mono text-slate-700 dark:text-slate-200">
-                {Math.min(100, Math.max(0, progressPct))}%
-              </span>
-            </div>
-            <progress
-              value={Math.min(100, Math.max(0, progressPct))}
-              max={100}
-              className="h-1.5 w-full overflow-hidden rounded-full accent-red-500"
-            />
-            <div className="grid grid-cols-1 gap-1 pt-0.5">
-              {STEPPER_STAGES.map((step, idx) => {
-                const isDone = activeStepIndex > idx || phase === 'PAIRED';
-                const isCurrent = activeStepIndex === idx && phase !== 'PAIRED';
-                return (
-                  <div
-                    key={step.key}
-                    className={`flex items-center gap-2.5 rounded-lg px-2 py-1 transition-colors ${
-                      isCurrent
-                        ? 'bg-white shadow-xs ring-1 ring-slate-200/80 dark:bg-slate-800/80 dark:ring-slate-700/60'
-                        : ''
-                    }`}
-                  >
-                    <div
-                      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold transition-colors ${
-                        isDone
-                          ? 'bg-emerald-500 text-white'
-                          : isCurrent
-                            ? 'bg-red-500 text-white ring-2 ring-red-500/25'
-                            : 'bg-slate-200/80 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
-                      }`}
-                    >
-                      {isDone ? <CheckCircle2 className="h-3 w-3" /> : idx + 1}
-                    </div>
-                    <span
-                      className={`truncate text-xs font-semibold tracking-tight ${
-                        isCurrent
-                          ? 'text-slate-900 dark:text-white'
-                          : isDone
-                            ? 'text-emerald-600 dark:text-emerald-400'
-                            : 'text-slate-500 dark:text-slate-400'
-                      }`}
-                    >
-                      {step.label}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-
-        {phase !== 'PAIRED' &&
-          phase !== 'PREPARING' &&
-          phase !== 'SYNCING' &&
-          phase !== 'RATE_LIMITED' && (
+    <div className="flex flex-col gap-3.5">
+      {/* Method Switcher & Compact 4-Stage Stepper */}
+      <div className="space-y-3">
+        {showMethodSwitcher && (
+          <div className="grid grid-cols-2 gap-1 rounded-xl border border-slate-200/80 bg-slate-100/90 p-1 dark:border-slate-800 dark:bg-slate-800/70">
             <button
               type="button"
-              onClick={onGenerateOrRefresh}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 shadow-xs transition-all hover:bg-slate-50 hover:text-slate-900 active:scale-[0.99] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              onClick={() => onSelectTab('code')}
+              className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-all ${
+                activeTab === 'code'
+                  ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-900/5 dark:bg-slate-700 dark:text-white'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+              }`}
             >
-              <RefreshCw className="h-3.5 w-3.5" /> Generate New Code
+              <KeyRound className={`h-3.5 w-3.5 ${activeTab === 'code' ? 'text-red-500' : ''}`} />
+              8-Digit Code
             </button>
-          )}
+            <button
+              type="button"
+              onClick={() => onSelectTab('qr')}
+              className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-all ${
+                activeTab === 'qr'
+                  ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-900/5 dark:bg-slate-700 dark:text-white'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+              }`}
+            >
+              <QrCode className={`h-3.5 w-3.5 ${activeTab === 'qr' ? 'text-red-500' : ''}`} />
+              Live QR
+            </button>
+          </div>
+        )}
+
+        {/* Sleek 7-Stage Stepper */}
+        <div className="space-y-3 rounded-2xl border border-slate-200/90 bg-slate-50/80 p-3.5 dark:border-slate-800 dark:bg-slate-950/40">
+          <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+            <span>Connection Progress</span>
+            <span className="font-mono text-slate-700 dark:text-slate-200">
+              {Math.min(100, Math.max(0, progressPct))}%
+            </span>
+          </div>
+          <progress
+            value={Math.min(100, Math.max(0, progressPct))}
+            max={100}
+            className="h-1.5 w-full overflow-hidden rounded-full accent-red-500"
+          />
+          <div className="grid grid-cols-2 gap-1.5 pt-0.5">
+            {STEPPER_STAGES.map((step, idx) => {
+              const isDone = activeStepIndex > idx || phase === 'PAIRED';
+              const isCurrent = activeStepIndex === idx && phase !== 'PAIRED';
+              return (
+                <div
+                  key={step.key}
+                  className={`flex items-center gap-2.5 rounded-lg px-2 py-1 transition-colors ${
+                    isCurrent
+                      ? 'bg-white shadow-xs ring-1 ring-slate-200/80 dark:bg-slate-800/80 dark:ring-slate-700/60'
+                      : ''
+                  }`}
+                >
+                  <div
+                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold transition-colors ${
+                      isDone
+                        ? 'bg-emerald-500 text-white'
+                        : isCurrent
+                          ? 'bg-red-500 text-white ring-2 ring-red-500/25'
+                          : 'bg-slate-200/80 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
+                    }`}
+                  >
+                    {isDone ? <CheckCircle2 className="h-3 w-3" /> : idx + 1}
+                  </div>
+                  <span
+                    className={`truncate text-xs font-semibold tracking-tight ${
+                      isCurrent
+                        ? 'text-slate-900 dark:text-white'
+                        : isDone
+                          ? 'text-emerald-600 dark:text-emerald-400'
+                          : 'text-slate-500 dark:text-slate-400'
+                    }`}
+                  >
+                    {step.label}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
       </div>
 
-      {/* Right Column: Elevated QR / 8-Digit Code / Status Card */}
-      <div className="flex min-h-[280px] min-w-0 items-center justify-center rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm ring-1 ring-slate-900/5 md:col-span-7 dark:border-slate-800 dark:bg-slate-950/60 dark:ring-white/5">
+      {/* Elevated QR / 8-Digit Code / Status Card */}
+      <div className="flex min-h-[220px] min-w-0 items-center justify-center rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm ring-1 ring-slate-900/5 dark:border-slate-800 dark:bg-slate-950/60 dark:ring-white/5">
         {phase === 'PREPARING' && (
           <PairingLoadingView stage={stage} message={stageMessage} progressPct={progressPct} />
         )}
@@ -222,6 +207,19 @@ export const PairingOnboardingView: React.FC<PairingOnboardingViewProps> = ({
           </div>
         )}
       </div>
+
+      {phase !== 'PAIRED' &&
+        phase !== 'PREPARING' &&
+        phase !== 'SYNCING' &&
+        phase !== 'RATE_LIMITED' && (
+          <button
+            type="button"
+            onClick={onGenerateOrRefresh}
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs transition-all hover:bg-slate-50 hover:text-slate-900 active:scale-[0.99] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+          >
+            <RefreshCw className="h-3.5 w-3.5" /> Generate New Code
+          </button>
+        )}
     </div>
   );
 };
