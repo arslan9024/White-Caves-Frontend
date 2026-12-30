@@ -11,6 +11,8 @@ import { AEGIS_TABLE } from '../../../styles/aegisTokens.styles';
 
 export interface FleetUnifiedTableProps {
   readonly sims: readonly FleetSim[];
+  readonly selectedPhoneDigits?: string | null;
+  readonly onSelectSim?: (phoneDigits: string) => void;
   readonly onPair: (phoneDigits: string) => void;
   readonly onEdit: (sim: FleetSim) => void;
   readonly onSyncVault: (phoneDigits: string) => void;
@@ -20,6 +22,8 @@ export interface FleetUnifiedTableProps {
 
 export const FleetUnifiedTable: React.FC<FleetUnifiedTableProps> = ({
   sims,
+  selectedPhoneDigits = null,
+  onSelectSim,
   onPair,
   onEdit,
   onSyncVault,
@@ -35,13 +39,12 @@ export const FleetUnifiedTable: React.FC<FleetUnifiedTableProps> = ({
             <th className={AEGIS_TABLE.th}>Live Status & Heartbeat</th>
             <th className={AEGIS_TABLE.th}>Dispatch Ramp</th>
             <th className={AEGIS_TABLE.th}>Vault Integrity</th>
-            <th className={`${AEGIS_TABLE.th} text-right`}>Actions</th>
           </tr>
         </thead>
         <tbody className={AEGIS_TABLE.tbody}>
           {sims.length === 0 ? (
             <tr>
-              <td colSpan={5} className="px-4 py-8 text-center text-xs text-slate-500">
+              <td colSpan={4} className="px-4 py-8 text-center text-xs text-slate-500">
                 No SIMs match the current filter.
               </td>
             </tr>
@@ -53,6 +56,8 @@ export const FleetUnifiedTable: React.FC<FleetUnifiedTableProps> = ({
                   key={sim.phoneDigits}
                   sim={sim}
                   slotIndex={slotIndex}
+                  isSelected={selectedPhoneDigits === sim.phoneDigits}
+                  onSelect={onSelectSim}
                   isPinnedMaster={
                     slotIndex === 0 && sim.role === 'MASTER' && sim.status === 'READY'
                   }

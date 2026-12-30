@@ -2,7 +2,6 @@
 // FILE: White-Caves-Frontend/src/features/whatsapp/WhatsAppFleetPage.tsx
 // AEGIS V6.0 | Unified Fleet Workspace + Map Sync (< 210 lines, AEG-042)
 import { WHATSAPP_FLEET_API_ROUTES } from './whatsappFleetApi.constants';
-import { maskPhoneDigitsForDisplay } from '../../../shared/domain/whatsappPhoneDigits.fp';
 // ============================================================================
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
@@ -30,8 +29,14 @@ import { FleetCommandHeader } from './components/FleetCommandHeader';
 import { FleetSimCrudModal } from './components/FleetSimCrudModal';
 import { FleetSimConnectionModal } from './components/FleetSimConnectionModal';
 import { FleetUnifiedTable } from './components/FleetUnifiedTable';
-import { TuiWhatsAppPairingModal } from '../../pages/serverStatus/TuiWhatsAppPairingModal';
+import { FleetMasterDetailInspector } from './components/FleetMasterDetailInspector';
+import { FleetDeleteConfirmModal } from './components/FleetDeleteConfirmModal';
 import { selectFleetTelemetry } from './store/fleetStore.fp';
+import {
+  isSimAttentionStatus,
+  selectActiveInspectorSim,
+  toPairingAccount,
+} from './fleetSelection.fp';
 import './WhatsAppFleetPage.css';
 
 export const WhatsAppFleetPage: React.FC = () => {
@@ -43,11 +48,14 @@ export const WhatsAppFleetPage: React.FC = () => {
   const [roleFilter, setRoleFilter] = useState<FleetRoleFilter>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [pairingPhoneDigits, setPairingPhoneDigits] = useState<string | null>(null);
+  const [selectedPhoneDigits, setSelectedPhoneDigits] = useState<string | null>(null);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState<boolean>(false);
   const [reconnectPhoneDigits, setReconnectPhoneDigits] = useState<string | null>(null);
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
   const [socket, setSocket] = useState<Socket | null>(null);
   const [socketConnected, setSocketConnected] = useState<boolean>(false);
   const [isReconciling, setIsReconciling] = useState<boolean>(false);
+  const [isReconnectingAll, setIsReconnectingAll] = useState<boolean>(false);
 
   const fetchFleetHealth = useCallback(async () => {
     const res = await authFetch(WHATSAPP_FLEET_API_ROUTES.HEALTH);
@@ -114,28 +122,15 @@ export const WhatsAppFleetPage: React.FC = () => {
     [fleetMap, statusFilter, searchQuery, roleFilter]
   );
   const activePairingSim = pairingPhoneDigits ? (fleetMap.get(pairingPhoneDigits) ?? null) : null;
+  const selectedSim = useMemo(
+    () => selectActiveInspectorSim(visibleSims, selectedPhoneDigits),
+    [visibleSims, selectedPhoneDigits]
+  );
+  const selectedInspectorAccount = useMemo(() => toPairingAccount(selectedSim), [selectedSim]);
   const activeReconnectSim = reconnectPhoneDigits
     ? (fleetMap.get(reconnectPhoneDigits) ?? null)
     : null;
-  const pairingAccount = useMemo(
-    () =>
-      activePairingSim
-        ? {
-            id: activePairingSim.phoneDigits,
-            phone: activePairingSim.phoneNumber ?? '',
-            label: activePairingSim.label ?? activePairingSim.phoneDigits,
-            role: activePairingSim.role,
-            status: activePairingSim.status,
-          }
-        : null,
-    [
-      activePairingSim?.phoneDigits,
-      activePairingSim?.phoneNumber,
-      activePairingSim?.label,
-      activePairingSim?.role,
-      activePairingSim?.status,
-    ]
-  );
+  const pairingAccount = useMemo(() => toPairingAccount(activePairingSim), [activePairingSim]);
 
   const telemetry = useMemo(
     () => selectFleetTelemetry(toFleetTelemetryEntityMap(fleetMap)),
@@ -150,6 +145,24 @@ export const WhatsAppFleetPage: React.FC = () => {
       setIsReconciling(false);
     }
   }, [fetchFleetHealth]);
+
+  const handleReconnectAll = useCallback(async () => {
+    const targets = visibleSims.filter(sim => isSimAttentionStatus(sim.status));
+    if (targets.length === 0) return;
+    setIsReconnectingAll(true);
+    try {
+      for (const sim of targets) {
+        await authFetch(WHATSAPP_FLEET_API_ROUTES.fleetReconnect(sim.phoneDigits), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: '{}',
+        });
+      }
+      await fetchFleetHealth();
+    } finally {
+      setIsReconnectingAll(false);
+    }
+  }, [visibleSims, fetchFleetHealth]);
 
   const handleSyncVault = useCallback((phoneDigits: string) => {
     setReconnectPhoneDigits(phoneDigits);
@@ -245,6 +258,8 @@ export const WhatsAppFleetPage: React.FC = () => {
           socketConnected={socketConnected}
           isReconciling={isReconciling}
           onReconcile={handleReconcile}
+          onReconnectAll={handleReconnectAll}
+          isReconnectingAll={isReconnectingAll}
           onAddSim={() => setCrudModal({ mode: 'create' })}
           statusFilter={statusFilter}
           roleFilter={roleFilter}
@@ -256,14 +271,32 @@ export const WhatsAppFleetPage: React.FC = () => {
         />
       </div>
 
-      <div className="wc-fleet-body">
-        <FleetUnifiedTable
-          sims={visibleSims}
-          onPair={setPairingPhoneDigits}
+      <div className="wc-fleet-body grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start">
+        <div className="lg:col-span-8">
+          <FleetUnifiedTable
+            sims={visibleSims}
+            selectedPhoneDigits={selectedSim?.phoneDigits ?? null}
+            onSelectSim={digits => {
+              setSelectedPhoneDigits(digits);
+              setMobileDrawerOpen(true);
+            }}
+            onPair={setPairingPhoneDigits}
+            onEdit={sim => setCrudModal({ mode: 'edit', sim })}
+            onSyncVault={handleSyncVault}
+            onDisconnect={handleDisconnect}
+            onDelete={setDeleteTargetId}
+          />
+        </div>
+
+        <FleetMasterDetailInspector
+          selectedSim={selectedSim}
+          inspectorAccount={selectedInspectorAccount}
+          mobileDrawerOpen={mobileDrawerOpen}
+          onCloseMobileDrawer={() => setMobileDrawerOpen(false)}
+          onReconnect={handleSyncVault}
           onEdit={sim => setCrudModal({ mode: 'edit', sim })}
-          onSyncVault={handleSyncVault}
-          onDisconnect={handleDisconnect}
           onDelete={setDeleteTargetId}
+          onPaired={fetchFleetHealth}
         />
       </div>
 
@@ -287,46 +320,11 @@ export const WhatsAppFleetPage: React.FC = () => {
         onPaired={fetchFleetHealth}
       />
 
-      {deleteTargetId && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="fleet-delete-confirm-title"
-        >
-          <div className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-5 shadow-xl dark:border-slate-800 dark:bg-slate-950">
-            <h2
-              id="fleet-delete-confirm-title"
-              className="text-sm font-semibold text-slate-900 dark:text-white"
-            >
-              Remove SIM Slot?
-            </h2>
-            <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-400">
-              This will permanently remove{' '}
-              <span className="font-mono font-semibold">
-                {maskPhoneDigitsForDisplay(deleteTargetId)}
-              </span>{' '}
-              from the fleet.
-            </p>
-            <div className="mt-4 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setDeleteTargetId(null)}
-                className="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={() => void confirmDelete()}
-                className="rounded-md bg-red-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-700"
-              >
-                Delete SIM
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <FleetDeleteConfirmModal
+        deleteTargetId={deleteTargetId}
+        onCancel={() => setDeleteTargetId(null)}
+        onConfirm={() => void confirmDelete()}
+      />
     </div>
   );
 };

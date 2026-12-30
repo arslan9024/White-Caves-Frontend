@@ -13,6 +13,7 @@ import { SimCrudInlineForm } from '../../components/WhatsApp/pairing/SimCrudInli
 
 export interface TuiWhatsAppPairingModalViewProps {
   readonly account: WhatsAppFleetAccount;
+  readonly mode?: 'docked' | 'drawer';
   readonly activeView: PairingModalView;
   readonly displayMaskedPhone: string;
   readonly activeTab: PairingTab;
@@ -43,6 +44,7 @@ export interface TuiWhatsAppPairingModalViewProps {
 
 export const TuiWhatsAppPairingModalView: React.FC<TuiWhatsAppPairingModalViewProps> = ({
   account,
+  mode = 'drawer',
   activeView,
   displayMaskedPhone,
   activeTab,
@@ -69,21 +71,15 @@ export const TuiWhatsAppPairingModalView: React.FC<TuiWhatsAppPairingModalViewPr
   onAbortAndClose,
   onConfirmSync,
   onRejectUnlink,
-}) => (
-  <div
-    className="fixed inset-0 z-[9999] flex justify-end bg-slate-950/50 backdrop-blur-[2px]"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="pairing-modal-title"
-    tabIndex={-1}
-    onKeyDown={e => {
-      if (e.key === 'Escape' && !isActionBusy) onAbortAndClose();
-    }}
-    onClick={e => {
-      if (e.target === e.currentTarget && !isActionBusy) onAbortAndClose();
-    }}
-  >
-    <div className="flex h-full w-full max-w-[480px] flex-col border-l border-slate-200/90 bg-white text-slate-900 shadow-2xl dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100">
+}) => {
+  const panelContent = (
+    <div
+      className={
+        mode === 'docked'
+          ? 'flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-900 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100'
+          : 'flex h-full w-full max-w-[480px] flex-col border-l border-slate-200/90 bg-white text-slate-900 shadow-2xl dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100'
+      }
+    >
       {/* Top Brand Accent */}
       <div className="h-1 w-full shrink-0 bg-gradient-to-r from-red-500 via-red-600 to-slate-900" />
 
@@ -196,5 +192,27 @@ export const TuiWhatsAppPairingModalView: React.FC<TuiWhatsAppPairingModalViewPr
         />
       </div>
     </div>
-  </div>
-);
+  );
+
+  if (mode === 'docked') {
+    return panelContent;
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-[9999] flex justify-end bg-slate-950/50 backdrop-blur-[2px]"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="pairing-modal-title"
+      tabIndex={-1}
+      onKeyDown={e => {
+        if (e.key === 'Escape' && !isActionBusy) onAbortAndClose();
+      }}
+      onClick={e => {
+        if (e.target === e.currentTarget && !isActionBusy) onAbortAndClose();
+      }}
+    >
+      {panelContent}
+    </div>
+  );
+};

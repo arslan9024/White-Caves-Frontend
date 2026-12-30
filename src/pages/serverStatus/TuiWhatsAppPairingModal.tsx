@@ -10,8 +10,9 @@ import {
 } from '../../utils/pairingModalResolver.fp';
 import { TuiWhatsAppPairingModalView } from './TuiWhatsAppPairingModalView';
 
-interface TuiWhatsAppPairingModalProps {
+export interface TuiWhatsAppPairingModalProps {
   readonly account: WhatsAppFleetAccount | null;
+  readonly mode?: 'docked' | 'drawer';
   readonly onClose: () => void;
   readonly onPaired?: () => void;
   readonly onSimUpdated?: (sim: WhatsAppFleetAccount) => void;
@@ -19,6 +20,7 @@ interface TuiWhatsAppPairingModalProps {
 
 export const TuiWhatsAppPairingModal: React.FC<TuiWhatsAppPairingModalProps> = ({
   account,
+  mode = 'drawer',
   onClose,
   onPaired,
   onSimUpdated,
@@ -91,6 +93,7 @@ export const TuiWhatsAppPairingModal: React.FC<TuiWhatsAppPairingModalProps> = (
   return (
     <TuiWhatsAppPairingModalView
       account={account}
+      mode={mode}
       activeView={activeView}
       displayMaskedPhone={displayMaskedPhone}
       activeTab={activeTab}

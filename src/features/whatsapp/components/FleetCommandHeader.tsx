@@ -29,6 +29,8 @@ export interface FleetCommandHeaderProps {
   readonly socketConnected?: boolean;
   readonly isReconciling?: boolean;
   readonly onReconcile?: () => void;
+  readonly onReconnectAll?: () => void;
+  readonly isReconnectingAll?: boolean;
   readonly onAddSim?: () => void;
   readonly statusFilter?: FleetFilterTab;
   readonly roleFilter?: FleetRoleFilter;
@@ -44,6 +46,8 @@ export const FleetCommandHeader: React.FC<FleetCommandHeaderProps> = ({
   socketConnected = false,
   isReconciling = false,
   onReconcile,
+  onReconnectAll,
+  isReconnectingAll = false,
   onAddSim,
   statusFilter,
   roleFilter = 'ALL',
@@ -109,7 +113,19 @@ export const FleetCommandHeader: React.FC<FleetCommandHeaderProps> = ({
               className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-red-700"
             >
               <Plus className="h-3.5 w-3.5" />
-              <span>Add SIM Slot</span>
+              <span>Add SIM</span>
+            </button>
+          )}
+
+          {onReconnectAll && (
+            <button
+              type="button"
+              onClick={onReconnectAll}
+              disabled={isReconnectingAll}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 transition hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${isReconnectingAll ? 'animate-spin' : ''}`} />
+              <span>{isReconnectingAll ? 'Reconnecting...' : 'Reconnect All'}</span>
             </button>
           )}
 
@@ -121,7 +137,7 @@ export const FleetCommandHeader: React.FC<FleetCommandHeaderProps> = ({
               className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-slate-800 disabled:opacity-50 dark:bg-white dark:text-slate-950"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${isReconciling ? 'animate-spin' : ''}`} />
-              <span>{isReconciling ? 'Reconciling...' : 'Reconcile Fleet'}</span>
+              <span>{isReconciling ? 'Syncing...' : 'Health Sync'}</span>
             </button>
           )}
         </div>

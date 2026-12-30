@@ -11,7 +11,7 @@ import {
   SIM_TIER_STORAGE_KEY_PREFIX,
   type SimTier,
 } from '../whatsappFleetApi.constants';
-import { Crown, Lock, MoreHorizontal, Pencil, RefreshCw, ShieldCheck, Trash2 } from 'lucide-react';
+import { Crown, ShieldCheck } from 'lucide-react';
 import { useTheme } from '../../../context/ThemeContext';
 import { FleetSimQueueBadge } from './FleetSimQueueBadge';
 import type { FleetSim, FleetSimRole } from '../types/fleet.types';
@@ -27,6 +27,8 @@ const ROLE_BADGE_STYLES: Record<FleetSimRole, string> = {
 export interface FleetSimRowProps {
   readonly sim: FleetSim;
   readonly slotIndex: number;
+  readonly isSelected?: boolean;
+  readonly onSelect?: (phoneDigits: string) => void;
   readonly isPinnedMaster?: boolean;
   readonly onPair: (phoneDigits: string) => void;
   readonly onEdit: (sim: FleetSim) => void;
@@ -38,6 +40,8 @@ export interface FleetSimRowProps {
 export const FleetSimRow: React.FC<FleetSimRowProps> = ({
   sim,
   slotIndex,
+  isSelected = false,
+  onSelect,
   isPinnedMaster = false,
   onPair,
   onEdit,
@@ -46,7 +50,6 @@ export const FleetSimRow: React.FC<FleetSimRowProps> = ({
   onDelete,
 }) => {
   const { privacyBlur } = useTheme();
-  const [menuOpen, setMenuOpen] = useState(false);
   const [isQueuedOrLaunching, setIsQueuedOrLaunching] = useState(false);
   const [simTier, setSimTier] = useState<SimTier>(() => {
     try {
@@ -93,7 +96,13 @@ export const FleetSimRow: React.FC<FleetSimRowProps> = ({
   return (
     <tr
       data-testid={`fleet-sim-row-${sim.phoneDigits}`}
-      className="hover:bg-slate-50/70 dark:hover:bg-slate-900/40"
+      aria-selected={isSelected}
+      onClick={() => onSelect?.(sim.phoneDigits)}
+      className={`cursor-pointer transition-colors ${
+        isSelected
+          ? 'bg-red-50/70 ring-1 ring-inset ring-red-400 dark:bg-red-950/30'
+          : 'hover:bg-slate-50/70 dark:hover:bg-slate-900/40'
+      }`}
     >
       {/* 1. SIM Identity & Role */}
       <td className="px-4 py-3">
@@ -188,125 +197,6 @@ export const FleetSimRow: React.FC<FleetSimRowProps> = ({
           />
           <span className="font-mono">{shardCount}/3</span>
         </div>
-      </td>
-
-      {/* 5. Context-Aware Actions */}
-      <td className="relative px-4 py-3 text-right">
-        <div className="inline-flex items-center justify-end gap-1.5">
-          {isReady && (
-            <>
-              <button
-                type="button"
-                onClick={() => onSyncVault(sim.phoneDigits)}
-                className="rounded-md border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
-              >
-                Sync Vault
-              </button>
-              <button
-                type="button"
-                onClick={() => onPair(sim.phoneDigits)}
-                className="rounded-md bg-slate-900 px-2.5 py-1 text-xs font-medium text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950"
-              >
-                Re-Pair
-              </button>
-              <button
-                type="button"
-                onClick={() => setMenuOpen(prev => !prev)}
-                aria-label="More actions"
-                className="rounded-md border border-slate-200 p-1 text-slate-500 hover:bg-slate-100 dark:border-slate-800 dark:hover:bg-slate-800"
-              >
-                <MoreHorizontal className="h-4 w-4" />
-              </button>
-            </>
-          )}
-
-          {!isReady && !isUnderReview && (
-            <>
-              <button
-                type="button"
-                onClick={() => onPair(sim.phoneDigits)}
-                className="rounded-md bg-emerald-600 px-3 py-1 text-xs font-medium text-white hover:bg-emerald-700"
-              >
-                Pair Device
-              </button>
-              <button
-                type="button"
-                onClick={() => onSyncVault(sim.phoneDigits)}
-                className="inline-flex items-center gap-1 rounded-md border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300"
-              >
-                <RefreshCw className="h-3 w-3" />
-                Reconnect
-              </button>
-              <button
-                type="button"
-                onClick={() => onEdit(sim)}
-                aria-label={`Edit ${sim.label}`}
-                className="rounded-md border border-slate-300 p-1 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
-              >
-                <Pencil className="h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => onDelete(sim.phoneDigits)}
-                aria-label={`Delete ${sim.label}`}
-                className="rounded-md border border-red-200 p-1 text-red-600 hover:bg-red-50 dark:border-red-900/60 dark:hover:bg-red-950/40"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-              </button>
-            </>
-          )}
-
-          {isUnderReview && (
-            <>
-              <span className="inline-flex items-center gap-1 rounded-md bg-amber-100 px-2 py-1 text-[11px] font-medium text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
-                <Lock className="h-3 w-3" />
-                Locked
-              </span>
-              <button
-                type="button"
-                onClick={() => onPair(sim.phoneDigits)}
-                className="rounded-md border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300"
-              >
-                Inspect
-              </button>
-            </>
-          )}
-        </div>
-
-        {menuOpen && isReady && (
-          <div className="absolute right-4 top-11 z-20 w-36 rounded-lg border border-slate-200 bg-white py-1 text-left shadow-lg dark:border-slate-800 dark:bg-slate-950">
-            <button
-              type="button"
-              onClick={() => {
-                setMenuOpen(false);
-                onEdit(sim);
-              }}
-              className="block w-full px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-900"
-            >
-              Edit SIM
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMenuOpen(false);
-                onDisconnect(sim.phoneDigits);
-              }}
-              className="block w-full px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-900"
-            >
-              Disconnect
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMenuOpen(false);
-                onDelete(sim.phoneDigits);
-              }}
-              className="block w-full px-3 py-1.5 text-xs text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40"
-            >
-              Delete
-            </button>
-          </div>
-        )}
       </td>
     </tr>
   );
