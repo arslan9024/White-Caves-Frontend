@@ -16,14 +16,12 @@ import {
   resolvePairApiResponse,
   shouldSkipInitPairing,
   isStaleConnectedStatus,
-  resolveStageEvent,
 } from './useWhatsAppPairing.fp';
-import { resolvePairingStageLiveStatus } from './pairingLifecycleSwitch.fp';
+import { usePairingStageHandler } from './usePairingStageHandler';
 import { type PairingTab, isAbortError } from './pairingModalHelpers.fp';
 import type {
   FleetPairApiResponse,
   PairingMode,
-  PairingStagePayload,
   UseWhatsAppPairingResult,
 } from './useWhatsAppPairing.types';
 import { useWhatsAppPairingSocket } from './useWhatsAppPairingSocket';
@@ -57,11 +55,15 @@ export function useWhatsAppPairing(
   const phaseRef = useRef<PairingModalPhase>(state.phase);
   const onPairedRef = useRef(onPaired);
   const accountRef = useRef(account);
+  const activeTabRef = useRef(activeTab);
+  const modeRef = useRef(mode);
   useEffect(() => {
     phaseRef.current = state.phase;
     onPairedRef.current = onPaired;
     accountRef.current = account;
-  }, [state.phase, onPaired, account]);
+    activeTabRef.current = activeTab;
+    modeRef.current = mode;
+  }, [state.phase, onPaired, account, activeTab, mode]);
   useRateLimitTicker(state.phase, state.retryAfterSeconds, () =>
     dispatch({ type: 'TICK_RATE_LIMIT' })
   );
@@ -188,54 +190,16 @@ export function useWhatsAppPairing(
     [account, abortActiveRequest, clearHandshakeTimeout]
   );
 
-  const applyStageEvent = useCallback(
-    (evt: PairingStagePayload) => {
-      if (!evt?.stage) return;
-      const stageMeta = resolvePairingStageLiveStatus(evt.stage);
-      const resolution = resolveStageEvent(evt);
-      setStageInfo({
-        stage: evt.stage,
-        progressPct: typeof evt.progressPct === 'number' ? evt.progressPct : stageMeta.progressPct,
-        message:
-          resolution.kind === 'SYNCING' ? resolution.message : evt.message || stageMeta.liveStatus,
-      });
-
-      switch (resolution.kind) {
-        case 'RATE_LIMITED':
-          clearHandshakeTimeout();
-          dispatch({
-            type: 'RATE_LIMITED',
-            message: resolution.message,
-            retryAfterSeconds: resolution.retryAfterSeconds,
-          });
-          return;
-        case 'PAIRED':
-          clearHandshakeTimeout();
-          dispatch({ type: 'PAIRED' });
-          onPairedRef.current?.();
-          return;
-        case 'SYNCING':
-          dispatch({ type: 'START_HANDSHAKE' });
-          return;
-        case 'CODE_RECEIVED':
-          clearHandshakeTimeout();
-          dispatch({ type: 'CODE_RECEIVED', code: resolution.code });
-          return;
-        case 'QR_RECEIVED':
-          clearHandshakeTimeout();
-          setQrCountdown(QR_COUNTDOWN_SECONDS);
-          dispatch({ type: 'QR_RECEIVED', qr: resolution.qr });
-          return;
-        case 'FAIL':
-          clearHandshakeTimeout();
-          dispatch({ type: 'FAIL', message: resolution.message });
-          return;
-        case 'NONE':
-          return;
-      }
-    },
-    [clearHandshakeTimeout]
-  );
+  const applyStageEvent = usePairingStageHandler({
+    phaseRef,
+    onPairedRef,
+    timeoutRef,
+    clearHandshakeTimeout,
+    abortActiveRequest,
+    dispatch,
+    setQrCountdown,
+    setStageInfo,
+  });
 
   const accountId = account?.id ?? null;
   useEffect(() => {
@@ -276,7 +240,7 @@ export function useWhatsAppPairing(
         // Fallback to POST /pair if status check fails
       }
       if (!cancelled && autoStart) {
-        void startPairing(activeTab, mode);
+        void startPairing(activeTabRef.current, modeRef.current);
       }
     };
 
@@ -288,9 +252,7 @@ export function useWhatsAppPairing(
     };
   }, [
     accountId,
-    activeTab,
     autoStart,
-    mode,
     startPairing,
     applyStageEvent,
     clearHandshakeTimeout,
