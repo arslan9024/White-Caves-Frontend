@@ -59,13 +59,9 @@ export function useWhatsAppPairing(
   const accountRef = useRef(account);
   useEffect(() => {
     phaseRef.current = state.phase;
-  }, [state.phase]);
-  useEffect(() => {
     onPairedRef.current = onPaired;
-  }, [onPaired]);
-  useEffect(() => {
     accountRef.current = account;
-  }, [account]);
+  }, [state.phase, onPaired, account]);
   useRateLimitTicker(state.phase, state.retryAfterSeconds, () =>
     dispatch({ type: 'TICK_RATE_LIMIT' })
   );
@@ -79,12 +75,20 @@ export function useWhatsAppPairing(
     }
   }, []);
 
+  const handlePollingStageUpdate = useCallback(
+    (stage: string, message: string, progressPct: number) => {
+      setStageInfo({ stage, message, progressPct });
+    },
+    []
+  );
+
   useWhatsAppPairingPolling({
     account,
     phase: state.phase,
     clearHandshakeTimeout,
     dispatch,
     onPaired,
+    onStageUpdate: handlePollingStageUpdate,
   });
 
   const abortActiveRequest = useCallback(() => {

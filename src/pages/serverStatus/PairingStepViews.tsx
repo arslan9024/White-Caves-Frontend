@@ -7,7 +7,7 @@ import { computeCountdownPct } from './pairingModalHelpers.fp';
 export const PairingReadyView: React.FC = () => (
   <div className="flex flex-col items-center justify-center py-8 text-emerald-400">
     <CheckCircle2 className="h-12 w-12" />
-    <p className="mt-3 text-sm font-bold">READY — WhatsApp Session Connected</p>
+    <p className="mt-3 text-sm font-bold">READY — WhatsApp Session Connected Successfully</p>
   </div>
 );
 

@@ -14,6 +14,7 @@ interface UseWhatsAppPairingPollingParams {
   clearHandshakeTimeout: () => void;
   dispatch: React.Dispatch<PairingMachineAction>;
   onPaired?: () => void;
+  onStageUpdate?: (stage: string, message: string, progressPct: number) => void;
 }
 
 const PAIRING_POLL_INTERVAL_MS = 2_000;
@@ -34,6 +35,7 @@ export function useWhatsAppPairingPolling({
   clearHandshakeTimeout,
   dispatch,
   onPaired,
+  onStageUpdate,
 }: UseWhatsAppPairingPollingParams): void {
   useEffect(() => {
     if (
@@ -142,12 +144,14 @@ export function useWhatsAppPairingPolling({
           json.paired === true
         ) {
           clearHandshakeTimeout();
+          onStageUpdate?.('READY', 'Connected successfully', 100);
           dispatch({ type: 'PAIRED' });
           onPaired?.();
           return;
         }
         if (LOGGING_IN_STAGES.has(nextStatus)) {
           clearHandshakeTimeout();
+          onStageUpdate?.(nextStatus, 'Logging in on WhatsApp...', 80);
           dispatch({ type: 'SYNCING' });
         }
       } catch {
@@ -165,5 +169,5 @@ export function useWhatsAppPairingPolling({
         window.clearInterval(intervalId);
       }
     };
-  }, [account, phase, clearHandshakeTimeout, dispatch, onPaired]);
+  }, [account, phase, clearHandshakeTimeout, dispatch, onPaired, onStageUpdate]);
 }
