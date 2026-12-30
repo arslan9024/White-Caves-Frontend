@@ -4,7 +4,7 @@
  * AEG-042 (<350 lines) | AEG-047 (Strict TypeScript)
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Circle, RefreshCw, Smartphone, X } from 'lucide-react';
 import type { FleetSim } from '../types/fleet.types';
 import { maskPhoneDigitsForDisplay } from '../../../../shared/domain/whatsappPhoneDigits.fp';
@@ -55,6 +55,25 @@ export const FleetReconnectModal: React.FC<FleetReconnectModalProps> = ({
   const [activeTab, setActiveTab] = useState<'RECONNECT' | 'PAIRING'>(
     sim?.status === 'NEEDS_PAIRING' ? 'PAIRING' : 'RECONNECT'
   );
+
+  const isBackgroundReconnecting =
+    lastResult?.status === 'RECONNECTING' &&
+    sim?.status !== 'READY' &&
+    sim?.status !== 'NEEDS_PAIRING';
+
+  useEffect(() => {
+    if (!sim || lastResult?.status !== 'RECONNECTING') return;
+    if (sim.status === 'READY') {
+      setResultOk(true);
+      setResultMsg('Connected! WhatsApp Web session is now READY.');
+    } else if (sim.status === 'NEEDS_PAIRING') {
+      setResultOk(false);
+      setActiveTab('PAIRING');
+      setResultMsg(
+        'Saved session expired or requires fresh pairing. Use QR or 8-digit code below.'
+      );
+    }
+  }, [sim, sim?.status, lastResult?.status]);
 
   if (!sim) return null;
 
@@ -161,8 +180,26 @@ export const FleetReconnectModal: React.FC<FleetReconnectModalProps> = ({
               </div>
             </div>
             <div className="flex flex-col items-end gap-1">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-700 dark:bg-red-950/60 dark:text-red-300">
-                <AlertTriangle className="h-3 w-3" />
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                  sim.status === 'READY'
+                    ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                    : sim.status === 'INITIALIZING' ||
+                        sim.status === 'SYNCING' ||
+                        isBackgroundReconnecting
+                      ? 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'
+                      : 'bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300'
+                }`}
+              >
+                {sim.status === 'READY' ? (
+                  <CheckCircle2 className="h-3 w-3" />
+                ) : sim.status === 'INITIALIZING' ||
+                  sim.status === 'SYNCING' ||
+                  isBackgroundReconnecting ? (
+                  <RefreshCw className="h-3 w-3 animate-spin" />
+                ) : (
+                  <AlertTriangle className="h-3 w-3" />
+                )}
                 {sim.status}
               </span>
               <FleetSimQueueBadge phoneDigits={sim.phoneDigits} />
@@ -216,10 +253,10 @@ export const FleetReconnectModal: React.FC<FleetReconnectModalProps> = ({
                 </span>
               </li>
               <li className="flex items-start gap-2">
-                {isReconnecting ? (
+                {isReconnecting || isBackgroundReconnecting ? (
                   <RefreshCw className="mt-0.5 h-3.5 w-3.5 shrink-0 animate-spin text-amber-500" />
                 ) : lastResult ? (
-                  lastResult.ok ? (
+                  lastResult.ok || sim.status === 'READY' ? (
                     <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
                   ) : (
                     <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-500" />
@@ -230,7 +267,11 @@ export const FleetReconnectModal: React.FC<FleetReconnectModalProps> = ({
                 <span>
                   <strong>3. Live Heartbeat &amp; READY:</strong>{' '}
                   {lastResult
-                    ? `Reached ${lastResult.status ?? 'UNKNOWN'} (${lastResult.mode ?? 'N/A'}).`
+                    ? isBackgroundReconnecting
+                      ? 'Booting WhatsApp Web in background…'
+                      : sim.status === 'READY'
+                        ? 'Reached READY (CONNECTED).'
+                        : `Reached ${lastResult.status ?? 'UNKNOWN'} (${lastResult.mode ?? 'N/A'}).`
                     : 'Connect WhatsApp Web socket to READY.'}
                 </span>
               </li>
@@ -240,13 +281,17 @@ export const FleetReconnectModal: React.FC<FleetReconnectModalProps> = ({
           {resultMsg && (
             <div
               className={`flex items-start gap-2 rounded-lg border p-2.5 text-xs ${
-                resultOk
+                resultOk === true
                   ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-300'
-                  : 'border-red-200 bg-red-50 text-red-800 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300'
+                  : resultOk === null
+                    ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300'
+                    : 'border-red-200 bg-red-50 text-red-800 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300'
               }`}
             >
-              {resultOk ? (
+              {resultOk === true ? (
                 <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              ) : resultOk === null ? (
+                <RefreshCw className="mt-0.5 h-3.5 w-3.5 shrink-0 animate-spin" />
               ) : (
                 <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               )}
