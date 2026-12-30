@@ -5,7 +5,7 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { AlertTriangle, CheckCircle2, Circle, RefreshCw, Smartphone, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Circle, RefreshCw, X } from 'lucide-react';
 import type { FleetSim } from '../types/fleet.types';
 import { maskPhoneDigitsForDisplay } from '../../../../shared/domain/whatsappPhoneDigits.fp';
 import { FleetSimQueueBadge } from './FleetSimQueueBadge';
@@ -23,7 +23,6 @@ export interface FleetReconnectModalProps {
   readonly sim: FleetSim | null;
   readonly onClose: () => void;
   readonly onReconnect: (phoneDigits: string) => Promise<ReconnectResult>;
-  readonly onOpenPairing: (phoneDigits: string) => void;
 }
 
 function resolveDisconnectReason(sim: FleetSim): string {
@@ -46,15 +45,11 @@ export const FleetReconnectModal: React.FC<FleetReconnectModalProps> = ({
   sim,
   onClose,
   onReconnect,
-  onOpenPairing,
 }) => {
   const [isReconnecting, setIsReconnecting] = useState(false);
   const [resultMsg, setResultMsg] = useState<string | null>(null);
   const [resultOk, setResultOk] = useState<boolean | null>(null);
   const [lastResult, setLastResult] = useState<ReconnectResult | null>(null);
-  const [activeTab, setActiveTab] = useState<'RECONNECT' | 'PAIRING'>(
-    sim?.status === 'NEEDS_PAIRING' ? 'PAIRING' : 'RECONNECT'
-  );
 
   const isBackgroundReconnecting =
     lastResult?.status === 'RECONNECTING' &&
@@ -68,10 +63,7 @@ export const FleetReconnectModal: React.FC<FleetReconnectModalProps> = ({
       setResultMsg('Connected! WhatsApp Web session is now READY.');
     } else if (sim.status === 'NEEDS_PAIRING') {
       setResultOk(false);
-      setActiveTab('PAIRING');
-      setResultMsg(
-        'Saved session expired or requires fresh pairing. Use QR or 8-digit code below.'
-      );
+      setResultMsg('Saved session expired or could not be restored automatically.');
     }
   }, [sim, sim?.status, lastResult?.status]);
 
@@ -102,15 +94,14 @@ export const FleetReconnectModal: React.FC<FleetReconnectModalProps> = ({
           res.mode === 'NEEDS_PAIRING' ||
           res.status === 'NEEDS_PAIRING')
       ) {
-        setActiveTab('PAIRING');
-        setResultMsg('Session requires fresh pairing. Use QR or 8-digit code below.');
+        setResultMsg('Saved session could not be restored without fresh pairing.');
         return;
       }
       setResultMsg(
         res.ok
           ? `Connected: status reached ${res.status ?? 'READY'}${res.restoredFromVault ? ' (restored from saved vault snapshot)' : ''}.`
           : (res.error ??
-              `Reconnect stopped at ${res.status ?? 'UNKNOWN'} (${res.mode ?? 'FALLBACK_PAIRING'}). Use Open Pairing Modal below to scan QR / enter pairing code.`)
+              `Reconnect stopped at ${res.status ?? 'UNKNOWN'} (${res.mode ?? 'DISCONNECTED'}).`)
       );
     } finally {
       setIsReconnecting(false);
@@ -144,32 +135,7 @@ export const FleetReconnectModal: React.FC<FleetReconnectModalProps> = ({
           </button>
         </div>
 
-        <div className="mt-4 flex gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800/70">
-          <button
-            type="button"
-            onClick={() => setActiveTab('RECONNECT')}
-            className={`flex-1 rounded-md px-2.5 py-1 text-xs font-medium transition ${
-              activeTab === 'RECONNECT'
-                ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-slate-100'
-                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
-            }`}
-          >
-            Reconnect
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('PAIRING')}
-            className={`flex-1 rounded-md px-2.5 py-1 text-xs font-medium transition ${
-              activeTab === 'PAIRING'
-                ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-slate-100'
-                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
-            }`}
-          >
-            Pair (QR / Code)
-          </button>
-        </div>
-
-        <div className="mt-3 space-y-3">
+        <div className="mt-4 space-y-3">
           <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-800 dark:bg-slate-950/50">
             <div>
               <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
@@ -301,17 +267,6 @@ export const FleetReconnectModal: React.FC<FleetReconnectModalProps> = ({
         </div>
 
         <div className="mt-5 flex items-center justify-end gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              onClose();
-              onOpenPairing(sim.phoneDigits);
-            }}
-            className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-          >
-            <Smartphone className="h-3.5 w-3.5" />
-            Open Pairing Modal
-          </button>
           <button
             type="button"
             disabled={isReconnecting}

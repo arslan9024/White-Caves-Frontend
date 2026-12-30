@@ -294,7 +294,6 @@ export const WhatsAppFleetPage: React.FC = () => {
         sim={activeReconnectSim}
         onClose={() => setReconnectPhoneDigits(null)}
         onReconnect={handleExecuteReconnect}
-        onOpenPairing={phoneDigits => setPairingPhoneDigits(phoneDigits)}
       />
 
       {deleteTargetId && (
