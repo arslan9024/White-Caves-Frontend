@@ -21,6 +21,7 @@ describe('useSimPairing', () => {
 
   it('transitions from CODE_READY -> LOGGING_IN -> READY during status polling', async () => {
     mockedExecuteApiFetch
+      .mockResolvedValueOnce({ success: true, qr: 'mount-qr' })
       .mockResolvedValueOnce({
         success: true,
         code: '1234-5678',
@@ -73,6 +74,7 @@ describe('useSimPairing', () => {
 
   it('transitions from QR_READY -> LOGGING_IN (RECONNECT_VERIFY) -> READY (ONLINE)', async () => {
     mockedExecuteApiFetch
+      .mockResolvedValueOnce({ success: true, qr: 'mount-qr' })
       .mockResolvedValueOnce({ success: true, qr: 'mock-qr-payload' })
       .mockResolvedValueOnce({ status: 'RECONNECT_VERIFY' })
       .mockResolvedValueOnce({ status: 'ONLINE' });

@@ -18,6 +18,15 @@ interface UseWhatsAppPairingPollingParams {
 
 const PAIRING_POLL_INTERVAL_MS = 2_000;
 const REQUESTING_CODE_WATCHDOG_MS = 20_000;
+const LOGGING_IN_STAGES = new Set([
+  'AUTHENTICATED',
+  'AUTHENTICATING',
+  'LOGGING_IN',
+  'SYNCING',
+  'AUTHENTICATED_SYNCING',
+  'GRACEFUL_SHUTDOWN',
+  'RECONNECT_VERIFY',
+]);
 
 export function useWhatsAppPairingPolling({
   account,
@@ -27,7 +36,13 @@ export function useWhatsAppPairingPolling({
   onPaired,
 }: UseWhatsAppPairingPollingParams): void {
   useEffect(() => {
-    if (!account || (phase !== 'CODE_READY' && phase !== 'QR_READY' && phase !== 'PREPARING')) {
+    if (
+      !account ||
+      (phase !== 'CODE_READY' &&
+        phase !== 'QR_READY' &&
+        phase !== 'PREPARING' &&
+        phase !== 'SYNCING')
+    ) {
       return;
     }
     const canonicalPhoneDigits = resolveCanonicalPairingPhoneDigits(account);
@@ -129,6 +144,11 @@ export function useWhatsAppPairingPolling({
           clearHandshakeTimeout();
           dispatch({ type: 'PAIRED' });
           onPaired?.();
+          return;
+        }
+        if (LOGGING_IN_STAGES.has(nextStatus)) {
+          clearHandshakeTimeout();
+          dispatch({ type: 'SYNCING' });
         }
       } catch {
         // Ignore transient polling errors

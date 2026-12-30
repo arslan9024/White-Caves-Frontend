@@ -143,7 +143,7 @@ export const PairingOnboardingView: React.FC<PairingOnboardingViewProps> = ({
           >
             <PairingLoadingView
               stage={stage ?? 'SYNCING'}
-              message={stageMessage ?? 'Syncing WhatsApp Session...'}
+              message={stageMessage ?? 'Logging in on WhatsApp...'}
               progressPct={progressPct ?? 85}
             />
             <p className="text-xs font-medium text-slate-500 dark:text-slate-400">

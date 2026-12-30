@@ -23,8 +23,12 @@ interface UseWhatsAppPairingSocketParams {
 const INTERMEDIATE_STAGE_MAP: Record<string, { message: string; progressPct: number }> = {
   PAIRING: { message: 'Device scanned — pairing in progress...', progressPct: 65 },
   AUTHENTICATING: { message: 'Logging in on WhatsApp...', progressPct: 75 },
+  AUTHENTICATED: { message: 'Logging in on WhatsApp...', progressPct: 80 },
   LOGGING_IN: { message: 'Logging in on WhatsApp...', progressPct: 80 },
-  SYNCING: { message: 'Connected — syncing session...', progressPct: 90 },
+  SYNCING: { message: 'Logging in & syncing WhatsApp session...', progressPct: 88 },
+  AUTHENTICATED_SYNCING: { message: 'Logging in & syncing WhatsApp session...', progressPct: 90 },
+  GRACEFUL_SHUTDOWN: { message: 'Finalizing WhatsApp session...', progressPct: 94 },
+  RECONNECT_VERIFY: { message: 'Verifying WhatsApp connection...', progressPct: 97 },
 };
 
 export function useWhatsAppPairingSocket({
@@ -64,7 +68,7 @@ export function useWhatsAppPairingSocket({
       const info = INTERMEDIATE_STAGE_MAP[nextStatus];
       if (!info) return false;
       clearHandshakeTimeout();
-      dispatch({ type: 'START_HANDSHAKE' });
+      dispatch({ type: 'SYNCING' });
       applyStageEvent({
         phoneDigits,
         stage: nextStatus,
