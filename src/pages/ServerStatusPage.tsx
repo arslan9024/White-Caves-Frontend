@@ -14,6 +14,7 @@ import {
   Server,
   ShieldCheck,
   Terminal,
+  Users,
 } from 'lucide-react';
 import { ExecutiveTopNavbar } from '../components/dashboard/ExecutiveTopNavbar';
 import { ExecutiveVSCodeSidebar } from '../components/dashboard/ExecutiveVSCodeSidebar';
@@ -35,6 +36,7 @@ import {
 import { useServerStatus } from './serverStatus/useServerStatus';
 import { LINDA_NINA_DRAWER_ITEM, LindaNinaSection } from './serverStatus/LindaNinaSection';
 import { WhatsAppFleetView } from './serverStatus/whatsappFleet/WhatsAppFleetView';
+import { ServerStatusLeadsView } from './serverStatus/leads/ServerStatusLeadsView';
 import { ActionQueuesView } from './serverStatus/ActionQueuesView';
 import './ServerStatusPage.css';
 
@@ -256,6 +258,11 @@ const ServerStatusPage: React.FC = () => {
               icon: <MessageSquare className="w-4 h-4 text-current" />,
             },
             {
+              id: 'leads',
+              label: 'Leads',
+              icon: <Users className="w-4 h-4 text-emerald-500" />,
+            },
+            {
               id: 'action-queues',
               label: 'Action Queues (FIFO)',
               icon: <ListOrdered className="w-4 h-4 text-sky-500" />,
@@ -300,6 +307,8 @@ const ServerStatusPage: React.FC = () => {
               <OntologySection subId={subId} />
             ) : activeTab === 'whatsapp-fleet' ? (
               <WhatsAppFleetView />
+            ) : activeTab === 'leads' ? (
+              <ServerStatusLeadsView />
             ) : activeTab === 'action-queues' ? (
               <ActionQueuesView />
             ) : activeTab === 'role-approvals' ? (
