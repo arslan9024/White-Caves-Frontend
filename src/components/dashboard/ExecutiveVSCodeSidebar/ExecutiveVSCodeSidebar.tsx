@@ -62,7 +62,7 @@ export const ExecutiveVSCodeSidebar: FC<ExecutiveVSCodeSidebarProps> = ({
   activePublicItemId,
   onSelectPublicItem,
 }) => {
-  const [isPublicDrawerOpen, setIsPublicDrawerOpen] = React.useState(true);
+  const [internalPublicDrawerOpen, setInternalPublicDrawerOpen] = React.useState(true);
   const {
     activeTab,
     isCollapsed,
@@ -80,6 +80,15 @@ export const ExecutiveVSCodeSidebar: FC<ExecutiveVSCodeSidebarProps> = ({
     isCollapsed: controlledCollapsed,
     onToggleCollapse,
   });
+  const isPublicDrawerOpen =
+    controlledCollapsed !== undefined ? !isCollapsed : internalPublicDrawerOpen;
+  const handleTogglePublicDrawer = () => {
+    if (controlledCollapsed !== undefined) {
+      toggleCollapse();
+    } else {
+      setInternalPublicDrawerOpen(prev => !prev);
+    }
+  };
 
   const roleContext = React.useContext(UserRoleContext);
   const role = roleContext?.role || 'managing_director';
@@ -112,7 +121,7 @@ export const ExecutiveVSCodeSidebar: FC<ExecutiveVSCodeSidebarProps> = ({
       {publicOfficeOnly ? (
         <PublicOfficeDrawer
           isOpen={isPublicDrawerOpen}
-          onToggleOpen={() => setIsPublicDrawerOpen(prev => !prev)}
+          onToggleOpen={handleTogglePublicDrawer}
           items={publicDrawerItems}
           activeItemId={activePublicItemId}
           onSelectItem={onSelectPublicItem}
@@ -129,193 +138,173 @@ export const ExecutiveVSCodeSidebar: FC<ExecutiveVSCodeSidebarProps> = ({
 
       {/* ── 2. Collapsible Explorer Drawer ─────────────────────────── */}
       {!publicOfficeOnly && (
-      <ExplorerDrawer $isCollapsed={isCollapsed}>
-        <ExplorerHeader>
-          <div className="title-wrap">
-            {headerInfo.icon}
-            <span>{headerInfo.label}</span>
-          </div>
-          <div className="actions-wrap">
-            {activeTab === 'departments' && (
+        <ExplorerDrawer $isCollapsed={isCollapsed}>
+          <ExplorerHeader>
+            <div className="title-wrap">
+              {headerInfo.icon}
+              <span>{headerInfo.label}</span>
+            </div>
+            <div className="actions-wrap">
+              {activeTab === 'departments' && (
+                <button
+                  className="icon-action-btn"
+                  title="Create Department Blueprint"
+                  onClick={onOpenDeptManager}
+                  data-testid="sidebar-action-new-dept"
+                >
+                  <Plus size={14} />
+                </button>
+              )}
               <button
                 className="icon-action-btn"
-                title="Create Department Blueprint"
-                onClick={onOpenDeptManager}
-                data-testid="sidebar-action-new-dept"
+                title={isCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
+                onClick={toggleCollapse}
+                data-testid="sidebar-collapse-toggle-btn"
               >
-                <Plus size={14} />
-              </button>
-            )}
-            <button
-              className="icon-action-btn"
-              title={isCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
-              onClick={toggleCollapse}
-              data-testid="sidebar-collapse-toggle-btn"
-            >
-              {isCollapsed ? <PanelLeft size={14} /> : <PanelLeftClose size={14} />}
-            </button>
-          </div>
-        </ExplorerHeader>
-
-        {/* ── Filter Bar ───────────────────── */}
-        <FilterBarWrapper>
-          <div className="input-wrap">
-            <Search size={12} className="search-icon" />
-            <input
-              type="text"
-              placeholder={SEARCH_PLACEHOLDER_MAP[activeTab] || 'Filter modules & squads...'}
-              value={filterQuery}
-              onChange={e => setFilterQuery(e.target.value)}
-            />
-          </div>
-        </FilterBarWrapper>
-
-        {/* ── View Selection in Drawer ─────── */}
-        {activeTab === 'departments' ? (
-          <>
-            <div style={{ display: 'flex', gap: '4px', padding: '0 8px 6px' }}>
-              <button
-                type="button"
-                onClick={() => setDeptViewMode('tree')}
-                data-testid="sidebar-dept-mode-tree"
-                style={{
-                  flex: 1,
-                  padding: '4px 6px',
-                  fontSize: '0.66rem',
-                  fontWeight: 700,
-                  borderRadius: '6px',
-                  border:
-                    deptViewMode === 'tree'
-                      ? '1px solid #EF4444'
-                      : '1px solid rgba(255,255,255,0.08)',
-                  backgroundColor:
-                    deptViewMode === 'tree' ? 'rgba(239,68,68,0.15)' : 'rgba(15,23,42,0.5)',
-                  color: deptViewMode === 'tree' ? '#FFFFFF' : '#94A3B8',
-                  cursor: 'pointer',
-                }}
-              >
-                1-12-108 Tree
-              </button>
-              <button
-                type="button"
-                onClick={() => setDeptViewMode('slots')}
-                data-testid="sidebar-dept-mode-slots"
-                style={{
-                  flex: 1,
-                  padding: '4px 6px',
-                  fontSize: '0.66rem',
-                  fontWeight: 700,
-                  borderRadius: '6px',
-                  border:
-                    deptViewMode === 'slots'
-                      ? '1px solid #EF4444'
-                      : '1px solid rgba(255,255,255,0.08)',
-                  backgroundColor:
-                    deptViewMode === 'slots' ? 'rgba(239,68,68,0.15)' : 'rgba(15,23,42,0.5)',
-                  color: deptViewMode === 'slots' ? '#FFFFFF' : '#94A3B8',
-                  cursor: 'pointer',
-                }}
-              >
-                12 Slots CRUD
+                {isCollapsed ? <PanelLeft size={14} /> : <PanelLeftClose size={14} />}
               </button>
             </div>
-            {deptViewMode === 'tree' ? (
-              <ContextualHierarchyTree
-                onNavigateToView={route => handleLeafClick(`route-${route}`, route)}
+          </ExplorerHeader>
+
+          {/* ── Filter Bar ───────────────────── */}
+          <FilterBarWrapper>
+            <div className="input-wrap">
+              <Search size={12} className="search-icon" />
+              <input
+                type="text"
+                placeholder={SEARCH_PLACEHOLDER_MAP[activeTab] || 'Filter modules & squads...'}
+                value={filterQuery}
+                onChange={e => setFilterQuery(e.target.value)}
               />
-            ) : (
-              <SidebarDepartmentsList
-                filterQuery={filterQuery}
-                onOpenCreate={onOpenDeptManager}
-                onNavigateToView={route => handleLeafClick(`route-${route}`, route)}
-              />
-            )}
-          </>
-        ) : activeTab === 'employees' ? (
-          <SidebarEmployeesList
-            filterQuery={filterQuery}
-            onSelectEmployee={(id, name) => handleLeafClick(`emp-${id}`, `Employee: ${name}`)}
-            onNavigateToView={route => handleLeafClick(`route-${route}`, route)}
+            </div>
+          </FilterBarWrapper>
+
+          {/* ── View Selection in Drawer ─────── */}
+          {activeTab === 'departments' ? (
+            <>
+              <div className="flex gap-1 px-2 pb-1.5">
+                <button
+                  type="button"
+                  onClick={() => setDeptViewMode('tree')}
+                  data-testid="sidebar-dept-mode-tree"
+                  className={`flex-1 py-1 px-1.5 text-[0.66rem] font-bold rounded-md border cursor-pointer ${
+                    deptViewMode === 'tree'
+                      ? 'border-red-500 bg-red-500/15 text-white'
+                      : 'border-white/10 bg-slate-900/50 text-slate-400'
+                  }`}
+                >
+                  1-12-108 Tree
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDeptViewMode('slots')}
+                  data-testid="sidebar-dept-mode-slots"
+                  className={`flex-1 py-1 px-1.5 text-[0.66rem] font-bold rounded-md border cursor-pointer ${
+                    deptViewMode === 'slots'
+                      ? 'border-red-500 bg-red-500/15 text-white'
+                      : 'border-white/10 bg-slate-900/50 text-slate-400'
+                  }`}
+                >
+                  12 Slots CRUD
+                </button>
+              </div>
+              {deptViewMode === 'tree' ? (
+                <ContextualHierarchyTree
+                  onNavigateToView={route => handleLeafClick(`route-${route}`, route)}
+                />
+              ) : (
+                <SidebarDepartmentsList
+                  filterQuery={filterQuery}
+                  onOpenCreate={onOpenDeptManager}
+                  onNavigateToView={route => handleLeafClick(`route-${route}`, route)}
+                />
+              )}
+            </>
+          ) : activeTab === 'employees' ? (
+            <SidebarEmployeesList
+              filterQuery={filterQuery}
+              onSelectEmployee={(id, name) => handleLeafClick(`emp-${id}`, `Employee: ${name}`)}
+              onNavigateToView={route => handleLeafClick(`route-${route}`, route)}
+            />
+          ) : activeTab === 'aiams' || activeTab === 'ai-command' ? (
+            <SidebarAiAssistantsList
+              filterQuery={filterQuery}
+              onSelectAgent={(id, name) => handleLeafClick(`ai-${id}`, `AI Agent: ${name}`)}
+              onNavigateToView={route => handleLeafClick(`route-${route}`, route)}
+            />
+          ) : activeTab === 'tasks' ? (
+            <SidebarTasksList
+              filterQuery={filterQuery}
+              onSelectTask={(id, title) => handleLeafClick(`task-${id}`, `Task: ${title}`)}
+              onNavigateToView={route => handleLeafClick(`route-${route}`, route)}
+            />
+          ) : activeTab === 'leaderboard' ? (
+            <SidebarLeaderboardList
+              filterQuery={filterQuery}
+              onSelectMember={(id, name) => handleLeafClick(`lead-${id}`, `Leaderboard: ${name}`)}
+              onNavigateToView={route => handleLeafClick(`route-${route}`, route)}
+            />
+          ) : activeTab === 'REproperties' ? (
+            <SidebarREPropertiesList
+              filterQuery={filterQuery}
+              onSelectProperty={(id, title) => handleLeafClick(`prop-${id}`, `Property: ${title}`)}
+              onNavigateToView={route => handleLeafClick(`route-${route}`, route)}
+            />
+          ) : activeTab === 'deals' ? (
+            <SidebarDealsList
+              filterQuery={filterQuery}
+              onSelectDeal={(id, title) => handleLeafClick(`deal-${id}`, `Deal: ${title}`)}
+              onNavigateToView={route => handleLeafClick(`route-${route}`, route)}
+            />
+          ) : activeTab === 'customers' ? (
+            <SidebarCustomersList
+              filterQuery={filterQuery}
+              onSelectCustomer={(id, name) => handleLeafClick(`cust-${id}`, `Customer: ${name}`)}
+              onNavigateToView={route => handleLeafClick(`route-${route}`, route)}
+            />
+          ) : activeTab === 'documents' ? (
+            <SidebarDocumentsList
+              filterQuery={filterQuery}
+              onSelectDoc={(id, title) => handleLeafClick(`doc-${id}`, `Doc: ${title}`)}
+              onNavigateToView={route => handleLeafClick(`route-${route}`, route)}
+            />
+          ) : activeTab === 'relationships' || activeTab === 'erms' ? (
+            <SidebarRelationshipsList
+              filterQuery={filterQuery}
+              onSelectChain={(id, name) => handleLeafClick(`rel-${id}`, `Chain: ${name}`)}
+              onSelectEntity={(id, name) => handleLeafClick(`entity-${id}`, `Entity: ${name}`)}
+              onNavigateToView={route => handleLeafClick(`route-${route}`, route)}
+            />
+          ) : activeTab === 'roles' ? (
+            <SidebarRolesList
+              filterQuery={filterQuery}
+              onSelectRole={(id, name) => handleLeafClick(`role-${id}`, `Role: ${name}`)}
+              onNavigateToView={route => handleLeafClick(`route-${route}`, route)}
+            />
+          ) : activeTab === 'audit' ||
+            activeTab === 'governance' ||
+            activeTab === 'commissions' ||
+            activeTab === 'performance' ||
+            activeTab === 'viewings' ||
+            activeTab === 'analytics' ||
+            activeTab === 'module' ? (
+            <SidebarEnterpriseList
+              activeTab={activeTab}
+              filterQuery={filterQuery}
+              onNavigateToView={route => handleLeafClick(`route-${route}`, route)}
+            />
+          ) : (
+            <SidebarDepartmentsList
+              filterQuery={filterQuery}
+              onOpenCreate={onOpenDeptManager}
+              onNavigateToView={route => handleLeafClick(`route-${route}`, route)}
+            />
+          )}
+          <SidebarSovereignAISection
+            onNavigate={route => handleLeafClick(`route-${route}`, route)}
+            currentPath={typeof window !== 'undefined' ? window.location.pathname : ''}
           />
-        ) : activeTab === 'aiams' || activeTab === 'ai-command' ? (
-          <SidebarAiAssistantsList
-            filterQuery={filterQuery}
-            onSelectAgent={(id, name) => handleLeafClick(`ai-${id}`, `AI Agent: ${name}`)}
-            onNavigateToView={route => handleLeafClick(`route-${route}`, route)}
-          />
-        ) : activeTab === 'tasks' ? (
-          <SidebarTasksList
-            filterQuery={filterQuery}
-            onSelectTask={(id, title) => handleLeafClick(`task-${id}`, `Task: ${title}`)}
-            onNavigateToView={route => handleLeafClick(`route-${route}`, route)}
-          />
-        ) : activeTab === 'leaderboard' ? (
-          <SidebarLeaderboardList
-            filterQuery={filterQuery}
-            onSelectMember={(id, name) => handleLeafClick(`lead-${id}`, `Leaderboard: ${name}`)}
-            onNavigateToView={route => handleLeafClick(`route-${route}`, route)}
-          />
-        ) : activeTab === 'REproperties' ? (
-          <SidebarREPropertiesList
-            filterQuery={filterQuery}
-            onSelectProperty={(id, title) => handleLeafClick(`prop-${id}`, `Property: ${title}`)}
-            onNavigateToView={route => handleLeafClick(`route-${route}`, route)}
-          />
-        ) : activeTab === 'deals' ? (
-          <SidebarDealsList
-            filterQuery={filterQuery}
-            onSelectDeal={(id, title) => handleLeafClick(`deal-${id}`, `Deal: ${title}`)}
-            onNavigateToView={route => handleLeafClick(`route-${route}`, route)}
-          />
-        ) : activeTab === 'customers' ? (
-          <SidebarCustomersList
-            filterQuery={filterQuery}
-            onSelectCustomer={(id, name) => handleLeafClick(`cust-${id}`, `Customer: ${name}`)}
-            onNavigateToView={route => handleLeafClick(`route-${route}`, route)}
-          />
-        ) : activeTab === 'documents' ? (
-          <SidebarDocumentsList
-            filterQuery={filterQuery}
-            onSelectDoc={(id, title) => handleLeafClick(`doc-${id}`, `Doc: ${title}`)}
-            onNavigateToView={route => handleLeafClick(`route-${route}`, route)}
-          />
-        ) : activeTab === 'relationships' || activeTab === 'erms' ? (
-          <SidebarRelationshipsList
-            filterQuery={filterQuery}
-            onSelectChain={(id, name) => handleLeafClick(`rel-${id}`, `Chain: ${name}`)}
-            onSelectEntity={(id, name) => handleLeafClick(`entity-${id}`, `Entity: ${name}`)}
-            onNavigateToView={route => handleLeafClick(`route-${route}`, route)}
-          />
-        ) : activeTab === 'roles' ? (
-          <SidebarRolesList
-            filterQuery={filterQuery}
-            onSelectRole={(id, name) => handleLeafClick(`role-${id}`, `Role: ${name}`)}
-            onNavigateToView={route => handleLeafClick(`route-${route}`, route)}
-          />
-        ) : activeTab === 'audit' ||
-          activeTab === 'governance' ||
-          activeTab === 'commissions' ||
-          activeTab === 'performance' ||
-          activeTab === 'viewings' ||
-          activeTab === 'analytics' ||
-          activeTab === 'module' ? (
-          <SidebarEnterpriseList
-            activeTab={activeTab}
-            filterQuery={filterQuery}
-            onNavigateToView={route => handleLeafClick(`route-${route}`, route)}
-          />
-        ) : (
-          <SidebarDepartmentsList
-            filterQuery={filterQuery}
-            onOpenCreate={onOpenDeptManager}
-            onNavigateToView={route => handleLeafClick(`route-${route}`, route)}
-          />
-        )}
-        <SidebarSovereignAISection
-          onNavigate={route => handleLeafClick(`route-${route}`, route)}
-          currentPath={typeof window !== 'undefined' ? window.location.pathname : ''}
-        />
-      </ExplorerDrawer>
+        </ExplorerDrawer>
       )}
 
       {/* ── 3. Draggable Resizing Splitter on the Right Edge ───────── */}

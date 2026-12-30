@@ -100,6 +100,8 @@ const ServerStatusPage: React.FC = () => {
       <div className="flex flex-1 min-h-0">
         <ExecutiveVSCodeSidebar
           publicOfficeOnly={true}
+          isCollapsed={isLeftCollapsed}
+          onToggleCollapse={toggleLeftSidebar}
           activePublicItemId={resolveActivePublicItemId(
             activeTab,
             selectedServiceId,
