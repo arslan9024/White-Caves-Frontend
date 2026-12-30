@@ -15,6 +15,8 @@ import {
 } from './leadTypeFilter.fp';
 import { LeadMasterDetailInspector } from './LeadMasterDetailInspector';
 
+const LEADS_PAGE_SIZE = 20;
+
 export const ServerStatusLeadsView: FC = () => {
   const {
     filteredLeads,
@@ -50,6 +52,7 @@ export const ServerStatusLeadsView: FC = () => {
   const [leadTypeFilter, setLeadTypeFilter] = useState<LeadTypeFilter>('ALL');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
 
   const uniqueLeads = useMemo(() => deduplicateLeads(filteredLeads), [filteredLeads]);
 
@@ -57,6 +60,13 @@ export const ServerStatusLeadsView: FC = () => {
     () => filterLeadsByType(uniqueLeads, leadTypeFilter),
     [uniqueLeads, leadTypeFilter]
   );
+
+  const totalPages = Math.max(1, Math.ceil(typedLeads.length / LEADS_PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedLeads = useMemo(() => {
+    const start = (safePage - 1) * LEADS_PAGE_SIZE;
+    return typedLeads.slice(start, start + LEADS_PAGE_SIZE);
+  }, [typedLeads, safePage]);
 
   const normalizedLeads = useMemo(
     () => typedLeads.map(lead => ({ ...lead, id: String(lead.id) })),
@@ -186,7 +196,7 @@ export const ServerStatusLeadsView: FC = () => {
             <SkeletonTable rows={6} />
           ) : (
             <LeadDesktopTable
-              leads={typedLeads}
+              leads={paginatedLeads}
               search={search}
               statusFilter={statusFilter}
               sourceFilter={sourceFilter}
@@ -197,6 +207,31 @@ export const ServerStatusLeadsView: FC = () => {
               formatCurrency={formatCurrency}
               formatDate={formatDate}
             />
+          )}
+          {!loading && totalPages > 1 && (
+            <div className="mt-3 pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
+              <span>
+                Page {safePage} of {totalPages} ({typedLeads.length} leads)
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={safePage <= 1}
+                  onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                  className="px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 disabled:opacity-40 hover:bg-slate-100 dark:hover:bg-slate-800"
+                >
+                  Previous
+                </button>
+                <button
+                  type="button"
+                  disabled={safePage >= totalPages}
+                  onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                  className="px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 disabled:opacity-40 hover:bg-slate-100 dark:hover:bg-slate-800"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
           )}
         </div>
 

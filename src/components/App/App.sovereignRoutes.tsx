@@ -1,5 +1,5 @@
 import React, { Suspense } from 'react';
-import { Route } from 'react-router-dom';
+import { Navigate, Route } from 'react-router-dom';
 import SuspenseLoader from '../common/SuspenseLoader';
 import RouteErrorBoundary from '../RouteErrorBoundary';
 import { ProtectedRoute } from './ProtectedRoute';
@@ -11,11 +11,10 @@ const MD_SOVEREIGN_ROLES = ['owner', 'managing_director', 'founder', 'ceo', 'adm
 
 const MD_SOVEREIGN_ROUTES = [
   {
-    path: '/white-caves-hq',
+    path: '/dashboard/hq',
     section: 'White Caves HQ — 13-Floor Human Tower',
     view: WhiteCavesHqView,
   },
-  { path: '/aicc-sanctum', section: 'AICC-Sanctum Executive Command Hub', view: AiccSanctumView },
   {
     path: '/dashboard/aicc-sanctum',
     section: 'AICC-Sanctum Executive Command Hub',
@@ -28,20 +27,30 @@ const MD_SOVEREIGN_ROUTES = [
   },
 ] as const;
 
+const MD_SOVEREIGN_REDIRECTS = [
+  { path: '/white-caves-hq', to: '/dashboard/hq' },
+  { path: '/aicc-sanctum', to: '/dashboard/aicc-sanctum' },
+] as const;
+
 export function renderMdSovereignRoutes() {
-  return MD_SOVEREIGN_ROUTES.map(({ path, section, view: View }) => (
-    <Route
-      key={path}
-      path={path}
-      element={
-        <ProtectedRoute allowedRoles={MD_SOVEREIGN_ROLES}>
-          <RouteErrorBoundary section={section}>
-            <Suspense fallback={<SuspenseLoader />}>
-              <View />
-            </Suspense>
-          </RouteErrorBoundary>
-        </ProtectedRoute>
-      }
-    />
-  ));
+  return [
+    ...MD_SOVEREIGN_ROUTES.map(({ path, section, view: View }) => (
+      <Route
+        key={path}
+        path={path}
+        element={
+          <ProtectedRoute allowedRoles={MD_SOVEREIGN_ROLES}>
+            <RouteErrorBoundary section={section}>
+              <Suspense fallback={<SuspenseLoader />}>
+                <View />
+              </Suspense>
+            </RouteErrorBoundary>
+          </ProtectedRoute>
+        }
+      />
+    )),
+    ...MD_SOVEREIGN_REDIRECTS.map(({ path, to }) => (
+      <Route key={path} path={path} element={<Navigate to={to} replace />} />
+    )),
+  ];
 }
