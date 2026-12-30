@@ -196,17 +196,20 @@ export const PairingOnboardingView: React.FC<PairingOnboardingViewProps> = ({
         )}
       </div>
 
-      {phase !== 'PAIRED' && (
-        <div className="flex justify-end">
-          <button
-            type="button"
-            onClick={onGenerateOrRefresh}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-          >
-            <RefreshCw className="h-3.5 w-3.5" /> Generate New Code
-          </button>
-        </div>
-      )}
+      {phase !== 'PAIRED' &&
+        phase !== 'PREPARING' &&
+        phase !== 'SYNCING' &&
+        phase !== 'RATE_LIMITED' && (
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={onGenerateOrRefresh}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+            >
+              <RefreshCw className="h-3.5 w-3.5" /> Generate New Code
+            </button>
+          </div>
+        )}
     </div>
   );
 };

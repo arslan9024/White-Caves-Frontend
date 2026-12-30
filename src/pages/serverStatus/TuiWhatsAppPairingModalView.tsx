@@ -73,7 +73,7 @@ export const TuiWhatsAppPairingModalView: React.FC<TuiWhatsAppPairingModalViewPr
   <div
     className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
     onClick={e => {
-      if (e.target === e.currentTarget) onAbortAndClose();
+      if (e.target === e.currentTarget && !isActionBusy) onAbortAndClose();
     }}
   >
     <div className="w-full max-w-3xl rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
