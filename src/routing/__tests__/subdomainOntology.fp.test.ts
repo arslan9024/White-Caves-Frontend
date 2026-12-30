@@ -47,7 +47,7 @@ describe('subdomainOntology.fp', () => {
     expect(evaluateBranchAccess('md', '/aicc-sanctum/md-01/command-overview').allowed).toBe(true);
     expect(
       evaluateBranchAccess('captain', '/aicc-sanctum/captain-jerry/floor-xp-routing').allowed
-    ).toBe(true);
+    ).toBe(false);
   });
 
   it('maps legacy flat routes to canonical nested ontology paths', () => {

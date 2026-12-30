@@ -113,7 +113,11 @@ export function useSubdomainIngress(): void {
           defaultRole: user.role ?? null,
           redirectParam,
         });
-        const ssoDest = buildSsoHandoffUrl(dest, safeStorage.get('token'), user);
+        const ssoDest = buildSsoHandoffUrl(
+          dest,
+          safeStorage.get('token') || 'cookie-session',
+          user
+        );
         if (typeof window !== 'undefined' && window.location.href !== ssoDest) {
           window.location.replace(ssoDest);
         }
@@ -162,7 +166,11 @@ export function useSubdomainIngress(): void {
       isCaptainRole(user.role, (user as { roles?: string[] }).roles)
     ) {
       hasResolved.current = true;
-      const ssoCaptainUrl = buildSsoHandoffUrl(CAPTAIN_ORIGIN, safeStorage.get('token'), user);
+      const ssoCaptainUrl = buildSsoHandoffUrl(
+        CAPTAIN_ORIGIN,
+        safeStorage.get('token') || 'cookie-session',
+        user
+      );
       if (window.location.origin !== CAPTAIN_ORIGIN) {
         window.location.replace(ssoCaptainUrl);
       }

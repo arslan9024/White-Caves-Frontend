@@ -316,17 +316,7 @@ export function AppView() {
             {/* Personal Goals */}
             <Route
               path="/owner/goals/argentina"
-              element={
-                <ProtectedRoute allowedRoles={['owner']}>
-                  <UnifiedWorkspaceLayout>
-                    <RouteErrorBoundary section="Argentina Goal">
-                      <Suspense fallback={<SuspenseLoader />}>
-                        <ArgentinaGoalPage />
-                      </Suspense>
-                    </RouteErrorBoundary>
-                  </UnifiedWorkspaceLayout>
-                </ProtectedRoute>
-              }
+              element={renderProtectedAppPage(<ArgentinaGoalPage />, 'Argentina Goal', ['owner'])}
             />
 
             {/* Nadia AI CRM — WhatsApp Business API Dashboard */}

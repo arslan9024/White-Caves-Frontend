@@ -1,8 +1,19 @@
-export type RoleSubdomain = 'md' | 'captain' | 'hunter' | 'employee';
+export type EmployeeSubType = 'agent' | 'md' | 'captain' | 'hunter';
+
+export type RoleSubdomain =
+  'md' | 'employee' | 'captain' | 'hunter' | 'landlord' | 'tenant' | 'seller' | 'buyer';
 
 export type OntologyBranch = 'aicc-sanctum' | 'white-caves-hq';
 
-export type SubdomainRole = 'MANAGING_DIRECTOR' | 'CAPTAIN' | 'HUNTER' | 'EMPLOYEE';
+export type SubdomainRole =
+  | 'MANAGING_DIRECTOR'
+  | 'CAPTAIN'
+  | 'HUNTER'
+  | 'EMPLOYEE'
+  | 'LANDLORD'
+  | 'TENANT'
+  | 'SELLER'
+  | 'BUYER';
 
 export type ActorScope =
   'ALL' | 'SELF_AND_ASSIGNED_SUPERVISORS' | 'SELF_ONLY' | 'SELF_AND_DEPARTMENT';

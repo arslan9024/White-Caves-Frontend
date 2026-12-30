@@ -67,7 +67,9 @@ describe('useSubdomainIngress', () => {
     });
 
     renderHook(() => useSubdomainIngress());
-    expect(window.location.replace).toHaveBeenCalledWith('https://buyer.whitecaves.com');
+    expect(window.location.replace).toHaveBeenCalledWith(
+      expect.stringContaining('https://buyer.whitecaves.com/#wc_sso=')
+    );
   });
 
   it.each(['tenant', 'landlord', 'buyer', 'seller', 'captain'] as const)(
@@ -119,7 +121,9 @@ describe('useSubdomainIngress', () => {
     });
 
     renderHook(() => useSubdomainIngress());
-    expect(window.location.replace).toHaveBeenCalledWith('https://landlord.whitecaves.com');
+    expect(window.location.replace).toHaveBeenCalledWith(
+      expect.stringContaining('https://landlord.whitecaves.com/#wc_sso=')
+    );
   });
 
   it('redirects authenticated CAPTAIN/HUNTER user (Mr. Jerry) from app.whitecaves.com and whitecaves.com to https://captain.whitecaves.com', () => {
@@ -147,7 +151,9 @@ describe('useSubdomainIngress', () => {
       });
 
       renderHook(() => useSubdomainIngress());
-      expect(window.location.replace).toHaveBeenCalledWith('https://captain.whitecaves.com');
+      expect(window.location.replace).toHaveBeenCalledWith(
+        expect.stringContaining('https://captain.whitecaves.com/#wc_sso=')
+      );
     }
   });
 
