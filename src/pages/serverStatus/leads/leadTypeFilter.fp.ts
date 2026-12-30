@@ -12,7 +12,34 @@ export const LEAD_TYPE_TABS: readonly { id: LeadTypeFilter; label: string }[] = 
 ];
 
 /**
- * 1.1 Pure filter for LeadTypeFilter tabs against lead.lead_type / interest_type / notes.
+ * 1.1 Pure deduplication for Lead collections by normalized email, phone, or name.
+ */
+export function deduplicateLeads(leads: readonly Lead[]): Lead[] {
+  const seenEmails = new Set<string>();
+  const seenPhones = new Set<string>();
+  const seenNames = new Set<string>();
+  const result: Lead[] = [];
+
+  for (const lead of leads) {
+    const email = (lead.email || '').trim().toLowerCase();
+    const phone = (lead.phone || '').replace(/\D/g, '');
+    const name = (lead.name || '').trim().toLowerCase();
+
+    if (email && seenEmails.has(email)) continue;
+    if (phone && seenPhones.has(phone)) continue;
+    if (name && seenNames.has(name)) continue;
+
+    if (email) seenEmails.add(email);
+    if (phone) seenPhones.add(phone);
+    if (name) seenNames.add(name);
+    result.push(lead);
+  }
+
+  return result;
+}
+
+/**
+ * 1.2 Pure filter for LeadTypeFilter tabs against lead.lead_type / interest_type / notes.
  */
 export function filterLeadsByType(leads: readonly Lead[], leadType: LeadTypeFilter): Lead[] {
   if (leadType === 'ALL') return [...leads];

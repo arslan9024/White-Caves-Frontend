@@ -7,7 +7,12 @@ import type { Lead } from '../../crm/hooks/useLeadManagement';
 import { LeadDesktopTable } from '../../crm/leadManagement/LeadDesktopTable';
 import { LeadModals } from '../../crm/leadManagement/LeadModals';
 import { selectActiveEntity } from '../../../utils/masterDetailSelection.fp';
-import { LEAD_TYPE_TABS, LeadTypeFilter, filterLeadsByType } from './leadTypeFilter.fp';
+import {
+  LEAD_TYPE_TABS,
+  LeadTypeFilter,
+  deduplicateLeads,
+  filterLeadsByType,
+} from './leadTypeFilter.fp';
 import { LeadMasterDetailInspector } from './LeadMasterDetailInspector';
 
 export const ServerStatusLeadsView: FC = () => {
@@ -46,9 +51,11 @@ export const ServerStatusLeadsView: FC = () => {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
 
+  const uniqueLeads = useMemo(() => deduplicateLeads(filteredLeads), [filteredLeads]);
+
   const typedLeads = useMemo(
-    () => filterLeadsByType(filteredLeads, leadTypeFilter),
-    [filteredLeads, leadTypeFilter]
+    () => filterLeadsByType(uniqueLeads, leadTypeFilter),
+    [uniqueLeads, leadTypeFilter]
   );
 
   const normalizedLeads = useMemo(
