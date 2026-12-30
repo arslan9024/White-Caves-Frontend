@@ -102,6 +102,13 @@ export const finalizeAuthenticatedSession = (options: {
   if (options.token) {
     safeStorage.set('token', options.token);
     safeStorage.set('whitecaves_token', options.token);
+    if (
+      typeof document !== 'undefined' &&
+      typeof window !== 'undefined' &&
+      window.location.hostname.toLowerCase().endsWith('.localhost')
+    ) {
+      document.cookie = `wc_session=${encodeURIComponent(options.token)}; domain=.localhost; path=/; SameSite=Lax`;
+    }
   }
   syncSocketAuthToken(options.token ?? getActiveSocketAuthToken());
 

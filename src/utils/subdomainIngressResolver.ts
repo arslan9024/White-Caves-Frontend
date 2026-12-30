@@ -9,6 +9,7 @@ export interface SubdomainResolution {
     | 'buyer'
     | 'seller'
     | 'captain'
+    | 'hunter'
     | 'agent'
     | 'employee'
     | 'md'
@@ -18,7 +19,15 @@ export interface SubdomainResolution {
   targetPath: string | null;
   requiresAuth: boolean;
   expectedRole?:
-    'tenant' | 'landlord' | 'buyer' | 'seller' | 'captain' | 'agent' | 'employee' | 'superadmin';
+    | 'tenant'
+    | 'landlord'
+    | 'buyer'
+    | 'seller'
+    | 'captain'
+    | 'hunter'
+    | 'agent'
+    | 'employee'
+    | 'superadmin';
 }
 
 /**
@@ -92,6 +101,14 @@ export function resolveSubdomainIngress(host?: string): SubdomainResolution {
       targetPath: '/dashboard',
       requiresAuth: true,
       expectedRole: 'captain',
+    };
+  } else if (cleanHost.startsWith('hunter.') || cleanHost === 'hunter.whitecaves.com') {
+    result = {
+      hostname: cleanHost,
+      subdomain: 'hunter',
+      targetPath: '/hunter-portal',
+      requiresAuth: true,
+      expectedRole: 'hunter',
     };
   } else if (cleanHost.startsWith('agent.') || cleanHost === 'agent.whitecaves.com') {
     result = {

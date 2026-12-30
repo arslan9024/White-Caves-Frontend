@@ -135,8 +135,10 @@ export function useSubdomainIngress(): void {
         portal === 'buyer' ||
         portal === 'seller' ||
         portal === 'captain' ||
+        portal === 'hunter' ||
         portal === 'agent' ||
-        portal === 'employee') &&
+        portal === 'employee' ||
+        portal === 'md') &&
       !user
     ) {
       hasResolved.current = true;

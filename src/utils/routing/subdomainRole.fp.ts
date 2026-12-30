@@ -170,15 +170,34 @@ export function isTrustedWhiteCavesOrigin(
  */
 export function getOriginForRole(role: string | null | undefined): string {
   const normalized = (role || '').toLowerCase().trim();
-  if (normalized in CLIENT_ROLE_ORIGINS) {
-    return CLIENT_ROLE_ORIGINS[normalized as ClientPortalRole];
-  }
-  return HUB_ORIGIN;
+  const prodOrigin =
+    normalized in CLIENT_ROLE_ORIGINS
+      ? CLIENT_ROLE_ORIGINS[normalized as ClientPortalRole]
+      : HUB_ORIGIN;
+  return toLocalSubdomainOriginIfApplicable(prodOrigin);
 }
 
 /**
- * Builds `https://auth.whitecaves.com?redirect=<encoded_target>` from either a role name
- * (e.g. `'tenant'`) or a trusted `*.whitecaves.com` origin/URL.
+ * Converts a `https://<sub >.whitecaves.com` origin to `http://<sub>.localhost:<port>`
+ * when the browser is currently running on a `*.localhost` host.
+ */
+function toLocalSubdomainOriginIfApplicable(prodOrigin: string): string {
+  if (typeof window === 'undefined') return prodOrigin;
+  const host = window.location.hostname.toLowerCase();
+  if (!host.endsWith('.localhost')) return prodOrigin;
+  try {
+    const parsed = new URL(prodOrigin);
+    const sub = parsed.hostname.split('.')[0];
+    const port = window.location.port ? `:${window.location.port}` : '';
+    return `${window.location.protocol}//${sub}.localhost${port}`;
+  } catch {
+    return prodOrigin;
+  }
+}
+
+/**
+ * Builds `https://auth.whitecaves.com?redirect=<encoded_target>` (or `http://auth.localhost:<port>?redirect=...`
+ * on `*.localhost`) from either a role name (e.g. `'tenant'`) or a trusted origin/URL.
  */
 export function buildAuthGatewayUrl(
   targetRoleOrOrigin: string,
@@ -188,16 +207,19 @@ export function buildAuthGatewayUrl(
   let targetUrl: string;
 
   if (normalized in CLIENT_ROLE_ORIGINS) {
-    targetUrl = CLIENT_ROLE_ORIGINS[normalized as ClientPortalRole];
+    targetUrl = toLocalSubdomainOriginIfApplicable(
+      CLIENT_ROLE_ORIGINS[normalized as ClientPortalRole]
+    );
   } else if (normalized === 'hub' || normalized === 'staff' || normalized === 'admin') {
-    targetUrl = HUB_ORIGIN;
+    targetUrl = toLocalSubdomainOriginIfApplicable(HUB_ORIGIN);
   } else if (isTrustedWhiteCavesOrigin(targetRoleOrOrigin, isProd)) {
     targetUrl = targetRoleOrOrigin.trim();
   } else {
-    targetUrl = HUB_ORIGIN;
+    targetUrl = toLocalSubdomainOriginIfApplicable(HUB_ORIGIN);
   }
 
-  return `${AUTH_GATEWAY_ORIGIN}?redirect=${encodeURIComponent(targetUrl)}`;
+  const authOrigin = toLocalSubdomainOriginIfApplicable(AUTH_GATEWAY_ORIGIN);
+  return `${authOrigin}?redirect=${encodeURIComponent(targetUrl)}`;
 }
 
 export interface PostLoginResolutionInput {
@@ -263,10 +285,12 @@ export function resolvePostLoginDestination({
 
   const normalizedDefault = (defaultRole || '').toLowerCase().trim();
   if (CAPTAIN_ROLE_ALIASES.has(normalizedDefault)) {
-    return CAPTAIN_ORIGIN;
+    return toLocalSubdomainOriginIfApplicable(CAPTAIN_ORIGIN);
   }
   if (CLIENT_ROLES.has(normalizedDefault)) {
-    return CLIENT_ROLE_ORIGINS[normalizedDefault as ClientPortalRole];
+    return toLocalSubdomainOriginIfApplicable(
+      CLIENT_ROLE_ORIGINS[normalizedDefault as ClientPortalRole]
+    );
   }
 
   const matchedCaptainRole = userRoles
@@ -274,7 +298,7 @@ export function resolvePostLoginDestination({
     .find(r => CAPTAIN_ROLE_ALIASES.has(r));
 
   if (matchedCaptainRole) {
-    return CAPTAIN_ORIGIN;
+    return toLocalSubdomainOriginIfApplicable(CAPTAIN_ORIGIN);
   }
 
   const matchedClientRole = userRoles
@@ -282,10 +306,12 @@ export function resolvePostLoginDestination({
     .find(r => CLIENT_ROLES.has(r));
 
   if (matchedClientRole) {
-    return CLIENT_ROLE_ORIGINS[matchedClientRole as ClientPortalRole];
+    return toLocalSubdomainOriginIfApplicable(
+      CLIENT_ROLE_ORIGINS[matchedClientRole as ClientPortalRole]
+    );
   }
 
-  return HUB_ORIGIN;
+  return toLocalSubdomainOriginIfApplicable(HUB_ORIGIN);
 }
 
 /**
