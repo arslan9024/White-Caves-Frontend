@@ -141,34 +141,43 @@ export function AppView() {
                 CANONICAL_SUPERUSER_ROLE,
               ])}
             />
-            <Route
-              path="/dashboard/server-status/tui-console/tui-campaigns/whatsapp-fleet"
-              element={whatsappFleetElement}
-            />
-            <Route path="/dashboard/server-status/whatsapp-fleet" element={whatsappFleetElement} />
-            <Route
-              path="/dashboard/server-status/leads"
-              element={renderProtectedTopNavPage(<ServerStatusPage />, 'Server Status — Leads', [
-                CANONICAL_SUPERUSER_ROLE,
-              ])}
-            />
-            <Route
-              path="/dashboard/server-status/whatsapp-fleet/control-plane"
-              element={whatsappFleetControlPlaneElement}
-            />
-            <Route
-              path="/dashboard/server-status/objects"
-              element={<Navigate to="/dashboard/server-status/ontology/objects" replace />}
-            />
-            <Route path="/dashboard/server-status/*" element={<ServerStatusPage />} />
-            <Route
-              path="/server-status/*"
-              element={<Navigate to="/dashboard/server-status" replace />}
-            />
-            <Route
-              path="/status-server"
-              element={<Navigate to="/dashboard/server-status" replace />}
-            />
+            {import.meta.env.DEV && (
+              <>
+                <Route
+                  path="/dashboard/server-status/tui-console/tui-campaigns/whatsapp-fleet"
+                  element={whatsappFleetElement}
+                />
+                <Route
+                  path="/dashboard/server-status/whatsapp-fleet"
+                  element={whatsappFleetElement}
+                />
+                <Route
+                  path="/dashboard/server-status/leads"
+                  element={renderProtectedTopNavPage(
+                    <ServerStatusPage />,
+                    'Server Status — Leads',
+                    [CANONICAL_SUPERUSER_ROLE]
+                  )}
+                />
+                <Route
+                  path="/dashboard/server-status/whatsapp-fleet/control-plane"
+                  element={whatsappFleetControlPlaneElement}
+                />
+                <Route
+                  path="/dashboard/server-status/objects"
+                  element={<Navigate to="/dashboard/server-status/ontology/objects" replace />}
+                />
+                <Route path="/dashboard/server-status/*" element={<ServerStatusPage />} />
+                <Route
+                  path="/server-status/*"
+                  element={<Navigate to="/dashboard/server-status" replace />}
+                />
+                <Route
+                  path="/status-server"
+                  element={<Navigate to="/dashboard/server-status" replace />}
+                />
+              </>
+            )}
 
             <Route path="/dashboard/architecture-tree" element={<ArchitectureTreePage />} />
 

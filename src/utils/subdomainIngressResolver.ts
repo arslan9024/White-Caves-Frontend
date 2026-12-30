@@ -57,7 +57,7 @@ export function resolveSubdomainIngress(host?: string): SubdomainResolution {
     result = {
       hostname: cleanHost,
       subdomain: 'tenant',
-      targetPath: '/dashboard',
+      targetPath: '/tenant-portal',
       requiresAuth: true,
       expectedRole: 'tenant',
     };
@@ -65,7 +65,7 @@ export function resolveSubdomainIngress(host?: string): SubdomainResolution {
     result = {
       hostname: cleanHost,
       subdomain: 'landlord',
-      targetPath: '/dashboard',
+      targetPath: '/landlord-portal',
       requiresAuth: true,
       expectedRole: 'landlord',
     };

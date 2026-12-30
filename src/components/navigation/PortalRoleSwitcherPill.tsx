@@ -17,6 +17,7 @@ const PORTAL_LABELS: Record<PortalRole, string> = {
   buyer: 'Buyer',
   seller: 'Seller',
   captain: 'Captain',
+  hunter: 'Hunter',
   agent: 'Agent',
   employee: 'Employee',
   md: 'MD',

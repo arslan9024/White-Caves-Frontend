@@ -11,11 +11,12 @@ export type PortalRole =
   | 'buyer'
   | 'seller'
   | 'captain'
+  | 'hunter'
   | 'agent'
   | 'employee'
   | 'md';
 export type ClientPortalRole =
-  'tenant' | 'landlord' | 'buyer' | 'seller' | 'captain' | 'agent' | 'employee' | 'md';
+  'tenant' | 'landlord' | 'buyer' | 'seller' | 'captain' | 'hunter' | 'agent' | 'employee' | 'md';
 
 export const AUTH_GATEWAY_ORIGIN = 'https://auth.whitecaves.com';
 export const HUB_ORIGIN = 'https://app.whitecaves.com';
@@ -28,6 +29,7 @@ export const ROLE_PUBLIC_CATEGORY_MAP: Record<ClientPortalRole, string> = {
   buyer: 'buyer',
   seller: 'seller',
   captain: 'captain',
+  hunter: 'hunter',
   agent: 'agent',
   employee: 'careers',
   md: 'about',
@@ -44,6 +46,7 @@ const CLIENT_ROLE_ORIGINS: Record<ClientPortalRole, string> = {
   buyer: 'https://buyer.whitecaves.com',
   seller: 'https://seller.whitecaves.com',
   captain: CAPTAIN_ORIGIN,
+  hunter: 'https://hunter.whitecaves.com',
   agent: 'https://agent.whitecaves.com',
   employee: 'https://employee.whitecaves.com',
   md: 'https://md.whitecaves.com',
@@ -57,6 +60,7 @@ const VALID_PORTAL_ROLES: ReadonlySet<string> = new Set<PortalRole>([
   'buyer',
   'seller',
   'captain',
+  'hunter',
   'agent',
   'employee',
   'md',
@@ -68,6 +72,7 @@ const CLIENT_ROLES: ReadonlySet<string> = new Set<ClientPortalRole>([
   'buyer',
   'seller',
   'captain',
+  'hunter',
   'agent',
   'employee',
   'md',
@@ -110,7 +115,18 @@ export function resolvePortalFromHost(
     }
   }
 
-  for (const role of ['auth', 'tenant', 'landlord', 'buyer', 'seller', 'captain'] as const) {
+  for (const role of [
+    'auth',
+    'tenant',
+    'landlord',
+    'buyer',
+    'seller',
+    'captain',
+    'hunter',
+    'agent',
+    'employee',
+    'md',
+  ] as const) {
     if (
       cleanHost === `${role}.whitecaves.com` ||
       cleanHost.startsWith(`${role}.`) ||
@@ -282,6 +298,7 @@ export function getPortalPathForRole(role: ClientPortalRole): string {
     buyer: '/buyer-portal',
     seller: '/seller-portal',
     captain: '/captain',
+    hunter: '/hunter-portal',
     agent: '/dashboard',
     employee: '/dashboard',
     md: '/md/command-center',
