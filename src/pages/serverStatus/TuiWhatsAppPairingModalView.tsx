@@ -71,44 +71,47 @@ export const TuiWhatsAppPairingModalView: React.FC<TuiWhatsAppPairingModalViewPr
   onRejectUnlink,
 }) => (
   <div
-    className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4 pt-16 backdrop-blur-sm"
+    className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/65 p-4 pt-20 backdrop-blur-sm"
     onClick={e => {
       if (e.target === e.currentTarget && !isActionBusy) onAbortAndClose();
     }}
   >
-    <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
-      <div className="mb-4 flex items-center justify-between border-b border-slate-200 pb-4 dark:border-slate-800">
-        <div>
-          <h3 className="text-base font-bold text-slate-900 dark:text-white">
-            {activeView === 'ONBOARDING' && 'Pair WhatsApp Account'}
-            {activeView === 'RECOVERY' && 'Recover WhatsApp Session'}
-            {activeView === 'HEALTH' && 'WhatsApp Session Health'}
-          </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            {account.id} ({displayMaskedPhone})
-          </p>
+    <div className="max-h-[calc(100vh-6rem)] w-full max-w-4xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 text-slate-900 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+      <div className="mb-3 flex items-center justify-between gap-3 border-b border-slate-200 pb-3 dark:border-slate-800">
+        <div className="flex items-center gap-3">
+          <div>
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              {activeView === 'ONBOARDING' && 'Pair WhatsApp Account'}
+              {activeView === 'RECOVERY' && 'Recover WhatsApp Session'}
+              {activeView === 'HEALTH' && 'WhatsApp Session Health'}
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              {account.id} ({displayMaskedPhone})
+            </p>
+          </div>
         </div>
-        <button
-          type="button"
-          onClick={onAbortAndClose}
-          className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
-          aria-label="Close pairing modal"
-        >
-          <X className="h-5 w-5" />
-        </button>
-      </div>
-
-      <div
-        className="mb-4 flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs dark:border-slate-800 dark:bg-slate-950"
-        data-testid="pairing-live-action-row"
-      >
-        <span className="truncate font-semibold text-slate-700 dark:text-slate-200">
-          {stage ?? phase}
-          {stageMessage ? ` — ${stageMessage}` : ''}
-        </span>
-        <span className="ml-3 shrink-0 text-slate-500 dark:text-slate-400">
-          {isActionBusy ? `Working · ${progressPct}%` : `${progressPct}%`}
-        </span>
+        <div className="flex items-center gap-2">
+          <div
+            className="hidden items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-[11px] sm:flex dark:border-slate-800 dark:bg-slate-950"
+            data-testid="pairing-live-action-row"
+          >
+            <span className="max-w-[260px] truncate font-semibold text-slate-700 dark:text-slate-200">
+              {stage ?? phase}
+              {stageMessage ? ` — ${stageMessage}` : ''}
+            </span>
+            <span className="shrink-0 text-slate-500 dark:text-slate-400">
+              {isActionBusy ? `Working · ${progressPct}%` : `${progressPct}%`}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={onAbortAndClose}
+            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+            aria-label="Close pairing modal"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
       </div>
 
       {activeView === 'ONBOARDING' && (

@@ -51,7 +51,7 @@ describe('TuiWhatsAppPairingModal', () => {
     render(<TuiWhatsAppPairingModal account={sampleAccount} onClose={vi.fn()} />);
 
     expect(screen.getByText('Pair WhatsApp Account')).toBeInTheDocument();
-    expect(screen.getByText('8-Digit Phone Code')).toBeInTheDocument();
+    expect(screen.getByText('8-Digit Code')).toBeInTheDocument();
     expect(screen.getByText('Live QR')).toBeInTheDocument();
 
     fireEvent.click(screen.getByText('Live QR'));
@@ -81,11 +81,11 @@ describe('TuiWhatsAppPairingModal', () => {
       <TuiWhatsAppPairingModal account={sampleAccount} onClose={vi.fn()} />
     );
 
-    const modalCard = container.querySelector('.max-w-3xl');
+    const modalCard = container.querySelector('.max-w-4xl');
     expect(modalCard?.className).toContain('bg-white');
     expect(modalCard?.className).toContain('dark:bg-slate-900');
 
-    const tabsContainer = screen.getByText('8-Digit Phone Code').closest('div');
+    const tabsContainer = screen.getByText('8-Digit Code').closest('div');
     expect(tabsContainer?.className).toContain('bg-slate-100');
     expect(tabsContainer?.className).toContain('dark:bg-slate-800/70');
   });
