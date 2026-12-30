@@ -14,6 +14,7 @@ export type { TopNavbarProps };
 export const TopNavbar: FC<TopNavbarProps> = props => {
   const {
     scrolled,
+    hiddenOnScroll,
     currentPath,
     user,
     displayName,
@@ -122,8 +123,9 @@ export const TopNavbar: FC<TopNavbarProps> = props => {
         scrolled ? styles.navbarScrolled : ''
       }`}
       initial={{ y: -100 }}
-      animate={{ y: 0 }}
+      animate={{ y: hiddenOnScroll ? -80 : 0 }}
       transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+      style={{ pointerEvents: hiddenOnScroll ? 'none' : 'auto' }}
       data-testid="top-navbar"
     >
       {/* ── Left Wing: Left Sidebar Toggle + Team Member Search ── */}
