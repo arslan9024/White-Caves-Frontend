@@ -1,6 +1,6 @@
 import React, { FC } from 'react';
 import { Badge, EmptyState } from '../../../components/ui';
-import { Table, Th, Td, Tr, SecondaryButton, DangerButton } from '../styles/CrmPageStyles';
+import { Table, Th, Td, Tr } from '../styles/CrmPageStyles';
 import { STATUS_CONFIG, SOURCE_LABELS } from '../hooks/useLeadManagement';
 import type { Lead } from '../hooks/useLeadManagement';
 
@@ -9,8 +9,10 @@ export interface LeadDesktopTableProps {
   search: string;
   statusFilter: string;
   sourceFilter: string;
+  selectedId?: string | null;
+  onSelect?: (lead: Lead) => void;
   onEdit: (lead: Lead) => void;
-  onDeleteConfirm: (lead: Lead) => void;
+  onDeleteConfirm?: (lead: Lead) => void;
   getStatusBadgeVariant: (status: string) => any;
   formatCurrency: (amount?: number) => string;
   formatDate: (dateStr?: string) => string;
@@ -21,8 +23,9 @@ export const LeadDesktopTable: FC<LeadDesktopTableProps> = ({
   search,
   statusFilter,
   sourceFilter,
+  selectedId = null,
+  onSelect,
   onEdit,
-  onDeleteConfirm,
   getStatusBadgeVariant,
   formatCurrency,
   formatDate,
@@ -30,7 +33,7 @@ export const LeadDesktopTable: FC<LeadDesktopTableProps> = ({
   const hasFilterActive = Boolean(search || statusFilter !== 'all' || sourceFilter !== 'all');
 
   return (
-    <div style={{ marginTop: '1rem', overflowX: 'auto' }}>
+    <div className="mt-4 overflow-x-auto">
       <Table aria-label="Leads list">
         <thead>
           <tr>
@@ -43,7 +46,6 @@ export const LeadDesktopTable: FC<LeadDesktopTableProps> = ({
             <Th>Contact</Th>
             <Th>Created</Th>
             <Th>Assigned</Th>
-            <Th>Actions</Th>
           </tr>
         </thead>
         <tbody>
@@ -60,9 +62,15 @@ export const LeadDesktopTable: FC<LeadDesktopTableProps> = ({
                       : 'secondary';
               const scoreEmoji =
                 score === undefined ? '' : score >= 80 ? '🔥' : score >= 50 ? '⚡' : '❄️';
+              const isSelected = selectedId === lead.id;
               return (
-                <Tr key={lead.id} onClick={() => onEdit(lead)}>
-                  <Td style={{ fontWeight: 500 }}>{lead.name || '—'}</Td>
+                <Tr
+                  key={lead.id}
+                  aria-selected={isSelected}
+                  onClick={() => (onSelect ? onSelect(lead) : onEdit(lead))}
+                  className={isSelected ? 'bg-red-500/10' : undefined}
+                >
+                  <Td className="font-medium">{lead.name || '—'}</Td>
                   <Td>
                     {score !== undefined ? (
                       <Badge variant={scoreVariant} size="small">
@@ -81,11 +89,9 @@ export const LeadDesktopTable: FC<LeadDesktopTableProps> = ({
                   <Td>{SOURCE_LABELS[lead.source || ''] || lead.source || '—'}</Td>
                   <Td>{formatCurrency(lead.budget || lead.value)}</Td>
                   <Td>
-                    <div style={{ fontSize: '0.8rem' }}>
+                    <div className="text-xs">
                       {lead.email && <div>{lead.email}</div>}
-                      {lead.phone && (
-                        <div style={{ color: 'var(--color-888, #888)' }}>{lead.phone}</div>
-                      )}
+                      {lead.phone && <div className="text-slate-500">{lead.phone}</div>}
                     </div>
                   </Td>
                   <Td>{formatDate(lead.created_at)}</Td>
@@ -94,18 +100,12 @@ export const LeadDesktopTable: FC<LeadDesktopTableProps> = ({
                       {lead.assigned_to || 'General Pool'}
                     </Badge>
                   </Td>
-                  <Td onClick={e => e.stopPropagation()}>
-                    <div style={{ display: 'flex', gap: '0.4rem' }}>
-                      <SecondaryButton onClick={() => onEdit(lead)}>Edit</SecondaryButton>
-                      <DangerButton onClick={() => onDeleteConfirm(lead)}>Delete</DangerButton>
-                    </div>
-                  </Td>
                 </Tr>
               );
             })
           ) : (
             <tr>
-              <Td colSpan={10}>
+              <Td colSpan={9}>
                 <EmptyState
                   icon={hasFilterActive ? '🔎' : '🧭'}
                   title={hasFilterActive ? 'No leads match your filters' : 'No leads yet'}
