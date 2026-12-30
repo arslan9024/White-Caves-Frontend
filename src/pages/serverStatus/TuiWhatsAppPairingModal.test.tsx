@@ -81,7 +81,7 @@ describe('TuiWhatsAppPairingModal', () => {
       <TuiWhatsAppPairingModal account={sampleAccount} onClose={vi.fn()} />
     );
 
-    const modalCard = container.querySelector('.max-w-lg');
+    const modalCard = container.querySelector('.max-w-3xl');
     expect(modalCard?.className).toContain('bg-white');
     expect(modalCard?.className).toContain('dark:bg-slate-900');
 

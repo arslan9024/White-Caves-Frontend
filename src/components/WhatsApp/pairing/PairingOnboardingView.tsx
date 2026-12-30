@@ -90,28 +90,45 @@ export const PairingOnboardingView: React.FC<PairingOnboardingViewProps> = ({
         </div>
       )}
 
-      {/* 5-Stage Progress Stepper */}
-      <div className="flex items-center justify-between gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-800 dark:bg-slate-900/60">
+      {/* 7-Stage Single-Row Progress Stepper */}
+      <div className="flex items-center justify-between gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 dark:border-slate-800 dark:bg-slate-900/60">
         {STEPPER_STAGES.map((step, idx) => {
           const isDone = activeStepIndex > idx || phase === 'PAIRED';
           const isCurrent = activeStepIndex === idx && phase !== 'PAIRED';
           return (
-            <div key={step} className="flex flex-1 flex-col items-center gap-1">
-              <div
-                className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold ${
-                  isDone
-                    ? 'bg-emerald-500 text-white'
-                    : isCurrent
-                      ? 'bg-red-500 text-white'
-                      : 'bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
-                }`}
-              >
-                {isDone ? <CheckCircle2 className="h-3 w-3" /> : idx + 1}
+            <React.Fragment key={step}>
+              <div className="flex shrink-0 items-center gap-1.5">
+                <div
+                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
+                    isDone
+                      ? 'bg-emerald-500 text-white'
+                      : isCurrent
+                        ? 'bg-red-500 text-white'
+                        : 'bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
+                  }`}
+                >
+                  {isDone ? <CheckCircle2 className="h-3 w-3" /> : idx + 1}
+                </div>
+                <span
+                  className={`whitespace-nowrap text-[10px] font-semibold tracking-tight ${
+                    isCurrent
+                      ? 'text-slate-900 dark:text-white'
+                      : isDone
+                        ? 'text-emerald-600 dark:text-emerald-400'
+                        : 'text-slate-500 dark:text-slate-400'
+                  }`}
+                >
+                  {step}
+                </span>
               </div>
-              <span className="text-[9px] font-semibold tracking-tight text-slate-500 dark:text-slate-400">
-                {step}
-              </span>
-            </div>
+              {idx < STEPPER_STAGES.length - 1 && (
+                <div
+                  className={`h-px min-w-[8px] flex-1 ${
+                    isDone ? 'bg-emerald-400 dark:bg-emerald-600' : 'bg-slate-200 dark:bg-slate-800'
+                  }`}
+                />
+              )}
+            </React.Fragment>
           );
         })}
       </div>
