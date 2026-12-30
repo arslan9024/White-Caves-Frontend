@@ -57,8 +57,9 @@ vi.mock('./components/common/StatusNotification', () => ({
   }),
 }));
 
-// Mock AppLayout
-vi.mock('./components/layout/AppLayout', () => ({
+// Mock UnifiedWorkspaceLayout
+vi.mock('./layouts/UnifiedWorkspaceLayout', () => ({
+  UnifiedWorkspaceLayout: ({ children }: any) => <div data-testid="app-layout">{children}</div>,
   default: ({ children }: any) => <div data-testid="app-layout">{children}</div>,
 }));
 

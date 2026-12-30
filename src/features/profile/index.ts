@@ -1,7 +1,6 @@
 export {
   ProfileMenu,
   ProfileDropdownMenu,
-  ProfileActionDropdown,
   UserProfileMenu,
   ProfileHeader,
   getProfileInitials,
@@ -11,7 +10,6 @@ export {
 export type {
   ProfileMenuProps,
   ProfileDropdownMenuProps,
-  ProfileActionDropdownProps,
   UserProfileMenuProps,
   ProfileHeaderProps,
 } from './ProfileMenu';

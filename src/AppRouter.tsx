@@ -2,8 +2,8 @@ import React, { FC, Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
 import AppShell from './components/layout/AppShell';
-import AppLayout from './components/layout/AppLayout/AppLayout';
-import MainNavBar from './components/layout/MainNavBar/MainNavBar';
+import { UnifiedWorkspaceLayout } from './layouts/UnifiedWorkspaceLayout';
+import TopNavbar from './components/TopNavbar/TopNavbar';
 import { PageLoader } from './components/layout/PageLoader';
 import { OntologyRouter, LegacyOntologyRedirect } from './routing/OntologyRouter';
 import { detectPortalSubdomain } from './utils/hunterPortal';
@@ -39,7 +39,7 @@ export const AppRouter: FC = () => {
         <LegacyOntologyRedirect />
         <OntologyRouter />
         <div className="dashboard-app-wrapper">
-          <MainNavBar />
+          <TopNavbar />
           <main className="dashboard-main-grid-area">
             <Suspense fallback={<PageLoader />}>
               <CaptainWorkspacePage />

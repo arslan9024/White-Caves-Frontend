@@ -12,7 +12,6 @@ export {
 export { CavesInput, type CavesInputProps } from './CavesInput';
 export { CavesCard, type CavesCardProps } from './CavesCard';
 export { CavesBadge, type CavesBadgeProps, type CavesBadgeStatus } from './CavesBadge';
-export { CavesTopNavbar, type CavesTopNavbarProps } from './CavesTopNavbar';
 export {
   CavesSidebar,
   type CavesSidebarProps,

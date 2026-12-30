@@ -148,7 +148,7 @@ export function AppView() {
             <Route path="/dashboard/server-status/whatsapp-fleet" element={whatsappFleetElement} />
             <Route
               path="/dashboard/server-status/leads"
-              element={renderProtectedAppPage(<ServerStatusPage />, 'Server Status — Leads', [
+              element={renderProtectedTopNavPage(<ServerStatusPage />, 'Server Status — Leads', [
                 CANONICAL_SUPERUSER_ROLE,
               ])}
             />
