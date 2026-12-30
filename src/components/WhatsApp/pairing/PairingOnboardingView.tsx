@@ -16,13 +16,13 @@ import {
 } from '../../../pages/serverStatus/PairingStepViews';
 
 const STEPPER_STAGES = [
-  'INITIALIZING',
-  'PAIRING',
-  'AUTHENTICATED',
-  'SYNCING',
-  'GRACEFUL_SHUTDOWN',
-  'RECONNECT_VERIFY',
-  'READY',
+  { key: 'INITIALIZING', label: 'Initializing' },
+  { key: 'PAIRING', label: 'Scan QR / Code' },
+  { key: 'AUTHENTICATED', label: 'Authenticated' },
+  { key: 'SYNCING', label: 'Syncing Chats' },
+  { key: 'GRACEFUL_SHUTDOWN', label: 'Handshaking' },
+  { key: 'RECONNECT_VERIFY', label: 'Verifying Link' },
+  { key: 'READY', label: 'Ready' },
 ] as const;
 
 export interface PairingOnboardingViewProps {
@@ -57,13 +57,13 @@ export const PairingOnboardingView: React.FC<PairingOnboardingViewProps> = ({
   onGenerateOrRefresh,
 }) => {
   const normalizedStage = (stage ?? '').toUpperCase();
-  const activeStepIndex = STEPPER_STAGES.findIndex(s => normalizedStage.includes(s));
+  const activeStepIndex = STEPPER_STAGES.findIndex(s => normalizedStage.includes(s.key));
   const showMethodSwitcher = phase === 'CODE_READY' || phase === 'QR_READY';
 
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-12 sm:items-stretch">
       {/* Left Column: Method Switcher, 7-Stage Stepper & Refresh Control */}
-      <div className="flex flex-col justify-between gap-3 md:col-span-5">
+      <div className="flex flex-col justify-between gap-3 sm:col-span-5">
         <div className="space-y-3">
           {showMethodSwitcher && (
             <div className="flex gap-1.5 rounded-xl bg-slate-100 p-1 dark:bg-slate-800/70">
@@ -93,37 +93,44 @@ export const PairingOnboardingView: React.FC<PairingOnboardingViewProps> = ({
           )}
 
           {/* Compact 7-Stage Progress List */}
-          <div className="grid grid-cols-1 gap-1.5 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/60">
-            {STEPPER_STAGES.map((step, idx) => {
-              const isDone = activeStepIndex > idx || phase === 'PAIRED';
-              const isCurrent = activeStepIndex === idx && phase !== 'PAIRED';
-              return (
-                <div key={step} className="flex items-center gap-2">
-                  <div
-                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
-                      isDone
-                        ? 'bg-emerald-500 text-white'
-                        : isCurrent
-                          ? 'bg-red-500 text-white'
-                          : 'bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
-                    }`}
-                  >
-                    {isDone ? <CheckCircle2 className="h-3 w-3" /> : idx + 1}
+          <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50/90 p-3 dark:border-slate-800 dark:bg-slate-900/60">
+            <progress
+              value={Math.min(100, Math.max(0, progressPct))}
+              max={100}
+              className="h-1.5 w-full overflow-hidden rounded-full accent-red-500"
+            />
+            <div className="grid grid-cols-1 gap-1.5">
+              {STEPPER_STAGES.map((step, idx) => {
+                const isDone = activeStepIndex > idx || phase === 'PAIRED';
+                const isCurrent = activeStepIndex === idx && phase !== 'PAIRED';
+                return (
+                  <div key={step.key} className="flex items-center gap-2">
+                    <div
+                      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold transition-colors ${
+                        isDone
+                          ? 'bg-emerald-500 text-white'
+                          : isCurrent
+                            ? 'bg-red-500 text-white ring-2 ring-red-500/25'
+                            : 'bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
+                      }`}
+                    >
+                      {isDone ? <CheckCircle2 className="h-3 w-3" /> : idx + 1}
+                    </div>
+                    <span
+                      className={`truncate text-[11px] font-semibold tracking-tight ${
+                        isCurrent
+                          ? 'text-slate-900 dark:text-white'
+                          : isDone
+                            ? 'text-emerald-600 dark:text-emerald-400'
+                            : 'text-slate-500 dark:text-slate-400'
+                      }`}
+                    >
+                      {step.label}
+                    </span>
                   </div>
-                  <span
-                    className={`truncate text-[11px] font-semibold tracking-tight ${
-                      isCurrent
-                        ? 'text-slate-900 dark:text-white'
-                        : isDone
-                          ? 'text-emerald-600 dark:text-emerald-400'
-                          : 'text-slate-500 dark:text-slate-400'
-                    }`}
-                  >
-                    {step}
-                  </span>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         </div>
 
@@ -142,7 +149,7 @@ export const PairingOnboardingView: React.FC<PairingOnboardingViewProps> = ({
       </div>
 
       {/* Right Column: Active QR / 8-Digit Code / Status Surface */}
-      <div className="flex min-h-[240px] items-center justify-center rounded-xl border border-slate-200 bg-slate-50/70 p-4 md:col-span-7 dark:border-slate-800 dark:bg-slate-950/40">
+      <div className="flex min-h-[260px] items-center justify-center rounded-xl border border-slate-200 bg-slate-50/80 p-5 shadow-inner sm:col-span-7 dark:border-slate-800 dark:bg-slate-950/60">
         {phase === 'PREPARING' && (
           <PairingLoadingView stage={stage} message={stageMessage} progressPct={progressPct} />
         )}
