@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { Copy, Check, RefreshCw, AlertTriangle, CheckCircle2, Smartphone } from 'lucide-react';
 import { computeCountdownPct } from './pairingModalHelpers.fp';
+import { QR_COUNTDOWN_SECONDS } from './useWhatsAppPairing.fp';
 
 export const PairingReadyView: React.FC = () => (
   <div className="flex flex-col items-center justify-center py-8 text-emerald-400">
@@ -236,7 +237,7 @@ export const PairingQrView: React.FC<{
       <div className="mt-3 w-40">
         <progress
           value={qrCountdown}
-          max={20}
+          max={QR_COUNTDOWN_SECONDS}
           className="h-1.5 w-full overflow-hidden rounded-full accent-emerald-500"
         />
         <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">

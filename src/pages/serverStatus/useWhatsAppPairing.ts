@@ -47,11 +47,11 @@ export function useWhatsAppPairing(
   const [mode, setMode] = useState<PairingMode>('pair');
   const [activeTab, setActiveTab] = useState<PairingTab>('qr');
   const [qrCountdown, setQrCountdown] = useState<number>(QR_COUNTDOWN_SECONDS);
-  const [stageInfo, setStageInfo] = useState<{
-    stage: string | null;
-    message: string | null;
-    progressPct: number;
-  }>({ stage: null, message: null, progressPct: 0 });
+  const [stageInfo, setStageInfo] = useState({
+    stage: null as string | null,
+    message: null as string | null,
+    progressPct: 0,
+  });
   const [state, dispatch] = useReducer(pairingMachineReducer, INITIAL_PAIRING_MACHINE_STATE);
 
   const phaseRef = useRef<PairingModalPhase>(state.phase);
@@ -69,33 +69,31 @@ export function useWhatsAppPairing(
   const timeoutRef = useRef<number | null>(null);
 
   const clearHandshakeTimeout = useCallback(() => {
-    if (timeoutRef.current !== null) {
-      window.clearTimeout(timeoutRef.current);
-      timeoutRef.current = null;
-    }
+    if (timeoutRef.current !== null) window.clearTimeout(timeoutRef.current);
+    timeoutRef.current = null;
   }, []);
 
   const handlePollingStageUpdate = useCallback(
-    (stage: string, message: string, progressPct: number) => {
-      setStageInfo({ stage, message, progressPct });
-    },
+    (stage: string, message: string, progressPct: number) =>
+      setStageInfo({ stage, message, progressPct }),
     []
   );
+  const notifyPairedOnce = useCallback(() => {
+    if (phaseRef.current !== 'PAIRED') onPairedRef.current?.();
+  }, []);
 
   useWhatsAppPairingPolling({
     account,
     phase: state.phase,
     clearHandshakeTimeout,
     dispatch,
-    onPaired,
+    onPaired: notifyPairedOnce,
     onStageUpdate: handlePollingStageUpdate,
   });
 
   const abortActiveRequest = useCallback(() => {
-    if (abortRef.current) {
-      abortRef.current.abort();
-      abortRef.current = null;
-    }
+    abortRef.current?.abort();
+    abortRef.current = null;
   }, []);
 
   const handleClose = useCallback(() => {
@@ -305,7 +303,7 @@ export function useWhatsAppPairing(
     dispatch,
     setQrCountdown,
     applyStageEvent,
-    onPaired: onPaired,
+    onPaired: notifyPairedOnce,
   });
 
   useEffect(() => {

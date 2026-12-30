@@ -2,6 +2,7 @@
 import { useEffect } from 'react';
 import { authFetch } from '../../utils/authFetch';
 import { resolveCanonicalPairingPhoneDigits } from './useWaWebLoadTimer';
+import { formatCodeForDisplay } from './pairingModalHelpers.fp';
 import type { WhatsAppFleetAccount } from './tuiCampaigns.fp';
 import type {
   PairingMachineAction,
@@ -18,7 +19,6 @@ interface UseWhatsAppPairingPollingParams {
 }
 
 const PAIRING_POLL_INTERVAL_MS = 2_000;
-const REQUESTING_CODE_WATCHDOG_MS = 20_000;
 const LOGGING_IN_STAGES = new Set([
   'AUTHENTICATED',
   'AUTHENTICATING',
@@ -61,6 +61,14 @@ export function useWhatsAppPairingPolling({
             window.clearInterval(intervalId);
             intervalId = null;
           }
+          const retryHeader = Number(res.headers.get('retry-after'));
+          const retryAfterSeconds =
+            Number.isFinite(retryHeader) && retryHeader > 0 ? retryHeader : 60;
+          dispatch({
+            type: 'RATE_LIMITED',
+            retryAfterSeconds,
+            message: `Too many requests. Please wait ${retryAfterSeconds}s before retrying.`,
+          });
           return;
         }
         if (!res.ok || cancelled) return;
@@ -116,14 +124,14 @@ export function useWhatsAppPairingPolling({
         const nextStatus = String(
           (stageObj?.stage as string | undefined) ?? json.status ?? json.state ?? ''
         ).toUpperCase();
-        if (nextStatus === 'QR_FALLBACK' || (nextStatus === 'QR_READY' && resolvedQr)) {
+        if ((nextStatus === 'QR_FALLBACK' || nextStatus === 'QR_READY') && resolvedQr) {
           clearHandshakeTimeout();
-          dispatch({ type: 'QR_RECEIVED', qr: resolvedQr ?? '' });
+          dispatch({ type: 'QR_RECEIVED', qr: resolvedQr });
           return;
         }
         if (nextStatus === 'CODE_READY' && resolvedCode) {
           clearHandshakeTimeout();
-          dispatch({ type: 'CODE_RECEIVED', code: resolvedCode });
+          dispatch({ type: 'CODE_RECEIVED', code: formatCodeForDisplay(resolvedCode) });
           return;
         }
         if (nextStatus === 'ERROR' || nextStatus === 'FAILED') {
@@ -151,8 +159,10 @@ export function useWhatsAppPairingPolling({
         }
         if (LOGGING_IN_STAGES.has(nextStatus)) {
           clearHandshakeTimeout();
-          onStageUpdate?.(nextStatus, 'Logging in on WhatsApp...', 80);
-          dispatch({ type: 'SYNCING' });
+          if (phase !== 'SYNCING') {
+            onStageUpdate?.(nextStatus, 'Logging in on WhatsApp...', 80);
+            dispatch({ type: 'SYNCING' });
+          }
         }
       } catch {
         // Ignore transient polling errors
