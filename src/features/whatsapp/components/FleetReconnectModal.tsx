@@ -52,16 +52,16 @@ const RESULT_BANNER_CLASSES: Record<Exclude<VisualTone, 'idle'>, string> = {
 
 function resolveDisconnectReason(sim: FleetSim): string {
   if (sim.status === 'READY') {
-    return 'WhatsApp Web socket is connected and READY.';
+    return 'Baileys socket is connected and READY.';
   }
   if (sim.status === 'INITIALIZING' || sim.status === 'SYNCING') {
     return `Reconnect in progress (${sim.status})…`;
   }
   if (sim.status === 'NEEDS_PAIRING') {
-    return 'No valid saved session snapshot (.tar.gz) was found on disk, or WhatsApp Web requires fresh pairing.';
+    return 'No valid saved Baileys session was found on disk, or fresh pairing is required.';
   }
   if (sim.status === 'DISCONNECTED') {
-    return 'The WhatsApp Web socket is currently disconnected or stale.';
+    return 'The Baileys socket is currently disconnected or stale.';
   }
   return `Current SIM state is ${sim.status}.`;
 }
@@ -195,6 +195,10 @@ export const FleetReconnectModal: React.FC<FleetReconnectModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label={`Reconnect ${sim.label}`}
+      tabIndex={-1}
+      onKeyDown={e => {
+        if (e.key === 'Escape' && !isReconnecting) onClose();
+      }}
     >
       <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 shadow-xl dark:border-slate-800 dark:bg-slate-900">
         <div className="flex items-start justify-between gap-3">

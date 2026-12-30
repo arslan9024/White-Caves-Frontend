@@ -54,7 +54,7 @@ export const PairingRecoveryView: React.FC<PairingRecoveryViewProps> = ({
             <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
               {error
                 ? error
-                : 'This SIM has an existing LocalAuth session that is currently disconnected or has a stale heartbeat.'}
+                : 'This SIM has an existing Baileys session that is currently disconnected or has a stale heartbeat.'}
             </p>
             <div className="flex items-center gap-1.5 pt-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
               <Clock className="h-3.5 w-3.5" />

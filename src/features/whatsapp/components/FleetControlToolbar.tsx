@@ -4,7 +4,7 @@
 // ============================================================================
 
 import React from 'react';
-import { UnifiedControlPanel } from '@/components/ui/UnifiedControlPanel';
+import { Search } from 'lucide-react';
 import type { FleetFilterTab, FleetRoleFilter } from '../types/fleet.types';
 
 const STATUS_OPTIONS: readonly { id: FleetFilterTab; label: string }[] = [
@@ -43,35 +43,51 @@ export const FleetControlToolbar: React.FC<FleetControlToolbarProps> = ({
   onSearchChange,
 }) => {
   return (
-    <UnifiedControlPanel
-      testId="fleet-control-toolbar"
-      searchQuery={searchQuery}
-      searchPlaceholder="Search SIMs..."
-      onSearchChange={onSearchChange}
-      filterGroups={[
-        ...(onRoleFilterChange
-          ? [
-              {
-                id: 'role',
-                ariaLabel: 'Fleet role filters',
-                activeId: roleFilter,
-                options: ROLE_OPTIONS,
-                onChange: (id: string) => onRoleFilterChange(id as FleetRoleFilter),
-              },
-            ]
-          : []),
-        {
-          id: 'status',
-          ariaLabel: 'Fleet status filters',
-          activeId: statusFilter,
-          options: STATUS_OPTIONS.map(o => ({
-            id: o.id,
-            label: o.label,
-            count: counts[o.id] ?? 0,
-          })),
-          onChange: id => onFilterChange(id as FleetFilterTab),
-        },
-      ]}
-    />
+    <div
+      data-testid="fleet-control-toolbar"
+      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-slate-800 dark:bg-slate-950"
+    >
+      <div className="relative min-w-[200px] flex-1 sm:max-w-xs">
+        <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        <input
+          type="search"
+          value={searchQuery}
+          onChange={e => onSearchChange(e.target.value)}
+          placeholder="Search SIMs..."
+          aria-label="Search SIMs"
+          className="w-full rounded-lg border border-slate-200 bg-slate-50 py-1.5 pr-3 pl-9 text-xs text-slate-900 placeholder:text-slate-400 focus:border-red-500 focus:bg-white focus:outline-none dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
+        />
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2.5">
+        {onRoleFilterChange && (
+          <select
+            aria-label="Fleet role filters"
+            value={roleFilter}
+            onChange={e => onRoleFilterChange(e.target.value as FleetRoleFilter)}
+            className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 focus:border-red-500 focus:outline-none dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+          >
+            {ROLE_OPTIONS.map(o => (
+              <option key={o.id} value={o.id}>
+                Role: {o.label}
+              </option>
+            ))}
+          </select>
+        )}
+
+        <select
+          aria-label="Fleet status filters"
+          value={statusFilter}
+          onChange={e => onFilterChange(e.target.value as FleetFilterTab)}
+          className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 focus:border-red-500 focus:outline-none dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+        >
+          {STATUS_OPTIONS.map(o => (
+            <option key={o.id} value={o.id}>
+              {o.label} ({counts[o.id] ?? 0})
+            </option>
+          ))}
+        </select>
+      </div>
+    </div>
   );
 };

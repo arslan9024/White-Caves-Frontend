@@ -16,12 +16,9 @@ import {
 } from '../../../pages/serverStatus/PairingStepViews';
 
 const STEPPER_STAGES = [
-  { key: 'INITIALIZING', label: 'Initializing' },
-  { key: 'PAIRING', label: 'Scan QR / Code' },
-  { key: 'AUTHENTICATED', label: 'Authenticated' },
-  { key: 'SYNCING', label: 'Syncing Chats' },
-  { key: 'GRACEFUL_SHUTDOWN', label: 'Handshaking' },
-  { key: 'RECONNECT_VERIFY', label: 'Verifying Link' },
+  { key: 'INITIALIZING', label: 'Connecting Socket' },
+  { key: 'PAIRING', label: 'Scan QR / Enter Code' },
+  { key: 'SYNCING', label: 'Authenticating & Syncing' },
   { key: 'READY', label: 'Ready' },
 ] as const;
 
@@ -61,9 +58,9 @@ export const PairingOnboardingView: React.FC<PairingOnboardingViewProps> = ({
   const showMethodSwitcher = phase === 'CODE_READY' || phase === 'QR_READY';
 
   return (
-    <div className="grid grid-cols-12 items-stretch gap-5">
-      {/* Left Column: Method Switcher, 7-Stage Stepper & Refresh Control */}
-      <div className="col-span-5 flex min-w-0 flex-col justify-between gap-4">
+    <div className="grid grid-cols-1 items-stretch gap-5 md:grid-cols-12">
+      {/* Left Column: Method Switcher, 4-Stage Stepper & Refresh Control */}
+      <div className="flex min-w-0 flex-col justify-between gap-4 md:col-span-5">
         <div className="space-y-3.5">
           {showMethodSwitcher && (
             <div className="grid grid-cols-2 gap-1 rounded-xl border border-slate-200/80 bg-slate-100/90 p-1 dark:border-slate-800 dark:bg-slate-800/70">
@@ -164,7 +161,7 @@ export const PairingOnboardingView: React.FC<PairingOnboardingViewProps> = ({
       </div>
 
       {/* Right Column: Elevated QR / 8-Digit Code / Status Card */}
-      <div className="col-span-7 flex min-h-[280px] min-w-0 items-center justify-center rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm ring-1 ring-slate-900/5 dark:border-slate-800 dark:bg-slate-950/60 dark:ring-white/5">
+      <div className="flex min-h-[280px] min-w-0 items-center justify-center rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm ring-1 ring-slate-900/5 md:col-span-7 dark:border-slate-800 dark:bg-slate-950/60 dark:ring-white/5">
         {phase === 'PREPARING' && (
           <PairingLoadingView stage={stage} message={stageMessage} progressPct={progressPct} />
         )}

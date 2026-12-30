@@ -27,7 +27,6 @@ import {
   type LiveFleetStatusPayload,
 } from './logic/fleetMapStore.fp';
 import { FleetCommandHeader } from './components/FleetCommandHeader';
-import { FleetControlToolbar } from './components/FleetControlToolbar';
 import { FleetSimCrudModal } from './components/FleetSimCrudModal';
 import { FleetSimConnectionModal } from './components/FleetSimConnectionModal';
 import { FleetUnifiedTable } from './components/FleetUnifiedTable';
@@ -247,22 +246,17 @@ export const WhatsAppFleetPage: React.FC = () => {
           isReconciling={isReconciling}
           onReconcile={handleReconcile}
           onAddSim={() => setCrudModal({ mode: 'create' })}
+          statusFilter={statusFilter}
+          roleFilter={roleFilter}
+          counts={counts}
+          searchQuery={searchQuery}
+          onFilterChange={setStatusFilter}
+          onRoleFilterChange={setRoleFilter}
+          onSearchChange={setSearchQuery}
         />
       </div>
 
       <div className="wc-fleet-body">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Fleet</h2>
-          <FleetControlToolbar
-            statusFilter={statusFilter}
-            roleFilter={roleFilter}
-            counts={counts}
-            searchQuery={searchQuery}
-            onFilterChange={setStatusFilter}
-            onRoleFilterChange={setRoleFilter}
-            onSearchChange={setSearchQuery}
-          />
-        </div>
         <FleetUnifiedTable
           sims={visibleSims}
           onPair={setPairingPhoneDigits}

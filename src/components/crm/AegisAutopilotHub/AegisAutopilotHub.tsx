@@ -4,6 +4,7 @@
  */
 
 import React, { FC } from 'react';
+import DOMPurify from 'dompurify';
 import { useAegisAutopilotHubLogic } from './logic/AegisAutopilotHub.logic';
 import { AEGIS_HUB_TEXT } from './data/AegisAutopilotHub.data';
 import {
@@ -64,13 +65,13 @@ export const AegisAutopilotHub: FC<AegisAutopilotHubProps> = ({ onNavigateAssist
               type="text"
               placeholder={AEGIS_HUB_TEXT.searchPlaceholder}
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={e => setSearchQuery(e.target.value)}
               aria-label="Search AEGIS modules"
             />
           </ControlsRow>
 
           <CategoryPills>
-            {categories.map((cat) => (
+            {categories.map(cat => (
               <CategoryPill
                 key={cat.id}
                 $active={selectedCategory === cat.id}
@@ -82,18 +83,24 @@ export const AegisAutopilotHub: FC<AegisAutopilotHubProps> = ({ onNavigateAssist
           </CategoryPills>
 
           <DocsGrid>
-            {filteredDocs.map((doc) => (
-              <DocCard key={doc.id} onClick={() => handleOpenDoc(doc)} data-testid={`aegis-card-${doc.code}`}>
+            {filteredDocs.map(doc => (
+              <DocCard
+                key={doc.id}
+                onClick={() => handleOpenDoc(doc)}
+                data-testid={`aegis-card-${doc.code}`}
+              >
                 <div>
                   <DocCodeBadge>{doc.code}</DocCodeBadge>
                   <DocCardTitle>{doc.title}</DocCardTitle>
                   <DocCardSummary>{doc.summary}</DocCardSummary>
                   {doc.subItems && doc.subItems.length > 0 && (
                     <DocSubItemsList>
-                      {doc.subItems.map((sub) => (
+                      {doc.subItems.map(sub => (
                         <DocSubItemChip key={sub.id}>
                           <span className="dot">▸</span>
-                          <span><strong>{sub.title}</strong> — {sub.description}</span>
+                          <span>
+                            <strong>{sub.title}</strong> — {sub.description}
+                          </span>
                         </DocSubItemChip>
                       ))}
                     </DocSubItemsList>
@@ -111,7 +118,7 @@ export const AegisAutopilotHub: FC<AegisAutopilotHubProps> = ({ onNavigateAssist
         <ViewerOverlay data-testid="aegis-viewer-overlay">
           <ViewerHeader>
             <ActionButton onClick={handleCloseDoc}>{AEGIS_HUB_TEXT.backBtn}</ActionButton>
-            <div style={{ display: 'flex', gap: '8px' }}>
+            <div className="flex gap-2">
               <ActionButton $variant="primary" onClick={handlePrint}>
                 {AEGIS_HUB_TEXT.printBtn}
               </ActionButton>
@@ -120,10 +127,10 @@ export const AegisAutopilotHub: FC<AegisAutopilotHubProps> = ({ onNavigateAssist
 
           {activeDoc.subItems && activeDoc.subItems.length > 0 && (
             <ViewerSubItemsNav>
-              <span style={{ fontSize: '0.8rem', fontWeight: 800, color: 'var(--text-muted, #64748b)', marginRight: '8px' }}>
+              <span className="mr-2 text-xs font-extrabold text-slate-500">
                 📑 JUMP TO SECTION:
               </span>
-              {activeDoc.subItems.map((sub) => (
+              {activeDoc.subItems.map(sub => (
                 <ViewerSubItemPill key={sub.id} href={`#${sub.id}`}>
                   {sub.title}
                 </ViewerSubItemPill>
@@ -132,8 +139,8 @@ export const AegisAutopilotHub: FC<AegisAutopilotHubProps> = ({ onNavigateAssist
           )}
 
           <div
-            dangerouslySetInnerHTML={{ __html: activeDoc.htmlContent }}
-            onClick={(e) => {
+            dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(activeDoc.htmlContent) }}
+            onClick={e => {
               const target = e.target as HTMLElement;
               const link = target.closest('a');
               if (link && link.hash.startsWith('#assistant-') && onNavigateAssistant) {
@@ -150,4 +157,3 @@ export const AegisAutopilotHub: FC<AegisAutopilotHubProps> = ({ onNavigateAssist
 };
 
 export default AegisAutopilotHub;
-

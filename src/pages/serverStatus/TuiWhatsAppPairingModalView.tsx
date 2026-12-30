@@ -72,6 +72,13 @@ export const TuiWhatsAppPairingModalView: React.FC<TuiWhatsAppPairingModalViewPr
 }) => (
   <div
     className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/70 p-4 pt-20 backdrop-blur-md"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="pairing-modal-title"
+    tabIndex={-1}
+    onKeyDown={e => {
+      if (e.key === 'Escape' && !isActionBusy) onAbortAndClose();
+    }}
     onClick={e => {
       if (e.target === e.currentTarget && !isActionBusy) onAbortAndClose();
     }}
@@ -87,7 +94,10 @@ export const TuiWhatsAppPairingModalView: React.FC<TuiWhatsAppPairingModalViewPr
             WA
           </div>
           <div>
-            <h3 className="text-base font-bold tracking-tight text-slate-900 dark:text-white">
+            <h3
+              id="pairing-modal-title"
+              className="text-base font-bold tracking-tight text-slate-900 dark:text-white"
+            >
               {activeView === 'ONBOARDING' && 'Pair WhatsApp Account'}
               {activeView === 'RECOVERY' && 'Recover WhatsApp Session'}
               {activeView === 'HEALTH' && 'WhatsApp Session Health'}
@@ -124,6 +134,24 @@ export const TuiWhatsAppPairingModalView: React.FC<TuiWhatsAppPairingModalViewPr
             <X className="h-5 w-5" />
           </button>
         </div>
+      </div>
+
+      {/* Mobile Live Stage Bar */}
+      <div className="flex items-center justify-between gap-2 border-b border-slate-200/80 bg-slate-50 px-6 py-2 font-mono text-[11px] sm:hidden dark:border-slate-800 dark:bg-slate-950">
+        <div className="flex min-w-0 items-center gap-2">
+          <span
+            className={`h-2 w-2 shrink-0 rounded-full ${
+              isActionBusy ? 'animate-pulse bg-red-500' : 'bg-emerald-500'
+            }`}
+          />
+          <span className="truncate font-semibold text-slate-700 dark:text-slate-200">
+            {stage ?? phase}
+            {stageMessage ? ` — ${stageMessage}` : ''}
+          </span>
+        </div>
+        <span className="shrink-0 rounded-md bg-slate-200/70 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+          {progressPct}%
+        </span>
       </div>
 
       {/* Modal Body */}
