@@ -272,7 +272,9 @@ export const WhatsAppFleetPage: React.FC = () => {
       </div>
 
       <div className="wc-fleet-body grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start">
-        <div className="lg:col-span-8">
+        <div
+          className={selectedSim && selectedInspectorAccount ? 'lg:col-span-8' : 'lg:col-span-12'}
+        >
           <FleetUnifiedTable
             sims={visibleSims}
             selectedPhoneDigits={selectedSim?.phoneDigits ?? null}
@@ -292,7 +294,10 @@ export const WhatsAppFleetPage: React.FC = () => {
           selectedSim={selectedSim}
           inspectorAccount={selectedInspectorAccount}
           mobileDrawerOpen={mobileDrawerOpen}
-          onCloseMobileDrawer={() => setMobileDrawerOpen(false)}
+          onCloseMobileDrawer={() => {
+            setMobileDrawerOpen(false);
+            setSelectedPhoneDigits(null);
+          }}
           onReconnect={handleSyncVault}
           onEdit={sim => setCrudModal({ mode: 'edit', sim })}
           onDelete={setDeleteTargetId}
