@@ -25,6 +25,31 @@ export interface FleetReconnectModalProps {
   readonly onReconnect: (phoneDigits: string) => Promise<ReconnectResult>;
 }
 
+type VisualTone = 'ready' | 'pending' | 'error' | 'idle';
+
+function renderToneIcon(tone: VisualTone, sizeClass = 'h-3.5 w-3.5 shrink-0'): React.ReactNode {
+  if (tone === 'ready') return <CheckCircle2 className={`${sizeClass} text-emerald-500`} />;
+  if (tone === 'pending')
+    return <RefreshCw className={`${sizeClass} animate-spin text-amber-500`} />;
+  if (tone === 'error') return <AlertTriangle className={`${sizeClass} text-red-500`} />;
+  return <Circle className={`${sizeClass} text-slate-400`} />;
+}
+
+const STATUS_BADGE_CLASSES: Record<Exclude<VisualTone, 'idle'>, string> = {
+  ready: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300',
+  pending: 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300',
+  error: 'bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300',
+};
+
+const RESULT_BANNER_CLASSES: Record<Exclude<VisualTone, 'idle'>, string> = {
+  ready:
+    'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-300',
+  pending:
+    'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300',
+  error:
+    'border-red-200 bg-red-50 text-red-800 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300',
+};
+
 function resolveDisconnectReason(sim: FleetSim): string {
   if (sim.status === 'READY') {
     return 'WhatsApp Web socket is connected and READY.';
@@ -108,6 +133,62 @@ export const FleetReconnectModal: React.FC<FleetReconnectModalProps> = ({
     }
   };
 
+  const statusTone: Exclude<VisualTone, 'idle'> =
+    sim.status === 'READY'
+      ? 'ready'
+      : sim.status === 'INITIALIZING' || sim.status === 'SYNCING' || isBackgroundReconnecting
+        ? 'pending'
+        : 'error';
+
+  const resultTone: Exclude<VisualTone, 'idle'> =
+    resultOk === true ? 'ready' : resultOk === null ? 'pending' : 'error';
+
+  const stages: ReadonlyArray<{ id: string; title: string; tone: VisualTone; detail: string }> = [
+    {
+      id: 'locks',
+      title: '1. Session & Lock Check:',
+      tone: isReconnecting ? 'pending' : lastResult ? 'ready' : 'idle',
+      detail: lastResult
+        ? `Cleaned ${lastResult.locksCleaned ?? 0} stale lock(s).`
+        : 'Clean stale locks and verify session directory.',
+    },
+    {
+      id: 'restore',
+      title: '2. Saved Session Restore:',
+      tone: isReconnecting
+        ? 'pending'
+        : lastResult
+          ? lastResult.restoredFromVault || lastResult.ok
+            ? 'ready'
+            : 'error'
+          : 'idle',
+      detail: lastResult
+        ? lastResult.restoredFromVault
+          ? 'Restored snapshot from vault.'
+          : 'No vault restore needed / used local auth.'
+        : 'Restore saved session snapshot from vault or local auth.',
+    },
+    {
+      id: 'ready',
+      title: '3. Live Heartbeat & READY:',
+      tone:
+        isReconnecting || isBackgroundReconnecting
+          ? 'pending'
+          : lastResult
+            ? lastResult.ok || sim.status === 'READY'
+              ? 'ready'
+              : 'error'
+            : 'idle',
+      detail: lastResult
+        ? isBackgroundReconnecting
+          ? 'Booting WhatsApp session in background…'
+          : sim.status === 'READY'
+            ? 'Reached READY (CONNECTED).'
+            : `Reached ${lastResult.status ?? 'UNKNOWN'} (${lastResult.mode ?? 'N/A'}).`
+        : 'Connect WhatsApp socket to READY.',
+    },
+  ];
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4"
@@ -147,25 +228,9 @@ export const FleetReconnectModal: React.FC<FleetReconnectModalProps> = ({
             </div>
             <div className="flex flex-col items-end gap-1">
               <span
-                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                  sim.status === 'READY'
-                    ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
-                    : sim.status === 'INITIALIZING' ||
-                        sim.status === 'SYNCING' ||
-                        isBackgroundReconnecting
-                      ? 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'
-                      : 'bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300'
-                }`}
+                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_BADGE_CLASSES[statusTone]}`}
               >
-                {sim.status === 'READY' ? (
-                  <CheckCircle2 className="h-3 w-3" />
-                ) : sim.status === 'INITIALIZING' ||
-                  sim.status === 'SYNCING' ||
-                  isBackgroundReconnecting ? (
-                  <RefreshCw className="h-3 w-3 animate-spin" />
-                ) : (
-                  <AlertTriangle className="h-3 w-3" />
-                )}
+                {renderToneIcon(statusTone, 'h-3 w-3')}
                 {sim.status}
               </span>
               <FleetSimQueueBadge phoneDigits={sim.phoneDigits} />
@@ -182,85 +247,22 @@ export const FleetReconnectModal: React.FC<FleetReconnectModalProps> = ({
               Reconnect Stages
             </div>
             <ul className="mt-2 space-y-2 text-xs text-slate-600 dark:text-slate-400">
-              <li className="flex items-start gap-2">
-                {isReconnecting ? (
-                  <RefreshCw className="mt-0.5 h-3.5 w-3.5 shrink-0 animate-spin text-amber-500" />
-                ) : lastResult ? (
-                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
-                ) : (
-                  <Circle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
-                )}
-                <span>
-                  <strong>1. Session &amp; Lock Check:</strong>{' '}
-                  {lastResult
-                    ? `Cleaned ${lastResult.locksCleaned ?? 0} stale lock(s).`
-                    : 'Clean stale Chromium locks and verify session directory.'}
-                </span>
-              </li>
-              <li className="flex items-start gap-2">
-                {isReconnecting ? (
-                  <RefreshCw className="mt-0.5 h-3.5 w-3.5 shrink-0 animate-spin text-amber-500" />
-                ) : lastResult ? (
-                  lastResult.restoredFromVault || lastResult.ok ? (
-                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
-                  ) : (
-                    <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
-                  )
-                ) : (
-                  <Circle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
-                )}
-                <span>
-                  <strong>2. Saved Session Restore:</strong>{' '}
-                  {lastResult
-                    ? lastResult.restoredFromVault
-                      ? 'Restored snapshot from vault.'
-                      : 'No vault restore needed / used local auth.'
-                    : 'Restore saved session snapshot from vault or LocalAuth.'}
-                </span>
-              </li>
-              <li className="flex items-start gap-2">
-                {isReconnecting || isBackgroundReconnecting ? (
-                  <RefreshCw className="mt-0.5 h-3.5 w-3.5 shrink-0 animate-spin text-amber-500" />
-                ) : lastResult ? (
-                  lastResult.ok || sim.status === 'READY' ? (
-                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
-                  ) : (
-                    <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-500" />
-                  )
-                ) : (
-                  <Circle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
-                )}
-                <span>
-                  <strong>3. Live Heartbeat &amp; READY:</strong>{' '}
-                  {lastResult
-                    ? isBackgroundReconnecting
-                      ? 'Booting WhatsApp Web in background…'
-                      : sim.status === 'READY'
-                        ? 'Reached READY (CONNECTED).'
-                        : `Reached ${lastResult.status ?? 'UNKNOWN'} (${lastResult.mode ?? 'N/A'}).`
-                    : 'Connect WhatsApp Web socket to READY.'}
-                </span>
-              </li>
+              {stages.map(stage => (
+                <li key={stage.id} className="flex items-start gap-2">
+                  {renderToneIcon(stage.tone, 'mt-0.5 h-3.5 w-3.5 shrink-0')}
+                  <span>
+                    <strong>{stage.title}</strong> {stage.detail}
+                  </span>
+                </li>
+              ))}
             </ul>
           </div>
 
           {resultMsg && (
             <div
-              className={`flex items-start gap-2 rounded-lg border p-2.5 text-xs ${
-                resultOk === true
-                  ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-300'
-                  : resultOk === null
-                    ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300'
-                    : 'border-red-200 bg-red-50 text-red-800 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300'
-              }`}
+              className={`flex items-start gap-2 rounded-lg border p-2.5 text-xs ${RESULT_BANNER_CLASSES[resultTone]}`}
             >
-              {resultOk === true ? (
-                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              ) : resultOk === null ? (
-                <RefreshCw className="mt-0.5 h-3.5 w-3.5 shrink-0 animate-spin" />
-              ) : (
-                <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              )}
+              {renderToneIcon(resultTone, 'mt-0.5 h-3.5 w-3.5 shrink-0')}
               <span>{resultMsg}</span>
             </div>
           )}

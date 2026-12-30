@@ -29,7 +29,7 @@ import {
 import { FleetCommandHeader } from './components/FleetCommandHeader';
 import { FleetControlToolbar } from './components/FleetControlToolbar';
 import { FleetSimCrudModal } from './components/FleetSimCrudModal';
-import { FleetReconnectModal } from './components/FleetReconnectModal';
+import { FleetSimConnectionModal } from './components/FleetSimConnectionModal';
 import { FleetUnifiedTable } from './components/FleetUnifiedTable';
 import { TuiWhatsAppPairingModal } from '../../pages/serverStatus/TuiWhatsAppPairingModal';
 import { selectFleetTelemetry } from './store/fleetStore.fp';
@@ -284,16 +284,13 @@ export const WhatsAppFleetPage: React.FC = () => {
         }}
       />
 
-      <TuiWhatsAppPairingModal
-        account={pairingAccount}
-        onClose={() => handleModalClose(true)}
-        onPaired={fetchFleetHealth}
-      />
-
-      <FleetReconnectModal
-        sim={activeReconnectSim}
-        onClose={() => setReconnectPhoneDigits(null)}
+      <FleetSimConnectionModal
+        reconnectSim={activeReconnectSim}
+        pairingAccount={pairingAccount}
+        onCloseReconnect={() => setReconnectPhoneDigits(null)}
+        onClosePairing={() => handleModalClose(true)}
         onReconnect={handleExecuteReconnect}
+        onPaired={fetchFleetHealth}
       />
 
       {deleteTargetId && (
