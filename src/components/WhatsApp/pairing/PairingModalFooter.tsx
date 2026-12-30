@@ -25,7 +25,7 @@ export const PairingModalFooter: React.FC<PairingModalFooterProps> = ({
   onClose,
 }) => {
   return (
-    <div className="flex flex-wrap items-center justify-end gap-2">
+    <div className="flex flex-nowrap items-center justify-end gap-2 whitespace-nowrap">
       {actions.includes('CANCEL_ABORT') && (
         <button
           type="button"

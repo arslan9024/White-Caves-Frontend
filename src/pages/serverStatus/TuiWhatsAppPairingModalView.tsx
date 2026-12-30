@@ -71,12 +71,12 @@ export const TuiWhatsAppPairingModalView: React.FC<TuiWhatsAppPairingModalViewPr
   onRejectUnlink,
 }) => (
   <div
-    className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
+    className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4 pt-16 backdrop-blur-sm"
     onClick={e => {
       if (e.target === e.currentTarget && !isActionBusy) onAbortAndClose();
     }}
   >
-    <div className="w-full max-w-3xl rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+    <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
       <div className="mb-4 flex items-center justify-between border-b border-slate-200 pb-4 dark:border-slate-800">
         <div>
           <h3 className="text-base font-bold text-slate-900 dark:text-white">
@@ -153,7 +153,7 @@ export const TuiWhatsAppPairingModalView: React.FC<TuiWhatsAppPairingModalViewPr
         />
       )}
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-4 dark:border-slate-800">
+      <div className="mt-4 flex flex-nowrap items-center justify-between gap-3 overflow-x-auto border-t border-slate-200 pt-4 dark:border-slate-800">
         <SimCrudInlineForm />
         <PairingModalFooter
           actions={footerActions}
