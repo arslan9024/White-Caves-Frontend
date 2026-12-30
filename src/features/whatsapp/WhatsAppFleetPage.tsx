@@ -49,6 +49,7 @@ export const WhatsAppFleetPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [pairingPhoneDigits, setPairingPhoneDigits] = useState<string | null>(null);
   const [selectedPhoneDigits, setSelectedPhoneDigits] = useState<string | null>(null);
+  const [inspectorDismissed, setInspectorDismissed] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState<boolean>(false);
   const [reconnectPhoneDigits, setReconnectPhoneDigits] = useState<string | null>(null);
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
@@ -123,8 +124,8 @@ export const WhatsAppFleetPage: React.FC = () => {
   );
   const activePairingSim = pairingPhoneDigits ? (fleetMap.get(pairingPhoneDigits) ?? null) : null;
   const selectedSim = useMemo(
-    () => selectActiveInspectorSim(visibleSims, selectedPhoneDigits),
-    [visibleSims, selectedPhoneDigits]
+    () => (inspectorDismissed ? null : selectActiveInspectorSim(visibleSims, selectedPhoneDigits)),
+    [inspectorDismissed, visibleSims, selectedPhoneDigits]
   );
   const selectedInspectorAccount = useMemo(() => toPairingAccount(selectedSim), [selectedSim]);
   const activeReconnectSim = reconnectPhoneDigits
@@ -279,6 +280,7 @@ export const WhatsAppFleetPage: React.FC = () => {
             sims={visibleSims}
             selectedPhoneDigits={selectedSim?.phoneDigits ?? null}
             onSelectSim={digits => {
+              setInspectorDismissed(false);
               setSelectedPhoneDigits(digits);
               setMobileDrawerOpen(true);
             }}
@@ -295,6 +297,7 @@ export const WhatsAppFleetPage: React.FC = () => {
           inspectorAccount={selectedInspectorAccount}
           mobileDrawerOpen={mobileDrawerOpen}
           onCloseMobileDrawer={() => {
+            setInspectorDismissed(true);
             setMobileDrawerOpen(false);
             setSelectedPhoneDigits(null);
           }}

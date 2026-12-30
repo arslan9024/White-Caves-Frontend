@@ -157,7 +157,10 @@ export const ServerStatusLeadsView: FC = () => {
                   type="button"
                   role="tab"
                   aria-selected={active}
-                  onClick={() => setLeadTypeFilter(tab.id)}
+                  onClick={() => {
+                    setLeadTypeFilter(tab.id);
+                    setCurrentPage(1);
+                  }}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
                     active
                       ? 'bg-red-500 text-white'
@@ -175,7 +178,10 @@ export const ServerStatusLeadsView: FC = () => {
             <input
               type="search"
               value={search}
-              onChange={e => handleSearchChange(e.target.value)}
+              onChange={e => {
+                handleSearchChange(e.target.value);
+                setCurrentPage(1);
+              }}
               placeholder="Search leads..."
               className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 pl-9 pr-3 py-1.5 text-xs text-slate-900 dark:text-white"
             />
