@@ -26,6 +26,7 @@ export interface REPropertyNode {
   purpose: REPropertyPurpose;
   status: REPropertyStatus;
   location: string;
+  countryCode?: string;
   subLocation: string;
   priceAED: number;
   rentalPeriod?: 'YEARLY' | 'MONTHLY';
