@@ -1,42 +1,10 @@
 import styled from 'styled-components';
 
-export { WidgetContainer } from '../../shared/WidgetContainer.shared.style';
-
-export const WidgetHeader = styled.div`
-  margin-bottom: 1.5rem;
-  border-bottom: 1px solid var(--color-f1f5f9, #f1f5f9);
-  padding-bottom: 1rem;
-
-  h3 {
-    margin: 0 0 0.25rem 0;
-    font-size: 1.25rem;
-    font-weight: 800;
-    color: var(--color-1e293b, #1e293b);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  p {
-    margin: 0;
-    font-size: 0.85rem;
-    color: var(--text-secondary, #64748b);
-  }
-`;
-
-export const SectionTitle = styled.h4`
-  margin: 0 0 1rem 0;
-  font-size: 1rem;
-  font-weight: 800;
-  color: var(--color-1e293b, #1e293b);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-
-  .icon {
-    color: var(--color-ef4444, #ef4444);
-  }
-`;
+export {
+  WidgetContainer,
+  WidgetHeader,
+  SectionTitle,
+} from '../../shared/WidgetContainer.shared.style';
 
 export const FormGrid = styled.div`
   display: grid;
