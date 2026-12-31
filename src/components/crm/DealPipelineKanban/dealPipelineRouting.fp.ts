@@ -184,3 +184,67 @@ export function resolveTmsSlaEscalationTarget(
         : resolved.data.directorId;
   return { ok: true, status: 'ESCALATED', targetId };
 }
+
+const PIPELINE_CHECKLISTS: Readonly<Record<DealPipelineCategory, readonly string[]>> = {
+  PRIMARY_OFF_PLAN_RESIDENTIAL: [
+    'Developer EOI & Booking',
+    'Oqood Registration',
+    '4% DLD + Admin Fee',
+    'Escrow Verification',
+  ],
+  PRIMARY_READY_RESIDENTIAL: [
+    'Developer Ready Stock Check',
+    'Snagging & Handover (DEPT-01)',
+    'Title Deed Issuance',
+  ],
+  SECONDARY_READY_RESIDENTIAL: [
+    'RERA Form A / B / F (MOU)',
+    'Developer NOC & Liability Letter',
+    'Trustee Office Transfer',
+  ],
+  PRIMARY_OFF_PLAN_COMMERCIAL: [
+    'Commercial Allocation',
+    'Corporate KYC (DEPT-11)',
+    '5% VAT & Oqood Commercial',
+  ],
+  PRIMARY_READY_COMMERCIAL: [
+    'Shell-and-Core / Fitted Handover',
+    'DED / Freezone License Fit',
+    '5% VAT Invoicing (DEPT-10)',
+  ],
+  SECONDARY_READY_COMMERCIAL: [
+    'Commercial Form F MOU',
+    'Existing Lease Novation',
+    'Freezone / Developer NOC',
+  ],
+  RESIDENTIAL_LEASING_EJARI: [
+    'Unified Tenancy Contract',
+    'Ejari Registration',
+    'PDC Cheque Schedule & DEWA',
+  ],
+  HOLIDAY_HOMES_SHORT_TERM: [
+    'DET Holiday Home Permit',
+    'Tourism Dirham Fee (DEPT-10)',
+    'Guest Check-in & Housekeeping',
+  ],
+  COMMERCIAL_LEASING: [
+    'Commercial Ejari / Freezone Lease',
+    '5% VAT on Commercial Rent',
+    'Fit-out Grace Period & Trade License',
+  ],
+};
+
+/**
+ * 1.5 Returns the statutory & operational checklist items for any of the 9 real estate pipelines.
+ */
+export function getPipelineChecklistForCategory(category: DealPipelineCategory): {
+  ok: boolean;
+  status: 'FOUND' | 'NOT_FOUND';
+  items: readonly string[];
+} {
+  const items = PIPELINE_CHECKLISTS[category];
+  if (!items) {
+    return { ok: false, status: 'NOT_FOUND', items: [] };
+  }
+  return { ok: true, status: 'FOUND', items };
+}
