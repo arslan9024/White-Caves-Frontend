@@ -335,13 +335,11 @@ export const AiAssistantManagerView: React.FC<AiAssistantManagerViewProps> = ({
         isOpen={isDrawerOpen}
         agent={editingAgent}
         onClose={handleCloseDrawer}
-        onSave={payload => {
-          if (editingAgent) {
-            handleUpdateAgent(editingAgent.agentId, payload);
-          } else {
-            handleCreateAgent(payload);
-          }
-        }}
+        onSave={payload =>
+          editingAgent
+            ? handleUpdateAgent(editingAgent.agentId, payload)
+            : handleCreateAgent(payload)
+        }
       />
     </div>
   );

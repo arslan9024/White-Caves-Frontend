@@ -335,15 +335,8 @@ export class BasePortalAdapter {
   /**
    * Log operation
    */
-  log(level: string, message: string, data: Record<string, any> = {}) {
-    const timestamp = new Date().toISOString();
-    const logEntry = {
-      timestamp,
-      level,
-      portal: this.portalName,
-      message,
-      ...data,
-    };
+  log(_level: string, _message: string, _data: Record<string, unknown> = {}) {
+    // Structured telemetry hook for subclasses
   }
 }
 
