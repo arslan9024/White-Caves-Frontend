@@ -11,8 +11,8 @@ export interface OntologyBreadcrumbBarProps {
 }
 
 const BRANCH_LABELS: Readonly<Record<OntologyBranch, string>> = {
-  'aicc-sanctum': 'AICC-Sanctum',
-  'white-caves-hq': 'White Caves HQ',
+  'aicc-sanctum': 'aicc-sanctum',
+  'white-caves-hq': 'white-caves-hq',
 };
 
 export const OntologyBreadcrumbBar: FC<OntologyBreadcrumbBarProps> = ({

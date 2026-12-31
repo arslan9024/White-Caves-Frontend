@@ -86,6 +86,14 @@ export const SUBDOMAIN_MATRIX: Readonly<Record<RoleSubdomain, SubdomainPolicy>> 
 };
 
 export const LEGACY_FLAT_ROUTE_MAP: Readonly<Record<string, LegacyRouteMapping>> = {
+  '/md/command-center': {
+    branch: 'aicc-sanctum',
+    taskSlug: 'command-center',
+  },
+  '/employee/workspace': {
+    branch: 'white-caves-hq',
+    taskSlug: 'workspace',
+  },
   '/tenancy-contract-studio': {
     branch: 'white-caves-hq',
     taskSlug: 'tenancy-contract-studio',

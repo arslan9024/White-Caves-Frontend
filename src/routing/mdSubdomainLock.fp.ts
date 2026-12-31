@@ -27,7 +27,8 @@ export function evaluateMdSubdomainAccess(
   const normalizedRole = String(role || '')
     .trim()
     .toLowerCase();
-  const isMd = normalizedRole === 'managing_director' || normalizedRole === 'md';
+  const isMd =
+    normalizedRole === 'managing_director' || normalizedRole === 'md' || normalizedRole === 'owner';
 
   if (isMdLockedPath && !isMd) {
     return {

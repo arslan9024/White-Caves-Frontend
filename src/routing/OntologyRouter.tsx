@@ -43,7 +43,7 @@ const BranchWorkspace: FC<BranchWorkspaceProps> = ({ branch }) => {
   );
 
   const mdAccess = evaluateMdSubdomainAccess(userRole, location.pathname);
-  if (subdomain === 'md' && !mdAccess.allowed && mdAccess.redirectTo) {
+  if (subdomain === 'md' && userRole && !mdAccess.allowed && mdAccess.redirectTo) {
     return <Navigate to={mdAccess.redirectTo} replace />;
   }
 

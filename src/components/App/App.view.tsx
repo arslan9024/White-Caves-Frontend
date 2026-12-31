@@ -45,6 +45,7 @@ import { roleSpecificAppRoutes } from './App.routes';
 import { ownerCrmRedirectRoutes } from './App.routes';
 import { ownerUtilityRoutes } from './App.routes';
 import { publicRoutes } from './App.routes';
+import { LegacyOntologyRedirect, OntologyRouter } from '../../routing/OntologyRouter';
 import { AppProviders } from './AppProviders';
 import { renderMdSovereignRoutes } from './App.sovereignRoutes';
 export function AppView() {
@@ -101,7 +102,11 @@ export function AppView() {
       )}
       <main id="main-content" role="main">
         <LocationKeyWrapper>
+          <LegacyOntologyRedirect />
+          <OntologyRouter />
           <Routes>
+            <Route path="/aicc-sanctum/*" element={null} />
+            <Route path="/white-caves-hq/*" element={null} />
             <Route
               path="/henry-drive-callback"
               element={

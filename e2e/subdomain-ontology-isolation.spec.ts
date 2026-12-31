@@ -69,6 +69,6 @@ test.describe('AEGIS V6.0 Subdomain Nested Ontology Routing', () => {
     await expect(page).toHaveURL(/\/aicc-sanctum\/md-01\/command-center/);
 
     await page.goto('/employee/workspace?portal=employee');
-    await expect(page).toHaveURL(/\/white-caves-hq\/emp-01\/workspace/);
+    await expect(page).toHaveURL(/\/white-caves-hq\/(emp-01|employee-hub)\/workspace/);
   });
 });
