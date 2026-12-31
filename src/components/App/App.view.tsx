@@ -3,7 +3,7 @@ import { CANONICAL_SUPERUSER_ROLE } from '../../utils/superUserAccess';
 import { RouteTierGuard } from '../../routing/RouteTierGuard';
 import { Inbox2Page } from '../../features/inbox2/Inbox2Page';
 import { Inbox3Page } from '../../features/inbox3/Inbox3Page';
-import { WhatsAppFleetPage } from '../../features/whatsapp/WhatsAppFleetPage';
+import { WhatsAppFleetView } from '../../pages/serverStatus/whatsappFleet/WhatsAppFleetView';
 import { WhatsAppFleetControlPlaneRoute } from '../../pages/WhatsAppFleetControlPlaneRoute';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { SpeedInsights } from '@vercel/speed-insights/react';
@@ -21,7 +21,7 @@ import { SignInPage } from './App.pages';
 import { ServerStatusPage } from './App.pages';
 import { ArchitectureTreePage } from '../../pages/dashboard/architecture-tree/ArchitectureTreePage';
 import { BuildStatusBadge } from '../BuildStatusBadge';
-import { LindaWhatsAppCRMPage } from './App.pages';
+import { LindaWhatsAppCRMPage, FLEET_ALLOWED_ROLES } from './App.pages';
 import { ModernDashboardPage } from './App.pages';
 import { NadiaPage } from './App.pages';
 import { ArgentinaGoalPage } from './App.pages';
@@ -60,18 +60,10 @@ export function AppView() {
     renderProtectedTopNavPage,
     renderProtectedRedirect,
   } = createRouteRenderers(user);
-  const whatsappFleetElement = renderProtectedTopNavPage(<WhatsAppFleetPage />, 'WhatsApp Fleet', [
-    CANONICAL_SUPERUSER_ROLE,
-    'owner',
-    'managing_director',
-    'founder',
-    'ceo',
-    'admin',
-  ]);
   const whatsappFleetControlPlaneElement = renderProtectedTopNavPage(
     <WhatsAppFleetControlPlaneRoute />,
     'WhatsApp Fleet Control Plane',
-    [CANONICAL_SUPERUSER_ROLE, 'owner', 'managing_director', 'founder', 'ceo', 'admin']
+    FLEET_ALLOWED_ROLES
   );
 
   return (
@@ -324,7 +316,6 @@ export function AppView() {
 
             {/* Nadia AI CRM — WhatsApp Business API Dashboard */}
             <Route path="/nadia" element={renderProtectedAppPage(<NadiaPage />, 'Nadia AI')} />
-
             {/* Linda AI Employee & WhatsApp Fleet (MD-only under /aicc-sanctum/linda) */}
             <Route
               path="/aicc-sanctum/linda"
@@ -334,10 +325,13 @@ export function AppView() {
             />
             <Route
               path="/aicc-sanctum/linda/whatsapp-fleet"
-              element={whatsappFleetElement}
+              element={renderProtectedTopNavPage(
+                <WhatsAppFleetView />,
+                'WhatsApp Fleet',
+                FLEET_ALLOWED_ROLES
+              )}
             />
             <Route path="/linda" element={<Navigate to="/aicc-sanctum/linda" replace />} />
-
             {/* ==================== OTHER ROUTES ==================== */}
             {import.meta.env.DEV && (
               <Route

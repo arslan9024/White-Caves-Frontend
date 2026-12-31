@@ -45,6 +45,14 @@ export const SalesPipelinePage = lazy(
 export const LeasingAcquisition = lazy(() => import('../../pages/LeasingAcquisition'));
 export const LeasingOperationsHub = lazy(() => import('../../pages/LeasingOperationsHub'));
 export const LindaWhatsAppCRMPage = lazy(() => import('../../components/crm/LindaWhatsAppCRM'));
+export const FLEET_ALLOWED_ROLES = [
+  'superuser',
+  'owner',
+  'managing_director',
+  'founder',
+  'ceo',
+  'admin',
+];
 export const CRMHubPage = lazy(() => import('../../pages/crm/CRMHubPage'));
 export const ModernDashboardPage = lazyRetry(
   () => import('../../pages/dashboard/ModernDashboardPage')

@@ -53,7 +53,7 @@ const FleetHealthSummaryBadge: React.FC = () => {
 
   return (
     <Link
-      to="/server-status/tui-console/tui-campaigns/whatsapp-fleet"
+      to="/aicc-sanctum/linda/whatsapp-fleet"
       className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 shadow-2xs transition-colors hover:border-emerald-500/60 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300"
     >
       <span

@@ -5,7 +5,6 @@ export type ServerStatusActiveTab =
   | 'stream'
   | 'role-approvals'
   | 'linda-nina'
-  | 'whatsapp-fleet'
   | 'leads'
   | 'ontology'
   | 'action-queues';
@@ -15,7 +14,6 @@ export function resolveServerStatusTab(section: string): ServerStatusActiveTab {
   if (section === 'stream') return 'stream';
   if (section === 'role-approvals') return 'role-approvals';
   if (section === 'linda-nina') return 'linda-nina';
-  if (section === 'whatsapp-fleet') return 'whatsapp-fleet';
   if (section === 'leads') return 'leads';
   if (section === 'ontology') return 'ontology';
   if (section === 'action-queues') return 'action-queues';
@@ -28,7 +26,6 @@ export function resolveServerStatusRoute(id: string): string {
   if (id === 'tui') return `${base}/tui-console`;
   if (id === 'stream') return `${base}/stream`;
   if (id === 'role-approvals') return `${base}/role-approvals`;
-  if (id === 'whatsapp-fleet') return `${base}/whatsapp-fleet`;
   if (id === 'leads') return `${base}/leads`;
   if (id === 'objects') return `${base}/ontology/objects`;
   if (id === 'ontology') return `${base}/ontology`;
@@ -59,7 +56,6 @@ export function resolveActivePublicItemId(
   if (activeTab === 'role-approvals') return 'role-approvals';
   if (activeTab === 'linda-nina') return subId ? `linda-nina-${subId}` : 'linda-nina';
   if (activeTab === 'ontology') return subId ? `ontology-${subId}` : 'ontology';
-  if (activeTab === 'whatsapp-fleet') return 'whatsapp-fleet';
   if (activeTab === 'leads') return 'leads';
   if (activeTab === 'action-queues') return 'action-queues';
   return selectedMetricId ?? 'overview';

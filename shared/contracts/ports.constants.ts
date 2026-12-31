@@ -20,7 +20,7 @@ export const API_ENDPOINTS = {
 
 export const FRONTEND_ROUTES = {
   serverStatus: '/dashboard/server-status',
-  whatsappFleet: '/dashboard/server-status/whatsapp-fleet',
+  whatsappFleet: '/aicc-sanctum/linda/whatsapp-fleet',
   aiams: '/dashboard/aiams',
 } as const;
 

@@ -35,7 +35,6 @@ import {
 } from './serverStatus/ServerStatusOverview';
 import { useServerStatus } from './serverStatus/useServerStatus';
 import { LINDA_NINA_DRAWER_ITEM, LindaNinaSection } from './serverStatus/LindaNinaSection';
-import { WhatsAppFleetView } from './serverStatus/whatsappFleet/WhatsAppFleetView';
 import { ServerStatusLeadsView } from './serverStatus/leads/ServerStatusLeadsView';
 import { ActionQueuesView } from './serverStatus/ActionQueuesView';
 import './ServerStatusPage.css';
@@ -255,11 +254,6 @@ const ServerStatusPage: React.FC = () => {
             },
             LINDA_NINA_DRAWER_ITEM,
             {
-              id: 'whatsapp-fleet',
-              label: 'WhatsApp Fleet',
-              icon: <MessageSquare className="w-4 h-4 text-current" />,
-            },
-            {
               id: 'leads',
               label: 'Leads',
               icon: <Users className="w-4 h-4 text-emerald-500" />,
@@ -307,8 +301,6 @@ const ServerStatusPage: React.FC = () => {
               <LindaNinaSection subId={subId} socketConnected={socketConnected} />
             ) : activeTab === 'ontology' ? (
               <OntologySection subId={subId} />
-            ) : activeTab === 'whatsapp-fleet' ? (
-              <WhatsAppFleetView />
             ) : activeTab === 'leads' ? (
               <ServerStatusLeadsView />
             ) : activeTab === 'action-queues' ? (
