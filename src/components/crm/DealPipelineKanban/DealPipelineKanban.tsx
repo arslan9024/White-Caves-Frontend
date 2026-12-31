@@ -13,6 +13,7 @@ import {
 import type { DealStageId, PipelineDeal } from './dealPipeline.types';
 import {
   buildTmsHandoffTasksForStage,
+  DEAL_PIPELINE_SUPERVISOR_ROUTES,
   resolveDealPipelineSupervisor,
   type TmsHandoffTask,
 } from './dealPipelineRouting.fp';
@@ -29,8 +30,17 @@ export const DealPipelineKanban: React.FC<DealPipelineKanbanProps> = ({
   onDispatchTmsHandoff,
 }) => {
   const [pipeline, setPipeline] = useState(() => createInitialPipelineState(initialDeals));
+  const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
 
-  const groupedDeals = useMemo(() => groupDealsByStage(pipeline.deals), [pipeline.deals]);
+  const visibleDeals = useMemo(
+    () =>
+      selectedCategory === 'ALL'
+        ? pipeline.deals
+        : pipeline.deals.filter(d => d.pipelineCategory === selectedCategory),
+    [pipeline.deals, selectedCategory]
+  );
+
+  const groupedDeals = useMemo(() => groupDealsByStage(visibleDeals), [visibleDeals]);
 
   const handleMove = useCallback(
     async (dealId: string, toStage: DealStageId) => {
@@ -66,6 +76,20 @@ export const DealPipelineKanban: React.FC<DealPipelineKanbanProps> = ({
           </h2>
           <p className="text-xs text-slate-500">{DEAL_PIPELINE_COPY.subtitle}</p>
         </div>
+        <select
+          aria-label="Filter by real estate pipeline"
+          data-testid="pipeline-category-filter"
+          value={selectedCategory}
+          onChange={e => setSelectedCategory(e.target.value)}
+          className="rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700"
+        >
+          <option value="ALL">All 9 Pipelines</option>
+          {Object.keys(DEAL_PIPELINE_SUPERVISOR_ROUTES).map(cat => (
+            <option key={cat} value={cat}>
+              {cat.replace(/_/g, ' ')}
+            </option>
+          ))}
+        </select>
       </header>
 
       {pipeline.lastError && (
