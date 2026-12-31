@@ -1,5 +1,5 @@
 import React, { FC, useState } from 'react';
-import { SUPPORTED_COUNTRIES, DEFAULT_COUNTRY_CODE } from '../../../../shared/contracts/geoOntology.constants';
+import { SUPPORTED_COUNTRIES, DEFAULT_COUNTRY_CODE } from '../../../../../shared/contracts/geoOntology.constants';
 import { spacing } from '../../../design-tokens';
 import { type ThemeMode } from '../../../context/ThemeContext';
 import { type LanguageType } from '../../../context/LanguageContext';

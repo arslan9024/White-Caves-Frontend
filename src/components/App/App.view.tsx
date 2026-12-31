@@ -148,11 +148,11 @@ export function AppView() {
               <>
                 <Route
                   path="/dashboard/server-status/tui-console/tui-campaigns/whatsapp-fleet"
-                  element={whatsappFleetElement}
+                  element={<Navigate to="/aicc-sanctum/linda/whatsapp-fleet" replace />}
                 />
                 <Route
                   path="/dashboard/server-status/whatsapp-fleet"
-                  element={whatsappFleetElement}
+                  element={<Navigate to="/aicc-sanctum/linda/whatsapp-fleet" replace />}
                 />
                 <Route
                   path="/dashboard/server-status/leads"
@@ -325,11 +325,18 @@ export function AppView() {
             {/* Nadia AI CRM — WhatsApp Business API Dashboard */}
             <Route path="/nadia" element={renderProtectedAppPage(<NadiaPage />, 'Nadia AI')} />
 
-            {/* Linda WhatsApp Bot Operations Center & Terminal (unprotected for now) */}
+            {/* Linda AI Employee & WhatsApp Fleet (MD-only under /aicc-sanctum/linda) */}
             <Route
-              path="/linda"
-              element={renderPublicPage(<LindaWhatsAppCRMPage />, 'AI Linda Operations')}
+              path="/aicc-sanctum/linda"
+              element={renderProtectedTopNavPage(<LindaWhatsAppCRMPage />, 'AI Linda Operations', [
+                CANONICAL_SUPERUSER_ROLE,
+              ])}
             />
+            <Route
+              path="/aicc-sanctum/linda/whatsapp-fleet"
+              element={whatsappFleetElement}
+            />
+            <Route path="/linda" element={<Navigate to="/aicc-sanctum/linda" replace />} />
 
             {/* ==================== OTHER ROUTES ==================== */}
             {import.meta.env.DEV && (
