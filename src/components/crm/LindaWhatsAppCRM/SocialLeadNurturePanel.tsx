@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { MessageSquare, UserCheck, CalendarCheck, ShieldCheck } from 'lucide-react';
 
 export type NurtureStage =
@@ -19,8 +19,8 @@ export interface SocialNurtureItem {
 }
 
 export interface SocialLeadNurturePanelProps {
-  readonly sessions: readonly SocialNurtureItem[];
-  readonly onHandoff: (sessionId: string) => void;
+  readonly sessions?: readonly SocialNurtureItem[];
+  readonly onHandoff?: (sessionId: string) => void | Promise<void>;
 }
 
 const STAGE_LABELS: Record<NurtureStage, string> = {
@@ -36,9 +36,51 @@ const STAGE_LABELS: Record<NurtureStage, string> = {
  * Displays qualification stage, AEG-043-P compliance badge, and 1-click handoff.
  */
 export const SocialLeadNurturePanel: React.FC<SocialLeadNurturePanelProps> = ({
-  sessions,
+  sessions: propSessions,
   onHandoff,
 }) => {
+  const [fetchedSessions, setFetchedSessions] = useState<readonly SocialNurtureItem[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (propSessions !== undefined) return;
+    let cancelled = false;
+    setLoading(true);
+    fetch('/api/concierge/social/sessions', { credentials: 'include' })
+      .then(res => (res.ok ? res.json() : { data: [] }))
+      .then(body => {
+        if (!cancelled && Array.isArray(body?.data)) {
+          setFetchedSessions(body.data);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [propSessions]);
+
+  const sessions = propSessions ?? fetchedSessions;
+
+  const handleHandoff = async (sessionId: string) => {
+    if (onHandoff) {
+      await onHandoff(sessionId);
+      return;
+    }
+    const res = await fetch('/api/concierge/social/handoff', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ sessionId }),
+    });
+    if (res.ok) {
+      setFetchedSessions(prev =>
+        prev.map(item => (item.sessionId === sessionId ? { ...item, stage: 'HANDED_OFF' } : item))
+      );
+    }
+  };
   return (
     <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
       <header className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
@@ -54,7 +96,11 @@ export const SocialLeadNurturePanel: React.FC<SocialLeadNurturePanelProps> = ({
         </span>
       </header>
 
-      {sessions.length === 0 ? (
+      {loading && sessions.length === 0 ? (
+        <p className="py-6 text-center text-sm text-slate-500">
+          Loading social-to-WhatsApp nurturing conversations...
+        </p>
+      ) : sessions.length === 0 ? (
         <p className="py-6 text-center text-sm text-slate-500">
           No active social-to-WhatsApp nurturing conversations.
         </p>
@@ -89,7 +135,7 @@ export const SocialLeadNurturePanel: React.FC<SocialLeadNurturePanelProps> = ({
                 <button
                   type="button"
                   disabled={item.stage === 'HANDED_OFF'}
-                  onClick={() => onHandoff(item.sessionId)}
+                  onClick={() => void handleHandoff(item.sessionId)}
                   className="inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <UserCheck className="h-3.5 w-3.5" />
