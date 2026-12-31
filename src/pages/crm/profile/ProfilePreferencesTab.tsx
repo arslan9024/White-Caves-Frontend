@@ -1,4 +1,5 @@
-import React, { FC } from 'react';
+import React, { FC, useState } from 'react';
+import { SUPPORTED_COUNTRIES, DEFAULT_COUNTRY_CODE } from '../../../../shared/contracts/geoOntology.constants';
 import { spacing } from '../../../design-tokens';
 import { type ThemeMode } from '../../../context/ThemeContext';
 import { type LanguageType } from '../../../context/LanguageContext';
@@ -73,12 +74,43 @@ export const ProfilePreferencesTab: FC<ProfilePreferencesTabProps> = ({
   setNotifySms,
   isSaving,
   onSave,
-}) => (
+}) => {
+  const [countryCode, setCountryCode] = useState<string>(() =>
+    typeof window !== 'undefined'
+      ? localStorage.getItem('wc_country_code') || DEFAULT_COUNTRY_CODE
+      : DEFAULT_COUNTRY_CODE
+  );
+
+  const handleCountryChange = (code: string) => {
+    setCountryCode(code);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('wc_country_code', code);
+    }
+  };
+
+  return (
   <Card>
     <h2>
       <span>⚙️</span> Universal Preferences & Customization
     </h2>
     <PreferencesGrid>
+      <PreferenceBox>
+        <label style={labelStyle}>🌍 Operating Country</label>
+        <p style={subtextStyle}>Scopes Area &amp; Community dropdowns</p>
+        <select
+          value={countryCode}
+          onChange={e => handleCountryChange(e.target.value)}
+          data-testid="profile-country-select"
+          className="w-full p-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm"
+        >
+          {SUPPORTED_COUNTRIES.map(c => (
+            <option key={c.code} value={c.code}>
+              {c.name} ({c.code})
+            </option>
+          ))}
+        </select>
+      </PreferenceBox>
+
       <PreferenceBox>
         <label style={labelStyle}>🎨 Theme Mode</label>
         <p style={subtextStyle}>Select appearance mode</p>
@@ -219,4 +251,5 @@ export const ProfilePreferencesTab: FC<ProfilePreferencesTabProps> = ({
       </SaveButton>
     </div>
   </Card>
-);
+  );
+};

@@ -37,6 +37,9 @@ export const REPropertyManagerView: FC<REPropertyManagerViewProps> = ({
     editingProperty,
     handleSetSearch,
     handleSetPurpose,
+    handleSetUsageCategory,
+    handleSetConstructionStatus,
+    handleSetSaleMarketType,
     handleSetType,
     handleSetLocation,
     handleSetStatus,
@@ -185,6 +188,48 @@ export const REPropertyManagerView: FC<REPropertyManagerViewProps> = ({
                 >
                   For Lease
                 </button>
+              </div>
+
+              {/* Usage Category Pills */}
+              <div className="flex bg-slate-950 p-1 rounded-xl border border-slate-800">
+                {(['ALL', 'RESIDENTIAL', 'COMMERCIAL'] as const).map(val => (
+                  <button
+                    key={val}
+                    onClick={() => handleSetUsageCategory(val)}
+                    className={s.purposeToggleBtn(filters.selectedUsageCategory === val)}
+                    data-testid={`toggle-usage-${val.toLowerCase()}`}
+                  >
+                    {val === 'ALL' ? 'All Usage' : val === 'RESIDENTIAL' ? 'Residential' : 'Commercial'}
+                  </button>
+                ))}
+              </div>
+
+              {/* Construction Status Pills */}
+              <div className="flex bg-slate-950 p-1 rounded-xl border border-slate-800">
+                {(['ALL', 'READY', 'OFF_PLAN'] as const).map(val => (
+                  <button
+                    key={val}
+                    onClick={() => handleSetConstructionStatus(val)}
+                    className={s.purposeToggleBtn(filters.selectedConstructionStatus === val)}
+                    data-testid={`toggle-construction-${val.toLowerCase()}`}
+                  >
+                    {val === 'ALL' ? 'All Status' : val === 'READY' ? 'Ready' : 'Off-Plan'}
+                  </button>
+                ))}
+              </div>
+
+              {/* Sale Market Type Pills */}
+              <div className="flex bg-slate-950 p-1 rounded-xl border border-slate-800">
+                {(['ALL', 'PRIMARY', 'SECONDARY'] as const).map(val => (
+                  <button
+                    key={val}
+                    onClick={() => handleSetSaleMarketType(val)}
+                    className={s.purposeToggleBtn(filters.selectedSaleMarketType === val)}
+                    data-testid={`toggle-market-${val.toLowerCase()}`}
+                  >
+                    {val === 'ALL' ? 'All Market' : val === 'PRIMARY' ? 'Primary' : 'Secondary'}
+                  </button>
+                ))}
               </div>
 
               {/* Location Filter */}

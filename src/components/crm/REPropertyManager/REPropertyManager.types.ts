@@ -53,6 +53,9 @@ export interface REPropertyNode {
 export interface REPropertyFilterState {
   searchQuery: string;
   selectedPurpose: 'ALL' | 'BUY' | 'RENT';
+  selectedUsageCategory: 'ALL' | PropertyUsageCategory;
+  selectedConstructionStatus: 'ALL' | ConstructionStatus;
+  selectedSaleMarketType: 'ALL' | SaleMarketType;
   selectedType: string;
   selectedLocation: string;
   selectedStatus: string;

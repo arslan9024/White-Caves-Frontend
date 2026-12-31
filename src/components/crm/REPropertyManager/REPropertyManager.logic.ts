@@ -11,6 +11,9 @@ import type {
   REPropertyFilterState,
   REPropertyMetrics,
   REPropertyStatus,
+  PropertyUsageCategory,
+  ConstructionStatus,
+  SaleMarketType,
 } from './REPropertyManager.types';
 import { CANONICAL_RE_PROPERTIES } from './REPropertyManager.data';
 
@@ -21,6 +24,9 @@ export function useREPropertyManager(
   const [filters, setFilters] = useState<REPropertyFilterState>({
     searchQuery: '',
     selectedPurpose: 'ALL',
+    selectedUsageCategory: 'ALL',
+    selectedConstructionStatus: 'ALL',
+    selectedSaleMarketType: 'ALL',
     selectedType: 'All Types',
     selectedLocation: 'All Locations',
     selectedStatus: 'ALL',
@@ -83,6 +89,31 @@ export function useREPropertyManager(
         return false;
       }
 
+      // Usage Category
+      if (
+        filters.selectedUsageCategory !== 'ALL' &&
+        (prop.usageCategory ?? (prop.propertyType === 'COMMERCIAL' ? 'COMMERCIAL' : 'RESIDENTIAL')) !==
+          filters.selectedUsageCategory
+      ) {
+        return false;
+      }
+
+      // Construction Status
+      if (
+        filters.selectedConstructionStatus !== 'ALL' &&
+        (prop.constructionStatus ?? prop.completionStatus) !== filters.selectedConstructionStatus
+      ) {
+        return false;
+      }
+
+      // Sale Market Type
+      if (
+        filters.selectedSaleMarketType !== 'ALL' &&
+        prop.saleMarketType !== filters.selectedSaleMarketType
+      ) {
+        return false;
+      }
+
       // Property Type
       if (filters.selectedType !== 'All Types' && prop.propertyType !== filters.selectedType) {
         return false;
@@ -113,6 +144,27 @@ export function useREPropertyManager(
   const handleSetPurpose = useCallback((selectedPurpose: 'ALL' | 'BUY' | 'RENT') => {
     setFilters(prev => ({ ...prev, selectedPurpose }));
   }, []);
+
+  const handleSetUsageCategory = useCallback(
+    (selectedUsageCategory: 'ALL' | PropertyUsageCategory) => {
+      setFilters(prev => ({ ...prev, selectedUsageCategory }));
+    },
+    []
+  );
+
+  const handleSetConstructionStatus = useCallback(
+    (selectedConstructionStatus: 'ALL' | ConstructionStatus) => {
+      setFilters(prev => ({ ...prev, selectedConstructionStatus }));
+    },
+    []
+  );
+
+  const handleSetSaleMarketType = useCallback(
+    (selectedSaleMarketType: 'ALL' | SaleMarketType) => {
+      setFilters(prev => ({ ...prev, selectedSaleMarketType }));
+    },
+    []
+  );
 
   const handleSetType = useCallback((selectedType: string) => {
     setFilters(prev => ({ ...prev, selectedType }));
@@ -207,6 +259,9 @@ export function useREPropertyManager(
     editingProperty,
     handleSetSearch,
     handleSetPurpose,
+    handleSetUsageCategory,
+    handleSetConstructionStatus,
+    handleSetSaleMarketType,
     handleSetType,
     handleSetLocation,
     handleSetStatus,
