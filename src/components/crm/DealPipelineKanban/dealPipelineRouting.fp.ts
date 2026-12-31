@@ -164,3 +164,23 @@ export function buildTmsHandoffTasksForStage(
   }));
   return { ok: true, status: 'GENERATED', tasks };
 }
+
+/**
+ * 1.4 Resolves the next escalation actor in the DEPT-05 chain when a TMS handoff task breaches SLA.
+ */
+export function resolveTmsSlaEscalationTarget(
+  category: DealPipelineCategory,
+  breachLevel: 1 | 2 | 3
+): { ok: boolean; status: 'ESCALATED' | 'NOT_FOUND'; targetId?: string; error?: string } {
+  const resolved = resolveDealPipelineSupervisor(category);
+  if (!resolved.ok || !resolved.data) {
+    return { ok: false, status: 'NOT_FOUND', error: resolved.error };
+  }
+  const targetId =
+    breachLevel === 1
+      ? resolved.data.assistantManagerId
+      : breachLevel === 2
+        ? resolved.data.managerId
+        : resolved.data.directorId;
+  return { ok: true, status: 'ESCALATED', targetId };
+}

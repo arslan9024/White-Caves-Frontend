@@ -36,4 +36,19 @@ describe('DealPipelineKanban', () => {
     const qualifiedStage = screen.getByTestId('kanban-stage-qualified');
     expect(qualifiedStage.textContent).toContain('Palm Jumeirah Signature Villa');
   });
+
+  it('filters deals by pipelineCategory when selecting a pipeline filter', () => {
+    const taggedDeals = [
+      { ...INITIAL_PIPELINE_DEALS[0], pipelineCategory: 'PRIMARY_OFF_PLAN_RESIDENTIAL' as const },
+      { ...INITIAL_PIPELINE_DEALS[1], pipelineCategory: 'COMMERCIAL_LEASING' as const },
+    ];
+    render(<DealPipelineKanban initialDeals={taggedDeals} />);
+
+    fireEvent.change(screen.getByTestId('pipeline-category-filter'), {
+      target: { value: 'COMMERCIAL_LEASING' },
+    });
+
+    expect(screen.queryByTestId(`deal-card-${taggedDeals[0].id}`)).toBeNull();
+    expect(screen.getByTestId(`deal-card-${taggedDeals[1].id}`)).toBeTruthy();
+  });
 });

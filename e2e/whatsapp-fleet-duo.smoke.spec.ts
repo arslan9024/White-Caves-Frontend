@@ -5,7 +5,7 @@
 
 import { test, expect, devices } from '@playwright/test';
 
-const FLEET_ROUTE = '/server-status/tui-console/tui-campaigns/whatsapp-fleet';
+const FLEET_ROUTE = '/aicc-sanctum/linda/whatsapp-fleet';
 
 const runFleetDuoSmoke = (viewportLabel: string) => {
   test(`[${viewportLabel}] renders unified Fleet Map, single filter toolbar, CRUD tab & 5-stage modal`, async ({

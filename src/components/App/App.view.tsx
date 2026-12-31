@@ -65,14 +65,12 @@ export function AppView() {
     'WhatsApp Fleet Control Plane',
     FLEET_ALLOWED_ROLES
   );
-
   return (
     <AppProviders>
       <BackendStatusBanner />
       <CustomCursor />
       <FounderRedirectGuard />
       <RouteTierGuard userRole={user?.role} />
-      {/* Accessibility: skip-to-content link (WCAG 2.1 Level A) */}
       <a href="#main-content" className="skip-to-content">
         Skip to main content
       </a>
@@ -156,7 +154,9 @@ export function AppView() {
                 />
                 <Route
                   path="/dashboard/server-status/whatsapp-fleet/control-plane"
-                  element={whatsappFleetControlPlaneElement}
+                  element={
+                    <Navigate to="/aicc-sanctum/linda/whatsapp-fleet/control-plane" replace />
+                  }
                 />
                 <Route
                   path="/dashboard/server-status/objects"
@@ -314,9 +314,7 @@ export function AppView() {
               element={renderProtectedAppPage(<ArgentinaGoalPage />, 'Argentina Goal', ['owner'])}
             />
 
-            {/* Nadia AI CRM — WhatsApp Business API Dashboard */}
             <Route path="/nadia" element={renderProtectedAppPage(<NadiaPage />, 'Nadia AI')} />
-            {/* Linda AI Employee & WhatsApp Fleet (MD-only under /aicc-sanctum/linda) */}
             <Route
               path="/aicc-sanctum/linda"
               element={renderProtectedTopNavPage(<LindaWhatsAppCRMPage />, 'AI Linda Operations', [
@@ -331,8 +329,11 @@ export function AppView() {
                 FLEET_ALLOWED_ROLES
               )}
             />
+            <Route
+              path="/aicc-sanctum/linda/whatsapp-fleet/control-plane"
+              element={whatsappFleetControlPlaneElement}
+            />
             <Route path="/linda" element={<Navigate to="/aicc-sanctum/linda" replace />} />
-            {/* ==================== OTHER ROUTES ==================== */}
             {import.meta.env.DEV && (
               <Route
                 path="/design-system"

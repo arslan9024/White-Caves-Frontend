@@ -269,7 +269,7 @@ describe('FleetRolesAdminTab & WhatsAppFleetView Admin Roles', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     Object.keys(socketHandlers).forEach(k => delete socketHandlers[k]);
-    window.history.replaceState({}, '', '/server-status/whatsapp-fleet');
+    window.history.replaceState({}, '', '/aicc-sanctum/linda/whatsapp-fleet');
     setupDefaultMocks();
   });
 
@@ -290,7 +290,7 @@ describe('FleetRolesAdminTab & WhatsAppFleetView Admin Roles', () => {
     );
     unmount();
 
-    window.history.replaceState({}, '', '/server-status/whatsapp-fleet?tab=roles');
+    window.history.replaceState({}, '', '/aicc-sanctum/linda/whatsapp-fleet?tab=roles');
     render(<WhatsAppFleetView />);
     await waitFor(() => expect(screen.getByTestId('fleet-roles-admin-tab')).toBeInTheDocument());
     await waitFor(() =>

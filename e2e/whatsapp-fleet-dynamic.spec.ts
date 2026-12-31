@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
-const FLEET_URL = process.env.FLEET_E2E_URL || 'http://localhost:5173/server-status/whatsapp-fleet';
+const FLEET_URL =
+  process.env.FLEET_E2E_URL || 'http://localhost:5173/aicc-sanctum/linda/whatsapp-fleet';
 
 test.describe('WhatsApp Fleet Dynamic SSOT UI', () => {
   test('renders live fleet rows with zero ***0000 ghost entries', async ({ page }) => {

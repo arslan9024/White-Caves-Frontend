@@ -5,7 +5,7 @@
 
 import { test, expect } from '@playwright/test';
 
-const FLEET_ROUTE = '/server-status/tui-console/tui-campaigns/whatsapp-fleet';
+const FLEET_ROUTE = '/aicc-sanctum/linda/whatsapp-fleet';
 
 async function gotoFleetAuthenticated(page: import('@playwright/test').Page) {
   await page.goto(FLEET_ROUTE);

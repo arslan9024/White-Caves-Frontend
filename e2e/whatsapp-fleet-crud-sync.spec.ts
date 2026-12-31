@@ -5,7 +5,7 @@
 
 import { test, expect, type Page } from '@playwright/test';
 
-const FLEET_ROUTE = '/server-status/tui-console/tui-campaigns/whatsapp-fleet';
+const FLEET_ROUTE = '/aicc-sanctum/linda/whatsapp-fleet';
 
 interface MockSimRecord {
   phoneDigits: string;

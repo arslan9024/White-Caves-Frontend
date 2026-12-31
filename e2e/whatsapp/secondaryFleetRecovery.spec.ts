@@ -9,7 +9,7 @@ import {
   buildSecondaryFleetUpdatePayload,
 } from './fleetSocketFixtures.fp';
 
-const TARGET_ROUTE = '/server-status/whatsapp-fleet';
+const TARGET_ROUTE = '/aicc-sanctum/linda/whatsapp-fleet';
 
 test.describe('WhatsApp Secondary Fleet SIM Recovery', () => {
   test('validates secondary SIM update and 8-digit pairing payloads without raw phone leaks', async ({

@@ -1,8 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 const FLEET_URL =
-  process.env.FLEET_E2E_URL ||
-  'http://localhost:5173/server-status/tui-console/tui-campaigns/whatsapp-fleet';
+  process.env.FLEET_E2E_URL || 'http://localhost:5173/aicc-sanctum/linda/whatsapp-fleet';
 
 test.describe('WhatsApp Fleet Search & Filter UI Smoke', () => {
   test('filters by masked digits, status, role, and resets empty state', async ({ page }) => {
