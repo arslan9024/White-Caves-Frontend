@@ -68,4 +68,16 @@ describe('MdExecutiveCockpit Component', () => {
     screen.getByTestId('md-dock-open-leasing-cockpit').click();
     expect(onNavigate).toHaveBeenCalledWith('/dashboard/leasing-cockpit');
   });
+
+  it('renders AICC-Sanctum and White Caves HQ portal tiles and navigates on click', () => {
+    const onNavigate = vi.fn();
+    render(<MdExecutiveCockpit onNavigate={onNavigate} />);
+
+    expect(screen.getByTestId('md-primary-portal-tiles')).toBeInTheDocument();
+    screen.getByTestId('md-tile-aicc-sanctum').click();
+    expect(onNavigate).toHaveBeenCalledWith('/dashboard/aicc-sanctum');
+
+    screen.getByTestId('md-tile-white-caves-hq').click();
+    expect(onNavigate).toHaveBeenCalledWith('/dashboard/hq');
+  });
 });
