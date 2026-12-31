@@ -1,0 +1,28 @@
+/**
+ * 1.0 Shared Responsive Design Tokens (Mobile-First -> Desktop)
+ * Used alongside Tailwind `md:` (768px) and `lg:` (1024px) prefixes.
+ */
+:root {
+  --wc-breakpoint-mobile: 375px;
+  --wc-breakpoint-tablet: 768px;
+  --wc-breakpoint-desktop: 1280px;
+
+  --wc-gutter-mobile: 1rem;
+  --wc-gutter-desktop: 1.5rem;
+
+  --wc-mobile-nav-height: 4rem;
+  --wc-desktop-sidebar-width: 16rem;
+  --wc-container-max: 90rem;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --wc-page-gutter: var(--wc-gutter-desktop);
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --wc-page-gutter: var(--wc-gutter-mobile);
+  }
+}

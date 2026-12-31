@@ -31,7 +31,7 @@ while (-not (Test-BackendHealth)) {
   if ((Get-Date) -ge $deadline) {
     throw "White Caves backend did not become ready with authentication required on explicit port $Port. No other ports were exposed."
   }
-  Start-Sleep -Seconds 2
+  Start-Sleep -Milliseconds 500
 }
 
 if ($Mode -eq 'quick') {
@@ -40,26 +40,24 @@ if ($Mode -eq 'quick') {
   Write-Host "Named tunnel '$TunnelName' requires preconfigured ingress and credentials outside the repository."
 }
 
-$restartDelaySec = 5
+$restartDelaySec = 2
 while ($true) {
   if (-not (Test-BackendHealth)) {
     Write-Warning "Backend unavailable on port $Port; waiting without selecting another service."
-    Start-Sleep -Seconds 5
+    Start-Sleep -Seconds 2
     continue
   }
   $startedAt = Get-Date
   if ($Mode -eq 'quick') {
-    & $cloudflared.Source tunnel --url "http://127.0.0.1:$Port"
+    & $cloudflared.Source tunnel --no-autoupdate --protocol quic --retries 5 --grace-period 10s --url "http://127.0.0.1:$Port"
   } else {
     # Named-tunnel ingress is defined in the operator's external config.yml.
-    & $cloudflared.Source tunnel run $TunnelName
+    # Force QUIC, 5 edge retries, and 10s graceful drain for faster, zero-drop user responses.
+    & $cloudflared.Source tunnel --no-autoupdate --protocol quic --retries 5 --grace-period 10s run $TunnelName
   }
   $code = $LASTEXITCODE
-  if ($code -ne 0) {
-    throw "cloudflared exited with code $code. Correct credentials/configuration before retrying."
-  }
-  if (((Get-Date) - $startedAt).TotalSeconds -ge 60) { $restartDelaySec = 5 }
-  Write-Warning "Tunnel exited; restarting in $restartDelaySec seconds."
+  if (((Get-Date) - $startedAt).TotalSeconds -ge 60) { $restartDelaySec = 2 }
+  Write-Warning "Tunnel exited (code $code); restarting in $restartDelaySec seconds."
   Start-Sleep -Seconds $restartDelaySec
-  $restartDelaySec = [Math]::Min($restartDelaySec * 2, 60)
+  $restartDelaySec = [Math]::Min($restartDelaySec * 2, 30)
 }
