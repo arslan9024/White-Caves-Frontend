@@ -1329,5 +1329,41 @@
     "departmentName": "Executive, Governance & Strategy",
     "roleTitle": "Division Manager 9 — Executive, Governance & Strategy",
     "reportsToId": "ZOE-DIR-12"
+  },
+  {
+    "id": "ZOE-AMGR-05-10",
+    "name": "Assistant Manager Mouza Al-Suwaidi",
+    "firstName": "Mouza",
+    "lastName": "Al-Suwaidi",
+    "tier": "ASSISTANT_MANAGER",
+    "floor": 5,
+    "departmentCode": "DEPT-05",
+    "departmentName": "Sales, Services & Operations",
+    "roleTitle": "Assistant Manager — Cross-Pipeline QA & SLA (Unit 10)",
+    "reportsToId": "ZOE-MGR-05-01"
+  },
+  {
+    "id": "ZOE-AMGR-05-11",
+    "name": "Assistant Manager Aliaa Al-Marri",
+    "firstName": "Aliaa",
+    "lastName": "Al-Marri",
+    "tier": "ASSISTANT_MANAGER",
+    "floor": 5,
+    "departmentCode": "DEPT-05",
+    "departmentName": "Sales, Services & Operations",
+    "roleTitle": "Assistant Manager — Client Onboarding & KYC (Unit 11)",
+    "reportsToId": "ZOE-MGR-05-02"
+  },
+  {
+    "id": "ZOE-AMGR-05-12",
+    "name": "Assistant Manager Hamda Al-Shamsi",
+    "firstName": "Hamda",
+    "lastName": "Al-Shamsi",
+    "tier": "ASSISTANT_MANAGER",
+    "floor": 5,
+    "departmentCode": "DEPT-05",
+    "departmentName": "Sales, Services & Operations",
+    "roleTitle": "Assistant Manager — DLD & Ejari Operations (Unit 12)",
+    "reportsToId": "ZOE-MGR-05-03"
   }
 ]
