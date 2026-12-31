@@ -67,11 +67,11 @@ inventory, not proof of architecture compliance or test coverage. The separate
 
 <!-- AEGIS:METRICS:START -->
 
-**AEGIS V6.1 Live Telemetry** (generated `2026-12-31T15:58:34.396Z`)
+**AEGIS V6.1 Live Telemetry** (generated `2026-12-31T16:49:54.257Z`)
 
-- **Symbols Indexed:** 17333 across 7255 files
-- **Architecture:** 837 OOP classes | 1995 FP functions | 2544 React components | 151 Prisma models
+- **Symbols Indexed:** 17335 across 7256 files
+- **Architecture:** 837 OOP classes | 1999 FP functions | 2544 React components | 151 Prisma models
 - **AI Actors:** 1688 total (12 Directors, 134 Subagents, 1542 Zoe Business Assistants)
-- **RUP Triads:** 521 actions | 0 domain objects | 521 linked symbols
+- **RUP Triads:** 522 actions | 0 domain objects | 522 linked symbols
 
 <!-- AEGIS:METRICS:END -->
