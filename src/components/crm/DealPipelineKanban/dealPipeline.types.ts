@@ -37,6 +37,7 @@ export interface PipelineDeal {
   valueAed: number;
   stage: DealStageId;
   agentName: string;
+  pipelineCategory?: DealPipelineCategory;
   updatedAt: string;
 }
 

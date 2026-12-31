@@ -1,4 +1,9 @@
-import type { DealPipelineCategory, PipelineSupervisorRoute } from './dealPipeline.types';
+import type {
+  DealPipelineCategory,
+  DealStageId,
+  PipelineDeal,
+  PipelineSupervisorRoute,
+} from './dealPipeline.types';
 
 /**
  * 1.1 Canonical 9-pipeline supervisor routing table for DEPT-05 (Sales, Services & Operations).
@@ -125,4 +130,37 @@ export function resolveDealPipelineSupervisor(category: DealPipelineCategory): {
     };
   }
   return { ok: true, status: 'RESOLVED', data: route };
+}
+
+export interface TmsHandoffTask {
+  departmentCode: string;
+  supervisorId: string;
+  dealId: string;
+  stage: DealStageId;
+  title: string;
+}
+
+/**
+ * 1.3 Generates cross-department TMS handoff tasks when a deal enters negotiation or closed_won.
+ */
+export function buildTmsHandoffTasksForStage(
+  deal: PipelineDeal,
+  toStage: DealStageId
+): { ok: boolean; status: 'GENERATED' | 'SKIPPED'; tasks: readonly TmsHandoffTask[] } {
+  if (!deal.pipelineCategory || (toStage !== 'negotiation' && toStage !== 'closed_won')) {
+    return { ok: true, status: 'SKIPPED', tasks: [] };
+  }
+  const resolved = resolveDealPipelineSupervisor(deal.pipelineCategory);
+  if (!resolved.ok || !resolved.data) {
+    return { ok: false, status: 'SKIPPED', tasks: [] };
+  }
+  const route = resolved.data;
+  const tasks: TmsHandoffTask[] = route.handoffDepartments.map(dept => ({
+    departmentCode: dept,
+    supervisorId: route.supervisorId,
+    dealId: deal.id,
+    stage: toStage,
+    title: `[${route.supervisorHandle}] ${deal.title} — ${dept} ${toStage} handoff`,
+  }));
+  return { ok: true, status: 'GENERATED', tasks };
 }

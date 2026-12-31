@@ -11,6 +11,7 @@ import {
   rollbackDealMove,
 } from './dealPipeline.fp';
 import type { DealStageId, PipelineDeal } from './dealPipeline.types';
+import { resolveDealPipelineSupervisor } from './dealPipelineRouting.fp';
 
 export interface DealPipelineKanbanProps {
   initialDeals?: readonly PipelineDeal[];
@@ -100,6 +101,9 @@ export const DealPipelineKanban: React.FC<DealPipelineKanbanProps> = ({
                     const prevStage = getAdjacentStage(deal.stage, 'prev');
                     const nextStage = getAdjacentStage(deal.stage, 'next');
                     const isPending = Boolean(pipeline.pendingTransitions[deal.id]);
+                    const supervisorRoute = deal.pipelineCategory
+                      ? resolveDealPipelineSupervisor(deal.pipelineCategory).data
+                      : undefined;
 
                     return (
                       <article
@@ -117,6 +121,14 @@ export const DealPipelineKanban: React.FC<DealPipelineKanbanProps> = ({
                           )}
                         </div>
                         <p className="mt-0.5 text-xs text-slate-500">{deal.clientName}</p>
+                        {supervisorRoute && (
+                          <span
+                            data-testid={`deal-supervisor-${deal.id}`}
+                            className="mt-1 inline-block rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700"
+                          >
+                            {supervisorRoute.supervisorHandle} · {supervisorRoute.supervisorId}
+                          </span>
+                        )}
                         <p className="mt-1 text-xs font-semibold text-slate-800">
                           {DEAL_PIPELINE_COPY.currencyCode} {deal.valueAed.toLocaleString('en-US')}
                         </p>
