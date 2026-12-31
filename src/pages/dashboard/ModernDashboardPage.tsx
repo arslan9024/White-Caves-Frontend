@@ -84,6 +84,13 @@ export const ModernDashboardPage: FC = () => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setIsCommandPaletteOpen(prev => !prev);
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        if (e.shiftKey) {
+          toggleRightSidebar();
+        } else {
+          toggleLeftSidebar();
+        }
       }
     };
     window.addEventListener('keydown', handleKeyDown);
