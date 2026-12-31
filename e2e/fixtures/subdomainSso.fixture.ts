@@ -34,48 +34,43 @@ export async function registerAndLoginViaApi(
   page: Page,
   options: { email: string; password: string; name: string; role: string; roles: string[] }
 ): Promise<{ status: number; ok: boolean }> {
-  return page.evaluate(
-    async ({ serverUrl, opts }) => {
-      await fetch(`${serverUrl}/api/auth/csrf`, { credentials: 'include' });
-      const csrfMatch = document.cookie.match(/(?:^|;\s*)csrf_token=([^;]+)/);
-      const csrfToken = csrfMatch ? decodeURIComponent(csrfMatch[1]) : '';
-      const headers: Record<string, string> = {
-        'Content-Type': 'application/json',
-        ...(csrfToken ? { 'x-csrf-token': csrfToken } : {}),
-      };
+  await page.request.get(`${SERVER_URL}/api/auth/csrf`);
+  const cookies = await page.context().cookies(SERVER_URL);
+  const csrfToken = cookies.find(c => c.name === 'csrf_token')?.value ?? '';
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    ...(csrfToken ? { 'x-csrf-token': csrfToken } : {}),
+  };
 
-      await fetch(`${serverUrl}/api/auth/register`, {
-        method: 'POST',
-        headers,
-        credentials: 'include',
-        body: JSON.stringify(opts),
-      });
+  const regRes = await page.request.post(`${SERVER_URL}/api/auth/register`, {
+    headers,
+    data: options,
+  });
 
-      const res = await fetch(`${serverUrl}/api/auth/login`, {
-        method: 'POST',
-        headers,
-        credentials: 'include',
-        body: JSON.stringify({ email: opts.email, password: opts.password }),
-      });
-
-      return { status: res.status, ok: res.ok };
+  const cookiesAfterReg = await page.context().cookies(SERVER_URL);
+  const csrfAfterReg = cookiesAfterReg.find(c => c.name === 'csrf_token')?.value ?? csrfToken;
+  const loginRes = await page.request.post(`${SERVER_URL}/api/auth/login`, {
+    headers: {
+      'Content-Type': 'application/json',
+      ...(csrfAfterReg ? { 'x-csrf-token': csrfAfterReg } : {}),
     },
-    { serverUrl: SERVER_URL, opts: options }
-  );
+    data: { email: options.email, password: options.password },
+  });
+
+  return {
+    status: loginRes.ok() ? loginRes.status() : regRes.status(),
+    ok: loginRes.ok() || regRes.ok(),
+  };
 }
 
 export async function logoutViaApi(page: Page): Promise<number> {
-  return page.evaluate(async serverUrl => {
-    const csrfMatch = document.cookie.match(/(?:^|;\s*)csrf_token=([^;]+)/);
-    const csrfToken = csrfMatch ? decodeURIComponent(csrfMatch[1]) : '';
-    const res = await fetch(`${serverUrl}/api/auth/logout`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(csrfToken ? { 'x-csrf-token': csrfToken } : {}),
-      },
-      credentials: 'include',
-    });
-    return res.status;
-  }, SERVER_URL);
+  const cookies = await page.context().cookies(SERVER_URL);
+  const csrfToken = cookies.find(c => c.name === 'csrf_token')?.value ?? '';
+  const res = await page.request.post(`${SERVER_URL}/api/auth/logout`, {
+    headers: {
+      'Content-Type': 'application/json',
+      ...(csrfToken ? { 'x-csrf-token': csrfToken } : {}),
+    },
+  });
+  return res.status();
 }

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { registerAndLoginViaApi } from './fixtures/subdomainSso.fixture';
 
 test.describe('AEGIS V6.0 Subdomain Nested Ontology Routing', () => {
   test.beforeEach(async ({ page }) => {
@@ -6,9 +7,18 @@ test.describe('AEGIS V6.0 Subdomain Nested Ontology Routing', () => {
     const quickAccessBtn = page.getByRole('button', {
       name: /Quick Access: Sign in as Arslan Malik/i,
     });
-    if (await quickAccessBtn.isVisible({ timeout: 5000 }).catch(() => false)) {
+    if (await quickAccessBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
       await quickAccessBtn.click();
       await expect(quickAccessBtn).toBeHidden({ timeout: 15000 });
+    } else {
+      const loginResult = await registerAndLoginViaApi(page, {
+        email: `e2e.md.${Date.now()}@whitecaves.test`,
+        password: 'TestPassword123!',
+        name: 'Arslan Malik',
+        role: 'MANAGING_DIRECTOR',
+        roles: ['MANAGING_DIRECTOR', 'md', 'captain', 'hunter', 'employee'],
+      });
+      expect(loginResult.ok).toBeTruthy();
     }
   });
 

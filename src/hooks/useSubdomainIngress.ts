@@ -148,6 +148,16 @@ export function useSubdomainIngress(): void {
       hasResolved.current = true;
       const returnTarget =
         typeof window !== 'undefined' && window.location.href ? window.location.href : portal;
+      if (
+        typeof window !== 'undefined' &&
+        isLocalDevHost(window.location.hostname) &&
+        !window.location.hostname.toLowerCase().endsWith('.localhost')
+      ) {
+        const localAuthPath = `/?portal=auth&redirect=${encodeURIComponent(returnTarget)}`;
+        navigate(localAuthPath, { replace: true });
+        onIngressOutro('portal-auth-gateway-redirect', localAuthPath);
+        return;
+      }
       const authUrl = buildAuthGatewayUrl(returnTarget);
       if (typeof window !== 'undefined') {
         window.location.replace(authUrl);
