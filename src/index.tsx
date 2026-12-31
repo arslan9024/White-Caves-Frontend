@@ -22,6 +22,7 @@ import './styles/tailwind-utilities.css';
 // RTL utility overrides — applied automatically when dir="rtl" is set on <html>
 import './styles/rtl.css';
 import './styles/logical-tokens.css';
+import './styles/mobile.css';
 import { createLogger } from './utils/logger';
 import { restoreAuthToken } from './services/authService';
 import { registerServiceWorker } from './utils/registerServiceWorker';

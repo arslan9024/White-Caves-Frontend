@@ -1,4 +1,4 @@
-# White Caves Real Estate LLC — Global Digital Asset Ecosystem (AEGIS V6.0)
+# White Caves Real Estate LLC — Global Digital Asset Ecosystem (AEGIS V6.1)
 
 [![CI](https://github.com/arslan9024/White-Caves/actions/workflows/ci.yml/badge.svg)](https://github.com/arslan9024/White-Caves/actions/workflows/ci.yml)
 [![Version](https://img.shields.io/badge/Version-v2.0.28-emerald.svg)](RELEASE_NOTES_v2.0.27.md)
@@ -9,7 +9,7 @@
 
 ---
 
-## Sovereign Governance & AEGIS V6.0 Architecture
+## Sovereign Governance & AEGIS V6.1 Architecture
 
 | Rule                   | Detail                                                                                                                                                                    |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -20,6 +20,7 @@
 | **Public Privacy Law** | Strict privacy masking on unit, plot, dewa, and owner contacts (`AEG-043-P`)                                                                                              |
 | **Canonical Ports**    | Locked: Server `:5000`                                                                                                                                                    | Frontend `:5173` / `:3000` | Web `:3001` | Studio `:5555` |
 | **AIAMS Hub**          | Unified AI Assistants Management System (`AIAMS`) at `/dashboard/aiams` with full CRUD & 1-12-108 Organogram                                                              |
+| **Mobile & PWA**       | Installable PWA (`manifest.json`), `viewport-fit=cover` safe-area support, iOS splash screens, and mobile-first CRM navigation (`MobileNav`)                              |
 
 ---
 
@@ -56,6 +57,14 @@ implementation claims are no longer emitted.
 nonzero while oversized files remain. Its co-location summary is filename
 inventory, not proof of architecture compliance or test coverage. The separate
 `npm run validate:structure` technical-debt ratchet is unchanged.
+
+---
+
+## Mobile & PWA Readiness
+
+1. **PWA & Safe-Area Support**: [index.html](index.html) configures `viewport-fit=cover`, `theme-color`, `mobile-web-app-capable`, and iOS splash screens backed by [public/manifest.json](public/manifest.json).
+2. **Touch-First Ergonomics**: [src/styles/mobile.css](src/styles/mobile.css) enforces `touch-action: manipulation`, `44x44px` `.touch-target` sizing, `overscroll-behavior-y: contain`, `.mobile-bottom-sheet`, `.mobile-bottom-nav`, and `.mobile-table-stack`.
+3. **RTL Mobile Navigation**: [src/components/MobileNav.css](src/components/MobileNav.css) mirrors drawer transitions for `[dir="rtl"]` (Arabic) and respects `env(safe-area-inset-top)`.
 
 ---
 
