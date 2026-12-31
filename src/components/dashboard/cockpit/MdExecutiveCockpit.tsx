@@ -67,6 +67,42 @@ export const MdExecutiveCockpit: FC<MdExecutiveCockpitProps> = ({
         overflowY: 'auto',
       }}
     >
+      {/* 1. Primary MD Portal Tiles: AICC-Sanctum & White Caves HQ */}
+      <div
+        data-testid="md-primary-portal-tiles"
+        className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-[1200px] mx-auto"
+      >
+        <button
+          type="button"
+          data-testid="md-tile-aicc-sanctum"
+          onClick={() => onNavigate?.('/dashboard/aicc-sanctum')}
+          className="flex items-center justify-between px-6 py-5 rounded-2xl bg-slate-800 text-white border border-red-500/45 hover:border-red-500 transition-colors cursor-pointer text-left"
+        >
+          <div>
+            <div className="text-lg font-bold">AICC-Sanctum</div>
+            <div className="text-xs text-slate-400 mt-1">
+              8-Tier AI Command &amp; 1-12-108 Sovereign Mesh
+            </div>
+          </div>
+          <Zap size={24} className="text-red-500 shrink-0" />
+        </button>
+
+        <button
+          type="button"
+          data-testid="md-tile-white-caves-hq"
+          onClick={() => onNavigate?.('/dashboard/hq')}
+          className="flex items-center justify-between px-6 py-5 rounded-2xl bg-white text-slate-900 border border-slate-200 hover:border-red-500 transition-colors cursor-pointer text-left"
+        >
+          <div>
+            <div className="text-lg font-bold">White Caves HQ</div>
+            <div className="text-xs text-slate-500 mt-1">
+              Executive Operations, DLD Escrow &amp; Corporate Floors
+            </div>
+          </div>
+          <Building2 size={24} className="text-red-500 shrink-0" />
+        </button>
+      </div>
+
       {/* ── TOP APEX PODIUM: Central Illuminated Logo Ring ─────────────────── */}
       <section style={{ width: '100%', maxWidth: '1200px', margin: '0 auto' }}>
         <PortalLogoRing
