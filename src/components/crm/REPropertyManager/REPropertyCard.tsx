@@ -66,6 +66,20 @@ export const REPropertyCard: FC<REPropertyCardProps> = ({
           <h3 className={s.cardTitle} title={property.title}>
             {property.title}
           </h3>
+          <div className="flex flex-wrap gap-1 mt-1">
+            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">
+              {property.usageCategory ??
+                (property.propertyType === 'COMMERCIAL' ? 'COMMERCIAL' : 'RESIDENTIAL')}
+            </span>
+            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">
+              {property.constructionStatus ?? property.completionStatus}
+            </span>
+            {property.purpose === 'BUY' && property.saleMarketType && (
+              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">
+                {property.saleMarketType}
+              </span>
+            )}
+          </div>
           <p className={s.cardLocation}>
             <MapPin size={12} className="text-amber-400 shrink-0" />
             <span className="truncate">
@@ -112,4 +126,3 @@ export const REPropertyCard: FC<REPropertyCardProps> = ({
     </div>
   );
 };
-

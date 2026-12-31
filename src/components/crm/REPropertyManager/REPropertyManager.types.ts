@@ -6,12 +6,13 @@
  */
 
 export type REPropertyType =
-  | 'VILLA'
-  | 'PENTHOUSE'
-  | 'TOWNHOUSE'
-  | 'APARTMENT'
-  | 'MANSION'
-  | 'COMMERCIAL';
+  'VILLA' | 'PENTHOUSE' | 'TOWNHOUSE' | 'APARTMENT' | 'MANSION' | 'COMMERCIAL';
+
+export type PropertyUsageCategory = 'RESIDENTIAL' | 'COMMERCIAL';
+
+export type ConstructionStatus = 'OFF_PLAN' | 'READY';
+
+export type SaleMarketType = 'PRIMARY' | 'SECONDARY';
 
 export type REPropertyPurpose = 'BUY' | 'RENT';
 
@@ -33,6 +34,9 @@ export interface REPropertyNode {
   bathrooms: number;
   developer: string;
   completionStatus: 'READY' | 'OFF_PLAN';
+  usageCategory?: PropertyUsageCategory;
+  constructionStatus?: ConstructionStatus;
+  saleMarketType?: SaleMarketType;
   handoverYear?: number;
   trakheesiPermit: string;
   dldTitleDeedNumber: string;
@@ -61,4 +65,3 @@ export interface REPropertyMetrics {
   leasedCount: number;
   soldCount: number;
 }
-
