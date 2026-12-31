@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { registerAndLoginViaApi } from './fixtures/subdomainSso.fixture';
+import { SERVER_URL } from './fixtures/subdomainSso.fixture';
 
 test.describe('AEGIS V6.0 Subdomain Nested Ontology Routing', () => {
   test.beforeEach(async ({ page }) => {
@@ -11,14 +11,30 @@ test.describe('AEGIS V6.0 Subdomain Nested Ontology Routing', () => {
       await quickAccessBtn.click();
       await expect(quickAccessBtn).toBeHidden({ timeout: 15000 });
     } else {
-      const loginResult = await registerAndLoginViaApi(page, {
-        email: `e2e.md.${Date.now()}@whitecaves.test`,
-        password: 'TestPassword123!',
-        name: 'Arslan Malik',
-        role: 'MANAGING_DIRECTOR',
-        roles: ['MANAGING_DIRECTOR', 'md', 'captain', 'hunter', 'employee'],
+      await page.request.get(`${SERVER_URL}/api/auth/csrf`);
+      const cookies = await page.context().cookies(SERVER_URL);
+      const csrfToken = cookies.find(c => c.name === 'csrf_token')?.value ?? '';
+      const syncRes = await page.request.post(`${SERVER_URL}/api/auth/firebase-sync`, {
+        headers: {
+          'Content-Type': 'application/json',
+          ...(csrfToken ? { 'x-csrf-token': csrfToken } : {}),
+        },
+        data: {
+          email: 'arslanmalikgoraha@gmail.com',
+          firebaseUid: 'dev-google-arslan',
+          displayName: 'Arslan Malik Bashir Ahmad',
+          firebaseToken: `dev-google-token-${Date.now()}`,
+        },
       });
-      expect(loginResult.ok).toBeTruthy();
+      expect(syncRes.ok()).toBeTruthy();
+      const syncJson = await syncRes.json();
+      const token = syncJson?.data?.token;
+      if (token) {
+        await page.evaluate(t => {
+          localStorage.setItem('token', t);
+          localStorage.setItem('whitecaves_token', t);
+        }, token);
+      }
     }
   });
 

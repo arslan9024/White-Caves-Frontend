@@ -133,7 +133,8 @@ export function useSubdomainIngress(): void {
       return;
     }
 
-    // Client/role portal subdomains — if unauthenticated, redirect to auth.whitecaves.com preserving return URL
+    // Client/role portal subdomains — if unauthenticated (and no stored token hydrating), redirect to auth.whitecaves.com preserving return URL
+    const hasStoredToken = Boolean(safeStorage.get('token') || safeStorage.get('whitecaves_token'));
     if (
       (portal === 'tenant' ||
         portal === 'landlord' ||
@@ -144,7 +145,8 @@ export function useSubdomainIngress(): void {
         portal === 'agent' ||
         portal === 'employee' ||
         portal === 'md') &&
-      !user
+      !user &&
+      !hasStoredToken
     ) {
       hasResolved.current = true;
       const returnTarget =
