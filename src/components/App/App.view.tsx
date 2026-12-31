@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { CANONICAL_SUPERUSER_ROLE } from '../../utils/superUserAccess';
 import { RouteTierGuard } from '../../routing/RouteTierGuard';
+import { renderServerStatusDevRoutes } from './AppServerStatusRoutes';
 import { Inbox2Page } from '../../features/inbox2/Inbox2Page';
 import { Inbox3Page } from '../../features/inbox3/Inbox3Page';
 import { WhatsAppFleetView } from '../../pages/serverStatus/whatsappFleet/WhatsAppFleetView';
@@ -134,45 +135,7 @@ export function AppView() {
                 CANONICAL_SUPERUSER_ROLE,
               ])}
             />
-            {import.meta.env.DEV && (
-              <>
-                <Route
-                  path="/dashboard/server-status/tui-console/tui-campaigns/whatsapp-fleet"
-                  element={<Navigate to="/aicc-sanctum/linda/whatsapp-fleet" replace />}
-                />
-                <Route
-                  path="/dashboard/server-status/whatsapp-fleet"
-                  element={<Navigate to="/aicc-sanctum/linda/whatsapp-fleet" replace />}
-                />
-                <Route
-                  path="/dashboard/server-status/leads"
-                  element={renderProtectedTopNavPage(
-                    <ServerStatusPage />,
-                    'Server Status — Leads',
-                    [CANONICAL_SUPERUSER_ROLE]
-                  )}
-                />
-                <Route
-                  path="/dashboard/server-status/whatsapp-fleet/control-plane"
-                  element={
-                    <Navigate to="/aicc-sanctum/linda/whatsapp-fleet/control-plane" replace />
-                  }
-                />
-                <Route
-                  path="/dashboard/server-status/objects"
-                  element={<Navigate to="/dashboard/server-status/ontology/objects" replace />}
-                />
-                <Route path="/dashboard/server-status/*" element={<ServerStatusPage />} />
-                <Route
-                  path="/server-status/*"
-                  element={<Navigate to="/dashboard/server-status" replace />}
-                />
-                <Route
-                  path="/status-server"
-                  element={<Navigate to="/dashboard/server-status" replace />}
-                />
-              </>
-            )}
+            {import.meta.env.DEV && renderServerStatusDevRoutes(renderProtectedTopNavPage)}
 
             <Route path="/dashboard/architecture-tree" element={<ArchitectureTreePage />} />
 
