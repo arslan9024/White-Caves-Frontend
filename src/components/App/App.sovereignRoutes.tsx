@@ -50,7 +50,15 @@ export function renderMdSovereignRoutes() {
       />
     )),
     ...MD_SOVEREIGN_REDIRECTS.map(({ path, to }) => (
-      <Route key={path} path={path} element={<Navigate to={to} replace />} />
+      <Route
+        key={path}
+        path={path}
+        element={
+          <ProtectedRoute allowedRoles={MD_SOVEREIGN_ROLES}>
+            <Navigate to={to} replace />
+          </ProtectedRoute>
+        }
+      />
     )),
   ];
 }

@@ -5,6 +5,7 @@ export const DEFAULT_APP_ORIGIN = 'https://app.whitecaves.com';
 
 const ROLE_DASHBOARD_MAP: Record<string, string> = {
   md: 'https://md.whitecaves.com',
+  managing_director: 'https://md.whitecaves.com',
   admin: 'https://md.whitecaves.com',
   owner: 'https://md.whitecaves.com',
   superadmin: 'https://md.whitecaves.com',
