@@ -137,7 +137,11 @@ export const TopNavbar: FC<TopNavbarProps> = props => {
           aria-label="Toggle Left Sidebar"
           aria-pressed={Boolean(props.isLeftSidebarOpen)}
           title="Toggle Left Sidebar (White Caves HQ)"
-          className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-800 hover:border-red-500 hover:text-red-600 transition-colors cursor-pointer"
+          className={`min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl border transition-colors cursor-pointer ${
+            props.isLeftSidebarOpen
+              ? 'border-red-500 bg-red-50 text-red-600'
+              : 'border-slate-200 bg-white text-slate-800 hover:border-red-500 hover:text-red-600'
+          }`}
         >
           <PanelLeft size={18} />
         </button>
@@ -222,7 +226,11 @@ export const TopNavbar: FC<TopNavbarProps> = props => {
           aria-label="Toggle Right Sidebar"
           aria-pressed={Boolean(props.isRightSidebarOpen)}
           title="Toggle Right Sidebar (AICC-Sanctum)"
-          className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-800 hover:border-red-500 hover:text-red-600 transition-colors cursor-pointer"
+          className={`min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl border transition-colors cursor-pointer ${
+            props.isRightSidebarOpen
+              ? 'border-red-500 bg-red-50 text-red-600'
+              : 'border-slate-200 bg-white text-slate-800 hover:border-red-500 hover:text-red-600'
+          }`}
         >
           <PanelRight size={18} />
         </button>
