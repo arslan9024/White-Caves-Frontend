@@ -1365,5 +1365,41 @@
     "departmentName": "Sales, Services & Operations",
     "roleTitle": "Assistant Manager — DLD & Ejari Operations (Unit 12)",
     "reportsToId": "ZOE-MGR-05-03"
+  },
+  {
+    "id": "ZOE-SUP-01-01",
+    "name": "Supervisor Reema Al-Balooshi",
+    "firstName": "Reema",
+    "lastName": "Al-Balooshi",
+    "tier": "SUPERVISOR",
+    "floor": 1,
+    "departmentCode": "DEPT-01",
+    "departmentName": "Customer Experience, Concierge & Hospitality",
+    "roleTitle": "Concierge, Snagging & Move-In Handover Supervisor",
+    "reportsToId": "ZOE-DIR-01"
+  },
+  {
+    "id": "ZOE-SUP-10-01",
+    "name": "Supervisor Fatima Al-Kuwari",
+    "firstName": "Fatima",
+    "lastName": "Al-Kuwari",
+    "tier": "SUPERVISOR",
+    "floor": 10,
+    "departmentCode": "DEPT-10",
+    "departmentName": "Accounting, Finance & Tax",
+    "roleTitle": "Escrow, 5% VAT & Tourism Dirham Supervisor",
+    "reportsToId": "ZOE-DIR-10"
+  },
+  {
+    "id": "ZOE-SUP-11-01",
+    "name": "Supervisor Maryam Al-Suwaidi",
+    "firstName": "Maryam",
+    "lastName": "Al-Suwaidi",
+    "tier": "SUPERVISOR",
+    "floor": 11,
+    "departmentCode": "DEPT-11",
+    "departmentName": "Legal, Compliance & Audit",
+    "roleTitle": "DLD, Oqood, Ejari & NOC Compliance Supervisor",
+    "reportsToId": "ZOE-DIR-11"
   }
 ]

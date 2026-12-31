@@ -11,16 +11,22 @@ import {
   rollbackDealMove,
 } from './dealPipeline.fp';
 import type { DealStageId, PipelineDeal } from './dealPipeline.types';
-import { resolveDealPipelineSupervisor } from './dealPipelineRouting.fp';
+import {
+  buildTmsHandoffTasksForStage,
+  resolveDealPipelineSupervisor,
+  type TmsHandoffTask,
+} from './dealPipelineRouting.fp';
 
 export interface DealPipelineKanbanProps {
   initialDeals?: readonly PipelineDeal[];
   onPersistMove?: (dealId: string, toStage: DealStageId) => Promise<void>;
+  onDispatchTmsHandoff?: (tasks: readonly TmsHandoffTask[]) => Promise<void>;
 }
 
 export const DealPipelineKanban: React.FC<DealPipelineKanbanProps> = ({
   initialDeals = INITIAL_PIPELINE_DEALS,
   onPersistMove,
+  onDispatchTmsHandoff,
 }) => {
   const [pipeline, setPipeline] = useState(() => createInitialPipelineState(initialDeals));
 
