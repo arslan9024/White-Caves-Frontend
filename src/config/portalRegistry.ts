@@ -54,7 +54,7 @@ export const PORTAL_REGISTRY: Record<PortalId, PortalConfig> = {
   },
   captain: {
     id: 'captain',
-    subdomain: 'captain.whitecaves.com',
+    subdomain: 'employee.whitecaves.com/captain',
     label: 'Captain Workspace & 5-Key Unlocker',
     shortLabel: 'Captain',
     description: 'DAMAC Hills 2 5-Key Inventory Unlocker, Squad KPIs & Lead Conversion',

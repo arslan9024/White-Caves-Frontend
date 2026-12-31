@@ -12,6 +12,7 @@ import { resolveSubdomainIngress } from '../utils/subdomainIngressResolver';
 import {
   buildAuthGatewayUrl,
   CAPTAIN_ORIGIN,
+  EMPLOYEE_ORIGIN,
   isCaptainRole,
   isLocalDevHost,
   resolvePortalFromHost,
@@ -167,7 +168,7 @@ export function useSubdomainIngress(): void {
     }
 
     // Captain / Hunter roles (e.g. Mr. Jerry) visiting app.whitecaves.com or whitecaves.com
-    // must be routed to https://captain.whitecaves.com without redirect loops.
+    // must be routed to https://employee.whitecaves.com/captain without redirect loops.
     if (
       user &&
       portal === 'hub' &&
@@ -181,7 +182,7 @@ export function useSubdomainIngress(): void {
         safeStorage.get('token') || 'cookie-session',
         user
       );
-      if (window.location.origin !== CAPTAIN_ORIGIN) {
+      if (window.location.origin !== EMPLOYEE_ORIGIN) {
         window.location.replace(ssoCaptainUrl);
       }
       onIngressOutro('captain-hub-redirect', ssoCaptainUrl);

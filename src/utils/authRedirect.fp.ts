@@ -12,11 +12,11 @@ const ROLE_DASHBOARD_MAP: Record<string, string> = {
   agent: 'https://agent.whitecaves.com',
   landlord: 'https://landlord.whitecaves.com',
   tenant: 'https://tenant.whitecaves.com',
-  captain: 'https://captain.whitecaves.com',
-  acting_captain: 'https://captain.whitecaves.com',
-  squad_captain: 'https://captain.whitecaves.com',
-  hunter: 'https://captain.whitecaves.com',
-  lead_hunter: 'https://captain.whitecaves.com',
+  captain: 'https://employee.whitecaves.com/captain',
+  acting_captain: 'https://employee.whitecaves.com/captain',
+  squad_captain: 'https://employee.whitecaves.com/captain',
+  hunter: 'https://employee.whitecaves.com/hunter',
+  lead_hunter: 'https://employee.whitecaves.com/hunter',
   buyer: 'https://buyer.whitecaves.com',
   seller: 'https://seller.whitecaves.com',
 };
@@ -85,7 +85,7 @@ export function resolveRoleDashboardUrl(
     if (CAPTAIN_ROLES.has(normalized)) {
       try {
         const host = new URL(validReturnTo).hostname.toLowerCase();
-        if (host === 'captain.whitecaves.com') {
+        if (host === 'employee.whitecaves.com') {
           return validReturnTo;
         }
       } catch {

@@ -21,12 +21,12 @@ describe('ssoHandoff.fp', () => {
         name: 'Jerry — White Caves',
       };
       const result = buildSsoHandoffUrl(
-        'https://captain.whitecaves.com/dashboard',
+        'https://employee.whitecaves.com/dashboard',
         'jwt-token-123',
         user
       );
 
-      expect(result.startsWith('https://captain.whitecaves.com/dashboard#wc_sso=')).toBe(true);
+      expect(result.startsWith('https://employee.whitecaves.com/dashboard#wc_sso=')).toBe(true);
 
       const parsed = new URL(result);
       const decoded = parseSsoHandoffHash(parsed.hash);
@@ -34,7 +34,7 @@ describe('ssoHandoff.fp', () => {
     });
 
     it('returns targetUrl unchanged when token or user is missing/invalid', () => {
-      const target = 'https://captain.whitecaves.com';
+      const target = 'https://employee.whitecaves.com/captain';
       expect(buildSsoHandoffUrl(target, null, { id: '1' })).toBe(target);
       expect(buildSsoHandoffUrl(target, '', { id: '1' })).toBe(target);
       expect(buildSsoHandoffUrl(target, 'tok', null)).toBe(target);

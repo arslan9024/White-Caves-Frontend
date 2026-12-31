@@ -33,9 +33,9 @@ describe('authRedirect.fp', () => {
     ).toBe('https://app.whitecaves.com/properties/123');
     expect(
       resolveRoleDashboardUrl('captain', 'https://app.whitecaves.com/dashboard/profile', true)
-    ).toBe('https://captain.whitecaves.com');
-    expect(resolveRoleDashboardUrl('hunter', 'https://captain.whitecaves.com/leads', true)).toBe(
-      'https://captain.whitecaves.com/leads'
+    ).toBe('https://employee.whitecaves.com/captain');
+    expect(resolveRoleDashboardUrl('hunter', 'https://employee.whitecaves.com/leads', true)).toBe(
+      'https://employee.whitecaves.com/leads'
     );
   });
 

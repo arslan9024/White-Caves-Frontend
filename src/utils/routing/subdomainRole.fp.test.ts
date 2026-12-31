@@ -79,7 +79,7 @@ describe('subdomainRole.fp', () => {
     expect(isTrustedWhiteCavesOrigin('javascript:alert(1)', true)).toBe(false);
   });
 
-  it('routes captain.whitecaves.com and ACTING_CAPTAIN/HUNTER roles to https://captain.whitecaves.com', () => {
+  it('routes captain.whitecaves.com and ACTING_CAPTAIN/HUNTER roles to https://employee.whitecaves.com/captain', () => {
     expect(resolvePortalFromHost('captain.whitecaves.com', '')).toBe('captain');
     expect(resolvePortalFromHost('localhost', '?portal=captain')).toBe('captain');
     expect(
@@ -88,13 +88,13 @@ describe('subdomainRole.fp', () => {
         defaultRole: 'ACTING_CAPTAIN',
         isProd: true,
       })
-    ).toBe('https://captain.whitecaves.com');
+    ).toBe('https://employee.whitecaves.com/captain');
     expect(
       resolvePostLoginDestination({
         userRoles: ['HUNTER'],
         isProd: true,
       })
-    ).toBe('https://captain.whitecaves.com');
+    ).toBe('https://employee.whitecaves.com/captain');
   });
 
   it('unwraps nested redirect params, rejects /signin or /auth loops, and caps >512 chars', () => {

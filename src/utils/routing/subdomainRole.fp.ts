@@ -20,7 +20,8 @@ export type ClientPortalRole =
 
 export const AUTH_GATEWAY_ORIGIN = 'https://auth.whitecaves.com';
 export const HUB_ORIGIN = 'https://app.whitecaves.com';
-export const CAPTAIN_ORIGIN = 'https://captain.whitecaves.com';
+export const EMPLOYEE_ORIGIN = 'https://employee.whitecaves.com';
+export const CAPTAIN_ORIGIN = `${EMPLOYEE_ORIGIN}/captain`;
 export const PUBLIC_SITE_ORIGIN = 'https://whitecaves.com';
 
 export const ROLE_PUBLIC_CATEGORY_MAP: Record<ClientPortalRole, string> = {
@@ -45,7 +46,7 @@ const CLIENT_ROLE_ORIGINS: Record<ClientPortalRole, string> = {
   landlord: 'https://landlord.whitecaves.com',
   buyer: 'https://buyer.whitecaves.com',
   seller: 'https://seller.whitecaves.com',
-  captain: CAPTAIN_ORIGIN,
+  captain: EMPLOYEE_ORIGIN,
   hunter: 'https://hunter.whitecaves.com',
   agent: 'https://agent.whitecaves.com',
   employee: 'https://employee.whitecaves.com',
