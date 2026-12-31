@@ -7,6 +7,8 @@ import {
   resolveLegacyFlatRoute,
   resolveRoleSubdomain,
 } from './subdomainOntology.fp';
+import { evaluateMdSubdomainAccess } from './mdSubdomainLock.fp';
+import { useAppSelector } from '../store/hooks';
 import type { OntologyBranch } from './subdomainOntology.types';
 
 const MdPortalView = lazy(() => import('../portals/md'));
@@ -34,10 +36,16 @@ const BranchWorkspace: FC<BranchWorkspaceProps> = ({ branch }) => {
     taskSlug: string;
   }>();
   const location = useLocation();
+  const userRole = useAppSelector(state => state.auth?.user?.role);
   const subdomain = resolveRoleSubdomain(
     typeof window !== 'undefined' ? window.location.hostname : 'localhost',
     location.search
   );
+
+  const mdAccess = evaluateMdSubdomainAccess(userRole, location.pathname);
+  if (subdomain === 'md' && !mdAccess.allowed && mdAccess.redirectTo) {
+    return <Navigate to={mdAccess.redirectTo} replace />;
+  }
 
   const access = evaluateBranchAccess(subdomain, location.pathname);
   if (!access.allowed && access.redirectTo) {
