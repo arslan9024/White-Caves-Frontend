@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildTmsHandoffTasksForStage,
   DEAL_PIPELINE_SUPERVISOR_ROUTES,
+  getPipelineChecklistForCategory,
   resolveDealPipelineSupervisor,
   resolveTmsSlaEscalationTarget,
 } from './dealPipelineRouting.fp';
@@ -64,5 +65,19 @@ describe('dealPipelineRouting.fp', () => {
     expect(l1.targetId).toBe('ZOE-AMGR-05-01');
     expect(l2.targetId).toBe('ZOE-MGR-05-01');
     expect(l3.targetId).toBe('ZOE-DIR-05');
+  });
+
+  it('returns statutory checklist items for all 9 pipelines and NOT_FOUND for unknown', () => {
+    const categories = Object.keys(DEAL_PIPELINE_SUPERVISOR_ROUTES) as DealPipelineCategory[];
+    for (const category of categories) {
+      const res = getPipelineChecklistForCategory(category);
+      expect(res.ok).toBe(true);
+      expect(res.status).toBe('FOUND');
+      expect(res.items.length).toBeGreaterThan(0);
+    }
+    const unknown = getPipelineChecklistForCategory('UNKNOWN' as DealPipelineCategory);
+    expect(unknown.ok).toBe(false);
+    expect(unknown.status).toBe('NOT_FOUND');
+    expect(unknown.items).toHaveLength(0);
   });
 });

@@ -22,7 +22,7 @@ export const FLOOR13_BENTO_KPIS: BentoKpiItem[] = [
     value: 19,
     sublabel: 'SLA < 5 min',
     accent: 'red',
-    route: '/dashboard/linda',
+    route: '/aicc-sanctum/linda',
   },
   {
     id: 'todays-viewings',

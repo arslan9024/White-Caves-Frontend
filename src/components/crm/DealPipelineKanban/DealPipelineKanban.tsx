@@ -14,6 +14,7 @@ import type { DealStageId, PipelineDeal } from './dealPipeline.types';
 import {
   buildTmsHandoffTasksForStage,
   DEAL_PIPELINE_SUPERVISOR_ROUTES,
+  getPipelineChecklistForCategory,
   resolveDealPipelineSupervisor,
   type TmsHandoffTask,
 } from './dealPipelineRouting.fp';
@@ -152,12 +153,33 @@ export const DealPipelineKanban: React.FC<DealPipelineKanbanProps> = ({
                         </div>
                         <p className="mt-0.5 text-xs text-slate-500">{deal.clientName}</p>
                         {supervisorRoute && (
-                          <span
-                            data-testid={`deal-supervisor-${deal.id}`}
-                            className="mt-1 inline-block rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700"
-                          >
-                            {supervisorRoute.supervisorHandle} · {supervisorRoute.supervisorId}
-                          </span>
+                          <div className="mt-1 space-y-1">
+                            <span
+                              data-testid={`deal-supervisor-${deal.id}`}
+                              className="inline-block rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700"
+                            >
+                              {supervisorRoute.supervisorHandle} · {supervisorRoute.supervisorId}
+                            </span>
+                            {deal.pipelineCategory?.includes('COMMERCIAL') && (
+                              <span className="ml-1 inline-block rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700">
+                                5% VAT
+                              </span>
+                            )}
+                            {deal.pipelineCategory?.includes('OFF_PLAN') && (
+                              <span className="ml-1 inline-block rounded bg-sky-50 px-1.5 py-0.5 text-[10px] font-semibold text-sky-700">
+                                4% DLD + Oqood
+                              </span>
+                            )}
+                            {deal.pipelineCategory && (
+                              <ul className="list-inside list-disc text-[10px] text-slate-500">
+                                {getPipelineChecklistForCategory(deal.pipelineCategory).items.map(
+                                  item => (
+                                    <li key={item}>{item}</li>
+                                  )
+                                )}
+                              </ul>
+                            )}
+                          </div>
                         )}
                         <p className="mt-1 text-xs font-semibold text-slate-800">
                           {DEAL_PIPELINE_COPY.currencyCode} {deal.valueAed.toLocaleString('en-US')}

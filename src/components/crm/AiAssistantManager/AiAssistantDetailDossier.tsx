@@ -22,7 +22,7 @@ import type { AiAgentRecord } from './AiAssistantManager.types';
 
 const LIVE_WORKSPACE_ROUTES: Record<string, string> = {
   zoe: '/dashboard/zoe',
-  linda: '/dashboard/linda',
+  linda: '/aicc-sanctum/linda',
   diana: '/dashboard/diana',
   'diana-email': '/dashboard/diana',
   daisy: '/dashboard/leasing',

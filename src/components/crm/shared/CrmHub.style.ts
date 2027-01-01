@@ -80,3 +80,9 @@ export const DocCardFooter = styled.div`
   border-top: 1px solid rgba(255, 255, 255, 0.06);
   padding-top: 0.75rem;
 `;
+
+export const DocsGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.25rem;
+`;

@@ -17,6 +17,7 @@ export {
   DocSubItemsList,
   ViewerSubItemsNav,
   DocCardFooter,
+  DocsGrid,
 } from '../../shared/CrmHub.style';
 
 export const HeaderBanner = styled.div`
@@ -72,12 +73,6 @@ export const CategoryPill = styled.button<{ $active: boolean }>`
   &:hover {
     background: ${p => (p.$active ? '#059669' : 'rgba(16, 185, 129, 0.15)')};
   }
-`;
-
-export const DocsGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 1.25rem;
 `;
 
 export const DocCard = styled.div`

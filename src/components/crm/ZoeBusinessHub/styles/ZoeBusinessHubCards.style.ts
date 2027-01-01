@@ -1,14 +1,6 @@
 import styled from 'styled-components';
 
-export const DocCardFooter = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.75rem;
-  color: var(--text-muted, #64748b);
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-  padding-top: 0.75rem;
-`;
+export { DocCardFooter } from '../../shared/CrmHub.style';
 
 export const ViewerOverlay = styled.div`
   background: var(--bg-card, #ffffff);
