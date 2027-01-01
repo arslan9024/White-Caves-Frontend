@@ -68,3 +68,10 @@ export const SectionTitle = styled.h4`
     color: var(--color-ef4444, #ef4444);
   }
 `;
+
+export const FormGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+`;

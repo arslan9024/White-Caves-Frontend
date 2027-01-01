@@ -81,6 +81,23 @@ export const DocCardFooter = styled.div`
   padding-top: 0.75rem;
 `;
 
+export const SearchInput = styled.input`
+  flex: 1;
+  min-width: 280px;
+  padding: 0.75rem 1rem;
+  background: rgba(30, 41, 59, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  color: var(--white, #ffffff);
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color 0.2s;
+
+  &:focus {
+    border-color: var(--accent-red, #ef4444);
+  }
+`;
+
 export const DocsGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
